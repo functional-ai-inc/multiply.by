@@ -708,13 +708,15 @@ they are described in SITE LAYOUT, directly after this section 8. On this page:
   footer its last.
 
 - MENU on this page: the site's menu (MENU BAR in SITE LAYOUT) with this game's own items: MUTE
-  (the speaker icon) and RULES (INFO, the question-mark icon) at the left end of the bar; then
-  GAMES (the four squares and the word GAMES) and the outlined BUILD IT and SOURCE buttons at the
-  right end. No ABOUT on a game page. One row on every screen, no menu button. RESET is in the
-  How to Play panel (RESET below), not in the bar.
-  No item is the current page. MUTE and RULES have the `menu-item` class. There is no DEMO item.
-  The score is NOT in this bar; it is in the INDICATORS next to the question.
-- The menu bar is outside #game-area: using the menu never starts the timer.
+  (the speaker icon) at the left end of the bar, always visible; RULES (INFO) in the MENU PANEL
+  after GAMES and ABOUT; then the GAMES icon and the outlined BUILD IT and SOURCE buttons. On a
+  phone the bar shows MUTE, GAMES, BUILD IT, SOURCE and the menu button; on wider screens one
+  row: MUTE, ABOUT, RULES, the GAME BOARD button, BUILD IT, SOURCE. No HOME, and RESET is NOT in
+  the menu: it is inside the How to Play panel (RESET below). No item is the current page. MUTE
+  and RULES have the `menu-item` class. There is no DEMO item. The score is NOT in this bar; it is in
+  the INDICATORS next to the question.
+- The menu bar is outside #game-area: opening, closing or using the menu never starts the timer.
+  RULES, chosen in the panel, closes the panel and then opens How to Play.
 
 - SOURCE on this page: <a href="https://multiply.by/base/prompt/">
 
@@ -763,13 +765,8 @@ stroke-width="2", stroke-linecap="round", stroke-linejoin="round", fill="none":
       phones.
       The icon always shows `isMutedNow()`.
 
-INFO: A <button type="button" class="menu-item" id="rules-btn" aria-label="Rules" title="Rules">
-in the bar, right after MUTE, showing an ICON, not text: a question mark in a circle, an inline SVG
-20px x 20px, viewBox "0 0 24 24", aria-hidden="true", fill="none", stroke="currentColor",
-stroke-width="2", stroke-linecap="round", stroke-linejoin="round": <circle cx="12" cy="12"
-r="10"/>, <path d="M9.1 9 A3 3 0 0 1 14.9 10 C14.9 12 12 12.5 12 14.5"/>, <path d="M12 17.5
-V17.6"/>. Color #4b5563, like MUTE; on wider screens 26px x 26px, like MUTE. Tapping it sets
-`state.showInfo = true` and calls `update()`.
+INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANEL. Tapping it sets `state.showInfo = true` and calls
+`update()`.
     - How to Play panel:
     - A heading "How to Play", then a bulleted list (<ul>/<li>). Keep it SHORT: the whole panel must
       fit on a phone screen without scrolling. Start with exactly these four points, in this order,
@@ -827,11 +824,11 @@ V17.6"/>. Color #4b5563, like MUTE; on wider screens 26px x 26px, like MUTE. Tap
   menu bar's WIDER SCREENS) 26px x 26px (set its width and height in CSS).
 
 RESET: A <button type="button" id="reset-btn"> with the exact text "Start this set again", in the
-How to Play panel under "Close", to start the current set again from scratch. Look: full width, a
-1.5px #dc2626 border, white background, text #b91c1c, bold, 0.85rem, rounded 0.375rem, padding
-0.4rem: plainly a different button from Close, so a child closing the panel does not hit it. Its
-`click` does the reset (the panel's own closing click on the backdrop changes nothing, the page
-reloads). ONE tap resets at once, with no confirmation (no "Sure?", no second tap, no `confirm()`), with exactly
+How to Play panel under "Close" (NOT in the menu), to start the current set again from scratch.
+Look: full width, a 1.5px #dc2626 border, white background, text #b91c1c, bold, 0.85rem, rounded
+0.375rem, padding 0.4rem: plainly a different button from Close, so a child closing the panel
+does not mistake it. Its `click` does the reset (the panel's own closing click on the backdrop
+does no harm: the page reloads). ONE tap resets at once, with no confirmation (no "Sure?", no second tap, no `confirm()`), with exactly
 the same steps as Play Again (`resetting = true`, `safeStorage.removeItem(STORAGE_KEY)`,
 `window.location.reload()`). It clears only the current set's progress (score, learned facts,
 mistakes, time) and keeps the best score (BEST_KEY) and the sound setting (MUTE_KEY).
@@ -840,7 +837,7 @@ mistakes, time) and keeps the best score (BEST_KEY) and the sound setting (MUTE_
 - Covers the app container (`position: absolute; inset: 0;`, z-index 40, an opaque white
   background: nothing of the game shows through it) EXCEPT the title band and the menu bar: those two stay on top of it,
   sharp and working (`position: relative; z-index: 41`), so a player who has won can still go to
-  GAMES, BUILD IT, SOURCE or RULES, mute, or tap the logo or title band for the other games. The overlay's
+  GAMES, BUILD IT, SOURCE or the menu, mute, or tap the logo or title band for the other games. The overlay's
   content is never hidden under them: it has a top padding as tall as the title band and menu bar
   together (set from their heights when the overlay is shown and on resize), and it scrolls inside
   itself if it does not fit. Content centered in a column: "You Won!" (2.25rem, bold, #16a34a), "Final
@@ -1051,17 +1048,17 @@ browser: deliver the file as soon as it is written. The site tests every page it
   (twelve tiles in four rows of three; one row that scrolls sideways in landscape) is reached by
   scrolling inside the overlay, never the page.
 
-- Reset: one tap on "Start this set again" (in How to Play) starts the current set from scratch
-  at once, with no confirmation (score 0, Learned 0%, Mistakes 0, Time 0:00), keeping the best
-  score.
+- Reset: one tap on "Start this set again" (in How to Play, under Close) starts the current set
+  from scratch at once, with no confirmation (score 0, Learned 0%, Mistakes 0, Time 0:00), keeping
+  the best score. The menu has no RESET item.
 
-- Header buttons and links work on phones: the logo, the speaker button, the RULES icon,
-  GAMES, BUILD IT, SOURCE, the How to Play panel with its Close and "Start this set
-  again" buttons, "Play Again", the Tables choice and the next-level link on the "You Won!" screen
+- Header buttons and links work on phones: the logo, the speaker button, BUILD IT, SOURCE, the
+  GAMES icon, the menu button and, in its panel, GAMES, ABOUT and RULES, the How to
+  Play panel with Close and "Start this set again", "Play Again", the Tables choice and the next-level link on the "You Won!" screen
   respond to a normal tap.
 - On the "You Won!" screen the title band and the menu bar stay visible and sharp above the overlay,
-  and the logo, MUTE, RULES (its panel opens above the overlay), GAMES, BUILD IT, SOURCE and
-  the title band's link work there; nothing of the overlay's content is hidden under them, at 360x640
+  and the logo, GAMES, BUILD IT, SOURCE, the menu button (its panel opens above the overlay) and the
+  title band's link work there; nothing of the overlay's content is hidden under them, at 360x640
   and in landscape.
 
 - Blocked storage: with site data blocked (or `window.localStorage` throwing on access), the game

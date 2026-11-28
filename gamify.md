@@ -280,11 +280,10 @@ Use the base file's own names, so the building model ties your changes to its co
   - PRACTICE HARD ONES runs a short practice of the player's mistakes, or of the four hardest
     facts after a game with none (`weakFacts()`, ANSWER LOG), and ends with "Practice done!".
 - Menu:
-  - The base game has the site's menu: the logo in the title band; in the bar, ONE row on every
-    screen, MUTE and RULES (a question-mark icon that opens How to Play, which holds the reset
-    button) at the left, then GAMES (the four squares and the word GAMES), BUILD IT and SOURCE
-    at the right. No ABOUT (only pages without a game have it), no menu button, no panel, no
-    HOME. CRITICAL: a gamified game keeps EXACTLY
+  - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES icon,
+    BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
+    GAME BOARD (icon and words), ABOUT and RULES (a popup, which holds the reset button,
+    "Start this set again"; RESET is not a menu item). CRITICAL: a gamified game keeps EXACTLY
     this menu, the same items in the same order, with the same ids and classes: it adds no item and
     drops none. A new panel (a sticker book, a garage, a map) opens from a button inside the game
     area, not from the menu bar.
@@ -292,12 +291,14 @@ Use the base file's own names, so the building model ties your changes to its co
     of the base file (near its end): read that part in full before writing the menu, never rebuild
     the menu from this summary.
     Two things models get wrong (CRITICAL):
-    - The row is full on a 360px phone (about 350px of 360px): keep the bar's sizes exactly (item
-      padding, 13px and 12px text, icon sizes, gaps), add no menu button and no item (ABOUT
-      included), or SOURCE goes off the screen. The word GAMES always shows beside the squares,
-      never GAME BOARD.
-    - The logo (the red "x"), the RULES icon and the GAMES icon (four rounded squares filled
-      #3b82f6) are the exact SVGs given there, not redrawn.
+    - GAME BOARD is the panel's second item (`class="menu-item panel-only"`: the four blue squares
+      and the words GAME BOARD) on phones. On tablets and computers the panel's items sit in the
+      bar's row and this one is HIDDEN (`#menu-panel .panel-only { display: none; }`): a game's
+      row reads MUTE, ABOUT, RULES, then the GAME BOARD button (icon and words, as WIDER SCREENS
+      gives it), BUILD IT and SOURCE. There is no HOME item and no RESET item.
+    - The logo (the red "x") and the GAMES icon (four rounded squares filled #3b82f6) are the exact
+      SVGs given there, not redrawn; the menu button (three lines) is the LAST item of the bar, at
+      its right end.
 - Site frame (the SITE LAYOUT part of the file):
   - The TITLE BAND is `<h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong>
     ...</a></h1>`, sized to fit by `fitTagline()`, with the share icon and share menu. A gamified
@@ -330,8 +331,8 @@ Use the base file's own names, so the building model ties your changes to its co
   start only inside a `touchend` or `click`, not a `pointerdown`; the answers react on
   `pointerdown`, so without that listener an iPhone plays no sound at all (a build dropped it).
   New sounds go through `playSound` and `getAudioCtx`, never a second AudioContext.
-- THE SHARE MENU CLOSES ON `pointerdown`, NEVER ON `click` (CRITICAL): it closes on a press
-  outside it through ONE `pointerdown` listener on `window` with
+- MENUS CLOSE ON `pointerdown`, NEVER ON `click` (CRITICAL): the share menu and the menu panel
+  close on a press outside them through ONE `pointerdown` listener on `window` with
   `{ capture: true }` that calls `e.stopPropagation()` (SITE LAYOUT in the base build
   instructions). Never a `click` listener on `document`: the answers act on `pointerdown` and
   are `disabled` while the feedback shows, and a disabled button fires no `click`, so the menu
@@ -370,10 +371,8 @@ can stall there.
   facts are learned, the first stage of the path is full and confetti falls".
 - The page keeps the base game's `touchend` / `mousedown` / `keydown` audio listener, unchanged,
   so sound works on an iPhone.
-- The menu bar is one row at 360px (MUTE, RULES, the squares with the word GAMES, BUILD IT,
-  SOURCE), SOURCE fully on the screen; no ABOUT, no menu button.
-- With the share menu open (on a computer), a press on an answer closes the menu and does
-  nothing else: it does not answer and does not start the timer.
+- With the menu panel open, a press on an answer closes the panel and does nothing else: it
+  does not answer and does not start the timer.
 - The four answer buttons are white (#ffffff) during play, at every size; only a right (green)
   or wrong (red) answer colors them, and only while that shows.
 - The only sounds are the rising chimes, the wrong-answer "uh-oh" and the win tune: no background
