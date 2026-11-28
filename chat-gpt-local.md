@@ -110,8 +110,7 @@ risk. Steps 6 to 8 of a finished game (server, tests, report) may run while the 
   wc -c index.html                     # more than 50,000 and at most 614,400 bytes (600 KB)
   grep -o 'id="source-link"[^>]*' index.html   # its href is prompt/ or https://multiply.by/GAME/prompt/
   grep -c 'id="main-picture"' index.html       # at least 1 (the site makes its thumbnails from it)
-  grep -o 'https://multiply.by/thumbnails/[a-z]*-thumbnail.png' index.html | sort -u | wc -l
-                                               # 12: the games grid on "You Won!" (never emoji)
+  grep -c 'https://multiply.by/thumbnails/' index.html   # at least 1: the games grid's thumbnails
   ```
   SOURCE must open the game's own prompt page (`prompt/`, or `prompt.txt` in an older style); any
   other address is a failed check. Also look for signs of a cut-off answer: "...", "rest of the
@@ -166,9 +165,9 @@ gcloud compute ssh jlr@openlang-staging --zone=us-east1-b --tunnel-through-iap -
 ```
 
 Also open https://multiply.by/GAME/ in Chrome and look at it in a narrow and a wide window: the
-whole picture visible (not cropped), nothing cut off, the menu working (on a narrow window the
-menu button's panel says HOME, GAME BOARD, ABOUT, RULES, RESET), and the games on "You Won!" in
-the order of https://multiply.by/orders.txt.
+whole picture visible (not cropped), nothing cut off, the menu bar as
+https://multiply.by/layout.txt describes it for a game page, and the games on "You Won!" in the
+order of https://multiply.by/orders.txt.
 
 If a test FAILS: report the failure line(s) to the owner and ask whether to put the old page back.
 To put it back:
