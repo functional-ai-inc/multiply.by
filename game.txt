@@ -44,9 +44,10 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 - Plain HTML, CSS and JavaScript only. NO libraries or frameworks of any kind: no React, no Vue, no
   jQuery, no Tailwind, no Babel, no CSS framework, no web fonts.
 
-- The page MUST NOT load anything from any server: no external <script src>, no
-  <link rel="stylesheet">, no imports, no fetch. Everything is inside this one file, so it works
-  when opened straight from the computer's disk, even with no internet connection.
+- The page MUST NOT load anything from any server except https://multiply.by/, and it works
+  without those files: no <script src>, no <link rel="stylesheet">, no imports, no fetch.
+  Everything the game needs is inside this one file, so it works when opened straight from the
+  computer's disk, even with no internet connection.
 
 - All CSS in one <style> element in the <head>. All game code in one plain <script> (no
   type="module", no type="text/babel") at the very end of the <body>, plus the small word-list and
@@ -989,7 +990,8 @@ browser: deliver the file as soon as it is written. The site tests every page it
   repeating nothing and dropping nothing.
 - Opened from disk: saving the file and opening it by double-click (a file:// address), with no
   internet connection, the game loads and plays normally.
-- No outside requests: the page loads nothing from any server (only its own file).
+- No outside requests: the page loads nothing from any server except https://multiply.by/, and
+  plays normally without it.
 
 - Indicators: Score, Streak, Learned, Mistakes and Time are in a column to the right of the
   question, each a small label above a large number, all inside the screen with nothing cut off, on

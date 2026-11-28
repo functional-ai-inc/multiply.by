@@ -310,9 +310,11 @@ Use the base file's own names, so the building model ties your changes to its co
 - Keep the game fast: celebrations run alongside play, never before the next question. Every added
   element gets `pointer-events: none` and is removed when done. Animate only `transform` and
   `opacity`. Respect REDUCED_MOTION.
-- Everything stays in ONE file: no images, fonts or libraries from any server. Use inline SVG, CSS
-  and emoji (photo-realistic pictures: detailed SVG, see G2). The one exception is the games grid
-  on "You Won!": its thumbnails come from the site, and the game works without them.
+- Everything the game needs stays in ONE file: nothing from any server except
+  https://multiply.by/ (the base file's rule). Draw the game's own pictures with inline SVG, CSS
+  and emoji (photo-realistic pictures: see G2). The games grid on "You Won!" loads its thumbnails
+  from https://multiply.by/ (never emoji or drawings in their place), and the game works without
+  them.
 - No page scroll on the game, at any screen size. Give a rule for short screens (`max-height:
   500px`, phones held sideways). Things that take room (pictures, mascots, paths) must be able to
   shrink: `flex: 1; min-height: 0`.

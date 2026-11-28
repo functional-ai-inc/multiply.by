@@ -110,6 +110,8 @@ risk. Steps 6 to 8 of a finished game (server, tests, report) may run while the 
   wc -c index.html                     # more than 50,000 and at most 614,400 bytes (600 KB)
   grep -o 'id="source-link"[^>]*' index.html   # its href is prompt/ or https://multiply.by/GAME/prompt/
   grep -c 'id="main-picture"' index.html       # at least 1 (the site makes its thumbnails from it)
+  grep -o 'https://multiply.by/thumbnails/[a-z]*-thumbnail.png' index.html | sort -u | wc -l
+                                               # 12: the games grid on "You Won!" (never emoji)
   ```
   SOURCE must open the game's own prompt page (`prompt/`, or `prompt.txt` in an older style); any
   other address is a failed check. Also look for signs of a cut-off answer: "...", "rest of the
