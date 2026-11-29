@@ -145,6 +145,14 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   into `android/assets/`) are in `android/`. The app's privacy policy, `PRIVACY.md`, is rendered the
   same way to /privacy/; the website's, `PRIVACY-WEBSITE.md` (ads on non-game pages, server log),
   to /privacy/website/, linked from footer.txt.
+- iOS app (App Store, bundle ID `by.multiply.app`; not uploaded yet): notes in `IOS.md`, which
+  `make` renders to /ios/. Built on GitHub's macOS runners by `.github/workflows/ios.yml` (no Mac
+  here): the check job (push to `ios/`, or by hand `-f job=check`) builds unsigned and keeps an
+  `.ipa` to sideload; the release job (`gh workflow run ios.yml -f job=release`) signs in Apple's
+  cloud and uploads to App Store Connect (secrets ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, variable
+  APPLE_TEAM_ID). `ios/` holds the XcodeGen `project.yml` and the Swift WKWebView app (pages served
+  from `multiplyby://multiply.by/`, filled by `android/gather-assets.py --web ios/site`); the
+  icon is made by `make ios-icon`.
 - `match/` (an older matching game) was deleted on 2026-11-23; `git checkout -- match` restores it.
 - Builds take a few minutes and go live as soon as they pass; run them in the background.
 - ChatGPT games (trains, planes, space, building, evolution) are never built here: the owner's

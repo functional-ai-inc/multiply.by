@@ -27,6 +27,7 @@ PAGES = [
     ("about/", "about/index.html", "0.5"),
     ("gamify/", "gamify/index.html", "0.5"),  # one file for building a gamified game in any chatbot
     ("android/", "android/index.html", "0.4"),  # the Android app notes (ANDROID.md)
+    ("ios/", "ios/index.html", "0.4"),  # the iOS app notes (IOS.md)
 ]
 
 out = ['<?xml version="1.0" encoding="UTF-8"?>',

@@ -10,7 +10,7 @@ STORE_SHOTS = android/assets/phone/01-about.png
 PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html \
   $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
-all: gamify/index.html android/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html selector/prompt/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png sitemap.xml \
+all: gamify/index.html android/index.html ios/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html selector/prompt/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png sitemap.xml \
   $(PROMPT_PAGES) $(STORE_SHOTS)
 
 prompt-pages: $(PROMPT_PAGES)
@@ -49,6 +49,23 @@ android/index.html: ANDROID.md md-html.py
 	mkdir -p android
 	python3 md-html.py ANDROID.md > android/index.html.tmp
 	mv android/index.html.tmp android/index.html
+
+# https://multiply.by/ios/: the iPhone and iPad app notes, IOS.md rendered as a page. No AI model.
+ios/index.html: IOS.md md-html.py
+	mkdir -p ios
+	python3 md-html.py IOS.md > ios/index.html.tmp
+	mv ios/index.html.tmp ios/index.html
+
+# The iOS app icon (tracked in git): the Android app's icon.svg at 1024 x 1024 with no
+# transparency (App Store rule). `make ios-icon` after changing the icon's design.
+IOS_ICON = ios/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+ios-icon: $(IOS_ICON)
+$(IOS_ICON): android/icon.svg render-svg.py
+	python3 render-svg.py android/icon.svg $@.tmp.png 1024
+	python3 -c "from PIL import Image; i = Image.open('$@.tmp.png').convert('RGBA'); \
+	  b = Image.new('RGB', i.size, (255, 237, 213)); b.paste(i, mask=i.split()[3]); b.save('$@')"
+	rm -f $@.tmp.png
+.PHONY: ios-icon
 
 # The Play store screenshots (android/assets/phone/, tablet-7/, tablet-10/), retaken when a page
 # they show changes. store-assets.py photographs the LIVE site, so this runs after the page is

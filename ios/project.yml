@@ -1,0 +1,62 @@
+# The Xcode project, for XcodeGen: `xcodegen` in this folder writes MultiplyBy.xcodeproj and
+# Info.plist (both generated, git-ignored). Nobody needs to open Xcode; see IOS.md.
+name: MultiplyBy
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "1.0"           # what users see; raise it by hand for a new version
+    CURRENT_PROJECT_VERSION: "1"       # the build number: the release workflow sets its run number
+    SWIFT_VERSION: "5.0"
+targets:
+  MultiplyBy:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+      # The bundled pages, kept as one folder with the site's paths (gather-assets.py fills it).
+      - path: site
+        type: folder
+        buildPhase: resources
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Multiply.by
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        LSApplicationCategoryType: public.app-category.education
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIUserInterfaceStyle: Light
+        UIStatusBarStyle: UIStatusBarStyleDarkContent
+        # iPhone: upright, like the Android app. iPad: every way (the games fit tablets and
+        # landscape screens; iPad apps must allow all four for Split View and Stage Manager).
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: by.multiply.app   # never change after the first upload
+        PRODUCT_NAME: MultiplyBy
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+schemes:
+  MultiplyBy:
+    build:
+      targets:
+        MultiplyBy: all
+    archive:
+      config: Release

@@ -29,6 +29,16 @@
 /android/assets/*
 !/android/assets/listing.txt
 !/android/assets/play-console.txt
+!/IOS.md
+!/.github/
+!/ios/
+/ios/index.html
+/ios/site/
+/ios/*.xcodeproj/
+/ios/Info.plist
+/ios/build/
+/ios/DerivedData/
+/ios/*.ipa
 !/game.txt
 !/prompt.txt
 !/layout.txt
@@ -129,6 +139,5 @@
 !/chinese/build.txt
 !/monster/build.txt
 
-# Notes and tools kept at the top: the iOS notes and the ChatGPT rebuild command.
-!/ios.md
+# Notes and tools kept at the top: the ChatGPT rebuild command.
 !/chatgpt-build.md
