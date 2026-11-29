@@ -67,7 +67,7 @@ Adaptive layout (the page fits phones, tablets and laptops):
 
 <subheader>Transparency</subheader>
   o <a href="https://multiply.by/build-it/">See exactly how each game was built.</a>
-  o <a href="https://multiply.by/build-it/#android-build">Build the Android app yourself.</a>
+  o <a href="https://multiply.by/build-it/#android-build">Build the Android and iOS apps yourself.</a>
   o <a href="https://github.com/functional-ai-inc/multiply.by">Open source</a>: free to copy, change and share.
 
 MORE ABOUT THE SITE (below the three sections, inside the same card; the Google Play badge is in the
@@ -101,7 +101,7 @@ Children learn it at least up to 9; in Britain they go <a href="https://multiply
 Every page has a SOURCE button in the upper right corner. It opens the page's prompt: the plain
 text given to an AI model, which writes the single file <code>index.html</code> that your browser
 shows. (Despite its name, the games' <code>index.html</code> is mostly JavaScript and CSS: only about a tenth of it is HTML.)
-The Android app is a copy of the site, with everything it needs to work offline.
+The Android and iOS apps are copies of the site, with everything they need to work offline.
 
 <h2>Portability</h2>
 The build instructions are written to work with models from Google, Anthropic or OpenAI, and

@@ -231,7 +231,7 @@ IOS BUILD (directly below the ANDROID BUILD block, above the footer)
      The two lines sit together in one <div class="ios-alt"> (a plain block, like
      android-alt), the block's item in place of the two lines.
   6. Under that, the trademark notice, 0.75rem, #6b7280, exactly:
-     "iPhone, iPad, Safari and Xcode are trademarks of Apple Inc. IOS is a trademark of Cisco,
+     "iPhone, iPad and Safari are trademarks of Apple Inc. IOS is a trademark of Cisco,
      used under license."
   No App Store line in this card (the app is not on the App Store yet).
 

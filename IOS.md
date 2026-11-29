@@ -271,8 +271,8 @@ Chromium).
 ## Your own version
 
 From a fork, the check job works with no account. To put your own version on an iPhone you need
-your own Apple developer account ($99 a year; a free Apple ID works only from Xcode on a Mac and
-the app stops after 7 days): change the bundle ID (`PRODUCT_BUNDLE_IDENTIFIER`) and app name
+your own Apple developer account ($99 a year; for a test on your own phone a free Apple ID is
+enough, with Sideloadly, AltStore or Xcode as in "Testing", but the app stops after 7 days): change the bundle ID (`PRODUCT_BUNDLE_IDENTIFIER`) and app name
 (`CFBundleDisplayName`) in `ios/project.yml`, add your own key and team ID as your fork's secrets
 and variable, make the app in App Store Connect, and run the release workflow. Keep the MIT
 license's copyright notice.
