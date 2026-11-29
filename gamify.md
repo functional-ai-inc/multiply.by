@@ -299,12 +299,15 @@ Use the base file's own names, so the building model ties your changes to its co
   - Copy the menu's HTML and CSS from MENU BAR, PHONES and WIDER SCREENS in the SITE LAYOUT part
     of the base file (near its end): read that part in full before writing the menu, never rebuild
     the menu from this summary.
-    Two things models get wrong (CRITICAL):
+    Three things models get wrong (CRITICAL):
     - GAME BOARD is the panel's second item (`class="menu-item panel-only"`: the four blue squares
       and the words GAME BOARD) on phones. On tablets and computers the panel's items sit in the
       bar's row and this one is HIDDEN (`#menu-panel .panel-only { display: none; }`): a game's
       row reads MUTE, ABOUT, RULES, then the GAME BOARD button (icon and words, as WIDER SCREENS
       gives it), BUILD IT and SOURCE. There is no HOME item and no RESET item.
+    - On tablets and computers the four squares and the words GAME BOARD are ONE outlined button,
+      like BUILD IT and SOURCE (the `#games-link` CSS in WIDER SCREENS): never the icon and the
+      words as plain text, which read as two separate items.
     - The logo (the red "x") and the GAMES icon (four rounded squares filled #3b82f6) are the exact
       SVGs given there, not redrawn; the menu button (three lines) is the LAST item of the bar, at
       its right end.
