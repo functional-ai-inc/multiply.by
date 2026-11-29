@@ -138,7 +138,14 @@ THE GRID
   width at one, two or three columns), added after the cards (the script that fills the grid
   keeps it last), plain text (no card look: no border, background or shadow), 0.875rem, #374151,
   margin 0, exactly: "Note: Most of the prompts shown here were written by a person. The
-  prompts for Dot Array and Base Game were drafted by AI." with "Note:" in bold.
+  prompts for Dot Array and Base Game were written by AI." with "Note:" in bold.
+- THE ICON NOTE, directly under the prompts note (12px below it), with the same look and
+  placement (a <p class="icon-note">, `grid-column: 1 / -1`, plain text, 0.875rem, #374151,
+  margin 0; the script that fills the grid keeps it last, after the prompts note), exactly:
+  "Tip: To turn a downloaded game into an icon, rename index.html to the game's name (for
+  example trains.html), then make a shortcut to it: on Windows, right-click, Show more options,
+  Send to, Desktop; on a Mac, drag it to the Dock. Any computer: open the file in your browser
+  and bookmark it." with "Tip:" and "Any computer:" in bold.
 
 ANDROID BUILD (below the grid, above the footer)
 - A HORIZONTAL SEPARATOR first, between the grid and the block, so the block reads as a section of
@@ -149,8 +156,12 @@ ANDROID BUILD (below the grid, above the footer)
   rounded corners, soft shadow, padding 16px, a flex column with 12px gaps), the full width of the
   grid (never one column of it). The card has id="android-build": the About page links to
   https://multiply.by/build-it/#android-build. The grid is filled by script, which moves the block
-  down, so once the cards are in place, if the address ends in #android-build, scroll the card
-  into view (`scrollIntoView({block: 'start'})`).
+  down, and each card grows when its fetched prompt and build facts arrive (Safari has no scroll
+  anchoring to make up for it). So if the address ends in #android-build, scroll the card into
+  view (`scrollIntoView({block: 'start'})`) once the cards are in place, AND again once every
+  card's prompt and build.txt fetch has finished or failed (Promise.allSettled over all of them)
+  and again on the window's load event, unless the reader has scrolled, touched or pressed a key
+  in the meantime (then leave the page where they put it).
 - Inside, from top to bottom:
   1. An <h2> "Android™ Build" (the ™ right after "Android", as written), like the card names
      (bold, 1.25rem, #111827, no margin; not a link), with a PHONE ICON before the words: a flex
@@ -189,6 +200,45 @@ ANDROID BUILD (below the grid, above the footer)
      line comes just under the Google Play line: only its own 6px top margin between them.
   7. Under that, the trademark notice, 0.75rem, #6b7280, exactly:
      "Android and Google Play are trademarks of Google LLC."
+
+IOS BUILD (directly below the ANDROID BUILD block, above the footer)
+- A second block of its own, under the Android card, with the same look and width as that card
+  (the same card: white, 1px #e5e7eb border, 12px rounded corners, soft shadow, padding 16px, a
+  flex column with 12px gaps, the grid's full width with the same 12px of space at the sides),
+  24px below the Android card, with no separator line between the two cards. The card has
+  id="ios-build"; if the address ends in #ios-build, scroll it into view once the cards are in
+  place, as for #android-build.
+- Inside, from top to bottom:
+  1. An <h2> "iOS Build", exactly like the Android one (bold, 1.25rem, #111827, no margin; not a
+     link; the same flex row and gap), with this inline SVG first, 32 x 32px,
+     `aria-hidden="true"` (a phone with a download arrow and a notch at the top, the site's blue
+     #3b82f6; NOT an Apple logo or any Apple artwork):
+       <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 5h3"/><path d="M12 8v7"/><path d="M9 12.5l3 3 3-3"/></svg>
+  2. This text, exactly (body text, #374151): "Feed this prompt to an AI agent on your
+     computer, like Claude Code or Gemini Antigravity, to build the Multiply.by iPhone and iPad
+     app."
+  3. A prompt box with a copy button, EXACTLY like the Android one (the cards' prompt box and
+     COPY BUTTON: same look, same behavior, same check mark), holding this prompt, written into
+     the page (not fetched):
+     "Build the iOS app using https://multiply.by/ios"
+     Its web address is a link like the others (bold #1e40af, not underlined, new tab). The copy
+     button copies exactly that one line, and is enabled from the start. No "Prompt" label.
+  4. Under the box, a note on what the build needs (0.8125rem, #374151), one line, exactly:
+     "Uses a free GitHub account: GitHub's Macs build it for you."
+  5. Under that, THE WEB APP ON IPHONE: a line (body text, #374151, margin 0), exactly:
+     "Skip the build: install the web app from Safari: tap Share, then Add to Home Screen."
+     Plain text, no link (the page has ONE "install the web app" link, the Android card's; this
+     line is not a <p class="pwa-line"> and has no class pwa-install).
+     Directly under it (margin: 6px 0 0), its caveats (0.8125rem, #374151), exactly:
+     "On iPhone and iPad a web app is more limited than an app: it keeps its own progress,
+     separate from Safari's, and iOS may delete that progress when the device runs low on
+     storage."
+     The two lines sit together in one <div class="ios-alt"> (a plain block, like
+     android-alt), the block's item in place of the two lines.
+  6. Under that, the trademark notice, 0.75rem, #6b7280, exactly:
+     "iPhone, iPad, Safari and Xcode are trademarks of Apple Inc. IOS is a trademark of Cisco,
+     used under license."
+  No App Store line in this card (the app is not on the App Store yet).
 
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
 after each "- " is the SHORT NAME, see NAME; the screenshots are files in this folder; the
@@ -276,7 +326,11 @@ CHECKS
   Details at https://multiply.by/base/prompt", the address a link); the name, the screenshot and "Play …" all open the game.
 - Under the last row of cards, across the grid's full width (all three columns at 1280px), "Note:
   Most of the prompts shown here were written by a person. The prompts for Dot Array
-  and Base Game were drafted by AI." ("Note:" bold), the grid's last item.
+  and Base Game were written by AI." ("Note:" bold), then under it, across the same width, "Tip:
+  To turn a downloaded game into an icon, rename index.html to the game's name (for example
+  trains.html), then make a shortcut to it: on Windows, right-click, Show more options, Send to,
+  Desktop; on a Mac, drag it to the Dock. Any computer: open the file in your browser and bookmark it." ("Tip:" and "Any computer:" bold),
+  the grid's last item.
 - Under the cards, a thin gray line across the grid's width, then the ANDROID BUILD block: the blue phone icon and "Android™ Build" on one
   line (no Android robot), its text, the line "Requires 2 GB of disk and
   8 GB of RAM; Linux, Mac or Windows. No administrator (root) access needed.", and a box with
@@ -287,6 +341,15 @@ CHECKS
   use.", "install the web app" the link <a class="pwa-install" href="#android-build"> in a
   <p class="pwa-line">, with no handler from the page's script, then "Android and Google Play are trademarks of Google LLC." At 360px it fits the screen,
   no sideways scroll.
+- Directly under the Android card (24px, no line between), the IOS BUILD card, the same width
+  and look: the blue phone icon and "iOS Build" on one line (no Apple logo), its text, a box with
+  "Build the iOS app using https://multiply.by/ios" (the address a bold link; its copy button
+  puts exactly that line on the clipboard and shows the check mark), the line "Uses a free
+  GitHub account: GitHub's Macs build it for you.", "Skip the build: install the web app from
+  Safari: tap Share, then Add to Home Screen." (plain text, no link) with its caveats line just
+  under it, then the Apple and Cisco trademark notice. No App Store link and no second "install
+  the web app" link (a.pwa-install and p.pwa-line appear once on the page, in the Android card).
+  At 360px it fits the screen, no sideways scroll.
 - Card names, exactly as GAMES gives them (Robot Workshop, not Robot). No name changes after the page opens.
 - Each web address in a prompt box (e.g. https://multiply.by/gamify) is a link to itself, shown
   exactly as written, bold and not underlined; nothing else in the box is a link. Each game's copy button puts its prompt.txt text, with the
