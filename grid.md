@@ -24,7 +24,9 @@ Build the grid exactly as this file describes. The page that uses it says which 
   2. PICTURE: an `<img>` with `alt=""` (the name is already the tile's text), `display: block;
      width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover;`, 8px rounded corners.
      Which picture (thumbnail or screenshot) depends on where the grid is used, see below. Both
-     are 5:4. The image keeps its 5:4 space while it loads; if it fails to load (offline, for
+     are 5:4. CRITICAL: the picture FILLS its 5:4 box edge to edge, as wide as the tile: no fixed
+     height on the `<img>` or on a box around it, never `object-fit: contain`, and no band of
+     the tile's or a box's background above, below or beside the picture. The image keeps its 5:4 space while it loads; if it fails to load (offline, for
      example) it is hidden (`onerror` sets its `visibility: hidden`), and the tile and its name
      stay. Its `src` is the FULL address from the list below (https://multiply.by/...), so it
      loads also in a page opened from a downloaded file. Every tile has its picture: NEVER put
@@ -119,7 +121,8 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 - "You Won!" at 360x640: the stage pictures, score and Play Again as before, then the heading,
   twelve tiles in four rows of three (this game's with the check badge and "Play again"),
   reachable by scrolling the panel, and no "More games" link after them; the page itself does not
-  scroll. At 640x360: one sideways-scrolling row. At 768x1024 and 1280x800: three columns, at most 420px wide.
+  scroll. At 640x360: one sideways-scrolling row. At 768x1024 and 1280x800: four columns in three
+  full rows, at most 560px wide.
 - Games page: twelve tiles, two columns at 360px, three at 768px, four at 1280px, no sideways
   scroll at any width, nothing cut off.
 - A tap anywhere on a tile opens its game and saves its key under `multiply_last_game`.
@@ -129,5 +132,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   "Correct: 8 · Mistakes: 2", never "Best: –". At 360px
   and 640px "Best: 1260 · Mistakes: 10" fits on the line, not cut off.
 - With the pictures missing, each tile keeps its 5:4 space and its name.
+- Each picture fills its tile's width, and its box is exactly 5:4 (height = width x 0.8, within
+  1px): no stripes of background above, below or beside it, on "You Won!" and on the games page.
 - On "You Won!" at 360px, "Play again" shows in full, its check badge on the picture; nothing of
   the game shows through the panel.
