@@ -108,7 +108,8 @@ risk. Steps 6 to 8 of a finished game (server, tests, report) may run while the 
   head -c 15 index.html                # starts with <!DOCTYPE html> (any case)
   tail -c 20 index.html                # ends with </html> (perhaps a newline after it)
   wc -c index.html                     # more than 50,000 and at most 614,400 bytes (600 KB)
-  grep -o 'id="source-link"[^>]*' index.html   # its href is prompt/ or https://multiply.by/GAME/prompt/
+  grep -o '<a[^>]*>SOURCE<' index.html   # its href is prompt/ or https://multiply.by/GAME/prompt/
+  grep -c -i 'about this build' index.html   # 0: SOURCE opens the prompt page, never a popup
   grep -c 'id="main-picture"' index.html       # at least 1 (the site makes its thumbnails from it)
   grep -c 'https://multiply.by/thumbnails/' index.html   # at least 1: the games grid's thumbnails
   ```
@@ -157,7 +158,8 @@ The page is live at https://multiply.by/GAME/ as soon as the copy finishes.
 ## 7. Test it on the server
 
 `play-test.py` plays the game to "You Won!" with a quarter of the answers wrong and fails on any
-console error, a question that stops advancing, text under 9px, or a menu-panel tap that answers:
+console error, a question that stops advancing, text under 9px, a menu-panel tap that answers, or
+a SOURCE tap that stays in the game (a popup such as "About this build" instead of the prompt page):
 
 ```
 gcloud compute ssh jlr@openlang-staging --zone=us-east1-b --tunnel-through-iap --command \

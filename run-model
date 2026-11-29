@@ -67,7 +67,7 @@ html = html[m.start():end + len("</html>")]
 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
 mk.write_atomic(out, html + "\n")
 mk.write_atomic(os.path.join(os.path.dirname(out) or ".", "build.txt"), "\n".join([
-    f"Model: {mk.MODEL} (effort {mk.EFFORT})",
+    f"Model: {mk.MODEL} (effort {mk.effort()})",
     f"Built: {time.strftime('%Y-%m-%d %H:%M %Z')}",
     *mk.REPORT,
     f"Time: {(time.time() - start) / 60:.1f} minutes",

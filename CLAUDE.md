@@ -19,9 +19,11 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
 - `layout.txt` is the frame shared by every page: title band with the "x" logo (both link to
   https://multiply.by/), share icon and desktop share menu, THE ONE MENU of every page, footer. The
   menu: always visible MUTE (games), the GAMES icon (four squares), BUILD IT and SOURCE (outlined
-  buttons); on phones a menu button (three lines) opens a panel with HOME, GAME BOARD (icon and words),
-  ABOUT and, on games, RULES and RESET; on tablets and computers all in one row. Pages only name
-  their current item and SOURCE address.
+  buttons); on phones a menu button (three lines) opens a panel with GAME BOARD (icon and words),
+  ABOUT and, on games, RULES; on tablets and computers all in one row (GAME BOARD an outlined
+  button). No HOME item (the logo and title band open /) and no RESET item (games reset with "Start
+  this set again" in the RULES popup); play-test.py fails a page that has either.
+  Pages only name their current item and SOURCE address.
 - `footer.txt`: the three-column site info block (Get the app: the official Google Play
   badge; Feedback and the privacy policy link; Functional AI Inc.) above the copyright line, on /games/,
   About and Build It, put in by an optional
@@ -53,7 +55,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
     "Use https://multiply.by/grid/prompt/" line. Both pages save the tapped game in localStorage
     `multiply_last_game`. Build with `make` in `games/` (`../run-model --fetch`, model in
     `games/model`: opus).
-  - `game.txt`: the base game (/base/). The site menu plus MUTE, RULES (popup) and RESET.
+  - `game.txt`: the base game (/base/). The site menu plus MUTE and RULES (popup, with the reset button).
     Every gamified game keeps exactly this menu (gamify.md).
   - `about/about.txt`: About (ABOUT is the current menu item).
   - `build-it/page.txt`: Build it yourself (/build-it/, was /gallery/). `make` there retakes the
@@ -88,12 +90,12 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   - The division game (`divide/`, Divide.by) was removed on 2026-11-23 (Evolution covers missing
     factors). /divide/ and https://divide.by redirect to https://multiply.by/games/ (nginx:
     sites-enabled/multiply.by and sites-enabled/divide.by). Its custom.txt is in git history.
-  - `monster/`: Multiply Monster, a gamified version for 2nd and 3rd graders (Munch, path,
-    stickers, stars; `?easy` = 2, 5 and 10). Now built with `../mk-gamify` (see below) from
-    `monster/prompt.txt` (a short prompt), model `fable`. Its `custom.txt` is the hand-made design
-    of the first build (by mk-custom, kept in `monster/fable/`): gamify.md no longer links to it,
-    but don't delete or regenerate it (its build-instructions.txt was deleted on 2026-11-27).
-    mk-gamify no longer attaches it (a chat user doesn't get it, and builds copied it).
+  - `monster/`: Multiply Monster, a gamified version for 2nd and 3rd graders (Munch, path, stickers,
+    stars; the first builds had `?easy` = 2, 5 and 10). Now built with `../mk-gamify` (see below)
+    from `monster/prompt.txt` (a short prompt), model `fable` (since 2026-11-29: with the "detailed
+    SVG" prompt, Opus ran out of its 128K output tokens; DeepSeek V4 Pro was tried and dropped: too
+    many broken builds). The hand-made `custom.txt` of the first build (by mk-custom) was deleted
+    on 2026-11-29 (nothing used it); it is in git history.
 - Gamified games from a short prompt (e.g. `trains/`): `../mk-gamify` from the game's folder. The
   folder's prompt.txt is a few lines of prompt (not a CUSTOMIZATION section); the game's SOURCE opens
   it (as `prompt/`, which mk-gamify also makes). The folder's `model` file names the model (carbon, fable, opus, gpt, kimi or a full id; no
@@ -159,9 +161,10 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   desktop Claude Code with Claude in Chrome follows `chat-gpt-local.md` (tracked; `make` renders
   it to https://multiply.by/chat-gpt-local.html, git-ignored), ending with `make` in build-it/.
 - BUILD ORDER: games (and the base game and front page) first, then Build It and /games/. Both show
-  screenshots of the live games (`build-it/*.png`, taken by `shots.py` from the live page), so
-  after a game rebuild run `make` in `build-it/`: it retakes the shot of every game whose
-  index.html is newer. Never build Build It or /games/ in parallel with the games they show.
+  screenshots of the live games (`build-it/*.png`, taken by `shots.py` from the live page).
+  Don't run `make` in `build-it/` after every game rebuild: only when the owner asks (it then
+  retakes the shot of every game whose index.html is newer and shows the new model and build
+  time). Never build Build It or /games/ in parallel with the games they show.
 
 ## Rules
 - Never print, echo or commit API keys. Don't change or commit anything in /var/www/openlang.ai

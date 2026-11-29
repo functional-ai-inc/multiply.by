@@ -16,7 +16,11 @@ file at most --max-page KB, each embedded image at most 80 KB, all of them toget
 450 KB, and no image embedded twice (the same data URI in two places). MENU PANEL: on a page with the site's
 menu button (#menu-toggle, shown on phones), the test first opens the panel and taps an answer:
 that tap must ONLY close the panel (the question and the answers stay as they were). The open panel
-must be a dropdown under the bar, and the bar's GAMES, BUILD IT, SOURCE and menu button stay on screen. After every tap the page must move on (the
+must be a dropdown under the bar, and the bar's GAMES, BUILD IT, SOURCE and menu button stay on screen. MENU ITEMS
+(game.txt, gamify.md): the menu bar (#menu-bar, its panel included) has NO HOME and NO RESET item (the logo
+and title band open the front page; RESET is the "Start this set again" button in the Rules popup), and the
+page has that button outside the menu bar. SOURCE (gamify.md): a tap on #source-link (or the link worded SOURCE; href prompt/ or
+.../prompt/) must leave the game for the prompt page, not open a popup in it. After every tap the page must move on (the
 question or the answers change) within 10 s. The page passes when it reaches its end screen (the
 page shows "You Won!" or "Play Again") with no console errors and no uncaught exceptions during the
 WHOLE game. A layout check after a rebuild is not enough: each build is a fresh page written by the
@@ -132,7 +136,13 @@ def menu_check(pg):
     if not toggle.count() or not toggle.first.is_visible():
         return None
     before = pg.evaluate(STATE)
-    toggle.first.click()
+    try:
+        toggle.first.click(timeout=5000)
+    except Exception:
+        on_top = pg.evaluate("""() => { const r = document.getElementById('menu-toggle').getBoundingClientRect();
+          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return e ? (e.id ? '#' + e.id : e.tagName.toLowerCase() + '.' + e.className) : '?'; }""")
+        return f"the menu button cannot be tapped: {on_top} covers it (a popup that does not hide?)"
     pg.wait_for_timeout(300)
     if not pg.locator("#menu-panel").first.is_visible():
         return "the menu button did not open #menu-panel"
@@ -180,6 +190,54 @@ def menu_check(pg):
     return None
 
 
+def menu_items_check(pg):
+    """No HOME or RESET in the menu; the reset button ("Start this set again") is in the Rules popup."""
+    found = pg.evaluate("""() => {
+      const bar = document.getElementById('menu-bar');
+      if (!bar) return null;
+      const items = [...bar.querySelectorAll('a, button')]
+        .map(e => e.textContent.trim().toUpperCase())
+        .filter(t => t === 'HOME' || t === 'RESET');
+      const reset = [...document.querySelectorAll('button, a')]
+        .some(e => !bar.contains(e) && /start this set again/i.test(e.textContent));
+      return {items, reset};
+    }""")
+    if found is None:
+        return None
+    if found["items"]:
+        return f"the menu has {' and '.join(sorted(set(found['items'])))} (the spec has no HOME or RESET item)"
+    if not found["reset"]:
+        return "no \"Start this set again\" button outside the menu bar (it belongs in the Rules popup)"
+    return None
+
+
+def source_check(browser, url):
+    """A tap on SOURCE (#source-link) must open the game's prompt page, not a popup in the game."""
+    ctx = browser.new_context(viewport={"width": W, "height": H}, has_touch=True)
+    pg = ctx.new_page()
+    try:
+        pg.goto(url, wait_until="networkidle")
+        pg.wait_for_timeout(500)
+        # By its id (layout.txt), or else by its word: ChatGPT builds have dropped the id.
+        link = pg.locator("#source-link")
+        if link.count() == 0:
+            link = pg.locator("a, button").filter(has_text=re.compile(r"^\s*SOURCE\s*$", re.I))
+        if link.count() == 0:
+            return "no SOURCE link (#source-link, or a link worded SOURCE)"
+        href = link.first.get_attribute("href") or ""
+        if not re.search(r"(^|/)prompt(/|\.txt)$", href):
+            return f"SOURCE points to {href!r}, not the game's prompt/ page"
+        link.first.click(timeout=5000)
+        try:
+            pg.wait_for_url(re.compile(r"/prompt(/|\.txt)$"), timeout=5000)
+        except Exception:
+            return ("a tap on SOURCE stayed in the game (a script or popup took it); "
+                    "it must open the prompt page")
+        return None
+    finally:
+        ctx.close()
+
+
 def s_won_check(pg):
     return pg.evaluate("() => /you won|play again/i.test(document.body.innerText)")
 
@@ -197,7 +255,7 @@ def play(browser, url, n):
     wrongs = 0
     problem = None
     small = [tiny(pg, "at start")]
-    problem = menu_check(pg)
+    problem = menu_items_check(pg) or menu_check(pg) or source_check(browser, url)
     move = 0
     for move in range(1, (0 if problem else args.max) + 1):
         s = pg.evaluate(STATE)

@@ -1,5 +1,5 @@
-Model: claude-opus-5-5 (effort high)
-Built: 2026-11-25 16:58 +03
-Tokens: 57,724 in, 111,302 out; cost $2.46
-Time: 15.1 minutes
-index.html: 94,391 bytes
+Model: claude-fable-5-2 (effort high)
+Built: 2026-11-29 17:02 +03
+Tokens: 58,640 in, 111,630 out; cost $4.93
+Time: 16.9 minutes
+index.html: 96,130 bytes

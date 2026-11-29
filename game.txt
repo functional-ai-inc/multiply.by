@@ -97,6 +97,15 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     (see FEEDBACK), the "You Won!" texts (final score, time, best score, mistakes), the How to Play panel (shown or
     hidden from `state.showInfo`) and the "You Won!" overlay (from `state.isWon`).
 
+  - HIDING (CRITICAL): the How to Play panel, the "You Won!" overlay and every other popup that
+    `update()` shows or hides are hidden with the HTML `hidden` property
+    (`infoBackdrop.hidden = !state.showInfo;`), never with a class of their own. The stylesheet's
+    FIRST rule is `[hidden] { display: none !important; }`, so a later rule that gives the element
+    a display (`.backdrop { display: flex; }`, `#win-overlay { display: grid; }`) can never show it
+    while it is hidden. (A build hid its panel with `.hidden-overlay { display: none; }` followed
+    by `.backdrop { display: flex; }`: the How to Play panel could not be closed and covered the
+    whole game.)
+
   - `update()` changes classes, properties and text only. It MUST NOT rebuild the answer buttons.
 
 - FOUR MODES (CRITICAL): one page plays one of four sets of tables: 2 to 9 (the default), both
@@ -1037,6 +1046,10 @@ browser: deliver the file as soon as it is written. The site tests every page it
   never touch, and everything down to them fits without scrolling; below them the games grid
   (twelve tiles in four rows of three; one row that scrolls sideways in landscape) is reached by
   scrolling inside the overlay, never the page.
+
+- How to Play closes: after a tap on Close, the panel and its backdrop are gone (not just
+  see-through) and the answers, the menu button and the speaker button take taps again. The same
+  for every other popup the page has.
 
 - Reset: one tap on "Start this set again" (in How to Play, under Close) starts the current set
   from scratch at once, with no confirmation (score 0, Learned 0%, Mistakes 0, Time 0:00), keeping

@@ -1,6 +1,6 @@
 The player feeds a friendly monster: every right answer flies into its mouth.
 At each level achieved, the monster evolves into something smarter.
-Add a sticker book, gentle mistakes with a dot picture.
+Use detailed SVG for the monster images.
 
 Details at https://multiply.by/gamify
 Your deliverable is a complete, playable, standalone index.html file 

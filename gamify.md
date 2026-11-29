@@ -23,7 +23,10 @@ The base game itself is fully described by its Base Build Instructions, which fo
      points to /gamify/, gamify.md or the base game's `https://multiply.by/base/prompt/`, even
      though those are the files you were given. (If the base file already points SOURCE to an
      address ending in `/prompt/` inside a game's folder, such as
-     `https://multiply.by/trains/prompt/`, keep that address.)
+     `https://multiply.by/trains/prompt/`, keep that address.) CRITICAL: SOURCE is a PLAIN LINK
+     that the browser follows: a tap leaves the game and opens the prompt page. No script handles
+     its tap (no click listener, no `preventDefault`), and it never opens a popup, dialog, panel or
+     "About this build" box inside the game, even one that shows the prompt or links to it.
    - SHARING: never write the game's own address into the page; you don't know where it will be
      published. The share icon in the title band shares https://multiply.by/build-it/ with the
      site's message, the same on every page (SHARE THE SITE): keep it exactly. There is no
@@ -67,8 +70,14 @@ Then:
 
 A one-line prompt leaves almost everything open. Work out a complete, concrete design before
 writing, and write all of it down: the model that builds the game sees only the file.
-- Who plays? The age decides the sets (young children: 2 to 9, or an easier set such as 2, 5 and
-  10), the reading level of every word on screen, button sizes and how loud the celebrations are.
+- EVERYTHING THE PROMPT ASKS FOR (CRITICAL): list each thing the prompt asks for, in its own
+  words, and design each one concretely: what is drawn, where it moves, how long it takes, what
+  sound it makes. For "every right answer flies into its mouth": a copy of the tapped answer's
+  number flies along a curve from the button to the mascot's mouth in about 0.5 s, the mouth
+  opens as it comes and closes on it with a chomp. A game that leaves out one of the prompt's
+  asks is a failed build, however good the rest is (a build skipped exactly this flight).
+- Who plays? The age decides the reading level of every word on screen, button sizes and how
+  loud the celebrations are. It does NOT change the table sets (see "Modes" in G4).
 - What is the core reward loop? Every right answer should visibly DO something (feed a monster,
   move a rocket, grow a garden, fill a stone on a path). Tie it to the game's own events: a right
   answer, a wrong answer, a fact learned, a streak, a win.
@@ -242,13 +251,16 @@ Use the base file's own names, so the building model ties your changes to its co
   - `RAW_DATA` holds 120 facts with ids 1 to 120 and the fields `id | text ("7 x 8") | answer
     ("56")`.
   - Never renumber or reorder them: saved progress refers to the ids. Add new facts after them,
-    starting at id 121 (monster adds 2 x 10 … 10 x 10).
+    starting at id 121 (e.g. 2 x 10 … 10 x 10, only when the prompt asks for the 10 times table).
   - `FACTS` is the current mode's set, built only in `applyMode`.
 - Modes:
   - `MODE` is 9, 12 or 20. `applyMode(mode)` sets MODE, GAME_NAME, FACTS, STORAGE_KEY, BEST_KEY and
     `document.title`. `switchMode(mode)` changes mode in place, with no page load.
-  - The address picks the mode (`?12`, `?20`). A custom game may define its own sets (monster has
-    9 and 5, with `?easy`).
+  - The address picks the mode (`?both`, `?12`, `?20`). KEEP THE BASE GAME'S FOUR SETS AND ITS
+    "Tables:" CHOICE EXACTLY (CRITICAL): 2–9, Both ways, Up to 12, Up to 20, with the base
+    labels and note. Never drop, rename or replace them. Only when the prompt asks for another set
+    (e.g. "an easy mode with 2, 5 and 10") add it as a fifth button whose label names its tables
+    ("2, 5, 10", never a range such as "2–5" that it is not).
 - Storage:
   - The progress key is `openlang_Math_<GAME_NAME>_progress`, where GAME_NAME is CONFIG.GAME, plus
     the mode for any mode other than the default. BEST_KEY holds the best score.
@@ -270,8 +282,10 @@ Use the base file's own names, so the building model ties your changes to its co
     evenly over the four positions.
 - Screen:
   - The top row holds the question card, the PROGRESS BAR and the INDICATORS: `#ind-score`,
-    `#ind-streak`, `#ind-learned`, `#ind-mistakes` and `#ind-time`. If you hide indicators, keep
-    them in the page with `display: none`, so `update()` keeps working.
+    `#ind-streak`, `#ind-learned`, `#ind-mistakes` and `#ind-time`. KEEP ALL FIVE ELEMENTS
+    (CRITICAL): hide the ones you don't show with `display: none`, never delete them, so
+    `update()` keeps working. A build deleted them: `update()` threw on its first line that writes
+    an indicator, and the game froze on its first question.
   - Below the top row, the four answer buttons are in `#answers`.
 - Feedback:
   - FEEDBACK classes (green for right, red for wrong), ANIMATIONS (POP, FLOATING POINTS,
@@ -349,6 +363,11 @@ Use the base file's own names, so the building model ties your changes to its co
   instructions). Never a `click` listener on `document`: the answers act on `pointerdown` and
   are `disabled` while the feedback shows, and a disabled button fires no `click`, so the menu
   would stay open and the press would answer the question (a build did exactly this).
+- HIDE POPUPS WITH `hidden` (CRITICAL): every panel or overlay the game adds (a sticker book, a
+  stage picture, a reward popup) is hidden like the base game's How to Play panel: with the
+  `hidden` property and the base rule `[hidden] { display: none !important; }` (HIDING in the
+  base build instructions), never with a class that a later `display: flex` rule overrides. A
+  build did that: its How to Play panel could not be closed and covered the whole game.
 - The code must RUN, not just parse. An error inside `update()` fires after every answer and
   freezes the game on its first question. One that got through: setting an attribute by
   assigning to a call, `el.title = el.getAttribute('aria-label') = text` ("Invalid left-hand side
@@ -369,6 +388,12 @@ can stall there.
 - A whole game can be played: right and wrong answers, the wrong-answer choices (their positions
   and parity), every new animation, the "You Won!" screen, and each mode or set.
 - The game's main picture is the element with `id="main-picture"`, visible during play.
+- Each thing the prompt asks for is in the page and can be seen during play, as designed (e.g.
+  the right answer flying into the mascot's mouth).
+- How to Play shows the base game's "Tables:" choice with its four sets: 2–9, Both ways, Up to
+  12, Up to 20.
+- After Close, the How to Play panel and every other popup are really gone (`hidden`), and the
+  answers and the menu take taps again.
 - No text smaller than 9.6px at any of the four sizes, during play or on the "You Won!" screen.
 - No uncaught error at any point of a whole game. Nothing is assigned to a function call
   (`getAttribute(...) = ...`): attributes are set with `setAttribute`.

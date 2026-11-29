@@ -34,8 +34,8 @@ Every game on the site has a **SOURCE** button that shows the exact prompt it wa
 | Game | Prompt | Built with |
 |------|--------|------------|
 | [Robot](https://multiply.by/robot/) | [robot/prompt.txt](robot/prompt.txt) | Gemini |
-| [Dinosaurs](https://multiply.by/dino/) | [dino/prompt.txt](dino/prompt.txt) | Claude Opus |
-| [Monster](https://multiply.by/monster/) | [monster/prompt.txt](monster/prompt.txt) | Claude Opus |
+| [Dinosaurs](https://multiply.by/dino/) | [dino/prompt.txt](dino/prompt.txt) | Claude Fable |
+| [Monster](https://multiply.by/monster/) | [monster/prompt.txt](monster/prompt.txt) | Claude Fable |
 | [Trains](https://multiply.by/trains/) | [trains/prompt.txt](trains/prompt.txt) | ChatGPT |
 | [Planes](https://multiply.by/planes/) | [planes/prompt.txt](planes/prompt.txt) | ChatGPT |
 | [Buildings](https://multiply.by/building/) | [building/prompt.txt](building/prompt.txt) | ChatGPT |

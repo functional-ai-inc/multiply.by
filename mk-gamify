@@ -36,8 +36,9 @@ the one OpenRouter reports.
 Environment: MK_MODEL=NAME builds with that model instead of the one in the "model" file;
 MK_TRY=1 is a trial: the build goes ONLY into the model's subfolder (e.g. blocks/gemini-4-neon/),
 the live index.html, build.txt and customization.txt are left as they are (to compare models
-without publishing). MK_EFFORT (default high), MK_FORCE=1 to rebuild even when index.html is
-newer than its inputs.
+without publishing). MK_EFFORT (default high; through OpenRouter max, the model's highest:
+OpenRouter maps a level the model lacks to the nearest one it has), MK_FORCE=1 to rebuild even
+when index.html is newer than its inputs.
 A model whose id starts with "gemini" (e.g. gemini-4-carbon) is called on Google Vertex
 AI (project $GOOGLE_CLOUD_PROJECT, location global, MK_EFFORT as its thinking level), not
 through /var/www/openlang.ai/SCRIPTS/run-vertex.py, whose model and system prompt are fixed.
@@ -60,6 +61,14 @@ SHORT_NAMES = {"carbon": "gemini-4-carbon", "fable": "claude-fable-5-2", "opus":
                "gpt": "openai/gpt-6.1-terra", "kimi": "moonshotai/kimi-k3.1-pro"}  # OpenRouter
 MODEL = None  # set by main() from MODEL_FILE
 EFFORT = os.environ.get("MK_EFFORT", "high")
+OPENROUTER_EFFORTS = ("max", "xhigh", "high", "medium", "low", "minimal", "none")
+
+
+def effort():
+    """The effort level sent: MK_EFFORT if set; else max through OpenRouter (an id with a /:
+    OpenRouter maps it to the model's highest level), high for Claude and Gemini."""
+    return os.environ.get("MK_EFFORT") or ("max" if MODEL and "/" in MODEL else "high")
+
 MAX_TOKENS = 128000
 PRICES = {"claude-fable-5-2": (8.00, 40.00), "claude-opus-5-5": (4.00, 20.00)}  # $ per M tokens
 # Gemini 4 Carbon: reported $2/$10 introductory price until 2026-11-30, then $4/$20 (not from
@@ -233,13 +242,13 @@ def call_openrouter(text):
     from openai import OpenAI
     client = OpenAI(base_url="https://openrouter.ai/api/v1", timeout=3600,
                     api_key=read(os.path.expanduser("~/.openrouter-key")).strip())
-    print(f"Generating with {MODEL} through OpenRouter, effort {EFFORT}...", file=sys.stderr)
+    print(f"Generating with {MODEL} through OpenRouter, effort {effort()}...", file=sys.stderr)
     out, usage, finish = [], None, None
     stream = client.chat.completions.create(
         model=MODEL, stream=True, max_tokens=MAX_TOKENS,
         messages=[{"role": "user", "content": text}],
-        extra_body={"reasoning": {"effort": EFFORT if EFFORT in ("low", "medium", "high")
-                                  else "high"},
+        extra_body={"reasoning": {"effort": effort() if effort() in OPENROUTER_EFFORTS
+                                  else "max"},
                     "usage": {"include": True}})
     progress = Progress()
     for chunk in stream:
@@ -341,7 +350,7 @@ def keep_copy(start):
         for f in ("index.html", "customization.txt"):
             write_atomic(f"{sub}/{f}", read(f))
     about = "\n".join([
-        f"Model: {MODEL} (effort {EFFORT})",
+        f"Model: {MODEL} (effort {effort()})",
         f"Built: {time.strftime('%Y-%m-%d %H:%M %Z')}",
         *REPORT,
         f"Time: {(time.time() - start) / 60:.1f} minutes",
