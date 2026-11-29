@@ -141,3 +141,4 @@
 
 # Notes and tools kept at the top: the ChatGPT rebuild command.
 !/chatgpt-build.md
+__pycache__/

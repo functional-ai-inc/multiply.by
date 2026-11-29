@@ -78,7 +78,7 @@ writing, and write all of it down: the model that builds the game sees only the 
   a picture that teaches (rows of dots for 3 x 6).
 - What replaces things that don't fit? For example, stars from the number of mistakes instead of
   a clock for children who shouldn't be timed.
-- What is dropped? Say it: "No next-level line", "No mistakes line". The menu is never
+- What is dropped? Say it: "No mistakes line", "No clock". The menu is never
   changed (see "Menu" in G4: the same items as the base game).
 - The look: a palette (hex colors), a font stack, the background, the mascot. Draw every picture
   as inline SVG, CSS or emoji, giving its shapes and colors and the face for each state, unless
@@ -276,7 +276,8 @@ Use the base file's own names, so the building model ties your changes to its co
 - Timer: `state.timerStart`, `pauseTimer()`, `resume()`, `currentPlayMs()`.
 - End of a game:
   - The "You Won!" overlay: the score, best score, "Your time", the `win-buttons` (Play Again,
-    "Practice hard ones") and the NEXT-LEVEL line.
+    "Practice hard ones"). It offers no other set: no next-level line and no
+    "Next" button (to both ways, up to 12 or anything else); sets are chosen only in How to Play.
   - PRACTICE HARD ONES runs a short practice of the player's mistakes, or of the four hardest
     facts after a game with none (`weakFacts()`, ANSWER LOG), and ends with "Practice done!".
 - Menu:

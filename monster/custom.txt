@@ -177,14 +177,13 @@ STARS INSTEAD OF A CLOCK
   about 140px tall) wearing a crown (👑, or a small gold SVG crown, on its head) and dancing (a
   wiggle: `rotate(-6deg)` to `rotate(6deg)` and back, 800ms, repeating; with REDUCED_MOTION it
   stands still), the stars, "Points: X" (1.25rem, #374151), "New best score!" or "Best score: B"
-  as before, then the buttons Play Again and "Practice hard ones" (as before) and the next-level
-  line.
+  as before, then the buttons Play Again and "Practice hard ones" (as before).
 - A FIREWORKS burst behind the overlay's heading when the game is won: three bursts of 16 dots
   each, at different places in the top half, 300ms apart, each dot flying out 60 to 100px and
   fading over 900ms.
 - No mistakes line on the "You Won!" screen.
-- NEXT-LEVEL line: in the easy set, <div>Ready for more? Try <a href="?">2 to 9</a></div>
-  (switchMode(9)); in 2 to 9, none. There is NO division line in this game.
+- No next-level line and no "Next" button: the set is chosen only in How to Play. There is NO
+  division line in this game.
 - "Practice done!" (after a practice) shows Munch with the crown and the stars too, with the
   buttons Play Again and "Practice hard ones" only.
 

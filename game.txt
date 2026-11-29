@@ -312,8 +312,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     set `state.question = null` and `state.isWon = true`, call `update()`, then `playSound('win')`.
     The "You Won!" overlay then shows the practice: the heading "Practice done!" instead of "You
     Won!", the lines "Your time: T" and "Mistakes: M" of the practice, and only the buttons Play
-    Again and "Practice hard ones", then the games grid (no score, no best score, no
-    next-level line).
+    Again and "Practice hard ones", then the games grid (no score, no best score).
     Play Again works as always (a new full game); "Practice hard ones" practises the same set
     again, in a new order.
 
@@ -852,19 +851,10 @@ mistakes, time) and keeps the best score (BEST_KEY) and the sound setting (MUTE_
   no share button on the "You Won!" screen. The container is `display: flex; flex-direction: column;
   align-items: center; gap: 0.75rem;` and the buttons themselves have NO margins: the gap alone
   spaces them. pwa.js may insert an "Install for offline play" button into this same container,
-  right after Play Again; the gap then separates all the buttons evenly. Below that, with a 1.5rem
-  gap, one NEXT-LEVEL line (1rem, #374151), depending on MODE:
-    - 9: <div>So far the smaller number always came first (3 x 4). Ready for more? Try
-      <a href="?both">both ways</a>: 4 x 3 too.</div>
-      (exactly these words; the explanation is part of the line, always shown, and the line may
-      wrap; only "both ways" is the link)
-    - both, 12 and 20: no line. Up to 12 and up to 20 are NOT offered here: few players need them,
-      and they are in the Tables choice of How to Play and on the About page.
-  Clicking the link calls `preventDefault()` and then `switchMode('both')`, with no page load.
-  The link has NO target attribute and is styled like the footer links (no underline, bold, dark
-  blue #1e40af).
-- THE GAMES GRID: at the END of the overlay (after the next-level line; on "Practice done!" after
-  its buttons), with a 1.5rem gap, the games grid exactly as "grid: the games grid of Multiply.by"
+  right after Play Again; the gap then separates all the buttons evenly. The "You Won!" screen
+  offers NO other set: no next-level line, no "Next" button, no link to both ways, up to 12 or up
+  to 20, in any set. The sets are chosen only in the Tables choice of How to Play.
+- THE GAMES GRID: at the END of the overlay (after the buttons), with a 1.5rem gap, the games grid exactly as "grid: the games grid of Multiply.by"
   describes it "On the 'You Won!' screen of a game": "Play another game", all twelve of the site's
   games with thumbnails, this game's tile marked "Play again" (a tap starts a new game exactly like
   Play Again), in the order of ORDERS, no "More games" link. Its two files:
@@ -1054,7 +1044,7 @@ browser: deliver the file as soon as it is written. The site tests every page it
 
 - Header buttons and links work on phones: the logo, the speaker button, BUILD IT, SOURCE, the
   GAMES icon, the menu button and, in its panel, GAMES, ABOUT and RULES, the How to
-  Play panel with Close and "Start this set again", "Play Again", the Tables choice and the next-level link on the "You Won!" screen
+  Play panel with Close and "Start this set again", "Play Again" and the Tables choice
   respond to a normal tap.
 - On the "You Won!" screen the title band and the menu bar stay visible and sharp above the overlay,
   and the logo, GAMES, BUILD IT, SOURCE, the menu button (its panel opens above the overlay) and the
@@ -1084,10 +1074,8 @@ browser: deliver the file as soon as it is written. The site tests every page it
   The Tables choice in How to Play shows the current set and tapping another changes to it at once
   with no page load, also in a chatbot's sandboxed preview. Each mode keeps its own saved progress
   and best score across reloads, and Play Again stays in its mode; the sound setting is shared. On
-  page load the address alone decides the mode. The next-level line on the "You Won!" screen
-  offers only both ways, after 2 to 9, explained on the line itself ("So far the smaller number
-  always came first (3 x 4). Ready for more? Try both ways: 4 x 3 too."); after both ways, up to 12 and up to 20 there is no line, and
-  up to 12 and up to 20 are never offered on "You Won!". How to Play shows the four Tables
+  page load the address alone decides the mode. The "You Won!" screen offers no other set (no
+  next-level line, no "Next" button) in any set. How to Play shows the four Tables
   buttons on one line and the Both ways note, and fits a 360 x 640 phone without scrolling.
 - Sound effects: sound is ON by default: on a first visit the speaker shows the sound waves, and
   from the first tap on (phones allow sound only after a touch) a right answer, a wrong answer and
