@@ -86,7 +86,7 @@ HOW IT WORKS
   the rest) and a twitter:card tag. WhatsApp, Facebook, LinkedIn, X, Slack, iMessage and others
   read them to show a card with the title, a short description and a picture when someone shares
   a multiply.by link. The picture, og-image.png, shows the game: the title band, a "7 x 8"
-  question, four answers with 56 in green, and "Free · open source · no sign-up · no ads". Its
+  question, four answers with 56 in green, and "Free · open source · no sign-up". Its
   SVG names the DejaVu Sans font (installed on the server), and its title is two separate texts
   (bold "Multiply.by:" ending where "learn the multiplication table" starts) because
   ImageMagick's own SVG renderer ignores <tspan>. There is no og:url, so a shared ?12 or ?20 link
@@ -107,7 +107,7 @@ FILES
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="multiply.by">
 <meta property="og:title" content="Multiply.by: learn the multiplication table">
-<meta property="og:description" content="Speed through the multiplication table. Free and open source. No ads, no sign-up.">
+<meta property="og:description" content="Speed through the multiplication table. Free and open source, no sign-up.">
 <meta property="og:image" content="https://multiply.by/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -335,6 +335,6 @@ self.addEventListener('fetch', function (event) {
     <text x="395" y="515" fill="#111827">48</text>
     <text x="805" y="515" fill="#111827">64</text>
   </g>
-  <text x="600" y="600" text-anchor="middle" font-family="DejaVu Sans" font-size="30" fill="#374151">Free · open source · no sign-up · no ads</text>
+  <text x="600" y="600" text-anchor="middle" font-family="DejaVu Sans" font-size="30" fill="#374151">Free · open source · no sign-up</text>
 </svg>
 ----- END FILE: og-image.svg -----

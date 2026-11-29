@@ -9,7 +9,7 @@ play. (The front page, https://multiply.by/, is the base game itself with a stri
 under it; its "Game Board" tile opens this page.)
 
 <title>Games – Multiply.by</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Free times-table games for children: feed a monster, drive a train, build a robot, fly through history, build the Great Wall, dig and build with blocks, evolve from a cell to a human. No sign-up, no ads.">
+In the <head>, directly after the title, include exactly: <meta name="description" content="Free times-table games for children: feed a monster, drive a train, build a robot, fly through history, build the Great Wall, dig and build with blocks, evolve from a cell to a human. No sign-up.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 

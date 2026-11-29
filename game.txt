@@ -66,7 +66,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   <title>Multiply.by – Learn Times Tables</title>
 
 - Directly after the title, include exactly:
-  <meta name="description" content="Speed through the multiplication table (times tables 2 to 9, up to 12 or up to 20): one tap per answer, against the clock. Free and open source. No ads, no sign-up.">
+  <meta name="description" content="Speed through the multiplication table (times tables 2 to 9, up to 12 or up to 20): one tap per answer, against the clock. Free and open source, no sign-up.">
 
 
 3. ARCHITECTURE & STATE (CRITICAL)
