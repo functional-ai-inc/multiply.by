@@ -180,4 +180,6 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   of the answers wrong; fails on any console error or a question that stops advancing): a fresh
   build can break on its second question, which a layout check misses (a kimi front page did).
   Headless Chromium uses DejaVu Sans, about 15% wider than phone fonts.
-- Commit or push only when the user asks.
+- Commit only when the user asks. Push every commit to GitHub straight after it (`git push origin
+  main`; the owner is the only writer), and report a push that fails. A mistake in a pushed commit
+  is fixed by a new commit, never by rewriting history.
