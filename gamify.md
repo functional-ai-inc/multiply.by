@@ -110,10 +110,26 @@ What may change is how those rising sequences fit the game's STAGES:
 
 ### Photo-realistic pictures
 
-The result must be one index.html that anyone gets by giving these files to a chat model (for
-example in Google AI Studio), with no other tools. So when the prompt asks for photo-realistic
-(or "as real as possible") pictures, draw them in DETAILED inline SVG, as close to a photograph as
-SVG allows:
+This section applies ONLY when the prompt asks for photo-realistic (or "as real as possible")
+pictures. Otherwise every picture is inline SVG, CSS or emoji (see "The look" above), and no
+photos are made. The result must be one index.html with every picture inside it. How the
+photo-realistic pictures are made depends on the builder:
+- A builder that can make images itself (CRITICAL; for example ChatGPT, or a coding agent with an
+  image model) makes REAL photo-realistic images with its image tool and embeds them as data URIs.
+  SVG is NOT allowed for these pictures: no SVG drawings, no SVG "photos", no SVG stand-ins in their
+  place. If an image can't be made, make it again; never fall back to SVG.
+- PHOTO SIZE: each photo at most 960px across and 80 KB (WebP, or JPEG), each embedded once (reuse
+  it from JavaScript, never a second copy), all photos together at most 450 KB, the whole page at
+  most 600 KB. Each `<img>` has `alt` text.
+- A photo's frame fits the photo (CRITICAL): the box that holds it (e.g. `#main-picture`) has
+  no background, border or shadow of its own and centers the photo (`display: flex;
+  align-items: center; justify-content: center`); the `<img>` has `width: auto; height: auto;
+  max-width: 100%; max-height: 100%`, and the rounded corners, border and shadow go on the
+  `<img>`. So the frame is always exactly the photo's size, with no empty bands around it.
+- Only a builder with no image tool (a plain chat model, for example in Google AI Studio) draws
+  them in DETAILED inline SVG instead, as close to a photograph as SVG allows, as below.
+
+SVG pictures (only for a builder with no image tool):
 - Real proportions and details of the real thing (for a train: wheel arrangement, boiler, cab,
   pantograph, liveries of real eras), seen from one angle (e.g. a side view) and at one scale and
   ground line for all the pictures of the game.
@@ -124,15 +140,7 @@ SVG allows:
   doesn't fall back to a cartoon. Reuse shapes with `<defs>` and `<use>` to keep the file small.
 - Animation stays in CSS or SVG on top: steam puffs, a rising pantograph, speed lines, a moving
   background. Parts that must line up with the picture are positioned in % of the picture box.
-- No raster images and no placeholders that need a later step. Only a builder that can itself
-  make photo-realistic images AND write them into the file (for example a coding agent with an
-  image model) may instead embed a few small ones as data URIs (at most 480px across, WebP or
-  JPEG, 25 to 60 KB each), each with `alt` text and an SVG stand-in. Otherwise, SVG.
-- A photo's frame fits the photo (CRITICAL): the box that holds it (e.g. `#main-picture`) has
-  no background, border or shadow of its own and centers the photo (`display: flex;
-  align-items: center; justify-content: center`); the `<img>` has `width: auto; height: auto;
-  max-width: 100%; max-height: 100%`, and the rounded corners, border and shadow go on the
-  `<img>`. So the frame is always exactly the photo's size, with no empty bands around it.
+- No placeholders that need a later step.
 
 Style (the house style of every multiply.by spec):
 - Plain text, prose wrapped at about 100 columns. Only code fragments and exact HTML run longer.
