@@ -1,6 +1,14 @@
-Dinosaurs version: Pterodactyl, Velociraptor, Stegosaurus, T Rex, Brontosaurus.
-Show lifelike images with detailed SVG and simple animation for how 
-they walked or flew.
+Use eight most popular dinoaurs for the game stages.
+Use lifelike animation showing how they move, show their
+nickname and feeding habits.
+
+On the "You Won" screen:
+1) In the progress panel use two rows. Show lifelike images
+with animation showing how they move.
+
+2) Above the game grid show a default-hidden block "Dinosaur Facts": 
+summaries of each dinosaur with nickname, era, diet, habitat,
+weight, distinguishing characteristics. 
 
 Your deliverable is a complete, playable, standalone index.html file 
 that I can download and open in my browser.

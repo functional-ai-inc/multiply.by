@@ -96,12 +96,22 @@ writing, and write all of it down: the model that builds the game sees only the 
 
 ### Sounds that match the stages
 
-(CRITICAL) No background music, no ambient or looping sound, and no new kinds of sound effects
+(CRITICAL, unless the game's prompt asks for its own sounds: see THE PROMPT'S OWN SOUNDS below)
+No background music, no ambient or looping sound, and no new kinds of sound effects
 (no engine noise, horns, whooshes, animal calls, voices or noise-based sounds). The game's only
 sounds are the base build instructions' own: the STREAK CHIME, sequences of rising tones played
 with `playSound(name, semitones)` from the `SOUNDS` table, plus the base wrong-answer "uh-oh" and
 win tune, unchanged. Keep `playSound()`, `isMutedNow()` and the iOS sound fixes exactly as the base
 file gives them.
+
+THE PROMPT'S OWN SOUNDS (the one exception): when the game's prompt asks for particular sounds
+(e.g. a gulp, slurp or crunch for a right answer, or speech), make those sounds as asked, in
+place of the chimes they replace, even when they are noise-based or new kinds of sound: the
+prompt wins over this section. Make them in Web Audio through `getAudioCtx()` (oscillators, a
+short noise buffer, filters and gain envelopes; no audio files, nothing downloaded), keep each
+under 0.6 s and no louder than the base sounds, and play them only where `playSound` would, so
+they too check `isMutedNow()` and keep the iOS sound fixes. Everything the prompt does not
+replace stays as this section says. Write each new sound into the design, and add a check for it.
 
 What may change is how those rising sequences fit the game's STAGES:
 - Divide the game into STAGES that the player can see change, tied to progress (at most 8).
@@ -414,3 +424,5 @@ can stall there.
   or wrong (red) answer colors them, and only while that shows.
 - The only sounds are the rising chimes, the wrong-answer "uh-oh" and the win tune: no background
   music, no other sound. At each new stage the chime changes with the picture. MUTE silences all.
+  The one exception: sounds the game's prompt asks for replace the ones they name (see "Sounds
+  that match the stages"); MUTE silences them too.

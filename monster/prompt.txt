@@ -1,5 +1,7 @@
 The player feeds a friendly monster: every right answer flies into its mouth.
 At each level achieved, the monster evolves into something smarter.
+Instead of the usual sounds, for correct answer use a pleasant 
+gulp, slurp, crunch or mmm-mmm sound that corresponds to the evolution stage.
 Use detailed SVG for the monster images.
 
 Details at https://multiply.by/gamify

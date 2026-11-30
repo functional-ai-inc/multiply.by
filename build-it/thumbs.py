@@ -41,8 +41,8 @@ with sync_playwright() as p:
             sys.exit(f"{game}: move {move + 1}: no question found in {q!r}")
         answer = str(int(m[1]) * int(m[2]))
         buttons = pg.locator("#answers button")
-        if pg.locator("#pad").count():
-            # A number pad instead of answer buttons (Test): type the answer, then Enter.
+        if pg.locator("#pad, #keypad").count():
+            # A number pad (#pad or #keypad) instead of answer buttons (Test): type the answer, then Enter.
             pg.keyboard.type(answer)
             pg.keyboard.press("Enter")
         else:
