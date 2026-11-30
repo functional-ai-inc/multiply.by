@@ -11,18 +11,22 @@ from playwright.sync_api import sync_playwright
 
 # The main picture of each game (a CSS selector), chosen by looking at each live page; how it
 # fits 5:4 ("cover": cropped around its centre; "contain": whole, the sides filled with the colour
-# of its top-left corner); and how many right answers come first.
+# of its top-left corner; "trim": only its dark marks, e.g. Dot Array's dots, on white); and how
+# many right answers come first. A game listed here uses its entry even if it has #main-picture.
 MAIN = {
     "trains": ("#train-photo", "cover", 16),
-    "monster": ("#monster", "contain", 16),
+    "monster": ("#main-picture", "contain", 16),
     "dino": ("#top-row svg", "cover", 16),
     "robot": ("#robot-stage", "contain", 16),
     "planes": ("#aircraft-photo", "contain", 16),
     "planets": ("#planet-image", "cover", 16),
-    "chinese": ("#wall-svg", "cover", 16),
+    "chinese": ("#wall-svg", "cover", 30),
     "blocks": ("#world-svg", "cover", 16),
     "base": ("#top-row", "contain", 16),  # the question box and the indicator column
+    "dots": ("#main-picture", "trim", 1),  # the dots and both labels, the jar hidden
 }
+# Parts of the main picture to hide first (dark marks that "trim" would keep).
+HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer"}
 W, H = 200, 160
 game, out = sys.argv[1], sys.argv[2]
 with sync_playwright() as p:
@@ -55,9 +59,8 @@ with sync_playwright() as p:
             pass
         pg.wait_for_timeout(700)
     pg.wait_for_timeout(1500)
-    # A build made from the current gamify.md marks its main picture with id="main-picture";
-    # MAIN above is only for older builds.
-    if pg.locator("#main-picture").count():
+    # A build made from the current gamify.md marks its main picture with id="main-picture".
+    if game not in MAIN and pg.locator("#main-picture").count():
         selector = "#main-picture"
     # Hide whatever floats over the picture (labels, badges, points), but not the picture itself,
     # what is inside it, or what it sits in.
@@ -72,11 +75,24 @@ with sync_playwright() as p:
           e.style.visibility = 'hidden';
       }
     }""", selector)
+    if game in HIDE:
+        pg.evaluate("s => document.querySelectorAll(s).forEach(e => e.style.visibility = 'hidden')",
+                    HIDE[game])
     pg.wait_for_timeout(200)
     shot = Image.open(io.BytesIO(pg.locator(selector).first.screenshot())).convert("RGB")
     browser.close()
 
 w, h = shot.size
+if fit == "trim":
+    # Only the dark marks (the dots and their labels), with a margin, centred on white.
+    box = shot.convert("L").point(lambda v: 255 if v < 90 else 0).getbbox()
+    if box:
+        m = round(0.12 * max(box[2] - box[0], box[3] - box[1]))
+        marks = shot.crop(box)
+        shot = Image.new("RGB", (marks.width + 2 * m, marks.height + 2 * m), "white")
+        shot.paste(marks, (m, m))
+        w, h = shot.size
+    fit = "contain"
 if fit == "contain":
     # The whole picture, centred on a 5:4 canvas of its corner colour.
     cw, ch = max(w, round(h * W / H)), max(h, round(w * H / W))

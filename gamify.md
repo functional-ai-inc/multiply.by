@@ -63,8 +63,7 @@ Then:
 - Always cover the NAMES: `<title>`, meta description, the title band's tagline (its text only:
   the tagline always links to the main game, https://multiply.by/), and the menu items. Not the share links or the share icon's message: they stay as the base
   file has them (SHARING, above).
-- End with a `CHECKS` section of extra acceptance checks. These are added to section 11
-  (ACCEPTANCE CHECKS) of the base file.
+- No CHECKS or test section: the site tests every build itself.
 
 ### From a short prompt to a full design
 
@@ -111,7 +110,7 @@ prompt wins over this section. Make them in Web Audio through `getAudioCtx()` (o
 short noise buffer, filters and gain envelopes; no audio files, nothing downloaded), keep each
 under 0.6 s and no louder than the base sounds, and play them only where `playSound` would, so
 they too check `isMutedNow()` and keep the iOS sound fixes. Everything the prompt does not
-replace stays as this section says. Write each new sound into the design, and add a check for it.
+replace stays as this section says. Write each new sound into the design.
 
 What may change is how those rising sequences fit the game's STAGES:
 - Divide the game into STAGES that the player can see change, tied to progress (at most 8).
@@ -226,10 +225,10 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   that doesn't fit at 9.6px is shortened or left out on small screens, never shrunk; a dot too
   small for a 9.6px number is made bigger or shows no number. Text over a photo sits on a dark
   band or shadow so it stays readable.
-- Check the layout at every size in G6: the mascot must shrink, not push the answers off a
-  360x640 phone or a phone held sideways (640x360).
-- SHOW THE JOURNEY ON THE "YOU WON!" SCREEN: under "You Won!" and above the score, a row of
-  small pictures, one per STAGE of the game, in order, so the player sees everything they went
+- At every size (360x640, 640x360, 768x1024, 1280x800) the mascot must shrink, not push the
+  answers off a phone or a phone held sideways.
+- SHOW THE JOURNEY ON THE "YOU WON!" SCREEN: under the game's own win lines and above the score,
+  a row of small pictures, one per STAGE of the game, in order, so the player sees everything they went
   through (Train: a thumbnail of each train, steam to maglev; Monster: each form of the monster;
   Space: each planet). Use the game's own stage pictures, made smaller, not new ones (no extra
   size). Each picture about 56px tall (44px on short screens, `max-height: 500px`), the stage's
@@ -240,14 +239,15 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   number puts the extra one on the top row); on wider screens one row. A row never wraps by itself
   and never makes the overlay wider than the screen: the pictures shrink to fit (`flex: 1 1 0;
   min-width: 0`) on a 360px phone; with two rows on a short screen (`max-height: 500px`) the
-  pictures shrink further so the score and buttons stay on screen. After "Practice hard ones"
+  pictures shrink further so the results line stays on screen. After "Practice hard ones"
   ("Practice done!") the rows are the same.
 - THE GAMES GRID ON THE "YOU WON!" SCREEN: at the end of the "You Won!" panel (and of "Practice
-  done!"), after the stage pictures, the score, the buttons and their lines, the games grid
+  done!"), after the stage pictures, the results line and any button, the games grid
   exactly as "grid: the games grid of Multiply.by" describes it "On the 'You Won!' screen of a
   game" (that file comes right after this guide at https://multiply.by/gamify/, and is also at
-  https://multiply.by/grid/prompt/): "Play another game", all twelve of the site's games with
-  their thumbnails (this one marked "Play again"), three to a row, in the order of ORDERS
+  https://multiply.by/grid/prompt/): no heading, all twelve of the site's games with
+  their thumbnails (this one marked "Play again": the only way to start this game over, there is
+  no Play Again button), three to a row, in the order of ORDERS
   (https://multiply.by/orders.txt, which comes after the grid file at https://multiply.by/gamify/),
   and NO "More games" link after it (the grid already shows every game). The panel scrolls inside
   itself when it is taller than the screen; the page never does.
@@ -307,11 +307,15 @@ Use the base file's own names, so the building model ties your changes to its co
     the base build instructions.
 - Timer: `state.timerStart`, `pauseTimer()`, `resume()`, `currentPlayMs()`.
 - End of a game:
-  - The "You Won!" overlay: the score, best score, "Your time", the `win-buttons` (Play Again,
-    "Practice hard ones"). It offers no other set: no next-level line and no
+  - The "You Won!" overlay (still called that here) has NO "You Won!" heading: it opens with the
+    game's own words in the game's theme (e.g. a small "Solar system expedition" over "All eight
+    planets explored. Mission complete!"), which say it is won. "Practice done!" stays as it is.
+    Then ONE results line "Score: X · Time: T · Mistakes: M" (no best score, no
+    Play Again button: this game's "Play again" tile in the grid starts over), then "Practice hard
+    ones" only after mistakes. It offers no other set: no next-level line and no
     "Next" button (to both ways, up to 12 or anything else); sets are chosen only in How to Play.
-  - PRACTICE HARD ONES runs a short practice of the player's mistakes, or of the four hardest
-    facts after a game with none (`weakFacts()`, ANSWER LOG), and ends with "Practice done!".
+  - PRACTICE HARD ONES runs a short practice of the player's mistakes (`weakFacts()`, ANSWER
+    LOG) and ends with "Practice done!". Its button is shown only when "Mistakes" is above 0.
 - Menu:
   - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES icon,
     BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
@@ -358,9 +362,10 @@ Use the base file's own names, so the building model ties your changes to its co
 - Floating or popping elements need a stated position, or they land on top of labels. For
   example: "+10 rises from just right of the Points number".
 - Overlays should be stated as opaque, or the game shows through.
-- When a feature of the base game doesn't fit, drop it explicitly, including its checks. When you
-  drop the timer, say what replaces "Your time" (monster: stars from the number of mistakes).
-- Name every element id that other rules or checks refer to. Otherwise ids may differ between
+- When a feature of the base game doesn't fit, drop it explicitly, including its acceptance checks. When you
+  drop the timer, say what replaces "Time" in the results line (monster: stars from the number of
+  mistakes).
+- Name every element id that other rules refer to. Otherwise ids may differ between
   builds (e.g. `win-overlay` / `won-overlay`).
 - KEEP THE BASE AUDIO CODE EXACTLY (CRITICAL), including the start-up listener that wakes the
   sound on every `touchend`, `mousedown` and `keydown` (7. AUDIO SYSTEM). On an iPhone, sound can
@@ -384,45 +389,3 @@ Use the base file's own names, so the building model ties your changes to its co
   in assignment" at run time). Set each attribute in a statement of its own, with
   `el.setAttribute('aria-label', text)`.
 - Bigger, more visual reworkings come out better from the strongest models.
-
-## G6. Checks to write into the CHECKS section
-
-Write these into the CHECKS section as requirements for the finished page, and tell the building
-model there, exactly: "These checks describe what the finished page must do. Do not run them or
-test the page in a browser: deliver the file as soon as it is written. The site tests every page
-itself." A chat model with a browser otherwise plays the whole game through before answering, and
-can stall there.
-
-- At phone (360x640), phone sideways (640x360), tablet (768x1024) and laptop (1280x800) sizes: no
-  console errors, nothing cut off, no page scroll.
-- A whole game can be played: right and wrong answers, the wrong-answer choices (their positions
-  and parity), every new animation, the "You Won!" screen, and each mode or set.
-- The game's main picture is the element with `id="main-picture"`, visible during play.
-- Each thing the prompt asks for is in the page and can be seen during play, as designed (e.g.
-  the right answer flying into the mascot's mouth).
-- How to Play shows the base game's "Tables:" choice with its four sets: 2–9, Both ways, Up to
-  12, Up to 20.
-- After Close, the How to Play panel and every other popup are really gone (`hidden`), and the
-  answers and the menu take taps again.
-- No text smaller than 9.6px at any of the four sizes, during play or on the "You Won!" screen.
-- No uncaught error at any point of a whole game. Nothing is assigned to a function call
-  (`getAttribute(...) = ...`): attributes are set with `setAttribute`.
-- The "You Won!" screen shows one small picture per stage, in order: one line at 360px for up to 5
-  stages, two lines (top row first) for 6 or more; nothing cut off at 360x640 or 640x360, with the
-  title band and menu still usable above it.
-- At the end of the "You Won!" panel, the games grid: "Play another game", all twelve games
-  (this one with a check badge and "Play again") three to a row (one sideways row at 640x360),
-  and no "More games" link after them, reached by scrolling the panel; the page itself does not
-  scroll.
-- Each new feature has a check of its own, stated as something a tester can see, e.g. "after 12
-  facts are learned, the first stage of the path is full and confetti falls".
-- The page keeps the base game's `touchend` / `mousedown` / `keydown` audio listener, unchanged,
-  so sound works on an iPhone.
-- With the menu panel open, a press on an answer closes the panel and does nothing else: it
-  does not answer and does not start the timer.
-- The four answer buttons are white (#ffffff) during play, at every size; only a right (green)
-  or wrong (red) answer colors them, and only while that shows.
-- The only sounds are the rising chimes, the wrong-answer "uh-oh" and the win tune: no background
-  music, no other sound. At each new stage the chime changes with the picture. MUTE silences all.
-  The one exception: sounds the game's prompt asks for replace the ones they name (see "Sounds
-  that match the stages"); MUTE silences them too.

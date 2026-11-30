@@ -10,7 +10,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   `home.txt`; since 2026-11-30, before that a game with a strip of games, and the board was at
   /games/, which nginx and `games/index.html`, a hand-written redirect page for the apps, now send
   to /); `/base/` is the base game (spec `game.txt`); each gamified game is in its own folder (`/trains/`, ...);
-  `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model and build time;
+  `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model, effort and build time;
   `/about/`. Every page's SOURCE opens its prompt page, `prompt/` beside it (the front page's
   is `/prompt/`, the base game's `/base/prompt/`): the folder's prompt.txt word for word in a
   box with a copy button, under the site's title band, made by `make` with `txt-html.py`

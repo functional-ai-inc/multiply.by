@@ -66,7 +66,8 @@ with sync_playwright() as p:
     top, bottom = pg.evaluate("""() => [(document.getElementById('menu-bar')
                                          || document.getElementById('menu-toggle')?.closest('nav, header')
                                          || document.querySelector('nav')).getBoundingClientRect().bottom,
-                                        document.getElementById('answers').getBoundingClientRect().top]""")
+                                        (document.getElementById('answers')
+                                         || document.querySelector('#pad, #keypad')).getBoundingClientRect().top]""")
     shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
     browser.close()
 

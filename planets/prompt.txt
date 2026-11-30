@@ -1,8 +1,13 @@
 Create a space-travel multiplication game visiting the 8 planets.
-Use photorealistic images of the planets and note their distance 
-from the sun, surface temperature and habitability.
+Use photorealistic images of the planets and note their surface 
+temperature and habitability.
 
 Your deliverable is a complete, playable, standalone index.html file 
 that I can download and open in my browser.
+
+Above the game grid at the end of the game, show a default-hidden 
+block "Planet Explorer's Log": 
+summaries of each planet with thumbnail, composition, distance from sun, 
+surface temperature, habitability, distinguishing characteristics. 
 
 Follow https://multiply.by/gamify

@@ -52,9 +52,10 @@ THE GRID
      progress picture, without the menu and the answers). It fills the card's width (`width: 100%;
      height: auto; display: block;`, no max-width), with a 1px #e5e7eb border and 12px rounded
      corners.
-  3. FACTS: one line, 0.875rem, #374151: "Model: " then the model name in bold, then " · ", then
+  3. FACTS: one line, 0.875rem, #374151: "Model: " then the model name in bold, then, when
+     build.txt gives one, the effort in normal weight (" (high effort)"), then " · ", then
      "Build time: " and the time in bold. On a narrow card the line may wrap after the " · ".
-     Both are READ FROM THE GAME'S build.txt EACH TIME THE PAGE OPENS (CRITICAL: never written
+     All three are READ FROM THE GAME'S build.txt EACH TIME THE PAGE OPENS (CRITICAL: never written
      into the page, so a rebuild of the game shows at once): `fetch(BUILD_TXT_ADDRESS,
      { cache: 'no-cache' })`, alongside the prompt.txt fetch. build.txt is plain text, one
      "Label: value" per line, e.g.:
@@ -71,10 +72,16 @@ THE GRID
        gpt-6.1-terra-pro "GPT-6.1 Terra Pro", gpt-6.2-astra "GPT-6.2 Astra", gpt-6.2-astra-pro
        "GPT-6.2 Astra Pro", gpt-6.2-sol "GPT-6.2 Sol", gpt-6.2-sol-pro "GPT-6.2 Sol Pro",
        kimi-k3.1-pro "Kimi K3.1 Pro"; any other id is shown as it is written (with its prefix).
+     - EFFORT: the word after "effort " in the "Model:" line's value, lowercased: "high" in
+       "Model: gemini-4-carbon (effort high)" and in "Model: claude-fable-5-2 (built in a Claude
+       chat, effort high, from prompt.txt)", "max" in "(effort max)". Shown right after the model
+       name, not bold, in brackets with the word "effort" after it: "Model: Claude Fable 5.2
+       (high effort) · Build time: 17 minutes" (model name and time bold). A "Model:" line
+       without the word "effort" shows no brackets at all.
      - BUILD TIME: the number of the "Time:" line (minutes, with a decimal), rounded to whole
        minutes: "23 minutes" ("1 minute" for 1). No "Time:" line: "not recorded".
-     - While build.txt loads, both values show "…"; if it fails (no answer, or a status other
-       than 200), both show "not recorded".
+     - While build.txt loads, the model and the time show "…"; if it fails (no answer, or a
+       status other than 200), both show "not recorded". The effort shows only once it is read.
   4. PROMPT: a small label "Prompt" (0.75rem, uppercase, letter-spaced, #6b7280),
      linked to the game's PROMPT PAGE, its prompt.txt address with "prompt.txt" replaced by
      "prompt/" (for example https://multiply.by/trains/prompt/; same color, no underline; dark blue
@@ -314,7 +321,8 @@ GAMES is skipped.
 CHECKS
 - Twelve cards in the order of ORDERS (Robot Workshop where ORDERS says Robot): one column at 360px, two at 768px, three at 1280px (four full
   rows), with no sideways scroll at any width and nothing cut off.
-- Each card shows its name, screenshot, the model and build time line, and its prompt.txt text as
+- Each card shows its name, screenshot, the model, effort and build time line (Dinosaurs:
+  "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
   read from the site, as one flowing paragraph: no line breaks from the file, the words joined
   by single spaces (the base game: "Base game with no modifications. Your deliverable is a
   complete, playable, standalone index.html file that I can download and open in my browser.
@@ -354,7 +362,7 @@ CHECKS
 - The page passes with the screenshots missing too: each image keeps its 412:330 space (its width
   and height attributes) and shows its alt text.
 - After a prompt.txt or build.txt is changed on the site, reloading this page shows the new
-  text, model and build time, with no rebuild.
+  text, model, effort and build time, with no rebuild.
 
 #include footer.txt
 

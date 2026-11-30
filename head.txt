@@ -107,7 +107,7 @@ FILES
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="multiply.by">
 <meta property="og:title" content="Multiply.by: learn the multiplication table">
-<meta property="og:description" content="Speed through the multiplication table. Free and open source, no sign-up.">
+<meta property="og:description" content="A quick, focused way to learn the multiplication table. Free and open source, no sign-up, no intrusive ads.">
 <meta property="og:image" content="https://multiply.by/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">

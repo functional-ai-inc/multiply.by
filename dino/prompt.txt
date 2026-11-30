@@ -1,6 +1,8 @@
-Use six most popular dinoaurs for the game stages.
-Use lifelike animation showing how they move, show their
-nickname and feeding habits.
+Use six most popular dinosaurs for the game stages.
+Make images as lifelike as possible, using all available 
+resources to create high definition SVG. Then animate the 
+SVG image to show how the animal moved.
+Show their nickname and feeding habits in text.
 
 On the "You Won" screen:
 1) In the progress panel use two rows. Show lifelike images

@@ -7,7 +7,7 @@ This is the FRONT PAGE of https://multiply.by/, the GAME BOARD: a child picks a 
 game to play. It is for children of about 6 to 11: big pictures, few words, one tap to play.
 
 <title>Multiply.by – Times-Table Games</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Free times-table games for children: feed a monster, drive a train, build a robot, fly through history, build the Great Wall, dig and build with blocks, evolve from a cell to a human. No sign-up.">
+In the <head>, directly after the title, include exactly: <meta name="description" content="Times-table games: a quick, focused way to learn the multiplication table. Free and open source, no sign-up, no intrusive ads.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 
 The page has the site's frame, described in SITE LAYOUT below: the title band, the menu bar, this
@@ -26,9 +26,17 @@ page's content (the games), the site info (SITE INFO below) and the footer.
   (`@media (min-width: 1024px)`): `width: min(1120px, 94vw)` (overriding the layout's 720px
   column, for the title band, menu bar, site info and footer too).
 
-<header>Game Board</header>
+<header>Play a game, or <a href="https://multiply.by/build-it/">build your own</a></header>
+<tagline>Each game was made by an AI model from a short prompt. Free and open source, no sign-up.</tagline>
 The header sits above the grid, left-aligned with it, 16px below the menu bar: bold, about
-1.75rem, near-black (#111827). The grid follows it directly (no line of text between them).
+1.75rem, near-black (#111827); it may wrap to a second line on a phone. Its link "build your own"
+opens the Build It page: the same size and weight as the rest of the header, dark blue #1e40af,
+no underline (underlined on hover and keyboard focus); not a button.
+The tagline is one short line directly under the header, as on About: normal weight, slightly
+smaller than body text, muted gray (#6b7280). It is shown ONLY on tablets and computers (the
+layout's wider-screen rule, `@media (min-width: 768px) and (min-height: 600px)`); on phones,
+held either way, it is hidden (`display: none`), so the tiles start higher. The grid follows the
+tagline (on phones, the header) 12px below it.
 
 THE GRID
 Use https://multiply.by/grid/prompt/
@@ -39,6 +47,8 @@ server except those screenshots.
 
 CHECKS
 - The grid's checks for the games page (https://multiply.by/grid/prompt/).
+- The header's "build your own" opens https://multiply.by/build-it/. The tagline shows at
+  768x1024 and 1280x800 and is hidden at 360x640 and 640x360.
 - The menu bar shows the GAMES icon (current), BUILD IT, SOURCE and the menu button on one line at
   360px, nothing cut off; the menu panel holds GAMES (current) and ABOUT; the logo opens
   https://multiply.by/; SOURCE opens https://multiply.by/prompt/.

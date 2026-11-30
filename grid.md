@@ -26,7 +26,9 @@ Build the grid exactly as this file describes. The page that uses it says which 
      width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover;`, 8px rounded corners.
      Which picture (thumbnail or screenshot) depends on where the grid is used, see below. Both
      are 5:4. CRITICAL: the picture FILLS its 5:4 box edge to edge, as wide as the tile: no fixed
-     height on the `<img>` or on a box around it, never `object-fit: contain`, and no band of
+     height on the `<img>` or on a box around it (CRITICAL: `height: auto` in the CSS, or the
+     `height` attribute below makes the box that many pixels tall, a narrow portrait strip that
+     cuts off both sides of the picture), never `object-fit: contain`, and no band of
      the tile's or a box's background above, below or beside the picture. The image keeps its 5:4 space while it loads; if it fails to load (offline, for
      example) it is hidden (`onerror` sets its `visibility: hidden`), and the tile and its name
      stay. Its `src` is the FULL address from the list below (https://multiply.by/...), so it
@@ -63,13 +65,15 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 ## On the "You Won!" screen of a game
 
 - At the END of the "You Won!" panel, after everything already on it (the stage pictures, the
-  score, the buttons such as Play Again, and the lines under them), so Play Again is seen first: a
-  heading "Play another game" (bold, about 1.1rem, #111827), then the grid, and nothing after it:
-  NO "More games" link (the grid already shows every game). The same after "Practice done!".
+  results line, a "Practice hard ones" button if the game has one, and the lines under them): the
+  grid, with NO heading over it (no "Play another game", no "More games": the pictures speak for
+  themselves), and nothing after it: NO "More games" link (the grid already shows every game).
+  The same after "Practice done!".
 - TILES: ALL TWELVE games of the list, THIS game included. This game's tile (the one whose
   address is this page's address, compared by `location.pathname`) has a small green check badge
   (#16a34a, white check, 20px circle) on the top right corner of its PICTURE, never over the name,
-  and the name "Play again"; a tap on it starts this game over, like Play Again (no page load).
+  and the name "Play again"; a tap on it starts this game over with the game's own start-over code
+  (START OVER in the base build instructions: the game has no separate Play Again button).
   On a page that is none of them, such as a game built elsewhere, all twelve with no badge.
 - ORDER: the order of ORDERS (https://multiply.by/orders.txt), never shuffled; this game's
   tile stays where the order puts it.
@@ -105,11 +109,12 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
     it is not an array).
   - MISTAKES: "Mistakes: 3" (#6b7280), the `mistakes` field of the game's saved progress,
     `'openlang_Math_' + STORAGE NAME + '_progress'` (JSON, `JSON.parse` in try/catch): the game
-    being played, or the last one finished (Play Again clears it). No saved progress, or
+    being played, or the last one finished (starting over clears it). No saved progress, or
     `mistakes` not a number: "Mistakes: 0".
   NOT PLAYED: a game with neither a best score nor saved progress (both keys missing or not
-  usable) shows only "No results" (#9ca3af, normal weight) on the line, in place of both spans.
-  Every tile has the line, so the tiles stay the same height.
+  usable) leaves the line EMPTY: no text at all (no "No results", no dash, no " · "). Every tile
+  has the line, empty or not, at the same height (`min-height` of one line), so the tiles stay
+  the same height.
 - PICTURES: the screenshots, `<img src="SCREENSHOT" alt="" width="412" height="330"
   loading="lazy">` (a picture of the game's own scene: the question, the mascot or scene and the
   progress picture, without the menu and the answers). Names 1.05rem (1.2rem on laptops).
@@ -119,7 +124,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 
 ## Checks
 
-- "You Won!" at 360x640: the stage pictures, score and Play Again as before, then the heading,
+- "You Won!" at 360x640: the stage pictures and the results line as before, then (no heading)
   twelve tiles in four rows of three (this game's with the check badge and "Play again"),
   reachable by scrolling the panel, and no "More games" link after them; the page itself does not
   scroll. At 640x360: one sideways-scrolling row. At 768x1024 and 1280x800: four columns in three
@@ -128,8 +133,8 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   scroll at any width, nothing cut off.
 - A tap anywhere on a tile opens its game and saves its key under `multiply_last_game`.
 - Games page: with Dot Array won with 990 points and its saved progress at 3 mistakes, its tile says
-  "Best: 990 · Mistakes: 3" on one line; a game with no best score and no saved progress says
-  "No results"; one with saved progress (8 questions right, 2 mistakes) and no best score says
+  "Best: 990 · Mistakes: 3" on one line; a game with no best score and no saved progress has an
+  empty line (no text), its tile as tall as the others; one with saved progress (8 questions right, 2 mistakes) and no best score says
   "Correct: 8 · Mistakes: 2", never "Best: –". At 360px
   and 640px "Best: 1260 · Mistakes: 10" fits on the line, not cut off.
 - With the pictures missing, each tile keeps its 5:4 space and its name.

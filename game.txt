@@ -79,9 +79,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   'wrong': set while the result of a tap is shown), showInfo (boolean), isWon (boolean), playMs
   (milliseconds of playing time banked so far; see TIMER), timerStart (Date.now() when the running
   stretch of the timer began, or null when the timer is not running), timerActive (boolean: the
-  player has answered or touched the game since the page loaded), newBest (boolean: this game just
-  set a new best score; see BEST SCORE), answerLog (whether each answer was right; see ANSWER
-  LOG),
+  player has answered or touched the game since the page loaded), answerLog (whether each answer
+  was right; see ANSWER LOG),
   practice (boolean: a PRACTICE HARD ONES round is being played), practiceIds (the ids of that
   round's facts, or an empty list). Event
   handlers read and change
@@ -94,8 +93,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   - `update()` brings everything else on screen in line with `state`, and MUST be called after EVERY
     change to `state`: the five indicator values (see INDICATORS), the PROGRESS BAR, the speaker
     button (icon, aria-label, title), the classes and `disabled` property of the answer buttons
-    (see FEEDBACK), the "You Won!" texts (final score, time, best score, mistakes), the How to Play panel (shown or
-    hidden from `state.showInfo`) and the "You Won!" overlay (from `state.isWon`).
+    (see FEEDBACK), the "You Won!" results line (score, time, mistakes), the How to Play panel
+    (shown or hidden from `state.showInfo`) and the "You Won!" overlay (from `state.isWon`).
 
   - HIDING (CRITICAL): the How to Play panel, the "You Won!" overlay and every other popup that
     `update()` shows or hides are hidden with the HTML `hidden` property
@@ -250,7 +249,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 - Round end: there is no separate round end. Each screen is one question; after the feedback of a
   tap (see GAME LOGIC) `nextQuestion()` deals the next one.
 
-- TIMER (the Time indicator next to the question, and "Your time" on the "You Won!" screen): it
+- TIMER (the Time indicator next to the question, and "Time" in the "You Won!" results line): it
   measures PLAYING time, not the time from start to finish.
 
   - The clock is always visible as the Time indicator during play (see INDICATORS). While the timer
@@ -292,24 +291,23 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   - Record it in `handleAnswer`, before the score changes, for every answer, right or wrong, the
     first answer of the game included (the tap that starts the clock). Skip the record while
     `state.practice` is true: the log keeps the game's answers only.
-  - It is part of the saved progress, so it survives a reload; Play Again and RESET clear it with
+  - It is part of the saved progress, so it survives a reload; START OVER and RESET clear it with
     the rest of the progress.
 
 - PRACTICE HARD ONES (a short practice of the player's weakest facts, from the "You Won!" screen):
-  - `weakFacts()` returns the practice set as fact OBJECTS from FACTS:
-    1. The player's actual mistakes: every fact in `state.answerLog` with at least one wrong
-       answer (`right` false), most wrong answers first (ties: the fact's order in FACTS). All of
-       them, however many, and nothing else: no right-only facts, no slow ones.
-    2. If there are none (a game with no mistakes, or an empty log), the four hardest facts, in
-       this order: 7 x 9, 7 x 8, 8 x 9, 6 x 9 (ids 37, 35, 40 and 34, the facts with those ids in
-       FACTS; they are in every set).
-    So the list is never empty.
-  - The button "Practice hard ones" is always shown on the "You Won!" screen (also for a finished
-    game restored at start-up).
+  - `weakFacts()` returns the practice set as fact OBJECTS from FACTS: the player's actual
+    mistakes, every fact in `state.answerLog` with at least one wrong answer (`right` false), most
+    wrong answers first (ties: the fact's order in FACTS). All of them, however many, and nothing
+    else: no right-only facts, no slow ones. After a game with no mistakes the list is empty.
+  - The button "Practice hard ones" is shown on the "You Won!" screen (also for a finished game
+    restored at start-up) ONLY when the overlay's "Mistakes: M" is above 0: after a game with
+    mistakes (`weakFacts()` not empty), or after a practice with mistakes. With "Mistakes: 0" it
+    is not shown at all (`hidden`, not just disabled): the results line is followed directly by
+    the games grid.
   - Tapping it starts a practice round in place, without loading a page: cancel the pending
     feedback timeout, set `state.practice = true`, `state.practiceIds` to the ids of `weakFacts()`,
     `state.deck` to a Fisher-Yates shuffle of those facts, and score, streak, mistakes, playMs to 0,
-    learnedIds to [], timerStart to null, timerActive false, newBest false, isWon false; then
+    learnedIds to [], timerStart to null, timerActive false, isWon false; then
     `nextQuestion()`. The practice plays exactly like the game (scoring, feedback, a wrong answer
     goes to the end, the clock starts at the first touch) and the indicators show the practice:
     Learned is the percentage of `state.practiceIds` learned.
@@ -320,25 +318,26 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   - When the practice deck is empty: stop the timer (`pauseTimer()`, `state.timerActive = false`),
     set `state.question = null` and `state.isWon = true`, call `update()`, then `playSound('win')`.
     The "You Won!" overlay then shows the practice: the heading "Practice done!" instead of "You
-    Won!", the lines "Your time: T" and "Mistakes: M" of the practice, and only the buttons Play
-    Again and "Practice hard ones", then the games grid (no score, no best score).
-    Play Again works as always (a new full game); "Practice hard ones" practises the same set
-    again, in a new order.
+    Won!", the results line "Time: T · Mistakes: M" of the practice (no score), the button
+    "Practice hard ones" only when the practice's M is above 0, then the games grid. This game's
+    "Play again" tile in the grid starts a new full game as always (START OVER); "Practice hard
+    ones" practises the same set again, in a new order.
 
 - BEST SCORE: when a game is won, read `const best = parseInt(safeStorage.getItem(BEST_KEY));`. If
   there is no valid best yet (`isNaN(best)`) or `state.score > best`, save the new best with
-  `safeStorage.setItem(BEST_KEY, state.score)` and set `state.newBest = true`. The best score is NOT
-  part of the progress: Play Again and RESET keep it, and only a higher finished score replaces it.
-  A finished game restored at start-up shows the saved best with `state.newBest` false. The time is
-  shown on the "You Won!" screen but is never compared: finishing is winning.
+  `safeStorage.setItem(BEST_KEY, state.score)`. The best score is NOT part of the progress: START
+  OVER and RESET keep it, and only a higher finished score replaces it. The "You Won!" screen does
+  NOT show it (no "Best score" line, no "New best score!"): it is saved for the game board, which
+  shows each game's best. The time is never compared: finishing is winning.
 
-- Play Again (CRITICAL): the "You Won!" overlay shows the final score, a line "Your time: T", a line
-  "Mistakes: M", and a "Play Again" button. The button MUST first set a module-level flag
+- START OVER (CRITICAL): the "You Won!" screen has NO "Play Again" button: this game's tile in the
+  games grid, marked "Play again" (see THE GAMES GRID), starts the game over. Its tap (the link's
+  default prevented) calls `startOver()`, which MUST first set a module-level flag
   `resetting = true` (from then on `saveProgress()` returns at once without writing: the reload
   fires `pagehide`, whose save would otherwise write the finished game straight back), then clear
   the saved progress with `safeStorage.removeItem(STORAGE_KEY)` (NOT BEST_KEY), and only then call
   `window.location.reload()`. Reloading alone would restore the finished progress, reopen on the
-  "You Won!" screen, and the button would appear to do nothing. Keep the mute state (MUTE_KEY) as it
+  "You Won!" screen, and the tile would appear to do nothing. Keep the mute state (MUTE_KEY) as it
   is.
 
 
@@ -393,12 +392,12 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
       practice), but NOT rounded. `update()` sets the fill's transform and the bar's
       `aria-valuenow` (the rounded percentage) every time, so the bar rises with each right
       answer (by 1/36 of its height in 2 to 9, 1/64 in both ways), stays put on a wrong answer, is full at "You Won!"
-      and drops back to empty with Play Again, RESET, a new practice or a change of mode.
+      and drops back to empty with START OVER, RESET, a new practice or a change of mode.
     - HIDDEN BEFORE THE GAME STARTS: while no answer has been given in this game (no fact learned
       and no mistakes; during a practice, nothing of the practice answered), the bar has
       `visibility: hidden` (it still takes its place, so the question card never changes width).
       It appears with the first answer, right or wrong, and stays until the game is cleared
-      (Play Again, RESET, a new practice, or a change of mode to a set with nothing answered yet).
+      (START OVER, RESET, a new practice, or a change of mode to a set with nothing answered yet).
       A game restored from saved progress with answers in it shows the bar at once.
     - It is decoration next to the numbers: no text, no label, it never catches a tap
       (`pointer-events: none`), and it is the same on every screen size (in landscape too).
@@ -440,7 +439,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
       and Learned on top, Mistakes and Time below, with the column `flex: 0 0 15rem`, so everything
       still fits.
     - Mistakes counts every wrong answer in the whole game (saved with the progress, so they survive
-      a reload) and starts again at 0 with Play Again (which clears the saved progress).
+      a reload) and starts again at 0 with START OVER (which clears the saved progress).
 
   - Answers: a <div id="answers">, `flex: 1`, `min-height: 0`, a 2 x 2 grid
     (`display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1rem;`)
@@ -586,7 +585,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     100% { transform: scale(1); } }`, `.streak-glow { animation: streak-glow 600ms ease-out;
     color: #16a34a; transform-origin: right center; }`; remove the class after 700ms.
   - These animations add nothing to `state`, save nothing and never throw (wrap each in
-    try/catch). Play Again, RESET, switchMode and a reload simply leave any running animation to
+    try/catch). START OVER, RESET, switchMode and a reload simply leave any running animation to
     finish or disappear.
 
 - WRONG ANSWER:
@@ -837,7 +836,7 @@ Look: full width, a 1.5px #dc2626 border, white background, text #b91c1c, bold, 
 0.375rem, padding 0.4rem: plainly a different button from Close, so a child closing the panel
 does not mistake it. Its `click` does the reset (the panel's own closing click on the backdrop
 does no harm: the page reloads). ONE tap resets at once, with no confirmation (no "Sure?", no second tap, no `confirm()`), with exactly
-the same steps as Play Again (`resetting = true`, `safeStorage.removeItem(STORAGE_KEY)`,
+the same steps as START OVER (`resetting = true`, `safeStorage.removeItem(STORAGE_KEY)`,
 `window.location.reload()`). It clears only the current set's progress (score, learned facts,
 mistakes, time) and keeps the best score (BEST_KEY) and the sound setting (MUTE_KEY).
 
@@ -848,25 +847,26 @@ mistakes, time) and keeps the best score (BEST_KEY) and the sound setting (MUTE_
   GAMES, BUILD IT, SOURCE or the menu, mute, or tap the logo or title band for the other games. The overlay's
   content is never hidden under them: it has a top padding as tall as the title band and menu bar
   together (set from their heights when the overlay is shown and on resize), and it scrolls inside
-  itself if it does not fit. Content centered in a column: "You Won!" (2.25rem, bold, #16a34a), "Final
-  Score: X" (1.25rem, #374151), "Your time: T" (1.25rem, #374151, T is `formatTime(state.playMs)`),
-  then either "New best score!" (1rem, bold, #16a34a) when `state.newBest` is true, or "Best score:
-  B" (1rem, #6b7280, B is the saved best score) otherwise, then "Mistakes: M" (1rem, #6b7280), then
-  the buttons.
-- BUTTONS: one <div class="win-buttons"> holds the "Play Again" button (padding 1rem 2rem,
-  background #2563eb, white bold 1.25rem text, rounded, shadow) and, below it, a <button> "Practice
-  hard ones" (padding 0.75rem 1.5rem, white background, a 2px solid #2563eb border, #2563eb bold
-  1rem text, rounded; see PRACTICE HARD ONES). There is
-  no share button on the "You Won!" screen. The container is `display: flex; flex-direction: column;
-  align-items: center; gap: 0.75rem;` and the buttons themselves have NO margins: the gap alone
-  spaces them. pwa.js may insert an "Install for offline play" button into this same container,
-  right after Play Again; the gap then separates all the buttons evenly. The "You Won!" screen
+  itself if it does not fit. Content centered in a column: "You Won!" (2.25rem, bold, #16a34a),
+  then ONE results line, `<p id="win-results">` with three items "Score: X", "Time: T" and
+  "Mistakes: M" with a space after each colon, joined by middle dots (e.g. "Score: 662 · Time:
+  1:30 · Mistakes: 1", like the game board's "Best: 990 · Mistakes: 3"; T is
+  `formatTime(state.playMs)`): each item a `<span>` with `white-space: nowrap`, each dot its own
+  `<span aria-hidden="true">·</span>` (#9ca3af), the line `display: flex; flex-wrap: wrap;
+  justify-content: center; column-gap: 0.5rem;`, 1.1rem, #374151. On a 360px phone it fits on one
+  line even at "Score: 1260 · Time: 12:05 · Mistakes: 10"; on anything narrower it may wrap only
+  between items. There is no other score, time, best-score or mistakes line.
+- BUTTONS: no "Play Again" button (START OVER is this game's tile in the grid). After the results
+  line, only when Mistakes is above 0, a <button id="practice-btn"> "Practice hard ones" (padding
+  0.75rem 1.5rem, white background, a 2px solid #2563eb border, #2563eb bold 1rem text, rounded,
+  no margins; see PRACTICE HARD ONES). There is no share button on the "You Won!" screen. The
+  "You Won!" screen
   offers NO other set: no next-level line, no "Next" button, no link to both ways, up to 12 or up
   to 20, in any set. The sets are chosen only in the Tables choice of How to Play.
 - THE GAMES GRID: at the END of the overlay (after the buttons), with a 1.5rem gap, the games grid exactly as "grid: the games grid of Multiply.by"
-  describes it "On the 'You Won!' screen of a game": "Play another game", all twelve of the site's
-  games with thumbnails, this game's tile marked "Play again" (a tap starts a new game exactly like
-  Play Again), in the order of ORDERS, no "More games" link. Its two files:
+  describes it "On the 'You Won!' screen of a game": no heading, all twelve of the site's
+  games with thumbnails, this game's tile marked "Play again" (a tap calls `startOver()`, see START
+  OVER), in the order of ORDERS, no "More games" link. Its two files:
 Use https://multiply.by/grid/prompt/
 Use https://multiply.by/orders.txt
   The overlay then scrolls inside itself (`overflow-y: auto`, `overscroll-behavior: contain`) and
@@ -969,9 +969,9 @@ generated dataset, the shuffled deck, `wrongAnswers` and `CONFIG`.
 - When every other fact has been asked, "3 x 4" is at the front of the deck and is asked again with
   freshly shuffled answers. Answering it right now learns it; answering wrongly sends it to the
   end again. When the deck is empty, `nextQuestion()` shows "You Won!" and plays the win sound.
-- First win: no best score is saved, so the score is saved as the best and "New best score!" shows.
-  After Play Again, a game with a lower score shows "Best score: " with the first game's score; a
-  higher one replaces it and shows "New best score!" again. The time never decides the best.
+- First win: no best score is saved, so the score is saved as the best (not shown on "You Won!").
+  After START OVER, a game with a lower score keeps the first game's score as the best; a higher one
+  replaces it. The time never decides the best.
 
 
 11. ACCEPTANCE CHECKS (THE FINISHED PAGE MUST PASS ALL OF THESE)
@@ -995,7 +995,7 @@ browser: deliver the file as soon as it is written. The site tests every page it
   header.
 - Progress bar: a narrow black bar between the question and the indicators, as tall as the question
   card, hidden until the first answer of a game, rising a step with each right answer (not on a
-  wrong one), full on "You Won!", hidden again after Play Again; its fill always matches the
+  wrong one), full on "You Won!", hidden again after START OVER; its fill always matches the
   Learned %.
 
 - One question per screen: the question card at the top and exactly four answer buttons in a 2 x 2
@@ -1031,19 +1031,18 @@ browser: deliver the file as soon as it is written. The site tests every page it
   drops by 5 (also below 0: a wrong first answer shows Score -5), Mistakes goes up by 1, Learned %
   does not change, and the question is asked again near the end of the game.
 
-- Winning: when every fact has been answered right, "You Won!" shows the final score, "Your time:
-  M:SS", "New best score!" or "Best score: B", the mistakes, and
-  plays the win sound. The timer starts at the first touch of the game (not at page load), does not
-  run while the page is hidden, and continues across reloads. After Play Again the game MUST start
-  fresh (score 0, Learned 0%, a new question, not the "You Won!" screen).
+- Winning: when every fact has been answered right, "You Won!" shows one results line "Score: X ·
+  Time: M:SS · Mistakes: M" (no best score, no Play Again button) and plays the win sound. The
+  timer starts at the first touch of the game (not at page load), does not run while the page is
+  hidden, and continues across reloads. After a tap on this game's "Play again" tile the game MUST
+  start fresh (score 0, Learned 0%, a new question, not the "You Won!" screen).
 
 - Clock: the Time indicator shows the playing time, ticking during play, starting at 0:00 and from
   the first touch; it fits on one line on a 360px-wide phone. Each mode keeps its own best score,
-  which Play Again and RESET keep.
+  which START OVER and RESET keep.
 
-- Win buttons: on a 360x640 phone the "You Won!" buttons (Play Again, the Install button when pwa.js
-  adds it, Practice hard ones) are evenly spaced with a 0.75rem gap,
-  never touch, and everything down to them fits without scrolling; below them the games grid
+- "You Won!" layout: on a 360x640 phone the results line is ONE line and everything down to the
+  "Practice hard ones" button (when shown) fits without scrolling; below it the games grid
   (twelve tiles in four rows of three; one row that scrolls sideways in landscape) is reached by
   scrolling inside the overlay, never the page.
 
@@ -1057,7 +1056,7 @@ browser: deliver the file as soon as it is written. The site tests every page it
 
 - Header buttons and links work on phones: the logo, the speaker button, BUILD IT, SOURCE, the
   GAMES icon, the menu button and, in its panel, GAMES, ABOUT and RULES, the How to
-  Play panel with Close and "Start this set again", "Play Again" and the Tables choice
+  Play panel with Close and "Start this set again", the "Play again" tile and the Tables choice
   respond to a normal tap.
 - On the "You Won!" screen the title band and the menu bar stay visible and sharp above the overlay,
   and the logo, GAMES, BUILD IT, SOURCE, the menu button (its panel opens above the overlay) and the
@@ -1070,10 +1069,11 @@ browser: deliver the file as soon as it is written. The site tests every page it
 - Normal storage: with storage available, score, streak, learned facts, the mistake count, the
   playing time, the answer log, and mute state survive a page reload.
 
-- Practice hard ones: the "You Won!" screen always has the button. After a game with mistakes it
+- Practice hard ones: the "You Won!" screen has the button only after a game with mistakes; it
   starts a practice of exactly the facts answered wrongly (a wrong first answer of the game
-  included), no others; after a game with no mistakes, of 7 x 9, 7 x 8, 8 x 9 and 6 x 9. Finishing
-  it shows "Practice done!" with its time and mistakes. The
+  included), no others. After a game with no mistakes ("Mistakes: 0") there is no such button,
+  only the games grid. Finishing the practice shows "Practice done!" with its time and mistakes, and
+  the button again only if that practice had mistakes. The
   practice never changes the saved game, the best score or the answer log.
 
 - Answer log: after each answer, the saved progress has one more `{ right }` entry under that
@@ -1086,7 +1086,7 @@ browser: deliver the file as soon as it is written. The site tests every page it
   as its original.
   The Tables choice in How to Play shows the current set and tapping another changes to it at once
   with no page load, also in a chatbot's sandboxed preview. Each mode keeps its own saved progress
-  and best score across reloads, and Play Again stays in its mode; the sound setting is shared. On
+  and best score across reloads, and START OVER stays in its mode; the sound setting is shared. On
   page load the address alone decides the mode. The "You Won!" screen offers no other set (no
   next-level line, no "Next" button) in any set. How to Play shows the four Tables
   buttons on one line and the Both ways note, and fits a 360 x 640 phone without scrolling.
