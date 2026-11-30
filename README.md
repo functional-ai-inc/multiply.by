@@ -38,12 +38,12 @@ Every game on the site has a **SOURCE** button that shows the exact prompt it wa
 | [Monster](https://multiply.by/monster/) | [monster/prompt.txt](monster/prompt.txt) | Claude Fable |
 | [Trains](https://multiply.by/trains/) | [trains/prompt.txt](trains/prompt.txt) | ChatGPT |
 | [Planes](https://multiply.by/planes/) | [planes/prompt.txt](planes/prompt.txt) | ChatGPT |
-| [Buildings](https://multiply.by/building/) | [building/prompt.txt](building/prompt.txt) | ChatGPT |
-| [Space](https://multiply.by/space/) | [space/prompt.txt](space/prompt.txt) | ChatGPT |
+| [Planets](https://multiply.by/planets/) | [planets/prompt.txt](planets/prompt.txt) | ChatGPT |
 | [Evolution](https://multiply.by/evolution/) | [evolution/prompt.txt](evolution/prompt.txt) | ChatGPT |
 | [Block Craft](https://multiply.by/blocks/) | [blocks/prompt.txt](blocks/prompt.txt) | Gemini |
 | [Chinese](https://multiply.by/chinese/) | [chinese/prompt.txt](chinese/prompt.txt) | Gemini |
 | [Dot Array](https://multiply.by/dots/) | [dots/prompt.txt](dots/prompt.txt) | Claude Fable |
+| [Test](https://multiply.by/test/) | [test/prompt.txt](test/prompt.txt) | Claude Opus |
 | [Base Game](https://multiply.by/base/) | [game.txt](game.txt) | Kimi |
 
 Each game folder has its `prompt.txt`, a `model` file naming the model, and `build.txt` with the

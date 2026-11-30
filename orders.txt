@@ -9,10 +9,10 @@ Dinosaurs
 Monster
 Trains
 Planes
-Buildings
-Space
+Planets
 Evolution
 Block Craft
 Chinese
 Dot Array
+Test
 Base Game

@@ -152,7 +152,7 @@ p { margin: 8px 0 0; font-size: 30px; color: #374151; }
 </div>
 <div class="row">IMAGES</div>
 </body></html>"""
-FEATURE_GAMES = ["monster", "robot", "trains", "dino", "space", "blocks"]
+FEATURE_GAMES = ["monster", "robot", "trains", "dino", "planets", "blocks"]
 
 
 def feature(browser):

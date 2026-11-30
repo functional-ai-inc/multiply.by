@@ -18,7 +18,7 @@ MAIN = {
     "dino": ("#top-row svg", "cover", 16),
     "robot": ("#robot-stage", "contain", 16),
     "planes": ("#aircraft-photo", "contain", 16),
-    "space": ("#planet-image", "cover", 16),
+    "planets": ("#planet-image", "cover", 16),
     "chinese": ("#wall-svg", "cover", 16),
     "blocks": ("#world-svg", "cover", 16),
     "base": ("#top-row", "contain", 16),  # the question box and the indicator column
@@ -41,8 +41,13 @@ with sync_playwright() as p:
             sys.exit(f"{game}: move {move + 1}: no question found in {q!r}")
         answer = str(int(m[1]) * int(m[2]))
         buttons = pg.locator("#answers button")
-        texts = [t.strip().split("\n")[-1].strip() for t in buttons.all_inner_texts()]
-        buttons.nth(texts.index(answer)).click()
+        if pg.locator("#pad").count():
+            # A number pad instead of answer buttons (Test): type the answer, then Enter.
+            pg.keyboard.type(answer)
+            pg.keyboard.press("Enter")
+        else:
+            texts = [t.strip().split("\n")[-1].strip() for t in buttons.all_inner_texts()]
+            buttons.nth(texts.index(answer)).click()
         try:  # the same question can come twice in a row: then just answer it again
             pg.wait_for_function("q => (document.getElementById('question') || document.getElementById('question-text')).innerText.trim() !== q",
                                  arg=q, timeout=5000)

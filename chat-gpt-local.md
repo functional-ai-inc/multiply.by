@@ -16,7 +16,7 @@ The owner starts it with a prompt like:
 | --- | --- |
 | Trains | `trains` |
 | Planes | `planes` |
-| Space | `space` |
+| Planets | `planets` |
 | Buildings | `building` |
 | Evolution | `evolution` |
 

@@ -4,7 +4,7 @@ loaded from any server except the screenshots and the prompt.txt and build.txt f
 in one <style> in the <head>, all code (if any) in one plain <script> at the end of the <body>.
 
 <title>Build It – Multiply.by: How Each Game Was Built</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Multiply.by and gamified versions of it, each built by an AI model: the base game from its build instructions, the others from a short prompt: trains, a monster to feed, dinosaurs, a space journey, building the Great Wall, a robot workshop, the history of flight.">
+In the <head>, directly after the title, include exactly: <meta name="description" content="Multiply.by and gamified versions of it, each built by an AI model: the base game from its build instructions, the others from a short prompt: trains, a monster to feed, dinosaurs, a journey through the planets, building the Great Wall, a robot workshop, the history of flight.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
@@ -255,21 +255,21 @@ build.txt addresses, see FACTS)
   - Screenshot: /build-it/robot.png
   - build.txt address: https://multiply.by/robot/build.txt
   - prompt.txt address: https://multiply.by/robot/prompt.txt
-- Space
-  - Game address: https://multiply.by/space/
-  - Screenshot: /build-it/space.png
-  - build.txt address: https://multiply.by/space/build.txt
-  - prompt.txt address: https://multiply.by/space/prompt.txt
+- Planets
+  - Game address: https://multiply.by/planets/
+  - Screenshot: /build-it/planets.png
+  - build.txt address: https://multiply.by/planets/build.txt
+  - prompt.txt address: https://multiply.by/planets/prompt.txt
 - Evolution
   - Game address: https://multiply.by/evolution/
   - Screenshot: /build-it/evolution.png
   - build.txt address: https://multiply.by/evolution/build.txt
   - prompt.txt address: https://multiply.by/evolution/prompt.txt
-- Buildings
-  - Game address: https://multiply.by/building/
-  - Screenshot: /build-it/building.png
-  - build.txt address: https://multiply.by/building/build.txt
-  - prompt.txt address: https://multiply.by/building/prompt.txt
+- Test
+  - Game address: https://multiply.by/test/
+  - Screenshot: /build-it/test.png
+  - build.txt address: https://multiply.by/test/build.txt
+  - prompt.txt address: https://multiply.by/test/prompt.txt
 - Planes
   - Game address: https://multiply.by/planes/
   - Screenshot: /build-it/planes.png

@@ -47,11 +47,11 @@ Build the grid exactly as this file describes. The page that uses it says which 
 | Dinosaurs   | dino      | dino                 | https://multiply.by/dino/      | https://multiply.by/thumbnails/dino-thumbnail.png      | https://multiply.by/build-it/dino.png      |
 | Robot       | robot     | robot                | https://multiply.by/robot/     | https://multiply.by/thumbnails/robot-thumbnail.png     | https://multiply.by/build-it/robot.png     |
 | Planes      | planes    | flight               | https://multiply.by/planes/    | https://multiply.by/thumbnails/planes-thumbnail.png    | https://multiply.by/build-it/planes.png    |
-| Space       | space     | starhop              | https://multiply.by/space/     | https://multiply.by/thumbnails/space-thumbnail.png     | https://multiply.by/build-it/space.png     |
+| Planets     | planets   | starhop              | https://multiply.by/planets/   | https://multiply.by/thumbnails/planets-thumbnail.png   | https://multiply.by/build-it/planets.png   |
 | Chinese     | chinese   | wall                 | https://multiply.by/chinese/   | https://multiply.by/thumbnails/chinese-thumbnail.png   | https://multiply.by/build-it/chinese.png   |
 | Block Craft | blocks    | blockcraft           | https://multiply.by/blocks/    | https://multiply.by/thumbnails/blocks-thumbnail.png    | https://multiply.by/build-it/blocks.png    |
 | Evolution   | evolution | evolution            | https://multiply.by/evolution/ | https://multiply.by/thumbnails/evolution-thumbnail.png | https://multiply.by/build-it/evolution.png |
-| Buildings   | building  | buildingsthroughtime | https://multiply.by/building/  | https://multiply.by/thumbnails/building-thumbnail.png  | https://multiply.by/build-it/building.png  |
+| Test        | test      | test                 | https://multiply.by/test/      | https://multiply.by/thumbnails/test-thumbnail.png      | https://multiply.by/build-it/test.png      |
 | Dot Array   | dots      | dots                 | https://multiply.by/dots/      | https://multiply.by/thumbnails/dots-thumbnail.png      | https://multiply.by/build-it/dots.png      |
 | Base Game   | base      | Multiply             | https://multiply.by/base/      | https://multiply.by/thumbnails/base-thumbnail.png      | https://multiply.by/build-it/base.png      |
 

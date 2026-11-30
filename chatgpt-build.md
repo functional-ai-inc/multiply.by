@@ -1,17 +1,17 @@
 ---
 description: Rebuild a multiply.by game in a ChatGPT chat and publish it (usage: /chatgpt-build GAME)
-argument-hint: GAME (the game's folder, e.g. trains, planes, space, evolution)
+argument-hint: GAME (the game's folder, e.g. trains, planes, planets, evolution)
 ---
 
 # Rebuild a multiply.by game in ChatGPT
 
 Instructions for Claude Code on the site owner's desktop, with Claude in Chrome. Some games on
 https://multiply.by are built in a ChatGPT chat (GPT-6.1 Terra, included in the ChatGPT
-subscription) instead of through the API: Trains, Planes, Space and Evolution. This rebuilds one of
+subscription) instead of through the API: Trains, Planes, Planets and Evolution. This rebuilds one of
 them, exactly as a person would in the chat, and puts the new page on the web server.
 
 To use it as a slash command, save this file as `~/.claude/commands/chatgpt-build.md` on the
-desktop, then run `/chatgpt-build trains` (or planes, space, evolution, ...).
+desktop, then run `/chatgpt-build trains` (or planes, planets, evolution, ...).
 
 GAME is `$ARGUMENTS`: the game's folder name, as in https://multiply.by/GAME/. If it is empty, ask
 which game. It must be a folder name only (letters, digits, `-`); stop if it is anything else.

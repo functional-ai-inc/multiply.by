@@ -74,7 +74,7 @@ $(STORE_SHOTS): about/index.html build-it/index.html games/index.html android/st
 	cd android && python3 store-assets.py --only phone,tablet
 
 # https://multiply.by/chat-gpt-local.html: how Claude Code on the owner's desktop (with Claude in
-# Chrome) builds the ChatGPT games (trains, planes, space, building, evolution), chat-gpt-local.md
+# Chrome) builds the ChatGPT games (trains, planes, planets, building, evolution), chat-gpt-local.md
 # rendered as a page. No AI model.
 chat-gpt-local.html: chat-gpt-local.md md-html.py
 	python3 md-html.py chat-gpt-local.md > chat-gpt-local.html.tmp

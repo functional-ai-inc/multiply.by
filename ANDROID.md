@@ -197,7 +197,7 @@ The pages and sizes on 2026-11-20 (each game is one self-contained HTML file):
 | /dino/ | 78,525 |
 | /robot/ | 108,750 |
 | /planes/ | 156,447 |
-| /space/ | 385,380 |
+| /planets/ | 385,380 |
 | /chinese/ | 105,870 |
 | /blocks/ | 120,701 |
 | /evolution/ | 341,414 |
