@@ -4,6 +4,7 @@
 index.html: prompt.txt ../check-scripts.py
 	ANTHROPIC_API_KEY="$$(cat $$HOME/.anthropic_key)" python3.10 run-claude.py prompt.txt index.html.tmp
 	python3 ../check-scripts.py index.html.tmp
+	python3 ../frame-check.py index.html.tmp
 	mv index.html.tmp index.html
 
 # The page's complete build instructions (the file SOURCE links to): about.txt with the

@@ -5,6 +5,12 @@ under it, the page's own content, and the FOOTER as the very last line of the pa
 describes the frame; the rest of this file describes the page itself, including which menu items it
 has and the address of its SOURCE.
 
+THE FRAME IS GIVEN AS FINISHED CODE (CRITICAL): SITE FRAME CODE, near the end of this section,
+holds its complete HTML, CSS and JavaScript. Paste those three blocks UNCHANGED and fill in only
+their marked slots (the tagline's text, MUTE and RULES on a game page, the SOURCE address, the
+current page). Never write the title band, share menu, menu bar or footer yourself, not even
+"the same, but shorter": the descriptions below explain the code and are the checks it passes.
+
 - PAGE COLUMN: the title band, the menu bar, the page's content and the footer sit in one column:
   width 100% on phones; on screens 768px wide or wider, `width: min(720px, max(400px, 75vh))`,
   centered. The title band, menu bar and footer each take exactly the column's width, and none of
@@ -112,16 +118,15 @@ SHARE THE SITE (the share icon at the right end of the title band)
     `navigator.clipboard.writeText` and shows the share message for 2 seconds ("Link copied", or
     "Could not share" if copying failed).
   - The menu closes after any item is chosen, when the icon is clicked again, on a press anywhere
-    outside the menu and the icon, and on Escape (a `keydown` listener on window; if the page
-    already has one, for example to close a panel, use that same listener, and Escape closes the
-    share menu first if it is open).
+    outside the menu and the icon, and on Escape (the frame's own `keydown` listener, which also
+    stops that Escape, so the page's own Escape handling never sees it).
   - CLOSING ON A PRESS OUTSIDE (CRITICAL): ONE `pointerdown` listener on `window` registered
     with `{ capture: true }`, NOT a `click` listener: a page may have buttons that act on
     `pointerdown`, which comes before `click`, or buttons that are briefly `disabled`, and disabled
     buttons fire no `click`. It closes this menu AND the menu panel (MENU PANEL below), and a
     press that closed either ONLY closes it: it does nothing else on the page (on a game it does
-    not answer and does not start the timer). Use exactly this code; `closeShareMenu()` and
-    `closeMenuPanel()` are the page's functions that close each (they set `shareMenuOpen` /
+    not answer and does not start the timer). This code, in SITE FRAME CODE; `closeShareMenu()`
+    and `closeMenuPanel()` are the frame's functions that close each (they set `shareMenuOpen` /
     `menuOpen` false and `aria-expanded` to "false"):
 
       window.addEventListener('pointerdown', e => {
@@ -176,20 +181,8 @@ on tablets and computers everything is in one row and there is no menu button.
      BUILD IT is the point of the site (every game, its prompt and the model that built it), and
      the site promises that SOURCE is always one tap away.
   5. The MENU BUTTON (phones only).
-- THE HTML, in this order inside the bar (a page without MUTE or RULES leaves them out; a
-  game's MUTE button is its own):
-    <nav id="menu-bar" aria-label="Site menu">
-      (MUTE button, game pages only)
-      <div id="menu-panel">
-        <a class="menu-item panel-only" href="https://multiply.by/">(games icon, 18px)<span>GAME BOARD</span></a>
-        <a class="menu-item" href="https://multiply.by/about/">ABOUT</a>
-        (RULES button, class menu-item, game pages only)
-      </div>
-      <a class="menu-item" id="games-link" href="https://multiply.by/" aria-label="Game Board" title="Game Board">(games icon)<span class="games-word">GAME BOARD</span></a>
-      <a class="menu-button" id="build-it-link" href="https://multiply.by/build-it/">BUILD IT</a>
-      <a class="menu-button" id="source-link" href="SOURCE ADDRESS">SOURCE</a>
-      <button type="button" id="menu-toggle" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menu-panel">(icon)</button>
-    </nav>
+- THE HTML: in SITE FRAME CODE (a page without MUTE or RULES leaves those slots empty; a game's
+  MUTE button is its own).
   - There is NO HOME item: the logo and the title band open the front page (the game board).
   - GAMES opens the game board, the front page, where a child picks a game from big pictures.
     Its icon: an inline
@@ -246,7 +239,7 @@ included)
   its right end, over the page, one item per line. It is NEVER shown inside the bar's row on a
   phone (that would push BUILD IT, SOURCE and the menu button off the screen). Opening and closing
   ONLY add and remove the class `open` on #menu-panel; the script never sets its `style.display`
-  or any other style. Use exactly this CSS (outside any media query, so it is the phone look):
+  or any other style. Its CSS (in SITE FRAME CODE, outside any media query: the phone look):
     #menu-panel { display: none; position: absolute; top: 100%; right: 6px; margin-top: 4px;
       z-index: 45; flex-direction: column; min-width: 11rem; padding: 4px 0; background: white;
       border: 1px solid #e5e7eb; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
@@ -267,9 +260,8 @@ included)
 - A tap on the menu button opens the panel, or closes it if open. Opening it closes the share
   menu, and opening the share menu closes it: at most one is open.
 - It closes when an item in it is chosen (the item still does its job: a link opens its page,
-  RULES opens the How to Play panel), on Escape (the page's one `keydown` listener
-  on window: Escape closes the panel first if it is open), and on a press anywhere outside the
-  panel and the menu button.
+  RULES opens the How to Play panel), on Escape (the frame's own `keydown` listener), and on a
+  press anywhere outside the panel and the menu button.
 - CLOSING ON A PRESS OUTSIDE (CRITICAL): the share menu's listener above (CLOSING ON A PRESS
   OUTSIDE), copied exactly, handles the panel too: its `menuOpen` check closes the panel, and its
   one `e.stopPropagation()` at the end makes that press ONLY close the panel: on a game page it
@@ -281,7 +273,7 @@ included)
 WIDER SCREENS (tablets and computers: `@media (min-width: 768px) and (min-height: 780px)`, where
 the column is 585px to 720px wide; the row needs about 575px. A shorter screen, e.g. a laptop
 whose browser shows 1366x654, has a narrower column (490px) and keeps the menu button)
-- Everything in one row, no menu button. Exactly this CSS inside the media query:
+- Everything in one row, no menu button. In SITE FRAME CODE, inside the media query:
     #menu-toggle { display: none; }
     #menu-panel, #menu-panel.open { display: flex; position: static; flex-direction: row;
       background: none; border: none; border-radius: 0; box-shadow: none; padding: 0; margin: 0;
@@ -314,7 +306,7 @@ FOOTER (the very last line of the page)
   #6b7280, centered, `line-height: 1.35; white-space: normal;`: on a narrow phone it wraps onto a
   second line, centered, and is NEVER cut off at the screen's edge. It contains only the copyright
   line, which MUST be the very last line of the page.
-- Use exactly this HTML, character for character (both links open in a new tab and are not
+- Its HTML (in SITE FRAME CODE), character for character (both links open in a new tab and are not
   underlined; no margin or padding on the links, so no gap appears before the full stops). Keep the
   single space after "by" and after "the": the visible text MUST read "Copyright (c) 2026 by
   Functional AI Inc. Published under the MIT License." (with the current year), never
@@ -325,6 +317,322 @@ FOOTER (the very last line of the page)
   <span id="year"></span>, so it updates by itself every January.
 - The footer has no other lines: no link to OpenLang.ai or any other site.
 - Footer links: no underline (text-decoration: none), bold, dark blue #1e40af.
+
+SITE FRAME CODE (CRITICAL: PASTE IT UNCHANGED)
+----------------------------------------------
+The frame is given here as finished code in three blocks: HTML, CSS and JavaScript. The sections
+above explain what it does and why; they are NOT a recipe: never write the frame from them, and
+never "improve", reformat, minify, rename, reorder or merge this code with the page's own code.
+Builds that redrew the frame from the descriptions broke the phone menu. Copy each block
+character for character (indentation may follow the page's own). A page fills in only the SLOTS,
+each marked by an HTML comment in UPPERCASE inside the HTML block:
+- TAGLINE: the heading's text after `<strong>Multiply.by:</strong> `. The base text is "learn the
+  multiplication table"; a game may change the text, never the link around it.
+- MUTE and RULES: a game page puts its own MUTE button (class `menu-item`) at the start of the
+  bar and its RULES button (class `menu-item`) last in the panel, where the comments are; other
+  pages leave both slots empty.
+- SOURCE-ADDRESS: the href of SOURCE, the address the page's own spec gives.
+- THE CURRENT PAGE: the item for this page (GAMES `#games-link` on the front page, BUILD IT on the
+  Build it page, ABOUT on the About page; none on a game) gets `aria-current="page"`.
+The HTML comments may stay or go. Where the three blocks go:
+- HTML: the title band and the menu bar are the first two children of the page column, in this
+  order; the footer is its last child.
+- CSS: inside the page's <style>, AFTER the page's own rules. The page's own CSS never names
+  `#title-band`, `#logo`, `#tagline`, `#share-site`, `#share-menu`, `.share-item`, `#share-msg`,
+  `#menu-bar`, `#menu-panel`, `.menu-item`, `.panel-only`, `#games-link`, `.games-word`,
+  `.menu-button`, `#build-it-link`, `#source-link`, `#menu-toggle` or `#footer` (a game's MUTE
+  button may be styled by its own id, e.g. `#mute-btn`).
+- JavaScript: its own <script> at the very end of the <body>, after the page's other scripts. It
+  keeps its own state inside one function and needs nothing from the page: the page never
+  re-implements the share menu, the menu panel, `fitTagline()`, the year or their listeners, and
+  never opens or closes the share menu or the panel itself. RULES needs only the page's own
+  `click` listener that opens its rules: the frame closes the panel when any item in it is
+  chosen. Escape: the frame's `keydown` listener (capture) closes an open share menu or panel and
+  stops that Escape, so the page's own Escape handling (closing its own panels) never sees it.
+
+THE HTML:
+
+    <header id="title-band">
+      <a id="logo" href="https://multiply.by/" aria-label="multiply.by home" title="multiply.by home"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M3.5 3.5 L20.5 20.5 M20.5 3.5 L3.5 20.5" fill="none" stroke="#991b1b" stroke-width="3.4" stroke-linecap="round"/></svg></a>
+      <h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong> <!-- TAGLINE -->learn the multiplication table</a></h1>
+      <button type="button" id="share-site" aria-label="Share multiply.by" title="Share multiply.by" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5 L15.4 17.5 M15.4 6.5 L8.6 10.5"></path></svg></button>
+      <div id="share-menu" role="menu" hidden>
+        <a class="share-item" id="share-whatsapp" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="share-item" id="share-facebook" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a class="share-item" id="share-x" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">X</a>
+        <a class="share-item" id="share-bluesky" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">Bluesky</a>
+        <a class="share-item" id="share-linkedin" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="share-item" id="share-reddit" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">Reddit</a>
+        <a class="share-item" id="share-email" role="menuitem" href="#">Email</a>
+        <button type="button" class="share-item" id="share-copy" role="menuitem">Copy link</button>
+      </div>
+      <span id="share-msg" role="status" hidden></span>
+    </header>
+    <nav id="menu-bar" aria-label="Site menu">
+      <!-- MUTE: a game's own MUTE button (class "menu-item") here; other pages: nothing -->
+      <div id="menu-panel">
+        <a class="menu-item panel-only" href="https://multiply.by/"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#3b82f6"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>GAME BOARD</span></a>
+        <a class="menu-item" href="https://multiply.by/about/">ABOUT</a>
+        <!-- RULES: a game's own <button type="button" class="menu-item" id="rules-btn">RULES</button> here; other pages: nothing -->
+      </div>
+      <a class="menu-item" id="games-link" href="https://multiply.by/" aria-label="Game Board" title="Game Board"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="#3b82f6"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span class="games-word">GAME BOARD</span></a>
+      <a class="menu-button" id="build-it-link" href="https://multiply.by/build-it/">BUILD IT</a>
+      <a class="menu-button" id="source-link" href="SOURCE-ADDRESS">SOURCE</a>
+      <button type="button" id="menu-toggle" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menu-panel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20"></path></svg></button>
+    </nav>
+
+    (the page's own content)
+
+    <div id="footer">
+      <div>Copyright (c) <span id="year"></span> by <a href="https://functional.by" target="_blank" rel="noreferrer">Functional AI Inc</a>. Published under the <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noreferrer">MIT License</a>.</div>
+    </div>
+
+THE CSS:
+
+    /* SITE FRAME CSS (layout.txt): title band, share menu, menu bar, footer. */
+    #title-band, #title-band *, #menu-bar, #menu-bar *, #footer, #footer * { box-sizing: border-box; }
+    #title-band [hidden] { display: none !important; }
+    #title-band { flex-shrink: 0; display: flex; align-items: center; gap: 6px; position: relative;
+      z-index: 41; padding: 0.35rem 0.5rem; background: white; color: #2563eb;
+      border-bottom: 1px solid #e5e7eb; }
+    #logo { flex: none; display: flex; align-items: center; justify-content: center; width: 40px;
+      height: 40px; margin: 0; padding: 0; text-decoration: none; }
+    #title-band h1 { flex: 1; min-width: 0; margin: 0; font-weight: normal; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-align: center; }
+    #tagline { display: inline-block; color: inherit; text-decoration: none; cursor: pointer; }
+    #share-site { display: flex; align-items: center; justify-content: center; flex: none;
+      min-width: 30px; min-height: 30px; padding: 4px; margin: 0; border: none; background: none;
+      color: #2563eb; cursor: pointer; }
+    #share-menu { position: absolute; right: 0.5rem; top: 100%; margin-top: 4px; z-index: 40;
+      min-width: 12rem; padding: 4px 0; background: white; border: 1px solid #e5e7eb;
+      border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .share-item { display: block; width: 100%; padding: 8px 16px; border: none; background: none;
+      font-family: inherit; font-size: 14px; font-weight: bold; color: #374151;
+      text-decoration: none; text-align: left; white-space: nowrap; cursor: pointer; }
+    .share-item:hover, .share-item:focus-visible { background: #eff6ff; color: #1e40af; }
+    #share-msg { position: absolute; right: 0.5rem; top: 100%; margin-top: 4px; z-index: 30;
+      padding: 2px 8px; background: white; border: 1px solid #e5e7eb; border-radius: 0.25rem;
+      color: #1e40af; font-size: 12px; font-weight: bold; white-space: nowrap;
+      pointer-events: none; }
+    #menu-bar { flex-shrink: 0; display: flex; align-items: stretch; gap: 4px; position: relative;
+      z-index: 41; width: 100%; height: 2.5rem; padding: 0 6px; background: white;
+      border-bottom: 1px solid #e5e7eb; }
+    #menu-bar > * { flex-shrink: 0; }
+    .menu-item { display: flex; align-items: center; padding: 0 6px; margin: 0; border: none;
+      background: none; text-decoration: none; cursor: pointer; font: inherit; font-size: 13px;
+      font-weight: bold; line-height: 20px; color: #374151; white-space: nowrap; }
+    .menu-button { align-self: center; display: flex; align-items: center; height: 1.75rem;
+      padding: 0 10px; border: 1.5px solid #2563eb; border-radius: 0.375rem; background: white;
+      color: #1e40af; font-size: 12px; font-weight: bold; letter-spacing: 0.02em;
+      text-decoration: none; white-space: nowrap; cursor: pointer; }
+    .menu-button:hover, .menu-button:focus-visible, .menu-button[aria-current="page"] {
+      background: #eff6ff; }
+    .menu-item[aria-current="page"] { color: #1e40af; }
+    #games-link { margin-left: auto; }
+    .games-word { display: none; }
+    #menu-toggle { display: flex; align-items: center; justify-content: center; width: 40px;
+      padding: 0; border: none; background: none; color: #374151; cursor: pointer; }
+    #menu-panel { display: none; position: absolute; top: 100%; right: 6px; margin-top: 4px;
+      z-index: 45; flex-direction: column; min-width: 11rem; padding: 4px 0; background: white;
+      border: 1px solid #e5e7eb; border-radius: 0.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    #menu-panel.open { display: flex; }
+    #menu-panel .menu-item { height: 44px; padding: 0 16px; font-size: 15px;
+      justify-content: flex-start; width: 100%; text-align: left; }
+    #menu-panel .menu-item:hover, #menu-panel .menu-item:focus-visible { background: #eff6ff; }
+    #menu-panel .panel-only svg { margin-right: 8px; }
+    #footer { flex-shrink: 0; position: relative; z-index: 41; padding: 0.5rem 8px;
+      background: white; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 10px;
+      line-height: 1.35; text-align: center; white-space: normal; }
+    #footer a { margin: 0; padding: 0; color: #1e40af; font-weight: bold; text-decoration: none; }
+    @media (hover: hover) {
+      #tagline:hover, #share-site:hover, .menu-item:hover { color: #1e40af; }
+    }
+    @media (min-width: 768px) and (min-height: 780px) {
+      #title-band { gap: 8px; }
+      #logo { width: 48px; height: 48px; }
+      #logo svg { width: 46px; height: 46px; }
+      #share-site svg { width: 28px; height: 28px; }
+      #menu-bar { height: 3.25rem; }
+      .menu-item { padding: 0 8px; font-size: 15px; }
+      .menu-button { height: 2.25rem; padding: 0 12px; font-size: 14px; }
+      #menu-toggle { display: none; }
+      #menu-panel, #menu-panel.open { display: flex; position: static; flex-direction: row;
+        background: none; border: none; border-radius: 0; box-shadow: none; padding: 0;
+        margin: 0; min-width: auto; flex-shrink: 0; }
+      #menu-panel .menu-item { height: auto; padding: 0 8px; font-size: 15px; width: auto; }
+      #menu-panel .menu-item:hover, #menu-panel .menu-item:focus-visible { background: none; }
+      #menu-panel .panel-only { display: none; }
+      .games-word { display: inline; margin-left: 8px; }
+      #games-link { align-self: center; height: 2.25rem; padding: 0 12px;
+        border: 1.5px solid #2563eb; border-radius: 0.375rem; background: white; color: #1e40af;
+        font-size: 14px; font-weight: bold; letter-spacing: 0.02em; text-decoration: none;
+        white-space: nowrap; }
+      #games-link svg { width: 18px; height: 18px; }
+      #games-link:hover, #games-link:focus-visible, #games-link[aria-current="page"] {
+        background: #eff6ff; }
+    }
+    /* END OF SITE FRAME CSS */
+
+THE JAVASCRIPT:
+
+    /* SITE FRAME SCRIPT (layout.txt): share, menu panel, tagline size, year. */
+    (() => {
+      const SITE_LINK = 'https://multiply.by/build-it/';
+      const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
+      const h1 = document.querySelector('#title-band h1');
+      const tagline = document.getElementById('tagline');
+      const shareButton = document.getElementById('share-site');
+      const shareMenu = document.getElementById('share-menu');
+      const shareMessage = document.getElementById('share-msg');
+      const menuPanel = document.getElementById('menu-panel');
+      const menuToggle = document.getElementById('menu-toggle');
+      let shareMenuOpen = false;
+      let menuOpen = false;
+      let shareMessageTimeout = null;
+
+      function siteShareText() {
+        return [
+          'Multiply.by: times-table games, each built by AI from a few lines of text.',
+          'Free and open source, no sign-up. See every game and its prompt, and build your own.',
+          SITE_LINK
+        ].join('\n');
+      }
+
+      function fitTagline() {
+        try {
+          tagline.style.fontSize = '100px';
+          const width = tagline.getBoundingClientRect().width;
+          const avail = h1.clientWidth;
+          if (!width || !avail) return;
+          const cap = matchMedia('(max-height: 500px)').matches ? 18 : 28;
+          const size = Math.max(10, Math.min(cap, Math.floor(100 * avail / width * 10) / 10));
+          tagline.style.fontSize = size + 'px';
+          h1.style.fontSize = size + 'px';
+        } catch (e) {}
+      }
+
+      function closeShareMenu() {
+        shareMenuOpen = false;
+        shareMenu.hidden = true;
+        shareButton.setAttribute('aria-expanded', 'false');
+      }
+
+      function closeMenuPanel() {
+        menuOpen = false;
+        menuPanel.classList.remove('open');
+        menuToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      function openMenuPanel() {
+        closeShareMenu();
+        menuOpen = true;
+        menuPanel.classList.add('open');
+        menuToggle.setAttribute('aria-expanded', 'true');
+      }
+
+      function openShareMenu() {
+        closeMenuPanel();
+        const message = siteShareText();
+        const first = message.split('\n')[0];
+        const link = encodeURIComponent(SITE_LINK);
+        const subject = 'multiply.by: times-table games built by AI';
+        const set = (id, href) => { document.getElementById(id).href = href; };
+        set('share-whatsapp', 'https://wa.me/?text=' + encodeURIComponent(message));
+        set('share-facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + link);
+        set('share-x', 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(first) + '&url=' + link);
+        set('share-bluesky', 'https://bsky.app/intent/compose?text=' + encodeURIComponent(first + ' ' + SITE_LINK));
+        set('share-linkedin', 'https://www.linkedin.com/sharing/share-offsite/?url=' + link);
+        set('share-reddit', 'https://www.reddit.com/submit?url=' + link + '&title=' + encodeURIComponent(first));
+        set('share-email', 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(message));
+        shareMenuOpen = true;
+        shareMenu.hidden = false;
+        shareButton.setAttribute('aria-expanded', 'true');
+      }
+
+      async function copySiteLink() {
+        try {
+          await navigator.clipboard.writeText(SITE_LINK);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function showShareMessage(text) {
+        if (shareMessageTimeout !== null) clearTimeout(shareMessageTimeout);
+        shareMessage.textContent = text;
+        shareMessage.hidden = false;
+        shareMessageTimeout = setTimeout(() => {
+          shareMessage.hidden = true;
+          shareMessageTimeout = null;
+        }, 2000);
+      }
+
+      shareButton.addEventListener('click', async () => {
+        if (IS_TOUCH) {
+          closeMenuPanel();
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: 'multiply.by', text: siteShareText() });
+              return;
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
+          showShareMessage(await copySiteLink() ? 'Link copied' : 'Could not share');
+        } else if (shareMenuOpen) {
+          closeShareMenu();
+        } else {
+          openShareMenu();
+        }
+      });
+
+      shareMenu.addEventListener('click', event => {
+        if (event.target.closest('.share-item')) closeShareMenu();
+      });
+
+      document.getElementById('share-copy').addEventListener('click', async () => {
+        showShareMessage(await copySiteLink() ? 'Link copied' : 'Could not share');
+      });
+
+      menuToggle.addEventListener('click', () => {
+        if (menuOpen) closeMenuPanel();
+        else openMenuPanel();
+      });
+
+      menuPanel.addEventListener('click', event => {
+        if (event.target.closest('.menu-item')) closeMenuPanel();
+      });
+
+      /* A press that closes a menu does nothing else (on a game it does not answer). */
+      window.addEventListener('pointerdown', e => {
+        let closed = false;
+        if (shareMenuOpen && !e.target.closest('#share-menu, #share-site')) {
+          closeShareMenu(); closed = true;
+        }
+        if (menuOpen && !e.target.closest('#menu-panel, #menu-toggle')) {
+          closeMenuPanel(); closed = true;
+        }
+        if (closed) e.stopPropagation();
+      }, { capture: true });
+
+      /* Escape closes an open menu, and only that. */
+      window.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (shareMenuOpen) closeShareMenu();
+        else if (menuOpen) closeMenuPanel();
+        else return;
+        e.stopPropagation();
+      }, { capture: true });
+
+      window.addEventListener('resize', fitTagline);
+      document.getElementById('year').textContent = String(new Date().getFullYear());
+      fitTagline();
+      try {
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTagline).catch(() => {});
+      } catch (e) {}
+    })();
+    /* END OF SITE FRAME SCRIPT */
 
 CHECKS FOR THE SITE LAYOUT (THE FINISHED PAGE MUST PASS ALL OF THESE)
 - Title band: the band at the very top (blue text on white) is ONE line, "Multiply.by: learn the

@@ -98,6 +98,7 @@ privacy/website/index.html: PRIVACY-WEBSITE.md md-html.py
 build/index.html: $(SPEC) model run-model grid/prompt/index.html grid.md orders.txt
 	mkdir -p build
 	./run-model --fetch $(SPEC) build/index.html
+	python3 frame-check.py build/index.html || { mv build/index.html build/index.html.bad; exit 1; }
 
 # THE FRONT PAGE (https://multiply.by/): the game board, where a child picks a game.
 # Its complete prompt, prompt.txt (generated; SOURCE opens it as /prompt/): home.txt with the
@@ -119,6 +120,7 @@ grid/prompt/index.html: grid.md md-html.py
 build/home/index.html: prompt.txt grid.md grid/prompt/index.html orders.txt home-model run-model
 	mkdir -p build/home
 	./run-model --fetch prompt.txt build/home/index.html home-model
+	python3 frame-check.py build/home/index.html || { mv build/home/index.html build/home/index.html.bad; exit 1; }
 
 # Icons, link preview picture and the web app's files (sw.js, pwa.js, manifest), copied verbatim
 # from head.txt.

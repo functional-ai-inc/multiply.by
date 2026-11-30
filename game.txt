@@ -709,7 +709,9 @@ Unlock (at start-up):
 8. HEADER AND FOOTER
 --------------------
 The title band, the share icon, the menu bar and the footer are the same on every page of the site:
-they are described in SITE LAYOUT, directly after this section 8. On this page:
+they are described in SITE LAYOUT, directly after this section 8, and given there as finished code
+(SITE FRAME CODE): paste its HTML, CSS and JavaScript unchanged, filling in only its slots. On this
+page:
 
 - The app container is the PAGE COLUMN: the title band and the menu bar are its first parts, the
   footer its last.
@@ -723,7 +725,7 @@ they are described in SITE LAYOUT, directly after this section 8. On this page:
   and RULES have the `menu-item` class. There is no DEMO item. The score is NOT in this bar; it is in
   the INDICATORS next to the question.
 - The menu bar is outside #game-area: opening, closing or using the menu never starts the timer.
-  RULES, chosen in the panel, closes the panel and then opens How to Play.
+  RULES, chosen in the panel, opens How to Play (the frame's code closes the panel).
 
 - SOURCE on this page: <a href="https://multiply.by/base/prompt/">
 
@@ -738,8 +740,9 @@ they are described in SITE LAYOUT, directly after this section 8. On this page:
   - Answers count on `pointerdown` and the answer buttons are briefly `disabled` after each answer,
     so the share menu's CLOSING ON A PRESS OUTSIDE matters here: a press on an answer while the
     menu is open ONLY closes the menu: it does not answer and does not start the timer.
-  - Escape: the same `keydown` listener on window as the How to Play panel; Escape closes the share
-    menu first if it is open. While the menu is open the answer keys 1 to 4 still work.
+  - Escape: the frame's own `keydown` listener closes the share menu (or the menu panel) first and
+    stops that Escape; the game's listener (How to Play, the keys 1 to 4) never sees it. While the
+    menu is open the answer keys 1 to 4 still work.
 
 The game's own menu items:
 

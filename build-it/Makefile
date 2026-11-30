@@ -32,6 +32,7 @@ base.png: ../base/index.html shots.py
 page.html: prompt.txt ../check-scripts.py
 	ANTHROPIC_API_KEY="$$(cat $$HOME/.anthropic_key)" python3.10 ../about/run-claude.py prompt.txt page.html.tmp
 	python3 ../check-scripts.py page.html.tmp
+	python3 ../frame-check.py page.html.tmp
 	mv page.html.tmp page.html
 
 ../build/pwa-head.html: ../head.txt

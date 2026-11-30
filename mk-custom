@@ -72,5 +72,6 @@ fi
 date
 
 python3 $ROOT/check-scripts.py index.html.tmp || exit 1
+python3 $ROOT/frame-check.py index.html.tmp || exit 1
 mv index.html.tmp index.html
 echo "Built `pwd`/index.html (`wc -c < index.html` bytes)"

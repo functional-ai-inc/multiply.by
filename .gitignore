@@ -61,6 +61,7 @@
 /games/*
 !/games/index.html
 !/check-scripts.py
+!/frame-check.py
 !/play-test.py
 !/make-sitemap.py
 !/robots.txt

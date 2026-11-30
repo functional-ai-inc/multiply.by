@@ -24,6 +24,13 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   button). No HOME item (the logo and title band open /) and no RESET item (games reset with "Start
   this set again" in the RULES popup); play-test.py fails a page that has either.
   Pages only name their current item and SOURCE address.
+  Since 2026-11-30 the frame is FINISHED CODE (layout.txt, SITE FRAME CODE: HTML, CSS and a
+  self-contained script) that a page pastes unchanged, filling in only its slots (tagline text,
+  MUTE, RULES, SOURCE address, current page): ChatGPT builds kept redrawing the frame from the
+  prose and planets broke the phone menu. `frame-check.py PAGE` compares a page with the blocks;
+  mk-gamify, mk-custom, the base game, front page, About and Build It builds fail on a difference,
+  and chat-gpt-local.md runs it before upload. Pages built before that date fail it and are not
+  rebuilt just for that; change the frame by editing the code block.
 - `footer.txt`: the three-column site info block (Get the app: the official Google Play
   badge; Feedback and the privacy policy link; Functional AI Inc.) above the copyright line, on the front page,
   About and Build It, put in by an optional

@@ -324,22 +324,17 @@ Use the base file's own names, so the building model ties your changes to its co
     this menu, the same items in the same order, with the same ids and classes: it adds no item and
     drops none. A new panel (a sticker book, a garage, a map) opens from a button inside the game
     area, not from the menu bar.
-  - Copy the menu's HTML and CSS from MENU BAR, PHONES and WIDER SCREENS in the SITE LAYOUT part
-    of the base file (near its end): read that part in full before writing the menu, never rebuild
-    the menu from this summary.
-    Three things models get wrong (CRITICAL):
-    - GAME BOARD is the panel's second item (`class="menu-item panel-only"`: the four blue squares
-      and the words GAME BOARD) on phones. On tablets and computers the panel's items sit in the
-      bar's row and this one is HIDDEN (`#menu-panel .panel-only { display: none; }`): a game's
-      row reads MUTE, ABOUT, RULES, then the GAME BOARD button (icon and words, as WIDER SCREENS
-      gives it), BUILD IT and SOURCE. There is no HOME item and no RESET item.
-    - On tablets and computers the four squares and the words GAME BOARD are ONE outlined button,
-      like BUILD IT and SOURCE (the `#games-link` CSS in WIDER SCREENS): never the icon and the
-      words as plain text, which read as two separate items.
-    - The logo (the red "x") and the GAMES icon (four rounded squares filled #3b82f6) are the exact
-      SVGs given there, not redrawn; the menu button (three lines) is the LAST item of the bar, at
-      its right end.
+  - The menu is part of the site frame: see "Site frame" below. Never rebuild it from this
+    summary.
 - Site frame (the SITE LAYOUT part of the file):
+  - PASTE SITE FRAME CODE UNCHANGED (CRITICAL): the title band, share menu, menu bar and footer are
+    given there as finished HTML, CSS and JavaScript. Paste the three blocks as they are and fill
+    in only their slots: the tagline's text, the game's MUTE and RULES buttons, SOURCE's address
+    (`prompt/`). Never rewrite, shorten, minify or restyle them, and never merge them with the
+    game's own CSS or script: the game's CSS never names the frame's ids and classes (a new look
+    for the game area is fine; the frame keeps its own). Four builds redrew the frame from its
+    descriptions, and one broke the phone and tablet menu. The page is checked against the
+    blocks, and a page whose frame differs is not published.
   - The TITLE BAND is `<h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong>
     ...</a></h1>`, sized to fit by `fitTagline()`, with the share icon and share menu. A gamified
     game changes the tagline's text, never its link: it always opens the main game,

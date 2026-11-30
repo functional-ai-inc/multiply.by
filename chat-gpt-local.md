@@ -114,7 +114,20 @@ risk. Steps 6 to 8 of a finished game (server, tests, report) may run while the 
   grep -c 'https://multiply.by/thumbnails/' index.html   # at least 1: the games grid's thumbnails
   ```
   SOURCE must open the game's own prompt page (`prompt/`, or `prompt.txt` in an older style); any
-  other address is a failed check. Also look for signs of a cut-off answer: "...", "rest of the
+  other address is a failed check.
+- Check the site frame (the title band, share menu, menu bar and footer must be layout.txt's
+  SITE FRAME CODE, pasted unchanged; ChatGPT has redrawn them, and once broke the phone menu):
+  ```
+  curl -s https://multiply.by/frame-check.py -o ~/multiply-builds/frame-check.py
+  python3 ~/multiply-builds/frame-check.py ~/multiply-builds/GAME/index.html
+  ```
+  It reads https://multiply.by/layout.txt and prints "site frame OK", or the first difference. If
+  it fails, don't upload: ask ChatGPT in the same chat, once: "The title band, menu bar and footer
+  differ from SITE FRAME CODE in https://multiply.by/gamify. Paste its HTML, CSS and JavaScript
+  blocks unchanged (fill in only the slots: the tagline's text, MUTE, RULES, SOURCE's address
+  prompt/), remove your own frame code and CSS for those elements, and send the complete
+  index.html again." Check the new file the same way (all the checks above). If the frame check
+  fails again, stop with this game and report it. Mention it in the report. Also look for signs of a cut-off answer: "...", "rest of the
   code", "remains the same", "TODO" inside the script.
 - A page over 600 KB almost always has oversized or duplicated photos (gamify.md asks for each
   photo at most 960px and 80 KB, all together at most 450 KB, each embedded once). Don't upload
