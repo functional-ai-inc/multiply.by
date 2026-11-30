@@ -1,0 +1,5 @@
+Model: claude-opus-5-5 (effort high)
+Built: 2026-11-30 08:44 +03
+Tokens: 58,803 in, 83,675 out; cost $1.91
+Time: 11.0 minutes
+index.html: 67,765 bytes

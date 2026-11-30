@@ -19,6 +19,16 @@ MOVES = 16  # right answers before the picture: far enough to show the game's pr
 def question(pg):
     return pg.locator("#question, #question-text").first.inner_text().strip()
 
+def answer_buttons(pg, game, answer):
+    """Tap the answer button whose text is the answer."""
+    buttons = pg.locator("#answers button")
+    # Each button's text in the largest font: a build may add a small key number (1-4)
+    # above or below the answer.
+    texts = buttons.evaluate_all("bs => bs.map((x => { let best = '', size = 0; const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const t = n.data.trim(); if (!t) continue; const px = parseFloat(getComputedStyle(n.parentElement).fontSize); if (px > size) { size = px; best = t; } } return best; }))")
+    if answer not in texts:
+        sys.exit(f"{game}: answer {answer} not among {texts}")
+    buttons.nth(texts.index(answer)).click()
+
 with sync_playwright() as p:
     browser = p.chromium.launch()
     # A fresh context each time: no saved progress, so every game starts from the beginning.
@@ -40,13 +50,12 @@ with sync_playwright() as p:
             answer = str(int(m[1]) * int(m[2]))
         else:
             sys.exit(f"{game}: move {move + 1}: no question found in {q!r}")
-        buttons = pg.locator("#answers button")
-        # Each button's text in the largest font: a build may add a small key number (1-4)
-        # above or below the answer.
-        texts = buttons.evaluate_all("bs => bs.map((x => { let best = '', size = 0; const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const t = n.data.trim(); if (!t) continue; const px = parseFloat(getComputedStyle(n.parentElement).fontSize); if (px > size) { size = px; best = t; } } return best; }))")
-        if answer not in texts:
-            sys.exit(f"{game}: answer {answer} not among {texts}")
-        buttons.nth(texts.index(answer)).click()
+        if pg.locator("#pad").count():
+            # A number pad instead of answer buttons (Test): type the answer, then Enter.
+            pg.keyboard.type(answer)
+            pg.keyboard.press("Enter")
+        else:
+            answer_buttons(pg, game, answer)
         try:  # the same question can come twice in a row: then just answer it again
             pg.wait_for_function("q => (document.getElementById('question') || document.getElementById('question-text')).innerText.trim() !== q",
                                  arg=q, timeout=5000)
