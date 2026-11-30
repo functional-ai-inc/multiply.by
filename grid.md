@@ -5,7 +5,8 @@ used in two places, described at the end:
 
 - the **"You Won!" screen** of every game (under the stage pictures): the other games, with
   small pictures;
-- the **games page** (https://multiply.by/games/): every game, with big screenshots.
+- the **games page**, the site's front page, the game board (https://multiply.by/): every game,
+  with big screenshots.
 
 Build the grid exactly as this file describes. The page that uses it says which of the two it is.
 
@@ -36,7 +37,7 @@ Build the grid exactly as this file describes. The page that uses it says which 
   only files the grid loads.
 - LAST GAME: a tap on a tile (a `click` listener on each tile; the link opens the game as usual)
   saves the game's KEY in localStorage under `multiply_last_game` (in try/catch: if storage fails,
-  the link still opens the game). The front page puts that game first in its strip.
+  the link still opens the game).
 
 ## The games
 

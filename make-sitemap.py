@@ -9,8 +9,7 @@ SITE = "https://multiply.by/"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 # (path, the file served there, priority)
 PAGES = [
-    ("", "index.html", "1.0"),             # the front page: the game with the strip of games
-    ("games/", "games/index.html", "0.9"),
+    ("", "index.html", "1.0"),             # the front page: the game board
     ("monster/", "monster/index.html", "0.8"),
     ("trains/", "trains/index.html", "0.8"),
     ("dino/", "dino/index.html", "0.8"),

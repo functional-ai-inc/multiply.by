@@ -99,7 +99,7 @@ Everything is plain text, so nobody has to open Xcode:
     served (in memory, never on disk). Text inside a page (the prompt box SOURCE opens, the share
     text) is not touched, so a copied prompt keeps its real addresses.
   - Pictures and files the pages' scripts ask for (the "You Won!" games grid's thumbnails, the
-    front page strip) are turned around by a document-start script (`pageScript`): the `src`
+    game board's screenshots) are turned around by a document-start script (`pageScript`): the `src`
     setters, `setAttribute`, elements made from HTML text, `fetch` and `XMLHttpRequest`.
     `decidePolicyFor` does the same for any navigation that still asks for
     `https://multiply.by/...`.
@@ -118,7 +118,7 @@ Everything is plain text, so nobody has to open Xcode:
 - **alert(), confirm(), prompt():** shown as iOS alerts (WKWebView shows nothing for them on its
   own).
 - **No division:** the same hiding style as `HIDE_DIVISION_SCRIPT`, and /divide addresses go to
-  /games/ inside the app.
+  /games/ inside the app (now a page that sends it on to /, the game board).
 - Service worker: none (/sw.js is not bundled; Build It's `pwa.js` sees `MultiplyByApp` and
   removes the "install the web app" line). Edge to edge with the page padded clear of the notch
   and home bar on a #fafaf9 background, no rubber-band scrolling, back by swiping from the left
@@ -126,7 +126,7 @@ Everything is plain text, so nobody has to open Xcode:
   If iOS ends the page's process (memory), the page is reloaded.
 
 **To check on a phone with the first TestFlight build:** saved progress survives closing the
-app; the "You Won!" grid and the front page strip show their pictures (none loads from the web:
+app; the "You Won!" grid and the game board show their pictures (none loads from the web:
 Safari's Web Inspector on a Mac, or a phone in airplane mode); share, SOURCE and its copy button;
 RESET's question; the parental gate on every link out.
 

@@ -1,4 +1,4 @@
-Use eight most popular dinoaurs for the game stages.
+Use six most popular dinoaurs for the game stages.
 Use lifelike animation showing how they move, show their
 nickname and feeding habits.
 

@@ -10,7 +10,7 @@ STORE_SHOTS = android/assets/phone/01-about.png
 PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html \
   $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
-all: gamify/index.html android/index.html ios/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html selector/prompt/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png sitemap.xml \
+all: gamify/index.html android/index.html ios/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png sitemap.xml \
   $(PROMPT_PAGES) $(STORE_SHOTS)
 
 prompt-pages: $(PROMPT_PAGES)
@@ -70,7 +70,7 @@ $(IOS_ICON): android/icon.svg render-svg.py
 # The Play store screenshots (android/assets/phone/, tablet-7/, tablet-10/), retaken when a page
 # they show changes. store-assets.py photographs the LIVE site, so this runs after the page is
 # published (as every build here is). Needs Playwright with Chromium; about two minutes.
-$(STORE_SHOTS): about/index.html build-it/index.html games/index.html android/store-assets.py
+$(STORE_SHOTS): about/index.html build-it/index.html index.html android/store-assets.py
 	cd android && python3 store-assets.py --only phone,tablet
 
 # https://multiply.by/chat-gpt-local.html: how Claude Code on the owner's desktop (with Claude in
@@ -99,18 +99,12 @@ build/index.html: $(SPEC) model run-model grid/prompt/index.html grid.md orders.
 	mkdir -p build
 	./run-model --fetch $(SPEC) build/index.html
 
-# THE FRONT PAGE (https://multiply.by/): one of the games (now the base game) with a strip of the other games.
-# prompt.txt, at the site's root (tracked; SOURCE opens it as /prompt/), is its whole prompt:
-# "Use" lines for the game's prompt page (now https://multiply.by/base/prompt/; a gamified game's
-# would come with /gamify instead of grid), the grid (https://multiply.by/grid/prompt/), selector.md
-# (https://multiply.by/selector/prompt/: the strip and the few changes it makes) and orders.txt. run-model --fetch sends it with the full text of each, as a
-# chat's fetch would (mk-gamify's linked_files/message), to the model named in home-model.
-# (The games chooser is /games/, built in games/.)
-# https://multiply.by/selector/prompt/: selector.md rendered as a page (md-html.py). No AI model.
-selector/prompt/index.html: selector.md md-html.py
-	mkdir -p selector/prompt
-	python3 md-html.py selector.md > selector/prompt/index.html.tmp
-	mv selector/prompt/index.html.tmp selector/prompt/index.html
+# THE FRONT PAGE (https://multiply.by/): the game board, where a child picks a game.
+# Its complete prompt, prompt.txt (generated; SOURCE opens it as /prompt/): home.txt with the
+# site's layout.txt and footer.txt put in at its "#include" lines.
+prompt.txt: home.txt layout.txt footer.txt assemble-spec
+	./assemble-spec home.txt > prompt.txt.tmp
+	mv prompt.txt.tmp prompt.txt
 
 # https://multiply.by/grid/prompt/: grid.md (the games grid: "You Won!" screens and the games page)
 # rendered as a page (md-html.py). No AI model.
@@ -119,9 +113,10 @@ grid/prompt/index.html: grid.md md-html.py
 	python3 md-html.py grid.md > grid/prompt/index.html.tmp
 	mv grid/prompt/index.html.tmp grid/prompt/index.html
 
-# build/home/ so that its build.txt does not overwrite the base game's build/build.txt.
-build/home/index.html: prompt.txt base/prompt.txt base/prompt/index.html grid.md \
-  grid/prompt/index.html selector.md selector/prompt/index.html orders.txt home-model run-model
+# run-model --fetch sends prompt.txt with the full text of its "Use" lines (grid.md, orders.txt), as a
+# chat's fetch would, to the model named in home-model. build/home/ so that its build.txt does not
+# overwrite the base game's build/build.txt.
+build/home/index.html: prompt.txt grid.md grid/prompt/index.html orders.txt home-model run-model
 	mkdir -p build/home
 	./run-model --fetch prompt.txt build/home/index.html home-model
 

@@ -11,10 +11,9 @@ from it. SPEC is sent as the prompt with one line asking for the page only; the 
 html> ... </html> is written to OUT, and a note about the build (model, tokens, cost, time) to OUT's
 folder as build.txt. MK_EFFORT as in mk-gamify.
 
---fetch (the front page and the games page): SPEC is sent followed by the full text of each
+--fetch (the front page, the game board): SPEC is sent followed by the full text of each
 multiply.by page named on a line "Use https://multiply.by/...", as if fetched, as mk-gamify sends
-a prompt (a prompt page gives its prompt.txt, /selector/prompt/ and /grid/prompt/ give
-selector.md and grid.md). Other links in SPEC (the site's menu, for example) are not fetched.
+a prompt (a prompt page gives its prompt.txt, /grid/prompt/ gives grid.md). Other links in SPEC (the site's menu, for example) are not fetched.
 """
 import importlib.machinery
 import importlib.util

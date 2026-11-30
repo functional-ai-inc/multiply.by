@@ -8,7 +8,6 @@
 !/README.md
 !/LICENSE
 !/gamify.md
-!/selector.md
 !/grid.md
 !/orders.txt
 !/ANDROID.md
@@ -40,7 +39,7 @@
 /ios/DerivedData/
 /ios/*.ipa
 !/game.txt
-!/prompt.txt
+!/home.txt
 !/layout.txt
 !/footer.txt
 !/assemble-spec
@@ -60,9 +59,7 @@
 !/google-play.png
 !/games/
 /games/*
-!/games/page.txt
-!/games/Makefile
-!/games/model
+!/games/index.html
 !/check-scripts.py
 !/play-test.py
 !/make-sitemap.py

@@ -57,13 +57,13 @@ PHONE = [
     # The rest of the About card: How the site and the app were built, Portability and Scalability (the site
     # info and footer below the card are left out: the Google Play badge, and contact details).
     ("04-about-rest", "/about/", 0, "#how-the-site-and-the-app-were-built", None, "main"),
-    ("05-games", "/games/", 0),
+    ("05-games", "/", 0),
 ]
 # Tablet screenshots (optional on Play, needed to be featured on tablets): the app is held
 # upright, so these are portrait too. (folder, CSS width x height, pixel ratio): 7-inch 1200 x
 # 1920, 10-inch 1600 x 2560.
 TABLETS = [("tablet-7", 600, 960, 2), ("tablet-10", 800, 1280, 2)]
-# The same pictures as the phone's (About's sections, Build It, /games/), at tablet size.
+# The same pictures as the phone's (About's sections, Build It, the game board), at tablet size.
 TABLET_PAGES = PHONE
 VIDEO_PAGE = "/robot/"
 VIDEO_SLOW = [False, False, True, False, False, True, False, False, True, False]  # True: wrong

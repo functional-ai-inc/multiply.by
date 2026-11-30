@@ -170,8 +170,8 @@ on tablets and computers everything is in one row and there is no menu button.
   2. THE MENU PANEL items: GAME BOARD (the four squares and the words, phones only), ABOUT, then
      the game's RULES (game pages only; the game's RESET is inside its RULES popup, not in the
      menu).
-  3. GAMES: the games icon (the four squares of the front page's "Game Board" tile), ALWAYS
-     VISIBLE on every page and every screen: from anywhere, one tap reaches the games page.
+  3. GAMES: the games icon (four squares), ALWAYS VISIBLE on every page and every screen: from
+     anywhere, one tap reaches the game board (the front page).
   4. BUILD IT, then SOURCE: two OUTLINED BUTTONS, ALWAYS VISIBLE on every page and every screen.
      BUILD IT is the point of the site (every game, its prompt and the model that built it), and
      the site promises that SOURCE is always one tap away.
@@ -181,20 +181,20 @@ on tablets and computers everything is in one row and there is no menu button.
     <nav id="menu-bar" aria-label="Site menu">
       (MUTE button, game pages only)
       <div id="menu-panel">
-        <a class="menu-item panel-only" href="https://multiply.by/games/">(games icon, 18px)<span>GAME BOARD</span></a>
+        <a class="menu-item panel-only" href="https://multiply.by/">(games icon, 18px)<span>GAME BOARD</span></a>
         <a class="menu-item" href="https://multiply.by/about/">ABOUT</a>
         (RULES button, class menu-item, game pages only)
       </div>
-      <a class="menu-item" id="games-link" href="https://multiply.by/games/" aria-label="Game Board" title="Game Board">(games icon)<span class="games-word">GAME BOARD</span></a>
+      <a class="menu-item" id="games-link" href="https://multiply.by/" aria-label="Game Board" title="Game Board">(games icon)<span class="games-word">GAME BOARD</span></a>
       <a class="menu-button" id="build-it-link" href="https://multiply.by/build-it/">BUILD IT</a>
       <a class="menu-button" id="source-link" href="SOURCE ADDRESS">SOURCE</a>
       <button type="button" id="menu-toggle" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menu-panel">(icon)</button>
     </nav>
-  - There is NO HOME item: the logo and the title band open the front page (the game, with a
-    strip of all the other games under it).
-  - GAMES opens the games page, where a child picks a game from big pictures. Its icon: an inline
+  - There is NO HOME item: the logo and the title band open the front page (the game board).
+  - GAMES opens the game board, the front page, where a child picks a game from big pictures.
+    Its icon: an inline
     SVG, 22px x 22px, viewBox "0 0 24 24", aria-hidden="true", four rounded squares in a 2 x 2 grid,
-    fill #3b82f6 (the "Game Board" tile's blue): <rect x="3" y="3" width="8" height="8" rx="2"/>,
+    fill #3b82f6: <rect x="3" y="3" width="8" height="8" rx="2"/>,
     <rect x="13" y="3" width="8" height="8" rx="2"/>, <rect x="3" y="13" width="8" height="8"
     rx="2"/>, <rect x="13" y="13" width="8" height="8" rx="2"/>. Its name is in `aria-label` and
     `title`. The words GAME BOARD after it (<span class="games-word">) show ONLY where the row
@@ -230,7 +230,7 @@ on tablets and computers everything is in one row and there is no menu button.
   white-space: nowrap; cursor: pointer;'. Outlined, NEVER filled (no background color, on any
   page): calm, so a child playing is not drawn away from the game. Hover and keyboard focus:
   background #eff6ff.
-- THE CURRENT PAGE (the front page and the games have none; GAMES on the games page, BUILD IT
+- THE CURRENT PAGE (the games have none; GAMES on the front page (the game board), BUILD IT
   on the Build it page, ABOUT on the About page): that item has `aria-current="page"`; a text item and the GAMES
   icon are dark blue #1e40af, the BUILD IT button gets background #eff6ff. It still works as a
   link.
@@ -258,7 +258,7 @@ included)
 - GAMES IN THE PANEL (class `panel-only`): the same four-squares icon as the bar's GAMES icon
   (the same SVG, here 18px x 18px), then the words GAME BOARD 8px after it, on one line. Seeing the
   icon next to its name teaches what the plain icon in the bar means. It opens
-  https://multiply.by/games/ like the bar's icon (on the games page both are the current page).
+  https://multiply.by/ like the bar's icon (on the front page both are the current page).
 - "Is the panel open?" is ONE boolean, `menuOpen`, false when the page loads, set true by opening
   and false by closing; never read from `style.display` (as for the share menu). Opening adds the
   class `open` and sets `aria-expanded="true"` on the menu button; closing removes the class and
@@ -342,7 +342,7 @@ CHECKS FOR THE SITE LAYOUT (THE FINISHED PAGE MUST PASS ALL OF THESE)
   opens https://multiply.by/.
 - Menu bar, on a 360px phone and in landscape (640x360): one line with MUTE (game pages), the
   GAMES icon, BUILD IT and SOURCE as outlined buttons, and the menu button; nothing cut off. The
-  GAMES icon opens https://multiply.by/games/. The menu button opens the panel with GAME BOARD
+  GAMES icon opens https://multiply.by/. The menu button opens the panel with GAME BOARD
   (icon and words), ABOUT (and RULES on game pages), one per line; no RESET; no HOME. Choosing
   an item, Escape, or a tap outside closes it, and that closing tap does nothing else (on a game it does not
   answer). With the panel never opened, the first tap on an answer counts.

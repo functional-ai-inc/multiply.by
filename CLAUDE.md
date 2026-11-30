@@ -6,10 +6,10 @@ generated file (index.html, prompt.txt, sw.js, ...) by hand: change the spec and
 rebuild. GitHub: functional-ai-inc/multiply.by (public).
 
 ## How a page is built
-- Site map: `/` is the front page: a game (now the base game) with a strip of the other games under the
-  answers (prompt `prompt.txt`); `/games/` is the picture chooser (spec `games/page.txt`, the strip's
-  "Game Board" tile); `/base/` is the base game alone (spec
-  `game.txt`); each gamified game is in its own folder (`/trains/`, ...);
+- Site map: `/` is the front page: the GAME BOARD, the picture chooser of all the games (spec
+  `home.txt`; since 2026-11-30, before that a game with a strip of games, and the board was at
+  /games/, which nginx and `games/index.html`, a hand-written redirect page for the apps, now send
+  to /); `/base/` is the base game (spec `game.txt`); each gamified game is in its own folder (`/trains/`, ...);
   `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model and build time;
   `/about/`. Every page's SOURCE opens its prompt page, `prompt/` beside it (the front page's
   is `/prompt/`, the base game's `/base/prompt/`): the folder's prompt.txt word for word in a
@@ -25,42 +25,32 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   this set again" in the RULES popup); play-test.py fails a page that has either.
   Pages only name their current item and SOURCE address.
 - `footer.txt`: the three-column site info block (Get the app: the official Google Play
-  badge; Feedback and the privacy policy link; Functional AI Inc.) above the copyright line, on /games/,
+  badge; Feedback and the privacy policy link; Functional AI Inc.) above the copyright line, on the front page,
   About and Build It, put in by an optional
   `#include footer.txt` line.
 - Each page has its own spec with one `#include layout.txt` line; `assemble-spec PAGE.txt`
   expands it into that page's `prompt.txt` (generated, git-ignored, served: every page's SOURCE
   button opens it as the prompt page, and it must stay one self-contained file a person can
   upload to any chatbot).
-  - `prompt.txt` (tracked, at the root like every page's prompt.txt): the front page's whole
-    prompt (/), four "Use" lines: now, for the base game, https://multiply.by/base/prompt/,
-    https://multiply.by/grid/prompt/, https://multiply.by/selector/prompt/ and
-    https://multiply.by/orders.txt. To put a gamified game there instead, replace the first two
-    with its prompt page (e.g. https://multiply.by/dots/prompt/) and https://multiply.by/gamify,
-    and change the dependencies of build/home/index.html in the Makefile. `selector.md` (tracked; rendered by md-html.py to
-    /selector/prompt/) describes the games strip (the grid's list minus the played game, pictures
-    `thumbnails/GAME-thumbnail.png`, 200 x 160, last game played first, then the rest in the
-    order of orders.txt, then Game Board) and the page's changes to the game (address
-    https://multiply.by/, SOURCE /prompt/, HOME current). Same storage keys as the game's own page,
-    so progress is shared.
+  - `home.txt`: the front page, the game board (/; GAMES is the current menu item, SOURCE
+    /prompt/), assembled into the root `prompt.txt` (generated, git-ignored; it was tracked while
+    the front page was a game, and `selector.md`, its games strip, is in git history). Its grid
+    is a "Use https://multiply.by/grid/prompt/" line, with orders.txt. The tiles save the tapped
+    game in localStorage `multiply_last_game` (nothing reads it now).
   - `grid.md` (tracked; rendered by md-html.py to /grid/prompt/): the games grid and THE SITE'S
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
-    Used by the games page (all twelve, screenshots), the front page's strip (the list only) and,
+    Used by the game board (the front page: all twelve, screenshots) and,
     through gamify.md, the end of every gamified game's "You Won!" panel (all twelve,
     this game marked "Play again", thumbnails, 3 x 4; /gamify/ includes grid.md after gamify.md). Games get it when rebuilt.
   - `orders.txt` (tracked, served at /orders.txt, edited by the user): the one order of the game
-    tiles on the games page, the front page strip and the "You Won!" grid; never shuffled. grid.md and selector.md point to it; /gamify/ includes it after grid.md; the
-    games page and front page builds fetch it.
-  - `games/page.txt`: the chooser (/games/; GAMES is the current menu item); its grid is a
-    "Use https://multiply.by/grid/prompt/" line. Both pages save the tapped game in localStorage
-    `multiply_last_game`. Build with `make` in `games/` (`../run-model --fetch`, model in
-    `games/model`: opus).
+    tiles on the game board and the "You Won!" grid; never shuffled. grid.md points to it;
+    /gamify/ includes it after grid.md; the front page build fetches it.
   - `game.txt`: the base game (/base/). The site menu plus MUTE and RULES (popup, with the reset button).
     Every gamified game keeps exactly this menu (gamify.md).
   - `about/about.txt`: About (ABOUT is the current menu item).
   - `build-it/page.txt`: Build it yourself (/build-it/, was /gallery/). `make` there retakes the
-    screenshots (`shots.py`; also used by /games/) and builds the page (Claude). The front page's
-    strip uses `thumbnails/GAME-thumbnail.png` instead (screenshots are illegible that small):
+    screenshots (`shots.py`; also used by the game board) and builds the page (Claude). The
+    "You Won!" grid uses `thumbnails/GAME-thumbnail.png` instead (screenshots are illegible that small):
     `thumbs.py` crops each game's main picture (the robot: a finished one drawn by the game's own
     buildMiniRobotSvg); made only when missing, so a hand-made replacement is kept. Tracked in git.
 - `make` in this folder builds the base game and the front page. Base game: game.txt ->
@@ -68,9 +58,9 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   sends grid.md and orders.txt, the "Use" lines of the "You Won!" games grid; it reuses mk-gamify's
   model calls; build/build.txt notes tokens, cost, time) -> `build/index.html` -> head tags from
   `head.txt` (icons, link previews) inserted -> `check-scripts.py` (node --check) -> `base/index.html`. Front page:
-  `prompt.txt` -> the model in `home-model` (`run-model --fetch`: the prompt
+  `home.txt` -> `prompt.txt` -> the model in `home-model` (opus; `run-model --fetch`: the prompt
   plus the full text of each page on a "Use https://multiply.by/..." line, as a chat's fetch gives
-  it: base/prompt.txt, grid.md, selector.md, orders.txt) ->
+  it: grid.md, orders.txt) ->
   `build/home/index.html` (its own folder, so its build.txt does not overwrite the base game's
   `build/build.txt`, which Build It reads) -> head tags -> `index.html`. Also extracts head.txt's files and renders icons and og-image.png.
   The installable web app (PWA) has ONE install point: the words "install the web app" on
@@ -88,8 +78,8 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   folder's `custom.txt` (put at the top), sets GAME to the folder name and SOURCE to the folder.
   Served at /<folder>/ (no redirects).
   - The division game (`divide/`, Divide.by) was removed on 2026-11-23 (Evolution covers missing
-    factors). /divide/ and https://divide.by redirect to https://multiply.by/games/ (nginx:
-    sites-enabled/multiply.by and sites-enabled/divide.by). Its custom.txt is in git history.
+    factors). https://divide.by redirects to /divide/ and nginx sends /divide/ (with /games/) to
+    https://multiply.by/ (sites-enabled/divide.by and sites-enabled/multiply.by). Its custom.txt is in git history.
   - `monster/`: Multiply Monster, a gamified version for 2nd and 3rd graders (Munch, path, stickers,
     stars; the first builds had `?easy` = 2, 5 and 10). Now built with `../mk-gamify` (see below)
     from `monster/prompt.txt` (a short prompt), model `fable` (since 2026-11-29: with the "detailed
@@ -136,7 +126,8 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   chatbots' fetch tools included, check back for the latest /gamify/ (it matches the /gamify
   redirect too, not /gamify.md).
   A `location ~ ^/(build-it/[^/]+\.png|thumbnails/.+)$` block does the same (no-cache) for the
-  game screenshots and strip pictures, which are retaken under the same names after a rebuild.
+  game screenshots and "You Won!" pictures, which are retaken under the same names after a rebuild.
+  A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
   A `location ^~ /android/assets/` block has `autoindex on;` and the same no-cache header (no
   try_files: with it the listing is 403), so the Play listing's pictures can be browsed.
 - Android app (Google Play, `multiply.by.app`): notes in `ANDROID.md`, which `make` renders to
@@ -160,11 +151,11 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
 - ChatGPT games (trains, planes, planets, building, evolution) are never built here: the owner's
   desktop Claude Code with Claude in Chrome follows `chat-gpt-local.md` (tracked; `make` renders
   it to https://multiply.by/chat-gpt-local.html, git-ignored), ending with `make` in build-it/.
-- BUILD ORDER: games (and the base game and front page) first, then Build It and /games/. Both show
+- BUILD ORDER: games (and the base game) first, then Build It and the front page. Both show
   screenshots of the live games (`build-it/*.png`, taken by `shots.py` from the live page).
   Don't run `make` in `build-it/` after every game rebuild: only when the owner asks (it then
   retakes the shot of every game whose index.html is newer and shows the new model and build
-  time). Never build Build It or /games/ in parallel with the games they show.
+  time). Never build Build It or the front page in parallel with the games they show.
 
 ## Rules
 - Never print, echo or commit API keys. Don't change or commit anything in /var/www/openlang.ai

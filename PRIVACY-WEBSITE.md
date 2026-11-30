@@ -8,8 +8,7 @@ accounts and never asks for a name, email address, age or any other personal inf
 
 ## The games
 
-- **No ads in the games**: the game pages (the front page, /base/ and every game's own page) show
-  no ads.
+- **No ads in the games**: the game pages (/base/ and every game's own page) show no ads.
 - **Progress stays in your browser**: scores and learned facts are saved only in your browser's
   local storage, so a game can continue where it stopped. Clearing the browser's site data deletes
   them; we never receive them.

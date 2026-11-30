@@ -106,10 +106,11 @@ nothing, so the app needs no income:
   `app/src/main/assets/site/`, git-ignored). It downloads the pages from https://multiply.by
   (run inside a copy of the site's folder with its built pages, it reads them there instead;
   `--web` always downloads; both give the same files).
-  It starts at / and /games/ and follows every link to a file that exists on the site, so a new
-  game linked from the front page or /games/ is bundled with no list to edit. That includes About
+  It starts at / (the game board) and /games/ (its old address, now a page that sends the app to
+  /) and follows every link to a file that exists on the site, so a new game linked from the front
+  page is bundled with no list to edit. That includes About
   and Build It (with every game's prompt.txt and build.txt, which Build It reads), each page's
-  SOURCE prompt page, the selector, grid and orders files, both privacy policies, /gamify/ (the
+  SOURCE prompt page, the grid and orders files, both privacy policies, /gamify/ (the
   build guide every prompt links to) and /android/ (these notes, linked from Build It). Never
   bundled (`EXCLUDE`): /sw.js, /faq. Pages no bundled page links to are left
   out too: /match/, the model-comparison copies (/trains/carbon/, ...), robots.txt and the sitemap.
@@ -122,7 +123,7 @@ nothing, so the app needs no income:
   `activity` and `webkit`.
 - **Same addresses inside the app.** `shouldInterceptRequest` answers every `https://multiply.by/...`
   request from the app's assets (`assets/site/`). We own the domain, so using it here is fine.
-  Pages load unchanged: absolute links work (the front page strip links to
+  Pages load unchanged: absolute links work (the game board links to
   `https://multiply.by/trains/` etc.), localStorage per origin works as on the website (saved
   progress, `multiply_last_game`), and SOURCE's relative `prompt/` link (or `prompt.txt`, on pages built earlier) opens the bundled copy.
   No generated page is edited (the site's rule: never edit a generated page by hand).
@@ -189,7 +190,7 @@ The pages and sizes on 2026-11-20 (each game is one self-contained HTML file):
 
 | Page | Bytes |
 |---|---|
-| / (front page: base game + strip) | 69,825 |
+| / (front page: then base game + strip; the game board since 2026-11-30) | 69,825 |
 | /base/ | 63,991 |
 | /games/ | 17,915 |
 | /monster/ | 83,358 |
@@ -203,7 +204,7 @@ The pages and sizes on 2026-11-20 (each game is one self-contained HTML file):
 | /evolution/ | 341,414 |
 
 Plus each page's prompt (SOURCE: its `prompt/` page, or `prompt.txt` on pages built earlier), the strip
-thumbnails (`/thumbnails/*.png`), the /games/ screenshots (`/build-it/*.png`; together about
+thumbnails (`/thumbnails/*.png`), the game board's screenshots (`/build-it/*.png`; together about
 1.8 MB with the thumbnails), the icons and the manifest. About 4 MB in all: small for an app.
 
 `gather-assets.py` (above) gathers the current live files at every build, so a release is: build,
@@ -295,7 +296,7 @@ https://multiply.by/android/assets/ so it can be looked at or downloaded from an
 | `play-console.txt` | The answers to the Play Console's forms, page by page: app details, store settings, privacy policy, app access, ads, content rating, target audience (6-8 and 9-12: the Families policy), data safety ("no data collected"), release notes | |
 | `icon-512.png` | The store icon: the app's `android/icon.svg` (`make-icons.py`), rendered at 512 x 512 | 512 x 512 PNG, square: Play rounds the corners |
 | `feature-graphic.png` | The app icon, name, one line and six game pictures (the front page's thumbnails) | 1024 x 500, no transparency |
-| `phone/NN-PAGE.png` | Phone screenshots in store order, About first (parents choose the app, and its lists persuade them most): 1. the card from "About Multiply.by" with its three lists (the card ends there; its link drawn as plain text); 2. "Make your own game" and "Learned everywhere" (the card ends there); 3. Build It (from "Build it yourself", no title band or menu, drawn at a 540 px wide page so the first game's whole prompt fits); 4. the rest of the card: "How the site and the app were built", Portability and Scalability (the site info and footer left out); 5. the /games/ chooser | 2 to 8, 9:16, 1080 x 1920 |
+| `phone/NN-PAGE.png` | Phone screenshots in store order, About first (parents choose the app, and its lists persuade them most): 1. the card from "About Multiply.by" with its three lists (the card ends there; its link drawn as plain text); 2. "Make your own game" and "Learned everywhere" (the card ends there); 3. Build It (from "Build it yourself", no title band or menu, drawn at a 540 px wide page so the first game's whole prompt fits); 4. the rest of the card: "How the site and the app were built", Portability and Scalability (the site info and footer left out); 5. the game board (the front page) | 2 to 8, 9:16, 1080 x 1920 |
 | `tablet-7/`, `tablet-10/` | Tablet screenshots, upright like the app: the same five as the phone's (`TABLET_PAGES = PHONE`), at tablet size; About's pages are too short to scroll on a tablet, so its pictures start at the card and are shorter than 9:16 | optional; 1200 x 1920 and 1600 x 2560 |
 | `multiply.mp4` | The Robot game played from the start to "You Won!" on a phone: the first 10 moves (7 right, 3 wrong) at 1.4x speed with the game's sounds and a mouse pointer, the rest at 12x, silent, then 3 s on "You Won!". About 28 s, 1080 x 1920, about 2 MB | Play takes a YouTube link only |
 
@@ -337,13 +338,14 @@ which is a 404 until the app is published:
   (`/google-play.png`, 188 x 56; Google's `en_badge_web_generic.png` with only its transparent
   margin trimmed, tracked in git) and the trademark line Google asks for.
 - `footer.txt`, LEFT column: the same official badge, smaller (161 x 48), and the trademark
-  line. The footer is on About, Build It and /games/; /games/ is bundled in the app, where the link goes through the parental gate like the
+  line. The footer is on About, Build It and the front page (the game board, at /games/ until
+  2026-11-30); the front page is bundled in the app, where the link goes through the parental gate like the
   footer's other links.
 
 **Live before launch, on purpose**: About, Build It and /games/ were rebuilt on 2026-11-21 and
 show the link, a 404 until the app is published. That is fine while the site has no visitors
 from outside. On launch day: check the link opens the listing, then build the app (its bundled
-/games/ already has the link).
+front page already has the link).
 
 ## Not chosen, and why
 

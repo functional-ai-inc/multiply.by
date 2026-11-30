@@ -1,13 +1,12 @@
 HEAD TAGS FOR MULTIPLY.BY
 =========================
-This file adds the tab icon and the link preview tags to the front page and the base game, and
-the installable web app (PWA): the Build It page (https://multiply.by/build-it/) has the line
-"Or skip the Play Store and install the web app for offline use.", and tapping its words
-"install the web app" installs the site as an app that works offline. That line is the ONLY
-install point: there is no INSTALL button, no install button on "You Won!" and no install point
-in the How to Play popup. The Android app on Google Play is the other way to install it.
-prompt.txt and build-it/page.txt describe only the pages; everything here is added after the
-model's build.
+This file adds the tab icon and the link preview tags to the front page (the game board) and the
+base game, and the installable web app (PWA): the Build It page (https://multiply.by/build-it/) has
+the line "Or skip the Play Store and install the web app for offline use.", and tapping its words
+"install the web app" installs the site as an app that works offline. That line is the ONLY install
+point: there is no INSTALL button, no install button on "You Won!" and no install point in the How
+to Play popup. The Android app on Google Play is the other way to install it. home.txt, game.txt and
+build-it/page.txt describe only the pages; everything here is added after the model's build.
 
 IMPORTANT: installing and offline play work only when the site is served over HTTPS (or from
 http://localhost while testing). A page opened from disk (file://) plays but cannot install.
@@ -17,12 +16,13 @@ ENVIRONMENT
 - Site folder: /var/www/multiply.by (served as the root of https://multiply.by).
 - Tools: GNU make, python3, ImageMagick (`convert`).
 - `make` in the site folder runs the whole build. Never edit generated files by hand; change
-  game.txt, layout.txt or this file and run `make` again.
+  home.txt, game.txt, layout.txt or this file and run `make` again.
 
 BUILD STEPS
 -----------
 1. The base game page is built from base/prompt.txt into build/index.html, and the front page
-   from prompt.txt into build/home/index.html (plain pages).
+   (the game board) from prompt.txt (home.txt with layout.txt and footer.txt) into
+   build/home/index.html (plain pages).
 2. Every file between a BEGIN FILE and END FILE marker line below is copied out exactly, without
    the marker lines (extract-files.py does this). head.html and pwa-head.html go into build/; all
    other files go into the site folder.
@@ -76,8 +76,8 @@ HOW IT WORKS
   served (and, for a page never cached, the cached front page at /). pwa.js registers sw.js only
   when it is needed: when the player accepts the install (or Chrome reports `appinstalled`), when
   the Build It page runs as the installed app, or when the device already has the worker (to keep
-  the copies fresh). It then sends sw.js a list to fetch and keep: the front page, the base game,
-  the games page, About, Build It, the app icons, the manifest and every game page Build It links
+  the copies fresh). It then sends sw.js a list to fetch and keep: the front page (the game
+  board), the base game, About, Build It, the app icons, the manifest and every game page Build It links
   to (same-site links ending in "/"), so every game works offline from the start. Players who
   never install download only Build It's pwa.js, the manifest and the icon.
 - The manifest's start_url and scope are "/": the installed app opens on the front page, and the
@@ -256,7 +256,7 @@ self.addEventListener('fetch', function (event) {
   function offlineUrls() {
     var o = location.origin, urls = [];
     function add(u) { if (urls.indexOf(u) < 0) urls.push(u); }
-    ['/', '/base/', '/games/', '/about/', '/build-it/', '/manifest.webmanifest',
+    ['/', '/base/', '/about/', '/build-it/', '/manifest.webmanifest',
       '/pwa-icon-192.png', '/pwa-icon-512.png', '/pwa-icon-maskable-512.png', '/icon.svg'].forEach(function (p) { add(o + p); });
     var links = document.querySelectorAll('a[href]');
     for (var i = 0; i < links.length; i++) {

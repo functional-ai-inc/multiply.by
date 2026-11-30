@@ -61,10 +61,9 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   person can paste into any chatbot.
 - **Shared lists.** [grid.md](grid.md) is the site's one list of games, and
   [orders.txt](orders.txt) the order of their tiles everywhere. [gamify.md](gamify.md) is the guide
-  for building a gamified game; [selector.md](selector.md) describes the games strip on the front
-  page.
-- **Pages.** `/` is the front page ([prompt.txt](prompt.txt)): the base game with a strip of the
-  other games. `/games/` ([games/page.txt](games/page.txt)) is the picture chooser,
+  for building a gamified game.
+- **Pages.** `/` is the front page ([home.txt](home.txt)), the game board where a child picks a
+  game, `/base/` ([game.txt](game.txt)) the base game every other game is built from,
   `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built, and
   `/about/` ([about/about.txt](about/about.txt)) is About.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
@@ -77,7 +76,7 @@ The site is served as static files straight from the repository folder. `make` b
 of date:
 
 ```sh
-make                 # base game, front page, /gamify/, prompt pages, icons, sitemap
+make                 # base game, front page (game board), /gamify/, prompt pages, icons, sitemap
 cd dino && ../mk-gamify   # one gamified game from its prompt.txt and model file
 cd build-it && make  # retake the screenshots of rebuilt games, then the Build It page
 ```

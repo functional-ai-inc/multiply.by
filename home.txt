@@ -3,23 +3,18 @@ Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no 
 loaded from any server except the games' screenshots (THE GRID below). All CSS in one <style> in
 the <head>, all code in one plain <script> at the end of the <body>.
 
-This is the GAMES page of https://multiply.by/ (https://multiply.by/games/): a child picks a
-times-tables game to play. It is for children of about 6 to 11: big pictures, few words, one tap to
-play. (The front page, https://multiply.by/, is the base game itself with a strip of these games
-under it; its "Game Board" tile opens this page.)
+This is the FRONT PAGE of https://multiply.by/, the GAME BOARD: a child picks a times-tables
+game to play. It is for children of about 6 to 11: big pictures, few words, one tap to play.
 
-<title>Games – Multiply.by</title>
+<title>Multiply.by – Times-Table Games</title>
 In the <head>, directly after the title, include exactly: <meta name="description" content="Free times-table games for children: feed a monster, drive a train, build a robot, fly through history, build the Great Wall, dig and build with blocks, evolve from a cell to a human. No sign-up.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
-In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
 The page has the site's frame, described in SITE LAYOUT below: the title band, the menu bar, this
 page's content (the games), the site info (SITE INFO below) and the footer.
 - MENU: the site's menu (MENU BAR in SITE LAYOUT), with GAMES as the current page (dark blue,
-  `aria-current="page"`). No MUTE or RULES. The logo and the title band are the
-  way back to the front page: the page also opens inside the installed app, where iPhone shows no
-  back button.
-- SOURCE on this page: <a href="https://multiply.by/games/prompt/">
+  `aria-current="page"`). No MUTE or RULES. The logo and the title band open this page.
+- SOURCE on this page: <a href="https://multiply.by/prompt/">
 - The share icon shares https://multiply.by/build-it/ with the site's message, as on every page
   (SHARE THE SITE).
 - Page background light gray (#f3f4f6).
@@ -46,7 +41,7 @@ CHECKS
 - The grid's checks for the games page (https://multiply.by/grid/prompt/).
 - The menu bar shows the GAMES icon (current), BUILD IT, SOURCE and the menu button on one line at
   360px, nothing cut off; the menu panel holds GAMES (current) and ABOUT; the logo opens
-  https://multiply.by/; SOURCE opens https://multiply.by/games/prompt/.
+  https://multiply.by/; SOURCE opens https://multiply.by/prompt/.
 
 #include footer.txt
 
