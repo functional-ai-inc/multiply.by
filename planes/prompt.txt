@@ -1,10 +1,10 @@
 The history of flight in six stages:
 Wright Flyer, Douglas DC-3, de Havilland Comet, Boeing 747, Airbus A380, 
-Comac CE-25A.  Use photorealistic images. Provide era, country, capacity.
+Comac CE-25A.  Use photorealistic images. Show era, country, capacity.
 
-After the game finishes, above the game grid show a default-hidden 
-block "Plane Facts": summaries of each plane with thumbnail, era, 
-passenger capacity, speed, range, propulsion, distinguishing characteristics. 
+On the finish screen below the game grid show a block "Plane Facts": 
+summaries of each plane with thumbnail, era, passenger capacity, 
+speed, range, propulsion, distinguishing characteristics. 
 
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.

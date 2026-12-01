@@ -1,14 +1,12 @@
-Use six most popular dinosaurs for the game stages.
+Use five most popular dinosaurs for the game stages.
 Make images as lifelike as possible, using all available 
 resources to create high definition SVG. Then animate the 
-SVG image to show how the animal moved.
-Show their nickname and feeding habits in text.
+SVG image to show how the animal moved.  
 
-On the "You Won" screen:
-1) In the progress panel use two rows. Show lifelike images
-with animation showing how they move.
+On the finish screen:
+1) Show lifelike images with animation showing how they move.
 
-2) Above the game grid show a default-hidden block "Dinosaur Facts": 
+2) Below the game grid show a block "Dinosaur Facts": 
 summaries of each dinosaur with nickname, era, diet, habitat,
 weight, distinguishing characteristics. 
 

@@ -12,7 +12,10 @@ Misty layered mountains in soft blue-gray gradients (the feel of a Chinese
 ink painting), drawn in SVG, simple animations (bricks dropping into place,
 flags waving, lanterns glowing), no photos.
 
-Follow https://multiply.by/gamify
+In the finish screen after the game grid, show a block explaining the
+chant and how Chinese children learn the times table.
 
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.
+
+Follow https://multiply.by/gamify

@@ -47,27 +47,28 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   - `grid.md` (tracked; rendered by md-html.py to /grid/prompt/): the games grid and THE SITE'S
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
     Used by the game board (the front page: all twelve, screenshots) and,
-    through gamify.md, the end of every gamified game's "You Won!" panel (all twelve,
+    through gamify.md, the end of every gamified game's finish screen (all twelve,
     this game marked "Play again", thumbnails, 3 x 4; /gamify/ includes grid.md after gamify.md). Games get it when rebuilt.
   - `orders.txt` (tracked, served at /orders.txt, edited by the user): the one order of the game
-    tiles on the game board and the "You Won!" grid; never shuffled. grid.md points to it;
+    tiles on the game board and the finish screen's grid; never shuffled. grid.md points to it;
     /gamify/ includes it after grid.md; the front page build fetches it.
   - `game.txt`: the base game (/base/). The site menu plus MUTE and RULES (popup, with the reset button).
     Every gamified game keeps exactly this menu (gamify.md).
   - `about/about.txt`: About (ABOUT is the current menu item).
   - `build-it/page.txt`: Build it yourself (/build-it/, was /gallery/). `make` there retakes the
     screenshots (`shots.py`; also used by the game board) and builds the page (Claude). The
-    "You Won!" grid uses `thumbnails/GAME-thumbnail.png` instead (screenshots are illegible that small):
-    `thumbs.py` crops each game's main picture (the robot: a finished one drawn by the game's own
-    buildMiniRobotSvg); made only when missing, so a hand-made replacement is kept. Tracked in git.
+    finish screen grid uses `thumbnails/GAME-thumbnail.png` instead (screenshots are illegible that
+    small): `thumbs.py` crops each game's main picture (the robot: a finished one drawn by the
+    game's own buildMiniRobotSvg); made only when missing, so a hand-made replacement is kept.
+    Tracked in git.
 - `make` in this folder builds the base game and the front page. Base game: game.txt ->
   `base/prompt.txt` -> the model named in `model` (e.g. kimi; `run-model --fetch`, which also
-  sends grid.md and orders.txt, the "Use" lines of the "You Won!" games grid; it reuses mk-gamify's
-  model calls; build/build.txt notes tokens, cost, time) -> `build/index.html` -> head tags from
-  `head.txt` (icons, link previews) inserted -> `check-scripts.py` (node --check) -> `base/index.html`. Front page:
-  `home.txt` -> `prompt.txt` -> the model in `home-model` (opus; `run-model --fetch`: the prompt
-  plus the full text of each page on a "Use https://multiply.by/..." line, as a chat's fetch gives
-  it: grid.md, orders.txt) ->
+  sends grid.md and orders.txt, the "Use" lines of the finish screen's games grid; it reuses
+  mk-gamify's model calls; build/build.txt notes tokens, cost, time) -> `build/index.html` -> head
+  tags from `head.txt` (icons, link previews) inserted -> `check-scripts.py` (node --check) ->
+  `base/index.html`. Front page: `home.txt` -> `prompt.txt` -> the model in `home-model` (opus;
+  `run-model --fetch`: the prompt plus the full text of each page on a "Use https://multiply.by/..."
+  line, as a chat's fetch gives it: grid.md, orders.txt) ->
   `build/home/index.html` (its own folder, so its build.txt does not overwrite the base game's
   `build/build.txt`, which Build It reads) -> head tags -> `index.html`. Also extracts head.txt's files and renders icons and og-image.png.
   The installable web app (PWA) has ONE install point: the words "install the web app" on
@@ -133,8 +134,8 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   chatbots' fetch tools included, check back for the latest /gamify/ (it matches the /gamify
   redirect too, not /gamify.md).
   A `location ~ ^/(build-it/[^/]+\.png|thumbnails/.+)$` block does the same (no-cache) for the
-  game screenshots and "You Won!" pictures, which are retaken under the same names after a rebuild.
-  A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
+  game screenshots and finish screen pictures, which are retaken under the same names after a
+  rebuild. A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
   A `location ^~ /android/assets/` block has `autoindex on;` and the same no-cache header (no
   try_files: with it the listing is 403), so the Play listing's pictures can be browsed.
 - Android app (Google Play, `multiply.by.app`): notes in `ANDROID.md`, which `make` renders to
@@ -177,9 +178,9 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
 - After a rebuild, test the live page with Playwright (python, chromium) at 360x640, 640x360
   (landscape), 768x1024 (tablet) and 1280x800: no console errors, nothing cut off, no page scroll
   on the game, share menu, menu bar, animations, wrong-answer distractors (position and parity).
-  Then play every rebuilt game page through to "You Won!" with `./play-test.py URL ...` (a quarter
-  of the answers wrong; fails on any console error or a question that stops advancing): a fresh
-  build can break on its second question, which a layout check misses (a kimi front page did).
+  Then play every rebuilt game page through to the finish screen with `./play-test.py URL ...` (a
+  quarter of the answers wrong; fails on any console error or a question that stops advancing): a
+  fresh build can break on its second question, which a layout check misses (a kimi front page did).
   Headless Chromium uses DejaVu Sans, about 15% wider than phone fonts.
 - Commit only when the user asks. Push every commit to GitHub straight after it (`git push origin
   main`; the owner is the only writer), and report a push that fails. A mistake in a pushed commit

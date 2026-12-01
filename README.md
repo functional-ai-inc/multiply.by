@@ -89,7 +89,7 @@ The ChatGPT games are built in the ChatGPT web app ([chat-gpt-local.md](chat-gpt
 Model calls need API keys (Anthropic, Google Vertex AI or OpenRouter, depending on the model) in
 files in your home directory; keys are never stored in the repository. Builds take a few minutes.
 
-After a build, `play-test.py URL` plays a game through to "You Won!" in headless Chromium
+After a build, `play-test.py URL` plays a game through to the finish screen in headless Chromium
 (Playwright), with a quarter of the answers wrong, and fails on any console error or a question
 that stops advancing.
 

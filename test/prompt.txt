@@ -1,5 +1,6 @@
 Instead of the 4 blocks showing answers, show a number pad
-on the left and 2 blank boxes on the right. 
+on the left and 2 blank boxes on the right. If the game is 
+up-to-12 or up-to-20, show 3 blank boxes on the right.
 
 Instead of clicking on a correct answer, the user enters
 the answer using the number pad, with the digits appearing
@@ -9,16 +10,22 @@ No sound or other feedback indicating right or wrong answer.
 Keep a record of each mistake, including the question and the
 mistaken answer.
 
-For the "You Won" page:
+For the finish screen:
 Title (instead of "You Won"): "Test Results: %correct".
 If 100% correct: show this headline 
 "Congratulations, you know the multiplication table!"
 Otherwise:
-Show "Keep learning these:"
-List each mistake along with the answer given by the user 
-and the correct answer.
+Show the practice button directly under the title, above the
+list of mistakes, with the text "Practice your 5 mistakes".
+Put the list of mistakes in a block that is closed by default
+and opens with a tap on its title: "See your 5 mistakes".
+In both, 5 is the number of questions in the list
+("Practice your 1 mistake", "See your 1 mistake" for one).
+In it, list each mistake along with the answer given by the
+user and the correct answer.
 
 Do not show a progress board underneath Test Results.
+Do not show the time on the results page.
 
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.

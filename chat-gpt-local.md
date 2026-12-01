@@ -170,9 +170,10 @@ The page is live at https://multiply.by/GAME/ as soon as the copy finishes.
 
 ## 7. Test it on the server
 
-`play-test.py` plays the game to "You Won!" with a quarter of the answers wrong and fails on any
-console error, a question that stops advancing, text under 9px, a menu-panel tap that answers, or
-a SOURCE tap that stays in the game (a popup such as "About this build" instead of the prompt page):
+`play-test.py` plays the game to the finish screen with a quarter of the answers wrong and fails on
+any console error, a question that stops advancing, text under 9px, a menu-panel tap that answers,
+or a SOURCE tap that stays in the game (a popup such as "About this build" instead of the prompt
+page):
 
 ```
 gcloud compute ssh jlr@openlang-staging --zone=us-east1-b --tunnel-through-iap --command \
@@ -181,8 +182,8 @@ gcloud compute ssh jlr@openlang-staging --zone=us-east1-b --tunnel-through-iap -
 
 Also open https://multiply.by/GAME/ in Chrome and look at it in a narrow and a wide window: the
 whole picture visible (not cropped), nothing cut off, the menu bar as
-https://multiply.by/layout.txt describes it for a game page, and the games on "You Won!" in the
-order of https://multiply.by/orders.txt.
+https://multiply.by/layout.txt describes it for a game page, and the games on the finish screen in
+the order of https://multiply.by/orders.txt.
 
 If a test FAILS: report the failure line(s) to the owner and ask whether to put the old page back.
 To put it back:

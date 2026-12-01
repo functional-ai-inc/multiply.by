@@ -4,9 +4,10 @@ This file adds the tab icon and the link preview tags to the front page (the gam
 base game, and the installable web app (PWA): the Build It page (https://multiply.by/build-it/) has
 the line "Or skip the Play Store and install the web app for offline use.", and tapping its words
 "install the web app" installs the site as an app that works offline. That line is the ONLY install
-point: there is no INSTALL button, no install button on "You Won!" and no install point in the How
-to Play popup. The Android app on Google Play is the other way to install it. home.txt, game.txt and
-build-it/page.txt describe only the pages; everything here is added after the model's build.
+point: there is no INSTALL button, no install button on the finish screen and no install point in
+the How to Play popup. The Android app on Google Play is the other way to install it. home.txt,
+game.txt and build-it/page.txt describe only the pages; everything here is added after the model's
+build.
 
 IMPORTANT: installing and offline play work only when the site is served over HTTPS (or from
 http://localhost while testing). A page opened from disk (file://) plays but cannot install.

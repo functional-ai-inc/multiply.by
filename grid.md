@@ -3,7 +3,7 @@
 A grid of the site's games, one tile per game, for a child to pick the next game to play. It is
 used in two places, described at the end:
 
-- the **"You Won!" screen** of every game (under the stage pictures): the other games, with
+- the **finish screen** of every game (under the stage pictures): the other games, with
   small pictures;
 - the **games page**, the site's front page, the game board (https://multiply.by/): every game,
   with big screenshots.
@@ -19,8 +19,8 @@ Build the grid exactly as this file describes. The page that uses it says which 
   slightly (`transform: translateY(-2px)`, a stronger shadow, 0.15s; none when the user prefers
   reduced motion), and it has a clear focus outline for the keyboard.
 - Inside, from top to bottom:
-  1. NAME: the game's SHORT NAME from the games list below, exactly as written (on "You Won!",
-     this game's tile says "Play again" instead), centered, bold, #111827, `line-height: 1.25`,
+  1. NAME: the game's SHORT NAME from the games list below, exactly as written (on the
+     finish screen, this game's tile says "Play again" instead), centered, bold, #111827, `line-height: 1.25`,
      one line (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis`).
   2. PICTURE: an `<img>` with `alt=""` (the name is already the tile's text), `display: block;
      width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover;`, 8px rounded corners.
@@ -62,12 +62,13 @@ Twelve games. Base Game is the plain game all the others are built from. The STO
 game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStorage under
 `'openlang_Math_' + STORAGE NAME + '_best_score'`, for example `openlang_Math_dots_best_score`.
 
-## On the "You Won!" screen of a game
+## On the finish screen of a game
 
-- At the END of the "You Won!" panel, after everything already on it (the stage pictures, the
-  results line, a "Practice hard ones" button if the game has one, and the lines under them): the
-  grid, with NO heading over it (no "Play another game", no "More games": the pictures speak for
-  themselves), and nothing after it: NO "More games" link (the grid already shows every game).
+- At the END of the finish screen, after everything already on it (the stage pictures, the
+  results line, a practice button ("Practice hard ones", in a gamified game "Practice your
+  mistakes") if the game has one, and the lines under them): the grid, with NO heading over it
+  (no "Play another game", no "More games": the pictures speak for themselves), and nothing after
+  it: NO "More games" link (the grid already shows every game).
   The same after "Practice done!".
 - TILES: ALL TWELVE games of the list, THIS game included. This game's tile (the one whose
   address is this page's address, compared by `location.pathname`) has a small green check badge
@@ -85,12 +86,12 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 - SHORT SCREENS (`@media (max-height: 500px)`, e.g. a phone on its side): ONE row that scrolls
   sideways inside itself (`display: flex; overflow-x: auto; overflow-y: hidden;
   overscroll-behavior-x: contain;`), tiles `flex: 0 0 96px`.
-- The "You Won!" panel is OPAQUE (a solid background, e.g. white): nothing of the game shows
+- The finish screen is OPAQUE (a solid background, e.g. white): nothing of the game shows
   through it, at any size.
-- The "You Won!" panel may now be taller than the screen: it scrolls inside itself
+- The finish screen may now be taller than the screen: it scrolls inside itself
   (`overflow-y: auto; max-height: 100%`, `overscroll-behavior: contain`), the page behind it
-  still never scrolls. The panel opens scrolled to its top ("You Won!" and the stage pictures).
-- The thumbnails are the only files the game loads from the server, and only when "You Won!"
+  still never scrolls. The panel opens scrolled to its top (its heading and the stage pictures).
+- The thumbnails are the only files the game loads from the server, and only when the finish screen
   opens (`loading="lazy"`); the game itself still needs nothing from the server.
 
 ## On the games page
@@ -124,7 +125,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 
 ## Checks
 
-- "You Won!" at 360x640: the stage pictures and the results line as before, then (no heading)
+- The finish screen at 360x640: the stage pictures and the results line as before, then (no heading)
   twelve tiles in four rows of three (this game's with the check badge and "Play again"),
   reachable by scrolling the panel, and no "More games" link after them; the page itself does not
   scroll. At 640x360: one sideways-scrolling row. At 768x1024 and 1280x800: four columns in three
@@ -139,6 +140,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   and 640px "Best: 1260 · Mistakes: 10" fits on the line, not cut off.
 - With the pictures missing, each tile keeps its 5:4 space and its name.
 - Each picture fills its tile's width, and its box is exactly 5:4 (height = width x 0.8, within
-  1px): no stripes of background above, below or beside it, on "You Won!" and on the games page.
-- On "You Won!" at 360px, "Play again" shows in full, its check badge on the picture; nothing of
-  the game shows through the panel.
+  1px): no stripes of background above, below or beside it, on the finish screen and on the games
+  page.
+- On the finish screen at 360px, "Play again" shows in full, its check badge on the picture; nothing
+  of the game shows through the panel.

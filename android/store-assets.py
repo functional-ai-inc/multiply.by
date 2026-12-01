@@ -14,7 +14,7 @@ were rebuilt. Each part takes a few seconds, the video about two minutes.
   phone/NN-PAGE.png     1080 x 1920 (9:16) phone screenshots, at most 8 (Play's limit), in store
                         order. Games are shown mid-game: a few questions answered right first.
   tablet-7/, tablet-10/  portrait tablet screenshots, 1200 x 1920 and 1600 x 2560 (TABLETS)
-  multiply.mp4          the Robot game played from the start to "You Won!" on a phone,
+  multiply.mp4          the Robot game played from the start to the finish screen on a phone,
                         1080 x 1920, H.264: the first 10 moves (7 right, 3 wrong) at 1.4x
                         with the game's sounds and a mouse pointer, the rest at 12x, silent. Play takes a video only as a YouTube
                         link: upload it to YouTube (unlisted is fine), then paste the link.
@@ -69,7 +69,7 @@ VIDEO_PAGE = "/robot/"
 VIDEO_SLOW = [False, False, True, False, False, True, False, False, True, False]  # True: wrong
 VIDEO_FIRST = 1.4   # the speed of those first moves (with the game's sounds)
 VIDEO_FAST = 12     # the rest of the game, this many times faster, silent
-VIDEO_END = 3.0     # seconds on "You Won!" at the end
+VIDEO_END = 3.0     # seconds on the finish screen at the end
 
 # The question and the answer buttons, as play-test.py reads them.
 STATE = """() => {
@@ -307,7 +307,7 @@ def glide(pg, at, to, ms=550):
 
 
 def video(browser):
-    """The Robot game on a phone, start to "You Won!": the first moves (VIDEO_SLOW) at
+    """The Robot game on a phone, start to the finish screen: the first moves (VIDEO_SLOW) at
     VIDEO_FIRST speed with the game's sounds and a mouse pointer, then the rest VIDEO_FAST times
     faster, silent.
 

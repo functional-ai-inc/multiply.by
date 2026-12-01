@@ -227,23 +227,26 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   band or shadow so it stays readable.
 - At every size (360x640, 640x360, 768x1024, 1280x800) the mascot must shrink, not push the
   answers off a phone or a phone held sideways.
-- SHOW THE JOURNEY ON THE "YOU WON!" SCREEN: under the game's own win lines and above the score,
+- SHOW THE JOURNEY ON THE FINISH SCREEN: under the game's own win lines and above the score,
   a row of small pictures, one per STAGE of the game, in order, so the player sees everything they went
   through (Train: a thumbnail of each train, steam to maglev; Monster: each form of the monster;
   Space: each planet). Use the game's own stage pictures, made smaller, not new ones (no extra
   size). Each picture about 56px tall (44px on short screens, `max-height: 500px`), the stage's
-  short name under it in small text (at least 9.6px, see NO TINY TEXT), joined left to right by a
-  thin line or small arrows; the last stage marked as reached (a check mark or a gold ring). Up to
-  5 stages are one row. With 6 or more, on screens narrower than 600px, they are TWO ROWS, the
-  first half of the stages on the top row and the rest under it, in order, left to right (an odd
-  number puts the extra one on the top row); on wider screens one row. A row never wraps by itself
-  and never makes the overlay wider than the screen: the pictures shrink to fit (`flex: 1 1 0;
-  min-width: 0`) on a 360px phone; with two rows on a short screen (`max-height: 500px`) the
-  pictures shrink further so the results line stays on screen. After "Practice hard ones"
-  ("Practice done!") the rows are the same.
-- THE GAMES GRID ON THE "YOU WON!" SCREEN: at the end of the "You Won!" panel (and of "Practice
+  short name under it in small text (at least 9.6px, see NO TINY TEXT) on ONE line: the name only
+  (no dates, eras, places or other details: they belong in the game, not here), short enough to
+  fit under its picture on a 360px phone ("Maglev", "Steam"; shorten a long one rather than wrap
+  it), with `white-space: nowrap` and `text-overflow: ellipsis` as a last resort. The pictures
+  are joined left to right by a thin line or small arrows; the last stage marked as reached (a check
+  mark or a gold ring). Up to 5 stages are one row. With 6 or more, on screens narrower than 600px,
+  they are TWO ROWS, the first half of the stages on the top row and the rest under it, in order,
+  left to right (an odd number puts the extra one on the top row); on wider screens one row. A row
+  never wraps by itself and never makes the overlay wider than the screen: the pictures shrink to
+  fit (`flex: 1 1 0; min-width: 0`) on a 360px phone; with two rows on a short screen (`max-height:
+  500px`) the pictures shrink further so the results line stays on screen. After "Practice your
+  mistakes" ("Practice done!") the rows are the same.
+- THE GAMES GRID ON THE FINISH SCREEN: at the end of the finish screen (and of "Practice
   done!"), after the stage pictures, the results line and any button, the games grid
-  exactly as "grid: the games grid of Multiply.by" describes it "On the 'You Won!' screen of a
+  exactly as "grid: the games grid of Multiply.by" describes it "On the finish screen of a
   game" (that file comes right after this guide at https://multiply.by/gamify/, and is also at
   https://multiply.by/grid/prompt/): no heading, all twelve of the site's games with
   their thumbnails (this one marked "Play again": the only way to start this game over, there is
@@ -307,15 +310,21 @@ Use the base file's own names, so the building model ties your changes to its co
     the base build instructions.
 - Timer: `state.timerStart`, `pauseTimer()`, `resume()`, `currentPlayMs()`.
 - End of a game:
-  - The "You Won!" overlay (still called that here) has NO "You Won!" heading: it opens with the
-    game's own words in the game's theme (e.g. a small "Solar system expedition" over "All eight
-    planets explored. Mission complete!"), which say it is won. "Practice done!" stays as it is.
+  - The finish screen (the base file's "You Won!" overlay) has NO "You Won!" heading: it opens with
+    ONE short line of the game's own words in the game's theme, which says it is won (e.g. "Mission
+    complete!", "Final station reached!"), as big as the base "You Won!" or smaller, on one line
+    on a 360px phone. Nothing above or under it: no kicker with the game's name (the title band
+    already shows it) and no subtitle sentence ("All eight planets explored."); the stage pictures
+    say that. "Practice done!" stays as it is. This keeps the games grid on the first screen: at
+    360x640, with mistakes, the top row of the grid's tiles shows without scrolling.
     Then ONE results line "Score: X · Time: T · Mistakes: M" (no best score, no
-    Play Again button: this game's "Play again" tile in the grid starts over), then "Practice hard
-    ones" only after mistakes. It offers no other set: no next-level line and no
+    Play Again button: this game's "Play again" tile in the grid starts over), then "Practice
+    your mistakes" only after mistakes. It offers no other set: no next-level line and no
     "Next" button (to both ways, up to 12 or anything else); sets are chosen only in How to Play.
   - PRACTICE HARD ONES runs a short practice of the player's mistakes (`weakFacts()`, ANSWER
     LOG) and ends with "Practice done!". Its button is shown only when "Mistakes" is above 0.
+    In a gamified game its text is "Practice your mistakes" (it replaces the base file's
+    "Practice hard ones"; the id stays `practice-btn`).
 - Menu:
   - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES icon,
     BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
@@ -348,9 +357,9 @@ Use the base file's own names, so the building model ties your changes to its co
   `opacity`. Respect REDUCED_MOTION.
 - Everything the game needs stays in ONE file: nothing from any server except
   https://multiply.by/ (the base file's rule). Draw the game's own pictures with inline SVG, CSS
-  and emoji (photo-realistic pictures: see G2). The games grid on "You Won!" loads its thumbnails
-  from https://multiply.by/ (never emoji or drawings in their place), and the game works without
-  them.
+  and emoji (photo-realistic pictures: see G2). The games grid on the finish screen loads its
+  thumbnails from https://multiply.by/ (never emoji or drawings in their place), and the game works
+  without them.
 - No page scroll on the game, at any screen size. Give a rule for short screens (`max-height:
   500px`, phones held sideways). Things that take room (pictures, mascots, paths) must be able to
   shrink: `flex: 1; min-height: 0`.

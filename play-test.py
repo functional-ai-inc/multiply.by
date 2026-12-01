@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Play a live game page from start to "You Won!" and fail on anything that goes wrong.
+"""Play a live game page from start to the finish screen and fail on anything that goes wrong.
 
 Usage: play-test.py URL [URL ...]      (e.g. play-test.py https://multiply.by/ https://multiply.by/blocks/)
 Options: --size WxH (default 360x640), --wrong 0.25 (share of wrong answers), --seed 1,
          --max 200 (moves before giving up on reaching the end),
          --min-font 9 (smallest text allowed, in px; 0 turns the check off),
-         --max-page 600 (largest page allowed, in KB; 0 turns the size checks off)
+         --max-page 600 (largest page allowed, in KB; 0 turns the size checks off),
+         --no-final (no you-won-WxH.png in the game's folder)
 
 Each question is read from #question or #question-text ("7 x 8", or "56 ÷ 8" in the division game), the answer from
 the #answers buttons. About a quarter of the answers are wrong on purpose (mistakes take other code
@@ -27,8 +28,12 @@ WHOLE game. A layout check after a rebuild is not enough: each build is a fresh 
 model, and a game can break on its second question (a kimi front page did). Exit status 1 if any
 page fails. Prints the move, question and answers where it stopped; a screenshot is saved as
 /tmp/play-test-<n>.png.
+END SCREEN PICTURE: when a page reaches its end screen, a screenshot of it (the finish screen) is saved
+in the game's own folder on this server as you-won-WxH.png (e.g. /var/www/multiply.by/monster/
+you-won-360x640.png for https://multiply.by/monster/), one per screen size; --no-final skips it.
+Pages that are not in a folder here (another host) get none.
 """
-import argparse, random, re, sys
+import argparse, os, random, re, sys, urllib.parse
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
@@ -39,7 +44,23 @@ ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--max", type=int, default=200)
 ap.add_argument("--min-font", type=float, default=9)
 ap.add_argument("--max-page", type=float, default=600)
+ap.add_argument("--no-final", action="store_true")
 args = ap.parse_args()
+SITE_ROOT = os.path.dirname(os.path.abspath(__file__))
+
+
+def final_picture(pg, url):
+    """Save the end screen in the game's folder here, as you-won-WxH.png; return its path."""
+    u = urllib.parse.urlparse(url)
+    if args.no_final or u.hostname not in ("multiply.by", "www.multiply.by"):
+        return None
+    folder = os.path.join(SITE_ROOT, u.path.strip("/"))
+    if not u.path.strip("/") or not os.path.isfile(os.path.join(folder, "index.html")):
+        return None
+    path = os.path.join(folder, f"you-won-{args.size}.png")
+    pg.screenshot(path=path)
+    return path
+
 W, H = map(int, args.size.split("x"))
 
 STATE = """() => {
@@ -273,13 +294,30 @@ def play(browser, url, n):
         else:
             a, op, c = int(m[1]), m[2], int(m[3])
             right = str(a // c if op == "÷" else a * c)
-        if right not in s["a"]:
+        # A number pad (the digits and an OK, Next or Finish button, e.g. Test) instead of answer buttons:
+        # tap the answer's digits, then OK.
+        pad = all(str(d) in s["a"] for d in range(10)) and any(
+            re.fullmatch(r"ok|enter|go|next|finish|done|submit|check|✓|✔", t, re.I) for t in s["a"])
+        if not pad and right not in s["a"]:
             problem = f"the answer {right} is not among the buttons {s['a']}"
             break
         wrong = rnd.random() < args.wrong
-        k = next(i for i, t in enumerate(s["a"]) if t != right) if wrong else s["a"].index(right)
+
+        def answer(value):
+            if pad:
+                ok = next(i for i, t in enumerate(s["a"]) if re.fullmatch(r"ok|enter|go|next|finish|done|submit|check|✓|✔", t, re.I))
+                for digit in value:
+                    pg.locator("#answers button").nth(s["a"].index(digit)).click(timeout=5000)
+                pg.locator("#answers button").nth(ok).click(timeout=5000)
+            else:
+                pg.locator("#answers button").nth(s["a"].index(value)).click(timeout=5000)
+
+        if pad:
+            value = str(int(right) + 1) if wrong else right
+        else:
+            value = next(t for t in s["a"] if t != right) if wrong else right
         try:
-            pg.locator("#answers button").nth(k).click(timeout=5000)
+            answer(value)
             pg.wait_for_function(
                 """old => { const q = document.querySelector('#question, #question-text');
                   const a = [...document.querySelectorAll('#answers button')].map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
@@ -295,8 +333,8 @@ def play(browser, url, n):
             # The same question with the answers in the same order can come again by chance:
             # answer it right once more before calling it a freeze.
             try:
-                t = pg.evaluate(STATE)
-                pg.locator("#answers button").nth(t["a"].index(right)).click(timeout=5000)
+                s = pg.evaluate(STATE)
+                answer(right)
                 pg.wait_for_function("old => document.querySelector('#question, #question-text').innerText.trim() !== old.q"
                                      " || /you won|play again/i.test(document.body.innerText)",
                                      arg=s, timeout=10000)
@@ -312,6 +350,9 @@ def play(browser, url, n):
     if s_won_check(pg):
         pg.wait_for_timeout(1200)  # let the end screen finish appearing
         small.append(tiny(pg, "on the end screen"))
+        final = final_picture(pg, url)
+        if final:
+            print(f"     end screen: {final}")
     small = [x for x in small if x] + ([sized] if sized else [])
     if small:
         problem = (problem + "; " if problem else "") + "; ".join(small)

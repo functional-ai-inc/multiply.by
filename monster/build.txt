@@ -1,5 +1,5 @@
-Model: claude-fable-5-2 (effort high)
-Built: 2026-11-30 10:17 +03
-Tokens: 59,041 in, 107,340 out; cost $4.77
-Time: 15.4 minutes
-index.html: 99,956 bytes
+Model: gemini-4-carbon (effort high)
+Built: 2026-12-01 12:30 +03
+Tokens: 125,235 in, 90,560 out (of which 42,600 thinking) in 2 round(s); cost $2.31
+Time: 17.0 minutes
+index.html: 129,824 bytes

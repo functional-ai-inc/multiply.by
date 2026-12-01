@@ -132,8 +132,9 @@ The page is live at https://multiply.by/GAME/ as soon as the copy finishes.
 
 ## 7. Test it on the server
 
-`play-test.py` plays the game to "You Won!" with a quarter of the answers wrong and fails on any
-console error, a question that stops advancing, text under 9px, or a menu-panel tap that answers:
+`play-test.py` plays the game to the finish screen with a quarter of the answers wrong and fails on
+any console error, a question that stops advancing, text under 9px, or a menu-panel tap that
+answers:
 
 ```
 gcloud compute ssh jlr@openlang-staging --zone=us-east1-b --tunnel-through-iap --command \

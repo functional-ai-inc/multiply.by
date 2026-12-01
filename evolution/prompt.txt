@@ -5,8 +5,7 @@ Use photorealistic images, show epoch, location and capsule facts.
 
 Instead of the question format in the spec below, use this format: 2 x ? = 4.
 
-Above the game grid at the end of the game, show a default-hidden 
-block "Evolution Facts": 
+Below the game grid on the finish screen show a block "Evolution Facts": 
 summaries of each stage with thumbnail, era, location, food source,
 predators, distinguishing characteristics. 
 

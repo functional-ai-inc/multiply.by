@@ -25,7 +25,8 @@ $(SPEC): game.txt layout.txt assemble-spec
 	mv $(SPEC).tmp $(SPEC)
 
 # https://multiply.by/gamify/: ONE file for building a GAMIFIED game in any chatbot: gamify.md,
-# grid.md (the games grid on "You Won!") and orders.txt (its order), then the base game's complete
+# grid.md (the games grid on the finish screen) and orders.txt (its order), then the base game's
+# complete
 # prompt, HTML-escaped in a <pre> (Gemini's web app refuses a .txt upload but takes an .html one).
 # No AI model involved.
 gamify/index.html: gamify.md grid.md orders.txt $(SPEC) gamify-html.py
@@ -107,7 +108,7 @@ prompt.txt: home.txt layout.txt footer.txt assemble-spec
 	./assemble-spec home.txt > prompt.txt.tmp
 	mv prompt.txt.tmp prompt.txt
 
-# https://multiply.by/grid/prompt/: grid.md (the games grid: "You Won!" screens and the games page)
+# https://multiply.by/grid/prompt/: grid.md (the games grid: finish screens and the games page)
 # rendered as a page (md-html.py). No AI model.
 grid/prompt/index.html: grid.md md-html.py
 	mkdir -p grid/prompt

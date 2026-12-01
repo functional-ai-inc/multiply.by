@@ -5,7 +5,7 @@ gamified game in any chatbot.
 Usage: gamify-html.py gamify.md grid.md orders.txt base/prompt.txt > gamify/index.html
        gamify-html.py --text gamify.md grid.md orders.txt base/prompt.txt   (as plain text)
 
-The files before the last are gamify.md, then grid.md (the games grid that gamify.md's "You Won!"
+The files before the last are gamify.md, then grid.md (the games grid that gamify.md's finish screen
 rule refers to) and orders.txt (the order of its tiles, plain text, shown as written), so the page
 needs nothing else from the web; each is rendered in turn.
 The page is gamify.md rendered as HTML by markdown-it (the Debian package python3-markdown-it),

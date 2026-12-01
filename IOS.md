@@ -98,7 +98,7 @@ Everything is plain text, so nobody has to open Xcode:
     attributes and in CSS `url(...)` are turned into the custom scheme as each HTML or CSS file is
     served (in memory, never on disk). Text inside a page (the prompt box SOURCE opens, the share
     text) is not touched, so a copied prompt keeps its real addresses.
-  - Pictures and files the pages' scripts ask for (the "You Won!" games grid's thumbnails, the
+  - Pictures and files the pages' scripts ask for (the finish screen's games grid's thumbnails, the
     game board's screenshots) are turned around by a document-start script (`pageScript`): the `src`
     setters, `setAttribute`, elements made from HTML text, `fetch` and `XMLHttpRequest`.
     `decidePolicyFor` does the same for any navigation that still asks for
@@ -126,7 +126,7 @@ Everything is plain text, so nobody has to open Xcode:
   If iOS ends the page's process (memory), the page is reloaded.
 
 **To check on a phone with the first TestFlight build:** saved progress survives closing the
-app; the "You Won!" grid and the game board show their pictures (none loads from the web:
+app; the finish screen's grid and the game board show their pictures (none loads from the web:
 Safari's Web Inspector on a Mac, or a phone in airplane mode); share, SOURCE and its copy button;
 RESET's question; the parental gate on every link out.
 
@@ -243,8 +243,8 @@ Four ways, from no account at all to the real thing:
    up to 100) get each build at once; external testers (up to 10,000, by email or a public link)
    after a short beta review of the first build. Builds last 90 days; no cable, no Developer Mode.
 
-What to check, as for Android: play a game through to "You Won!" with wrong answers (its games
-grid shows its pictures), saved progress after closing the app, share, SOURCE and its copy
+What to check, as for Android: play a game through to the finish screen with wrong answers (its
+games grid shows its pictures), saved progress after closing the app, share, SOURCE and its copy
 button, RESET's question, the sounds after the first tap, rotation on an iPad, and the parental
 gate on every link out. The pages themselves can be tested in WebKit on Linux before any app
 build: Playwright's `webkit` browser (`play-test.py`'s checks, in Safari's engine instead of

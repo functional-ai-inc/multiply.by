@@ -194,7 +194,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     /// Run in every page before its own scripts:
     /// 1. Pictures, scripts and files the pages' scripts ask for at https://multiply.by/... (the
-    ///    "You Won!" games grid, the front page strip) come from the app's scheme instead. Links
+    ///    finish screen games grid, the front page strip) come from the app's scheme instead. Links
     ///    (<a href>) are left alone: decidePolicyFor turns them around when tapped.
     /// 2. navigator.share posts to the app (Share, above).
     /// 3. The division line of games built before 2026-11-23 is hidden (as HIDE_DIVISION_SCRIPT on
