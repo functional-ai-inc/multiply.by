@@ -175,6 +175,10 @@ on tablets and computers everything is in one row and there is no menu button.
   2. THE MENU PANEL items: GAME BOARD (the four squares and the words, phones only), ABOUT, then
      the game's RULES (game pages only; the game's RESET is inside its RULES popup, not in the
      menu).
+  2a. ABOUT IN THE BAR (`#about-link`, pages without MUTE only: the front page, Build it, About):
+     on phones the bar has room for ABOUT at its left end, so there ABOUT is in the bar as well as
+     in the panel. Pure CSS in SITE FRAME CODE: shown only when #menu-panel is the bar's first
+     child (no MUTE before it), hidden on wider screens, where the panel's ABOUT is in the row.
   3. GAMES: the games icon (four squares), ALWAYS VISIBLE on every page and every screen: from
      anywhere, one tap reaches the game board (the front page).
   4. BUILD IT, then SOURCE: two OUTLINED BUTTONS, ALWAYS VISIBLE on every page and every screen.
@@ -230,7 +234,8 @@ on tablets and computers everything is in one row and there is no menu button.
 
 PHONES (the default: everything narrower than the WIDER SCREENS rule below, phones held sideways
 included)
-- In the bar: MUTE (game pages), GAMES (the icon), BUILD IT, SOURCE and the menu button. #menu-panel
+- In the bar: MUTE (game pages) or ABOUT (pages without MUTE) at the left end, then GAMES (the
+  icon), BUILD IT, SOURCE and the menu button at the right. #menu-panel
   is hidden (`display: none`) until opened.
 - The menu button: like a menu item ('display: flex; align-items: center; justify-content:
   center; width: 40px; padding: 0; border: none; background: none; color: #374151; cursor:
@@ -333,13 +338,14 @@ each marked by an HTML comment in UPPERCASE inside the HTML block:
   pages leave both slots empty.
 - SOURCE-ADDRESS: the href of SOURCE, the address the page's own spec gives.
 - THE CURRENT PAGE: the item for this page (GAMES `#games-link` on the front page, BUILD IT on the
-  Build it page, ABOUT on the About page; none on a game) gets `aria-current="page"`.
+  Build it page, ABOUT on the About page: both ABOUT links; none on a game) gets
+  `aria-current="page"`.
 The HTML comments may stay or go. Where the three blocks go:
 - HTML: the title band and the menu bar are the first two children of the page column, in this
   order; the footer is its last child.
 - CSS: inside the page's <style>, AFTER the page's own rules. The page's own CSS never names
   `#title-band`, `#logo`, `#tagline`, `#share-site`, `#share-menu`, `.share-item`, `#share-msg`,
-  `#menu-bar`, `#menu-panel`, `.menu-item`, `.panel-only`, `#games-link`, `.games-word`,
+  `#menu-bar`, `#menu-panel`, `.menu-item`, `.panel-only`, `#about-link`, `#games-link`, `.games-word`,
   `.menu-button`, `#build-it-link`, `#source-link`, `#menu-toggle` or `#footer` (a game's MUTE
   button may be styled by its own id, e.g. `#mute-btn`).
 - JavaScript: its own <script> at the very end of the <body>, after the page's other scripts. It
@@ -375,6 +381,7 @@ THE HTML:
         <a class="menu-item" href="https://multiply.by/about/">ABOUT</a>
         <!-- RULES: a game's own <button type="button" class="menu-item" id="rules-btn">RULES</button> here; other pages: nothing -->
       </div>
+      <a class="menu-item" id="about-link" href="https://multiply.by/about/">ABOUT</a>
       <a class="menu-item" id="games-link" href="https://multiply.by/" aria-label="Game Board" title="Game Board"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="#3b82f6"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span class="games-word">GAME BOARD</span></a>
       <a class="menu-button" id="build-it-link" href="https://multiply.by/build-it/">BUILD IT</a>
       <a class="menu-button" id="source-link" href="SOURCE-ADDRESS">SOURCE</a>
@@ -429,6 +436,8 @@ THE CSS:
       background: #eff6ff; }
     .menu-item[aria-current="page"] { color: #1e40af; }
     #games-link { margin-left: auto; }
+    #about-link { display: none; }
+    #menu-panel:first-child + #about-link { display: flex; }
     .games-word { display: none; }
     #menu-toggle { display: flex; align-items: center; justify-content: center; width: 40px;
       padding: 0; border: none; background: none; color: #374151; cursor: pointer; }
@@ -456,6 +465,7 @@ THE CSS:
       .menu-item { padding: 0 8px; font-size: 15px; }
       .menu-button { height: 2.25rem; padding: 0 12px; font-size: 14px; }
       #menu-toggle { display: none; }
+      #menu-bar > #menu-panel + #about-link { display: none; }
       #menu-panel, #menu-panel.open { display: flex; position: static; flex-direction: row;
         background: none; border: none; border-radius: 0; box-shadow: none; padding: 0;
         margin: 0; min-width: auto; flex-shrink: 0; }
@@ -648,8 +658,8 @@ CHECKS FOR THE SITE LAYOUT (THE FINISHED PAGE MUST PASS ALL OF THESE)
   a press outside it, or Escape.
 - Logo: the dark red "x" at the left of the title band is shown on every page at every size and
   opens https://multiply.by/.
-- Menu bar, on a 360px phone and in landscape (640x360): one line with MUTE (game pages), the
-  GAMES icon, BUILD IT and SOURCE as outlined buttons, and the menu button; nothing cut off. The
+- Menu bar, on a 360px phone and in landscape (640x360): one line with MUTE (game pages) or
+  ABOUT (the front page, Build it, About) at the left, the GAMES icon, BUILD IT and SOURCE as outlined buttons, and the menu button; nothing cut off. The
   GAMES icon opens https://multiply.by/. The menu button opens the panel with GAME BOARD
   (icon and words), ABOUT (and RULES on game pages), one per line; no RESET; no HOME. Choosing
   an item, Escape, or a tap outside closes it, and that closing tap does nothing else (on a game it does not
