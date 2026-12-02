@@ -28,8 +28,9 @@ page's content (the games), the site info (SITE INFO below) and the footer.
 
 <header>Play a game, or <a href="https://multiply.by/build-it/">build your own</a></header>
 <tagline>Each game was made by an AI model from a short prompt. Free and open source, no sign-up.</tagline>
-The header sits above the grid, left-aligned with it, 16px below the menu bar: bold, about
-1.75rem, near-black (#111827); it may wrap to a second line on a phone. Its link "build your own"
+The header sits above the grid, left-aligned with it, 16px below the menu bar: bold,
+near-black (#111827), ALWAYS ONE LINE (`white-space: nowrap`), its size `min(1.75rem, 5vw)` so
+it fits a 360px phone (18px there) and is 1.75rem from 560px up. Its link "build your own"
 opens the Build It page: the same size and weight as the rest of the header, dark blue #1e40af,
 no underline (underlined on hover and keyboard focus); not a button.
 The tagline is one short line directly under the header, as on About: normal weight, slightly
@@ -47,7 +48,8 @@ server except those screenshots.
 
 CHECKS
 - The grid's checks for the games page (https://multiply.by/grid/prompt/).
-- The header's "build your own" opens https://multiply.by/build-it/. The tagline shows at
+- The header's "build your own" opens https://multiply.by/build-it/. The header is one line at
+  all four sizes, nothing cut off (its scrollWidth is not more than its clientWidth). The tagline shows at
   768x1024 and 1280x800 and is hidden at 360x640 and 640x360.
 - The menu bar shows the GAMES icon (current), BUILD IT, SOURCE and the menu button on one line at
   360px, nothing cut off; the menu panel holds GAMES (current) and ABOUT; the logo opens
