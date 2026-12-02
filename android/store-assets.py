@@ -58,7 +58,8 @@ PHONE = [
     ("03-build-it", "/build-it/", 0, "main h2", None, None, 540),
     # The rest of the About card: How the site and the app were built, Portability and Scalability (the site
     # info and footer below the card are left out: the Google Play badge, and contact details).
-    ("04-about-rest", "/about/", 0, "#how-the-site-and-the-app-were-built", None, "main"),
+    # Drawn a little wider (420) so the card's end fits.
+    ("04-about-rest", "/about/", 0, "#how-the-site-and-the-app-were-built", None, "main", 420),
     ("05-games", "/", 0),
     # Games mid-game (a few questions answered right first). With these the folder holds more
     # than Play's 8: the owner picks which to upload.
@@ -169,7 +170,7 @@ p { margin: 8px 0 0; font-size: 30px; color: #374151; }
 </div>
 <div class="row">IMAGES</div>
 </body></html>"""
-FEATURE_GAMES = ["dino", "base", "dots", "trains"]
+FEATURE_GAMES = ["dino", "robot", "dots", "trains"]
 
 
 def feature(browser):
