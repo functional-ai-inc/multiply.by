@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the Google Play store-listing pictures and video from the live site, into assets/.
 
-Usage: python3 store-assets.py [--site https://multiply.by] [--only icon,feature,phone,tablet,video]
+Usage: python3 store-assets.py [--site https://multiply.by] [--only icon,feature,phone,tablet,desktop,video]
 
 Run it from anywhere; it writes next to itself, in android/assets/ (served as
 https://multiply.by/android/assets/). Needs Python 3 with Playwright (`pip install playwright`,
@@ -12,10 +12,12 @@ were rebuilt. Each part takes a few seconds, the video about two minutes.
   icon-512.png          the store icon: the app's icon.svg (make-icons.py) at 512 x 512
   feature-graphic.png   1024 x 500, no transparency (Play's rule): logo, name, line, game pictures
   phone/phone-NN-PAGE.png  1080 x 1920 (9:16) phone screenshots, in store order; more than Play's
-                        limit of 8, so pick which to upload. Games are shown mid-game: a few
-                        questions answered right first.
-  tablet-7/, tablet-10/  portrait tablet screenshots, 1200 x 1920 and 1600 x 2560 (TABLETS),
+                        limit of 8, so pick which to upload. A part of a page is centered on
+                        the page's color: Play takes only whole 9:16 pictures. Games are
+                        shown mid-game: a few questions answered right first.
+  tablet-7/, tablet-10/  portrait tablet screenshots, 1080 x 1920 and 1440 x 2560 (TABLETS),
                         named like the phone's with the folder in front (tablet-7-01-about.png)
+  desktop/desktop-NN-PAGE.png  1920 x 1080 (16:9) desktop (Chromebook) screenshots (DESKTOP)
   multiply.mp4          the Robot game played from the start to the finish screen on a phone,
                         1080 x 1920, H.264: the first 10 moves (7 right, 3 wrong) at 1.4x
                         with the game's sounds and a mouse pointer, the rest at 12x, silent. Play takes a video only as a YouTube
@@ -33,7 +35,7 @@ OUT = os.path.join(HERE, "assets")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))  # serve-local sets SITE
-ap.add_argument("--only", default="icon,feature,phone,tablet,video")
+ap.add_argument("--only", default="icon,feature,phone,tablet,desktop,video")
 args = ap.parse_args()
 SITE = args.site.rstrip("/")
 ONLY = set(args.only.split(","))
@@ -72,11 +74,30 @@ PHONE = [
     ("10-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 680),
 ]
 # Tablet screenshots (optional on Play, needed to be featured on tablets): the app is held
-# upright, so these are portrait too. (folder, CSS width x height, pixel ratio): 7-inch 1200 x
-# 1920, 10-inch 1600 x 2560.
-TABLETS = [("tablet-7", 600, 960, 2), ("tablet-10", 800, 1280, 2)]
+# upright, so these are portrait too, and 9:16 like the phone's: Play's tablet slots take only
+# 16:9 or 9:16. (folder, CSS width, picture width x height): 7-inch 1080 x 1920, 10-inch
+# 1440 x 2560. A part of a page (an entry with an end selector) is drawn at the phone's width
+# (or the entry's own, if wider), so it fills the picture as on the phone instead of sitting
+# small in the middle of a tablet-wide page.
+TABLETS = [("tablet-7", 600, 1080, 1920), ("tablet-10", 800, 1440, 2560)]
 # The same pictures as the phone's (About's sections, Build It, the game board), at tablet size.
 TABLET_PAGES = PHONE
+# Desktop screenshots (Play's "Desktop assets", shown on Chromebooks): the site's own pages in
+# landscape (the app itself is held upright, so no games here), same tuple as PHONE.
+DESKTOP = [
+    # About's three lists alone, as on the phone (PHONE's first entry).
+    PHONE[0][:3] + ("main", PHONE[0][4], "main"),
+    # The rest of About's card (Make your own game to Scalability), drawn at 1600 so it all fits.
+    ("02-about-more", "/about/", 0, ".more", None, "main", 1600),
+    ("03-games", "/", 0),
+    # Build It's first row of game cards, whole prompts included (the title band and the page
+    # title cut off), drawn at 1600 so the row fits.
+    ("04-build-it", "/build-it/", 0, "#games-grid", None, "#games-grid > :first-child", 1600),
+    # The three build cards, one above the other, right under the title band (the games and the
+    # rest hidden), drawn at 1920 so all three fit.
+    ("05-build-apps", "/build-it/", 0, None,
+     "main > :not(.build-card), main ~ * { display: none !important; }", None, 1920),
+]
 VIDEO_PAGE = "/robot/"
 VIDEO_SLOW = [False, False, True, False, False, True, False, False, True, False]  # True: wrong
 VIDEO_FIRST = 1.4   # the speed of those first moves (with the game's sounds)
@@ -185,16 +206,19 @@ def feature(browser):
     print("feature-graphic.png", Image.open(path).size)
 
 
-def shots(browser, folder, pages, w, h, ratio):
+def shots(browser, folder, pages, w, h, ratio, mobile=True, size=None, part_w=None):
     folder = os.path.join(OUT, folder)
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder)
     for name, page, moves, *extra in pages:
         top, css, end, cw = (extra + [None] * 4)[:4]
-        cw = cw if cw and cw > w else None   # never narrower than the device (tablets)
+        if end and part_w:
+            cw = max(cw or 0, part_w)   # a part of a page: drawn at the phone's width (tablets)
+        elif not (cw and cw > w):
+            cw = None   # a whole page: never narrower than the device (tablets)
         sw, sh, sr = (cw, round(cw * h / w), ratio * w / cw) if cw else (w, h, ratio)
         ctx = browser.new_context(viewport={"width": sw, "height": sh}, device_scale_factor=sr,
-                                  has_touch=True, is_mobile=True)
+                                  has_touch=mobile, is_mobile=mobile)
         pg = ctx.new_page()
         pg.goto(SITE + page, wait_until="networkidle")
         pg.wait_for_timeout(1000)
@@ -231,6 +255,16 @@ def shots(browser, folder, pages, w, h, ratio):
         pg.screenshot(path=path, clip=clip)
         ctx.close()
         flat(path)
+        # Play takes only set aspect ratios (9:16, 16:9) and refuses a cut-out picture ("too
+        # small"): center it on a picture of the device's exact size in the page's background
+        # color, taken from its bottom left corner (the 12px of page below the card). A page
+        # drawn wider can come out a pixel too tall: that pixel is cut.
+        im = Image.open(path)
+        fw, fh = size or (round(w * ratio), round(h * ratio))
+        if im.size != (fw, fh):
+            out = Image.new("RGB", (fw, fh), im.getpixel((2, im.height - 3)))
+            out.paste(im, ((fw - im.width) // 2, (fh - im.height) // 2))
+            out.save(path, optimize=True)
         print(f"{os.path.basename(folder)}/{name}.png", Image.open(path).size)
 
 
@@ -241,8 +275,15 @@ def phone(browser):
 
 
 def tablet(browser):
-    for folder, w, h, ratio in TABLETS:
-        shots(browser, folder, TABLET_PAGES, w, h, ratio)
+    for folder, w, pw, ph in TABLETS:
+        ratio = pw / w
+        shots(browser, folder, TABLET_PAGES, w, round(ph / ratio), ratio, size=(pw, ph),
+              part_w=405)
+
+
+def desktop(browser):
+    # 1280 x 720 CSS pixels at 1.5: 1920 x 1080 (16:9), a computer's browser window.
+    shots(browser, "desktop", DESKTOP, 1280, 720, 1.5, mobile=False)
 
 
 # Headless Chrome plays sound to nowhere, so the video takes it from inside the page: every Web
@@ -442,6 +483,8 @@ with sync_playwright() as p:
         phone(browser)
     if "tablet" in ONLY:
         tablet(browser)
+    if "desktop" in ONLY:
+        desktop(browser)
     if "video" in ONLY:
         video(browser)
     browser.close()
