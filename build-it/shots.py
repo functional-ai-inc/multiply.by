@@ -50,8 +50,8 @@ with sync_playwright() as p:
             answer = str(int(m[1]) * int(m[2]))
         else:
             sys.exit(f"{game}: move {move + 1}: no question found in {q!r}")
-        if pg.locator("#pad, #keypad").count():
-            # A number pad (#pad or #keypad) instead of answer buttons (Test): type the answer, then Enter.
+        if pg.locator("#pad, #keypad, #numpad").count():
+            # A number pad (#pad, #keypad or #numpad) instead of answer buttons (Test): type the answer, then Enter.
             pg.keyboard.type(answer)
             pg.keyboard.press("Enter")
         else:
@@ -67,7 +67,7 @@ with sync_playwright() as p:
                                          || document.getElementById('menu-toggle')?.closest('nav, header')
                                          || document.querySelector('nav')).getBoundingClientRect().bottom,
                                         (document.getElementById('answers')
-                                         || document.querySelector('#pad, #keypad')).getBoundingClientRect().top]""")
+                                         || document.querySelector('#pad, #keypad, #numpad')).getBoundingClientRect().top]""")
     shot = Image.open(io.BytesIO(pg.screenshot())).convert("RGB")
     browser.close()
 

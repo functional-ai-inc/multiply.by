@@ -11,8 +11,9 @@ were rebuilt. Each part takes a few seconds, the video about two minutes.
 
   icon-512.png          the store icon: the app's icon.svg (make-icons.py) at 512 x 512
   feature-graphic.png   1024 x 500, no transparency (Play's rule): logo, name, line, game pictures
-  phone/NN-PAGE.png     1080 x 1920 (9:16) phone screenshots, at most 8 (Play's limit), in store
-                        order. Games are shown mid-game: a few questions answered right first.
+  phone/NN-PAGE.png     1080 x 1920 (9:16) phone screenshots, in store order; more than Play's
+                        limit of 8, so pick which to upload. Games are shown mid-game: a few
+                        questions answered right first.
   tablet-7/, tablet-10/  portrait tablet screenshots, 1200 x 1920 and 1600 x 2560 (TABLETS)
   multiply.mp4          the Robot game played from the start to the finish screen on a phone,
                         1080 x 1920, H.264: the first 10 moves (7 right, 3 wrong) at 1.4x
@@ -58,6 +59,12 @@ PHONE = [
     # info and footer below the card are left out: the Google Play badge, and contact details).
     ("04-about-rest", "/about/", 0, "#how-the-site-and-the-app-were-built", None, "main"),
     ("05-games", "/", 0),
+    # Games mid-game (a few questions answered right first). With these the folder holds more
+    # than Play's 8: the owner picks which to upload.
+    ("06-dots", "/dots/", 5),
+    ("07-dino", "/dino/", 5),
+    ("08-evolution", "/evolution/", 5),
+    ("09-planes", "/planes/", 5),
 ]
 # Tablet screenshots (optional on Play, needed to be featured on tablets): the app is held
 # upright, so these are portrait too. (folder, CSS width x height, pixel ratio): 7-inch 1200 x
@@ -92,11 +99,17 @@ def answer(pg, rnd, wrong_share, wrong=None, tap=None):
     s = pg.evaluate(STATE)
     if s["won"]:
         return False
+    # A missing-factor question ("3 x ? = 21", "? x 7 = 21", or with "__") asks for the blank.
+    mf = (re.search(r"(\d+)\s*[x×]\s*(?:_+|\?)\s*=\s*(\d+)", s["q"])
+          or re.search(r"(?:_+|\?)\s*[x×]\s*(\d+)\s*=\s*(\d+)", s["q"]))
     m = re.search(r"(\d+)\s*([x×÷])\s*(\d+)", s["q"])
-    if not m:
+    if mf:
+        right = str(int(mf[2]) // int(mf[1]))
+    elif m:
+        a, op, c = int(m[1]), m[2], int(m[3])
+        right = str(a // c if op == "÷" else a * c)
+    else:
         raise SystemExit(f"no question on the page: {s['q']!r}")
-    a, op, c = int(m[1]), m[2], int(m[3])
-    right = str(a // c if op == "÷" else a * c)
     if wrong is None:
         wrong = rnd.random() < wrong_share
     k = next(i for i, t in enumerate(s["a"]) if t != right) if wrong else s["a"].index(right)

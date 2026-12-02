@@ -5,7 +5,8 @@ Usage: frame-check.py [--layout PATH_OR_URL] PAGE.html ...
 
 The CSS and the JavaScript block must appear in the page as they are (whitespace may differ).
 Each line of the HTML block must appear, in order, except its slots: the tagline's text and
-SOURCE's address (only the part before them is checked) and the HTML comments (MUTE, RULES).
+SOURCE's address (only the part before them is checked), the HTML comments (MUTE, RULES) and
+the current page's mark (` aria-current="page"`, removed from the page before the HTML check).
 layout.txt is read from beside this script, or else from https://multiply.by/layout.txt.
 Exits non-zero, naming the first difference, if a page redrew the frame.
 """
@@ -60,6 +61,7 @@ def check(path, layout):
         if want not in page:
             at, text = first_difference(want, page)
             errors.append(f"the frame's {name} block was changed (from character {at}): {text!r}")
+    page_html = page.replace(' aria-current="page"', "")  # THE CURRENT PAGE slot
     pos = 0
     for line in html.split("\n"):
         line = line.strip()
@@ -70,7 +72,7 @@ def check(path, layout):
         elif 'id="source-link"' in line:
             line = line[:line.index('href="') + len('href="')]
         line = norm(re.sub(r"\s*<!--.*?-->\s*", "", line))
-        at = page.find(line, pos)
+        at = page_html.find(line, pos)
         if at < 0:
             errors.append(f"the frame's HTML is missing or changed: {line[:120]!r}")
             break
