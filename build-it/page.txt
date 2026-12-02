@@ -364,6 +364,24 @@ CHECKS
 - After a prompt.txt or build.txt is changed on the site, reloading this page shows the new
   text, model, effort and build time, with no rebuild.
 
+RATE THE APP (only inside the Android app; directly above the site info)
+- Inside the app the user agent contains `MultiplyByApp`. The block is in the page's HTML with the
+  `hidden` attribute; the page's script removes `hidden` only if `navigator.userAgent` contains
+  `MultiplyByApp`. On the website it stays hidden: never shown, no space taken.
+- A card with id="rate-app", the look of the page's other cards (white, 1px #e5e7eb border, 12px
+  rounded corners, soft shadow, padding 16px), the width of the content above it, 24px above
+  the site info. Exactly, from top to bottom:
+  1. An <h2>, bold, 1.25rem, #111827, margin 0: "Enjoying Multiply.by?"
+  2. A line (body text, #374151, margin 8px 0 0): "A rating helps other parents find it." with
+     "Rate it on Google Play" after it, on the same line, as this link:
+     <a class="rate-link" href="https://play.google.com/store/apps/details?id=multiply.by.app" target="_blank" rel="noreferrer">Rate it on Google Play</a>
+     Dark blue #1e40af, bold, not underlined (underlined on hover and keyboard focus).
+  3. A note (0.875rem, #6b7280, margin 8px 0 0), exactly: "Is this your child's device? You can
+     install Multiply.by on your own device and rate it there."
+- No stars, no popup, no close button, nothing remembered: the card is part of the page.
+- CHECK: with a user agent containing MultiplyByApp the card shows above the site info, fits at
+  360px with no sideways scroll; with an ordinary user agent there is no visible trace of it.
+
 #include footer.txt
 
 #include layout.txt

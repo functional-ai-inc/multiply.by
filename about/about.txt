@@ -46,7 +46,7 @@ Adaptive layout (the page fits phones, tablets and laptops):
   `@media (min-width: 768px) and (min-height: 600px)`, below 1024px wide) the card's max-width is
   640px instead of 480px, so it doesn't leave wide empty margins.
 - Laptops and wider screens (`@media (min-width: 1024px)`): the three sections (Functionality,
-  No Friction, Transparency) sit side by side on ONE line, as three equal columns
+  Minimal Friction, Transparency) sit side by side on ONE line, as three equal columns
   (`display: grid; grid-template-columns: repeat(3, 1fr)`), with 1px #e5e7eb vertical dividers
   between them instead of the horizontal ones and about 24px of space on each side of a divider.
   The header and tagline stay above, spanning all three columns. Wrap the three sections in one
@@ -60,7 +60,7 @@ Adaptive layout (the page fits phones, tablets and laptops):
   o Gamified versions keep children engaged.
   o Make your own game from a few lines of text.
 
-<subheader>No Friction</subheader>
+<subheader>Minimal Friction</subheader>
   o No sign-up, no cost.
   o No intrusive ads. Get the app for no ads at all.
   o No extra steps, pep talks or celebrations that slow the game.
@@ -112,6 +112,24 @@ The site is static, with no accounts and no server code, so it can cheaply handl
 Each game is a single small file that loads quickly even on a slow connection and costs almost
 nothing to serve, so the number of players can grow without slowing the site down. The Android
 app works offline.
+
+RATE THE APP (only inside the Android app; directly above the site info)
+- Inside the app the user agent contains `MultiplyByApp`. The block is in the page's HTML with the
+  `hidden` attribute; the page's script removes `hidden` only if `navigator.userAgent` contains
+  `MultiplyByApp`. On the website it stays hidden: never shown, no space taken.
+- A card with id="rate-app", the look of the page's other cards (white, 1px #e5e7eb border, 12px
+  rounded corners, soft shadow, padding 16px), the width of the content above it, 24px above
+  the site info. Exactly, from top to bottom:
+  1. An <h2>, bold, 1.25rem, #111827, margin 0: "Enjoying Multiply.by?"
+  2. A line (body text, #374151, margin 8px 0 0): "A rating helps other parents find it." with
+     "Rate it on Google Play" after it, on the same line, as this link:
+     <a class="rate-link" href="https://play.google.com/store/apps/details?id=multiply.by.app" target="_blank" rel="noreferrer">Rate it on Google Play</a>
+     Dark blue #1e40af, bold, not underlined (underlined on hover and keyboard focus).
+  3. A note (0.875rem, #6b7280, margin 8px 0 0), exactly: "Is this your child's device? You can
+     install Multiply.by on your own device and rate it there."
+- No stars, no popup, no close button, nothing remembered: the card is part of the page.
+- CHECK: with a user agent containing MultiplyByApp the card shows above the site info, fits at
+  360px with no sideways scroll; with an ordinary user agent there is no visible trace of it.
 
 #include footer.txt
 
