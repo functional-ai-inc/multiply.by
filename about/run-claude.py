@@ -8,12 +8,15 @@ Usage:
 The default model (Claude Opus 5.5) builds the About and Demo pages; mk-custom passes
 --model claude-fable-5-2 for a custom game when CLAUDE_MODEL is set. The answer is streamed
 with room for a whole game page; a page cut off by the token limit is an error, never written.
+The model is called with whichever API key there is (mk-gamify's pick_call: OpenRouter, Anthropic,
+OpenAI or Google; a model no key reaches is replaced by that key's default), so any one key builds
+the whole site; MK_MODEL (make MODEL=...) replaces --model. MK_DIRECT=1 calls the Anthropic API
+directly, as before (the key in ANTHROPIC_API_KEY or --api-key).
 """
 
 import argparse
 import sys
 import os
-from anthropic import Anthropic
 
 MODEL = "claude-opus-5-5"
 MAX_TOKENS = 128000
@@ -91,6 +94,7 @@ def generate_html(build_instructions, api_key=None, model=MODEL, effort=None):
     Returns:
         Tuple of (generated HTML content, cost information dict)
     """
+    from anthropic import Anthropic  # only for MK_DIRECT=1
     client = Anthropic(api_key=api_key)
     
     prompt = f"""Build a web page using the attached build instructions.
@@ -160,6 +164,36 @@ Do not include any explanatory text, commentary, or markdown code blocks - outpu
         sys.exit(1)
 
 
+def generate_html_any(build_instructions, model=MODEL, effort=None):
+    """The same request with mk-gamify's model calls (pick_call: any one API key; tokens and cost
+    are printed by them)."""
+    import importlib.machinery, importlib.util
+    root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    loader = importlib.machinery.SourceFileLoader("mk_gamify", os.path.join(root, "mk-gamify"))
+    mk = importlib.util.module_from_spec(importlib.util.spec_from_loader("mk_gamify", loader))
+    loader.exec_module(mk)
+    name = os.environ.get("MK_MODEL") or model
+    mk.MODEL = mk.SHORT_NAMES.get(name.lower(), name)
+    if effort:
+        os.environ["MK_EFFORT"] = effort
+        mk.EFFORT = effort
+    call = mk.pick_call()
+    prompt = f"""Build a web page using the attached build instructions.
+
+Build Instructions:
+{build_instructions}
+
+Please generate a complete, standalone HTML file following these instructions exactly. 
+Do not include any explanatory text, commentary, or markdown code blocks - output only the raw HTML file content."""
+    html = call(prompt).strip()
+    for fence in ("```html", "```"):
+        if html.startswith(fence):
+            html = html[len(fence):]
+    if html.endswith("```"):
+        html = html[:-3]
+    return html.strip()
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Generate HTML files from build instructions using Claude API"
@@ -189,6 +223,12 @@ def main():
     
     # Check for API key
     api_key = args.api_key or os.environ.get("ANTHROPIC_API_KEY")
+    if not os.environ.get("MK_DIRECT"):
+        print(f"Reading build instructions from: {args.build_instructions}", file=sys.stderr)
+        html_content = generate_html_any(read_file(args.build_instructions), args.model,
+                                                args.effort)
+        write_file(args.output, html_content)
+        return
     if not api_key:
         print("Error: No API key provided. Set ANTHROPIC_API_KEY environment variable or use --api-key", file=sys.stderr)
         sys.exit(1)

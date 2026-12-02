@@ -5,7 +5,7 @@ Usage: run-model [--fetch] SPEC OUT [MODELFILE]   (e.g. run-model prompt.txt bui
 
 The "model" file in the current folder holds one word: a short name (carbon, fable, opus, gpt, kimi)
 or a full model id, as for mk-gamify; MODELFILE names another such file (e.g. home-model). The model
-calls (Vertex AI for gemini-..., OpenRouter for an id with a "/", otherwise Claude), the
+calls (any one API key: see mk-gamify, pick_call; MK_MODEL builds with that model instead), the
 continuation of a Gemini answer cut at 65,536 tokens and the cost report are mk-gamify's, imported
 from it. SPEC is sent as the prompt with one line asking for the page only; the answer's <!DOCTYPE
 html> ... </html> is written to OUT, and a note about the build (model, tokens, cost, time) to OUT's
@@ -37,7 +37,7 @@ src, out = sys.argv[1:3]
 model_file = sys.argv[3] if len(sys.argv) == 4 else "model"
 if not os.path.isfile(model_file):
     mk.die(f'no "{model_file}" file in this folder: write the model in it, e.g. carbon or fable')
-words = mk.read(model_file).split()
+words = (os.environ.get("MK_MODEL") or mk.read(model_file)).split()  # make MODEL=...
 if len(words) != 1:
     mk.die(f'"{model_file}" must hold one model name, e.g. carbon or fable')
 mk.MODEL = mk.SHORT_NAMES.get(words[0].lower(), words[0])
@@ -52,8 +52,7 @@ text = (spec_text.strip() + "\n\n\nBuild the page these instructions describe. A
         "the complete standalone index.html only, from <!DOCTYPE html> to </html>: no "
         "commentary, no markdown code fences, no placeholders, nothing left out.\n")
 start = time.time()
-call = (mk.call_openrouter if "/" in mk.MODEL else
-        mk.call_gemini if mk.MODEL.startswith("gemini") else mk.call_claude)
+call = mk.pick_call()  # whichever API key there is (mk-gamify)
 answer = call(text)
 
 html = re.sub(r"```[a-zA-Z]*", "", answer.strip())

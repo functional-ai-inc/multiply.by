@@ -2,7 +2,15 @@
 # (shots.py: sixteen right answers, then a picture), so it is retaken when the game is rebuilt.
 # The page is written under a temporary name and renamed into place,
 # so a visitor never gets a half-written page.
+# shots.py and thumbs.py open the pages at $SITE (default https://multiply.by); the top-level
+# make runs this Makefile under ../serve-local, which serves this folder's parent and sets SITE.
 
+# The Python with the anthropic and openai packages (python3.10 here; python3 elsewhere).
+# run-claude.py calls the model with whichever API key there is (OpenRouter, Anthropic, OpenAI or
+# Google; see mk-gamify); with MK_DIRECT=1, the Anthropic API with ~/.anthropic_key.
+PY ?= $(if $(shell command -v python3.10),python3.10,python3)
+
+# The games on the site (grid.md's list); the top-level Makefile builds these folders too.
 GAMES = trains monster dino planets chinese robot planes blocks evolution test dots
 SHOTS = base.png $(GAMES:%=%.png)
 # The front page's strip pictures (thumbs.py: the game's main picture, 200 x 160). Made only when
@@ -30,7 +38,7 @@ base.png: ../base/index.html shots.py
 # manifest, app icon, pwa.js, which makes the words "install the web app" install the site)
 # inserted before </head>, so a change to them needs no new model build.
 page.html: prompt.txt ../check-scripts.py
-	ANTHROPIC_API_KEY="$$(cat $$HOME/.anthropic_key)" python3.10 ../about/run-claude.py prompt.txt page.html.tmp
+	ANTHROPIC_API_KEY="$$(cat $$HOME/.anthropic_key 2>/dev/null)" $(PY) ../about/run-claude.py prompt.txt page.html.tmp
 	python3 ../check-scripts.py page.html.tmp
 	python3 ../frame-check.py page.html.tmp
 	mv page.html.tmp page.html

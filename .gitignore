@@ -73,6 +73,8 @@
 !/mk-custom
 !/mk-gamify
 !/run-model
+!/serve-local
+!/check-tools
 !/model
 !/home-model
 !/chinese/
@@ -92,6 +94,7 @@
 /evolution/*
 !/evolution/prompt.txt
 !/evolution/build.txt
+!/evolution/model
 !/building/
 /building/*
 !/building/prompt.txt

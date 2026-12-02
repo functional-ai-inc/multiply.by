@@ -32,15 +32,23 @@ Usage, from the game's folder:  ../mk-gamify
 The model is named in the file "model" in the game's folder: one line, a short name (carbon,
 fable, opus, gpt, kimi) or a full model id (e.g. gemini-4-carbon, claude-fable-5-2, or an
 OpenRouter id such as openai/gpt-6.1-terra). There is no default.
-An id with a "/" is called through OpenRouter (key in $HOME/.openrouter-key); the cost shown is
-the one OpenRouter reports.
+The cost shown for an OpenRouter call is the one OpenRouter reports.
 Environment: MK_MODEL=NAME builds with that model instead of the one in the "model" file;
 MK_TRY=1 is a trial: the build goes ONLY into the model's subfolder (e.g. blocks/gemini-4-neon/),
 the live index.html, build.txt and customization.txt are left as they are (to compare models
 without publishing). MK_EFFORT (default high; through OpenRouter max, the model's highest:
 OpenRouter maps a level the model lacks to the nearest one it has), MK_FORCE=1 to rebuild even
 when index.html is newer than its inputs.
-A model whose id starts with "gemini" (e.g. gemini-4-carbon) is called on Google Vertex
+ONE API KEY IS ENOUGH, from any of four providers, in a file in the home folder (or the usual
+environment variable): ~/.openrouter-key (OPENROUTER_API_KEY), ~/.anthropic-key or
+~/.anthropic_key (ANTHROPIC_API_KEY), ~/.openai-key (OPENAI_API_KEY), ~/.google-key
+(GEMINI_API_KEY, a Gemini API key from Google AI Studio), ~/.kimi-key (MOONSHOT_API_KEY, Moonshot AI). With an OpenRouter key, every model is
+called through OpenRouter (fable -> anthropic/claude-fable-5.2, carbon -> google/gemini-4-carbon).
+Without one, a model is called on its own provider's API when that key is there; a model no
+available key reaches is replaced by that key's DEFAULT_MODELS entry (Claude Fable 5.2, Gemini 4
+Carbon, GPT-6.1 Terra, Kimi K3.1 Pro), so make builds the whole site with any one key. MK_MODEL (make MODEL=...)
+builds every page with one model instead of each folder's own.
+With MK_DIRECT=1, a model whose id starts with "gemini" (e.g. gemini-4-carbon) is called on Google Vertex
 AI (project $GOOGLE_CLOUD_PROJECT, location global, MK_EFFORT as its thinking level), not
 through /var/www/openlang.ai/SCRIPTS/run-vertex.py, whose model and system prompt are fixed.
 The key is read from $HOME/.anthropic_key. A build costs a few dollars.
@@ -52,15 +60,28 @@ import subprocess
 import sys
 import time
 
-from anthropic import Anthropic
 
-ROOT = "/var/www/multiply.by"
+ROOT = os.path.dirname(os.path.realpath(__file__))  # the site folder (/var/www/multiply.by)
 SITE = "https://multiply.by/"  # a link in the prompt under this address is "fetched" from ROOT
 INPUT = "prompt.txt"  # in the game's folder: the prompt
 MODEL_FILE = "model"  # in the game's folder: which model builds the game
 SHORT_NAMES = {"carbon": "gemini-4-carbon", "fable": "claude-fable-5-2", "opus": "claude-opus-5-5",
                "gpt": "openai/gpt-6.1-terra", "kimi": "moonshotai/kimi-k3.1-pro"}  # OpenRouter
+# Where each provider's API key is found: an environment variable, else the first file with text.
+KEYS = {"openrouter": ("OPENROUTER_API_KEY", ["~/.openrouter-key"]),
+        "anthropic": ("ANTHROPIC_API_KEY", ["~/.anthropic-key", "~/.anthropic_key"]),
+        "openai": ("OPENAI_API_KEY", ["~/.openai-key"]),
+        "google": ("GEMINI_API_KEY", ["~/.google-key"]),
+        "moonshot": ("MOONSHOT_API_KEY", ["~/.kimi-key"])}
+# The model used for a page whose own model no available key reaches (pick_call).
+DEFAULT_MODELS = {"anthropic": "claude-fable-5-2", "google": "gemini-4-carbon",
+                  "openai": "openai/gpt-6.1-terra", "moonshot": "moonshotai/kimi-k3.1-pro"}
+# The OpenAI-style APIs other than OpenRouter: where they are, and the prefix their model ids drop.
+DIRECT_APIS = {"openai": (None, "openai/"),
+               "moonshot": ("https://api.moonshot.ai/v1", "moonshotai/")}
 MODEL = None  # set by main() from MODEL_FILE
+VIA = None  # how pick_call reaches MODEL: openrouter, anthropic, openai, google or vertex
+NAMED = None  # the model as named, before any switch to its OpenRouter id (see pick_call)
 EFFORT = os.environ.get("MK_EFFORT", "high")
 OPENROUTER_EFFORTS = ("max", "xhigh", "high", "medium", "low", "minimal", "none")
 
@@ -68,7 +89,7 @@ OPENROUTER_EFFORTS = ("max", "xhigh", "high", "medium", "low", "minimal", "none"
 def effort():
     """The effort level sent: MK_EFFORT if set; else max through OpenRouter (an id with a /:
     OpenRouter maps it to the model's highest level), high for Claude and Gemini."""
-    return os.environ.get("MK_EFFORT") or ("max" if MODEL and "/" in MODEL else "high")
+    return os.environ.get("MK_EFFORT") or ("max" if NAMED and "/" in NAMED else "high")
 
 MAX_TOKENS = 128000
 PRICES = {"claude-fable-5-2": (8.00, 40.00), "claude-opus-5-5": (4.00, 20.00)}  # $ per M tokens
@@ -98,6 +119,18 @@ def die(msg):
 def read(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
+
+
+def api_key(provider):
+    """The provider's API key (KEYS), or "" if there is none."""
+    var, files = KEYS[provider]
+    if os.environ.get(var, "").strip():
+        return os.environ[var].strip()
+    for f in files:
+        f = os.path.expanduser(f)
+        if os.path.isfile(f) and read(f).strip():
+            return read(f).strip()
+    return ""
 
 
 def fail(answer, msg):
@@ -178,10 +211,14 @@ def call_gemini(text):
     is then continued (up to GEMINI_ROUNDS rounds in all), as run-vertex.py does."""
     from google import genai
     from google.genai import types
-    client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"],
-                          location="global", http_options={"timeout": 3_600_000})
+    if VIA == "google":  # a Gemini API key (Google AI Studio)
+        client = genai.Client(api_key=api_key("google"), http_options={"timeout": 3_600_000})
+    else:
+        client = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"],
+                              location="global", http_options={"timeout": 3_600_000})
     level = "low" if EFFORT == "low" else "high"
-    print(f"Generating with {MODEL} on Vertex AI, thinking {level}...", file=sys.stderr)
+    print(f"Generating with {MODEL} on {'the Gemini API' if VIA == 'google' else 'Vertex AI'}, "
+          f"thinking {level}...", file=sys.stderr)
     history = [types.Content(role="user", parts=[types.Part(text=text)])]
     answer, tin, tout, tthink = "", 0, 0, 0
     for rnd in range(1, GEMINI_ROUNDS + 1):
@@ -239,44 +276,140 @@ def report_gemini(tin, tout, tthink, rounds):
 
 
 def call_openrouter(text):
-    """Stream the answer through OpenRouter's OpenAI-style API."""
+    """Stream the answer through OpenRouter's OpenAI-style API, or with VIA "openai" or "moonshot"
+    that provider's own (DIRECT_APIS: MODEL without its "openai/" or "moonshotai/"). An answer stopped at the model's output limit (Gemini's
+    65,536 tokens) is continued as call_gemini does, up to GEMINI_ROUNDS rounds in all."""
     from openai import OpenAI
-    client = OpenAI(base_url="https://openrouter.ai/api/v1", timeout=3600,
-                    api_key=read(os.path.expanduser("~/.openrouter-key")).strip())
-    print(f"Generating with {MODEL} through OpenRouter, effort {effort()}...", file=sys.stderr)
-    out, usage, finish = [], None, None
-    stream = client.chat.completions.create(
-        model=MODEL, stream=True, max_tokens=MAX_TOKENS,
-        messages=[{"role": "user", "content": text}],
-        extra_body={"reasoning": {"effort": effort() if effort() in OPENROUTER_EFFORTS
-                                  else "max"},
-                    "usage": {"include": True}})
-    progress = Progress()
-    for chunk in stream:
-        if chunk.choices:
-            c = chunk.choices[0]
-            if c.delta and c.delta.content:
-                out.append(c.delta.content)
-            progress.add(c.delta.content if c.delta else "")
-            if c.finish_reason:
-                finish = c.finish_reason
-        if getattr(chunk, "usage", None):
-            usage = chunk.usage
-    answer = "".join(out)
-    if usage:
-        u = usage.model_dump() if hasattr(usage, "model_dump") else dict(usage)
-        think = (u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
-        cost = u.get("cost")
-        note(f"Tokens: {u.get('prompt_tokens', 0):,} in, {u.get('completion_tokens', 0):,} out "
-             f"(of which {think:,} thinking); cost "
-             f"{f'${cost:.2f}' if cost is not None else 'not reported'}")
+    direct = VIA in DIRECT_APIS
+    key = api_key(VIA if direct else "openrouter")
+    if not key:
+        die(no_key_message())
+    base, prefix = DIRECT_APIS[VIA] if direct else ("https://openrouter.ai/api/v1", "")
+    client = OpenAI(base_url=base, timeout=3600, api_key=key)
+    model = MODEL[len(prefix):] if prefix and MODEL.startswith(prefix) else MODEL
+    where = {"openai": "OpenAI", "moonshot": "Moonshot AI"}.get(VIA, "OpenRouter")
+    print(f"Generating with {model} through {where}"
+          f"{'' if VIA == 'moonshot' else ', effort ' + ('high' if direct else effort())}...",
+          file=sys.stderr)
+    messages = [{"role": "user", "content": text}]
+    answer, tin, tout, tthink, cost = "", 0, 0, 0, 0.0
+    max_out = GEMINI_MAX_OUT if MODEL.startswith("google/") else MAX_TOKENS
+    for rnd in range(1, GEMINI_ROUNDS + 1):
+        out, usage, finish = [], None, None
+        if VIA == "openai":
+            stream = client.chat.completions.create(
+                model=model, stream=True, max_completion_tokens=max_out, messages=messages,
+                reasoning_effort="high", stream_options={"include_usage": True})
+        elif VIA == "moonshot":
+            stream = client.chat.completions.create(
+                model=model, stream=True, max_tokens=max_out, messages=messages,
+                stream_options={"include_usage": True})
+        else:
+            stream = client.chat.completions.create(
+                model=MODEL, stream=True, max_tokens=max_out, messages=messages,
+                extra_body={"reasoning": {"effort": effort() if effort() in OPENROUTER_EFFORTS
+                                          else "max"},
+                            "usage": {"include": True}})
+        progress = Progress(f"round {rnd}, " if rnd > 1 else "")
+        for chunk in stream:
+            if chunk.choices:
+                c = chunk.choices[0]
+                if c.delta and c.delta.content:
+                    out.append(c.delta.content)
+                progress.add(c.delta.content if c.delta else "")
+                if c.finish_reason:
+                    finish = c.finish_reason
+            if getattr(chunk, "usage", None):
+                usage = chunk.usage
+        part_text = "".join(out)
+        if rnd > 1:
+            cut = part_text.rfind(RESUME)
+            if cut < 0:
+                fail(answer + part_text, f"round {rnd} has no {RESUME} line, so it can't be "
+                     "joined to the previous round safely; nothing built")
+            part_text = part_text[cut + len(RESUME):].lstrip("\n")
+        answer += part_text
+        if usage:
+            u = usage.model_dump() if hasattr(usage, "model_dump") else dict(usage)
+            tin += u.get("prompt_tokens", 0) or 0
+            tout += u.get("completion_tokens", 0) or 0
+            tthink += (u.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0
+            cost = None if cost is None or u.get("cost") is None else cost + u["cost"]
+        if finish != "length" or rnd == GEMINI_ROUNDS:
+            break
+        print(f"Round {rnd} stopped at the output limit; continuing...", file=sys.stderr)
+        messages += [{"role": "assistant", "content": part_text},
+                     {"role": "user", "content": (
+                         "You hit the output limit. Continue your answer exactly from the last "
+                         f"character you wrote. Write the line {RESUME} first; right after it, "
+                         "write the next characters of your answer: no repetition, no commentary, "
+                         "no code fences, no planning after that line.")}]
+    note(f"Tokens: {tin:,} in, {tout:,} out (of which {tthink:,} thinking) in {rnd} round(s); "
+         f"cost {f'${cost:.2f}' if cost is not None else 'not reported'}")
     if finish != "stop":
         fail(answer, f"the answer stopped early ({finish}); nothing built")
     return answer
 
 
+def openrouter_id(model):
+    """A Claude or Gemini model id as OpenRouter names it: claude-fable-5-2 ->
+    anthropic/claude-fable-5.2, gemini-4-carbon -> google/gemini-4-carbon."""
+    if model.startswith("gemini"):
+        return "google/" + model
+    return "anthropic/" + re.sub(r"-(\d+)-(\d+)$", r"-\1.\2", model)
+
+
+def provider(model):
+    """The provider whose own API serves a model id: anthropic, google, openai, moonshot, or None
+    (only OpenRouter has it)."""
+    if model.startswith("claude"):
+        return "anthropic"
+    if model.startswith("gemini"):
+        return "google"
+    if model.startswith("openai/"):
+        return "openai"
+    if model.startswith("moonshotai/"):
+        return "moonshot"
+    return None
+
+
+def no_key_message():
+    return ("no API key: put an API key from OpenRouter, Anthropic, OpenAI, Google (Gemini API) or "
+            "Moonshot AI (Kimi) in ~/.openrouter-key, ~/.anthropic-key, ~/.openai-key, "
+            "~/.google-key or ~/.kimi-key")
+
+
+def pick_call():
+    """The function that calls MODEL, and VIA. MK_DIRECT=1: Vertex AI for Gemini, Anthropic for
+    Claude (this server's old way). Otherwise OpenRouter when there is an OpenRouter key (MODEL
+    becomes its OpenRouter id); else the model's own provider when its key is there; else the
+    DEFAULT_MODELS model of a provider whose key is there (noted in build.txt)."""
+    global MODEL, NAMED, VIA
+    NAMED = NAMED or MODEL
+    if os.environ.get("MK_DIRECT") and "/" not in MODEL:
+        VIA = "vertex" if MODEL.startswith("gemini") else "anthropic"
+        return call_gemini if MODEL.startswith("gemini") else call_claude
+    if api_key("openrouter"):
+        VIA = "openrouter"
+        if "/" not in MODEL:
+            MODEL = openrouter_id(MODEL)
+        return call_openrouter
+    own = provider(MODEL)
+    if not (own and api_key(own)):
+        own = next((p for p in DEFAULT_MODELS if api_key(p)), None)
+        if not own:
+            die(no_key_message())
+        note(f"Note: {MODEL} needs a key this computer does not have; built with "
+             f"{DEFAULT_MODELS[own]} instead")
+        MODEL = NAMED = DEFAULT_MODELS[own]
+    VIA = own
+    return {"anthropic": call_claude, "google": call_gemini, "openai": call_openrouter,
+            "moonshot": call_openrouter}[own]
+
+
 def call_claude(text):
-    key = read(os.path.expanduser("~/.anthropic_key")).strip()
+    from anthropic import Anthropic
+    key = api_key("anthropic")
     client = Anthropic(api_key=key)
     print(f"Generating with {MODEL}, effort {EFFORT}...", file=sys.stderr)
     # Streamed, so a long answer never hits an HTTP timeout; on a policy decline the API reruns
@@ -336,9 +469,9 @@ def model_folder():
     """The subfolder for this model's copy: its short name (carbon, fable, ...) when it has one,
     else the model id with anything but letters, digits, '.', '-' and '_' turned into '-'."""
     for short, full in SHORT_NAMES.items():
-        if MODEL == full:
+        if (NAMED or MODEL) == full:
             return short
-    return re.sub(r"[^A-Za-z0-9_.-]+", "-", MODEL).strip("-.")
+    return re.sub(r"[^A-Za-z0-9_.-]+", "-", NAMED or MODEL).strip("-.")
 
 
 def keep_copy(start):
@@ -364,7 +497,7 @@ def keep_copy(start):
 
 
 def main():
-    cwd = os.getcwd()
+    cwd = os.path.realpath(os.getcwd())
     if not cwd.startswith(ROOT + "/"):
         die(f"{cwd} is not a folder under {ROOT}")
     rel = cwd[len(ROOT) + 1:]
@@ -399,8 +532,7 @@ def main():
     start = time.time()
     import atexit
     atexit.register(lambda: print(f"Took {(time.time() - start) / 60:.1f} minutes", file=sys.stderr))
-    call = (call_openrouter if "/" in MODEL else
-            call_gemini if MODEL.startswith("gemini") else call_claude)
+    call = pick_call()
     answer = call(message(request, files))
     html, section = split_answer(answer)
 

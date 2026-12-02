@@ -5,7 +5,7 @@ the monster, ...), fit it to 5:4 and save it at 200 x 160.
 The Makefile makes a thumbnail only when thumbnails/GAME-thumbnail.png is missing, so a hand-made
 one put there is kept; delete a file to make it again.
 Usage: thumbs.py GAME OUT.png"""
-import io, re, sys
+import io, os, re, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -34,7 +34,8 @@ with sync_playwright() as p:
     ctx = browser.new_context(viewport={"width": 412, "height": 732}, device_scale_factor=3,
                               has_touch=True)
     pg = ctx.new_page()
-    pg.goto(f"https://multiply.by/{game}/", wait_until="networkidle")
+    site = os.environ.get("SITE", "https://multiply.by").rstrip("/")  # serve-local sets it
+    pg.goto(f"{site}/{game}/", wait_until="networkidle")
     pg.wait_for_timeout(500)
     # A game not in MAIN names its picture as gamify.md asks: id="main-picture".
     selector, fit, answers = MAIN.get(game, ("#main-picture", "cover", 16))

@@ -80,8 +80,15 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   apple-touch-icon in head.html) is the Android app's X with a crimson "PWA" badge, so the two
   installed apps differ: in the corner, or at the bottom center in the maskable one (a round
   Android launcher icon would crop a corner badge). The tab icon stays "2x2".
-- About: `make` in `about/` (Claude via `about/run-claude.py`, key read from
-  `$HOME/.anthropic_key`).
+- About: `make` in `about/` (Opus via `about/run-claude.py`, through OpenRouter here).
+- FROM SCRATCH: `git clone` + `make` (with any one API key) builds every served file (README,
+  "Build the whole site from scratch"). The games (build-it/Makefile's GAMES list; a new game
+  goes there), About and Build It are top-level targets built ONLY WHEN MISSING (order-only
+  prerequisites), so on this server `make` never rebuilds them. Screenshots (shots.py, thumbs.py,
+  store-assets.py) open `$SITE` (default the live site); the top-level make runs them under
+  `serve-local`, which serves this folder at a local address. `PY` names the Python with the
+  model packages (python3.10 here). `check-tools` runs first (programs, packages, Chromium, a key)
+  until it passes once and writes build/tools-ok.
 - Custom games: `../mk-custom` from the game's folder; it combines game.txt + layout.txt + the
   folder's `custom.txt` (put at the top), sets GAME to the folder name and SOURCE to the folder.
   Served at /<folder>/ (no redirects).
@@ -97,8 +104,14 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
 - Gamified games from a short prompt (e.g. `trains/`): `../mk-gamify` from the game's folder. The
   folder's prompt.txt is a few lines of prompt (not a CUSTOMIZATION section); the game's SOURCE opens
   it (as `prompt/`, which mk-gamify also makes). The folder's `model` file names the model (carbon, fable, opus, gpt, kimi or a full id; no
-  default). Gemini runs on Vertex; an id with a `/` (gpt = openai/gpt-6.1-terra, kimi =
-  moonshotai/kimi-k3.1-pro) goes through OpenRouter, key in ~/.openrouter-key. mk-gamify
+  default). Since 2026-12-02 ANY ONE API KEY builds everything (`pick_call` in mk-gamify, also
+  used by run-model and about/run-claude.py): with an OpenRouter key (this server) every model
+  goes through OpenRouter (fable -> anthropic/claude-fable-5.2, carbon -> google/gemini-4-carbon,
+  gpt = openai/gpt-6.1-terra, kimi = moonshotai/kimi-k3.1-pro); without one, a model goes to its
+  own provider when that key is there (~/.anthropic-key, ~/.openai-key, ~/.google-key = Gemini
+  API, ~/.kimi-key = Moonshot AI), else the key's DEFAULT_MODELS model replaces it (noted in build.txt). MK_MODEL (`make
+  MODEL=...`) builds every page with one model. `MK_DIRECT=1` calls Claude (~/.anthropic_key)
+  and Gemini (Vertex, GOOGLE_CLOUD_PROJECT) directly. An answer cut at the output limit is continued. mk-gamify
   (`MK_EFFORT`, `MK_FORCE=1`) does EXACTLY what a chat does, so an API pass proves the prompt and
   /gamify/ work as published: it sends prompt.txt word for word plus the full text of each
   multiply.by file it links to (as if fetched; /gamify/ is remade by make first and sent as the

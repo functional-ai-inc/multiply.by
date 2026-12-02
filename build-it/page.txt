@@ -242,6 +242,47 @@ IOS BUILD (directly below the ANDROID BUILD block, above the footer)
      used under license."
   No App Store line in this card (the app is not on the App Store yet).
 
+WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
+- A third block of its own, under the iOS card, with the same look and width as that card (the
+  same card: white, 1px #e5e7eb border, 12px rounded corners, soft shadow, padding 16px, a flex
+  column with 12px gaps, the grid's full width with the same 12px of space at the sides), 24px
+  below the iOS card, with no separator line between the two cards. The card has
+  id="website-build"; if the address ends in #website-build, scroll it into view once the cards
+  are in place, as for #android-build.
+- Inside, from top to bottom:
+  1. An <h2> "Website Build", exactly like the Android one (bold, 1.25rem, #111827, no margin;
+     not a link; the same flex row and gap), with this inline SVG first, 32 x 32px,
+     `aria-hidden="true"` (a browser window with a download arrow, the site's blue #3b82f6):
+       <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2.5"/><path d="M2 8h20"/><path d="M12 11v6"/><path d="M9 14.5l3 3 3-3"/></svg>
+  2. This text, exactly (body text, #374151): "Build the whole Multiply.by website, every game
+     included, on your own computer: run these commands in a terminal."
+  3. A COMMAND BOX with a copy button, the look of the cards' prompt box and COPY BUTTON (same
+     look, same behavior, same check mark), written into the page (not fetched), holding these
+     three lines exactly, each on its own line (`white-space: pre-wrap`, so the long line wraps
+     inside the box on phones), and nothing else:
+       git clone https://github.com/functional-ai-inc/multiply.by.git
+       cd multiply.by
+       make
+     The address https://github.com/functional-ai-inc/multiply.by.git is a link like the others
+     (bold #1e40af, not underlined, new tab), to https://github.com/functional-ai-inc/multiply.by.
+     The copy button copies exactly those three lines, with their line breaks, and is enabled
+     from the start. No "Prompt" or "Commands" label.
+  4. Under the box, THE NOTES, in SMALL TEXT (0.75rem, #374151, line-height 1.5), one <p> each,
+     margin 0 with 4px between them, exactly:
+     "Before make: put an API key in a file in your home folder: ~/.anthropic-key, ~/.google-key,
+     ~/.kimi-key, ~/.openai-key or ~/.openrouter-key. For the closest copy of this site, use an
+     OpenRouter key: OpenRouter reaches every model the site was built with."
+     "A full build uses about 1.2 million input and 1.1 million output tokens (thinking
+     included). Set the budget for this API key accordingly."
+     "After make: run python3 -m http.server 8000 in the multiply.by folder, then open
+     http://localhost:8000/ in your browser."
+     The commands and file names in the notes (~/.anthropic-key, ~/.google-key, ~/.kimi-key,
+     ~/.openai-key, ~/.openrouter-key, make, python3 -m http.server 8000) are <code>, in the prompt box's monospace font at the notes' size, with
+     no background or border, each kept on one line (`white-space: nowrap`).
+     http://localhost:8000/ is plain text, not a link.
+  The notes are the card's last item: no requirements line, no open source line (make itself
+  says what is missing).
+
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
 after each "- " is the SHORT NAME, see NAME; the screenshots are files in this folder; the
 prompts are read from the prompt.txt addresses, see PROMPT; the model and build time from the
@@ -351,6 +392,14 @@ CHECKS
   under it, then the Apple and Cisco trademark notice. No App Store link and no second "install
   the web app" link (a.pwa-install and p.pwa-line appear once on the page, in the Android card).
   At 360px it fits the screen, no sideways scroll.
+- Directly under the iOS card (24px, no line between), the WEBSITE BUILD card, the same width
+  and look: the blue browser icon and "Website Build" on one line, its text, a box with ONLY the
+  three commands git clone ..., cd multiply.by and make, one per line, the GitHub address a bold
+  link; its copy button puts exactly those three lines on the clipboard and shows the check mark.
+  Then the two notes in small text (before make: the API key file, from any of five providers; after make: python3
+  -m http.server 8000 and http://localhost:8000/), the card's last item. No mention of an AI
+  agent, no requirements line and no open source line in this card. At 360px it fits the screen, no sideways scroll; a long command wraps inside the
+  box.
 - Card names, exactly as GAMES gives them (Robot Workshop, not Robot). No name changes after the page opens.
 - Each web address in a prompt box (e.g. https://multiply.by/gamify) is a link to itself, shown
   exactly as written, bold and not underlined; nothing else in the box is a link. Each game's copy button puts its prompt.txt text, with the

@@ -1,0 +1,51 @@
+#!/bin/sh
+# Check that everything make needs is installed; print what is missing and how to get it, and
+# fail. Run by the Makefile until it passes once (it then writes build/tools-ok and is skipped).
+# Usage: check-tools PYTHON   (the Python that calls the models: make's PY)
+PY=${1:-python3}
+missing=""
+add() { missing="$missing
+  - $1"; }
+
+command -v git >/dev/null 2>&1 || add "git"
+command -v node >/dev/null 2>&1 || add "Node.js (node: checks each page's scripts), https://nodejs.org/"
+command -v convert >/dev/null 2>&1 || add "ImageMagick (convert: the icons), e.g. sudo apt install imagemagick or brew install imagemagick"
+if ! command -v python3 >/dev/null 2>&1; then
+  add "Python 3 (python3), https://www.python.org/"
+else
+  python3 -c "import markdown_it" 2>/dev/null || add "Python package markdown-it-py: python3 -m pip install markdown-it-py"
+  python3 -c "import PIL" 2>/dev/null || add "Python package Pillow: python3 -m pip install Pillow"
+  if ! python3 -c "import playwright" 2>/dev/null; then
+    add "Python package playwright (screenshots): python3 -m pip install playwright, then python3 -m playwright install chromium"
+  elif ! python3 -c "
+import os, sys
+from playwright.sync_api import sync_playwright
+p = sync_playwright().start()
+ok = os.path.exists(p.chromium.executable_path)
+p.stop()
+sys.exit(0 if ok else 1)" 2>/dev/null; then
+    add "Chromium for Playwright (screenshots): python3 -m playwright install chromium"
+  fi
+fi
+# One API key, from any of five providers (mk-gamify, KEYS), and the Python package its calls use.
+has() { [ -n "$(eval echo \"\$$1\")" ] || [ -s "$HOME/$2" ] || { [ -n "$3" ] && [ -s "$HOME/$3" ]; }; }
+pkg=""
+if has OPENROUTER_API_KEY .openrouter-key; then pkg="openai openai"
+elif has ANTHROPIC_API_KEY .anthropic-key .anthropic_key; then pkg="anthropic anthropic"
+elif has OPENAI_API_KEY .openai-key; then pkg="openai openai"
+elif has GEMINI_API_KEY .google-key; then pkg="google.genai google-genai"
+elif has MOONSHOT_API_KEY .kimi-key; then pkg="openai openai"
+else add "an API key from OpenRouter, Anthropic, OpenAI, Google (Gemini API) or Moonshot AI (Kimi), in ~/.openrouter-key, ~/.anthropic-key, ~/.openai-key, ~/.google-key or ~/.kimi-key"
+fi
+if ! command -v "$PY" >/dev/null 2>&1; then
+  add "$PY (the Python that calls the models; make PY=... names another)"
+elif [ -n "$pkg" ]; then
+  set -- $pkg
+  "$PY" -c "import $1" 2>/dev/null || add "Python package $2 (the model calls, for $PY): $PY -m pip install $2"
+fi
+
+if [ -n "$missing" ]; then
+  echo "make: these are needed to build the site and are missing:$missing" >&2
+  exit 1
+fi
+mkdir -p build && touch build/tools-ok

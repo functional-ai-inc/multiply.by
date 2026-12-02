@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Run a command while this folder (the site) is served at a local address, with SITE set to it.
+
+Usage: serve-local COMMAND [ARGS...]   (e.g. serve-local make -C build-it)
+
+The screenshot scripts (build-it/shots.py, build-it/thumbs.py, android/store-assets.py) open the
+pages at $SITE (default https://multiply.by). The top-level make runs them under serve-local, so
+they photograph the pages just built in this folder: a fresh clone builds the whole site without
+the live one. Plain static files, as nginx serves them (a folder address gives its index.html);
+nginx's redirects (/games/ to /) are not copied.
+"""
+import functools, http.server, os, subprocess, sys, threading
+
+if len(sys.argv) < 2:
+    sys.exit("usage: serve-local COMMAND [ARGS...]")
+root = os.path.dirname(os.path.realpath(__file__))
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                      ".md": "text/plain; charset=utf-8", ".webmanifest": "application/manifest+json"}
+
+    def log_message(self, *args):
+        pass
+
+
+server = http.server.ThreadingHTTPServer(
+    ("127.0.0.1", 0), functools.partial(Quiet, directory=root))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+site = f"http://127.0.0.1:{server.server_address[1]}"
+print(f"serve-local: {root} at {site}", file=sys.stderr)
+try:
+    code = subprocess.run(sys.argv[1:], env={**os.environ, "SITE": site}).returncode
+finally:
+    server.shutdown()
+sys.exit(code)

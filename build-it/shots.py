@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
 """Screenshot a game for the Build it page and the front page: open it on a 412 x 732 phone screen,
-answer sixteen questions right (MOVES), let the animations settle, and keep only the game's own
+answer sixteen questions right (MOVES; MOVES_FOR for a few games), let the animations settle, and keep only the game's own
 scene: from just below the menu bar to just above the answer buttons (the title band, menu, answers
 and footer look the same in every game). The scene is fitted onto one fixed shape, 412 x 330 (saved
 at twice that, 824 x 660, for sharp phone screens): a shorter scene sits at the top and the rest is
 filled with the game's background colour; a taller one is scaled down to fit, centred.
 Usage: shots.py GAME OUT.png   (GAME is the folder, e.g. trains: https://multiply.by/trains/,
 or base for the base game at https://multiply.by/base/)"""
-import io, re, sys
+import io, os, re, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 game, out = sys.argv[1], sys.argv[2]
-url = "https://multiply.by/base/" if game == "base" else f"https://multiply.by/{game}/"
+# The site to photograph: $SITE (serve-local sets it to a local copy), else the live site.
+site = os.environ.get("SITE", "https://multiply.by").rstrip("/")
+url = f"{site}/base/" if game == "base" else f"{site}/{game}/"
 
 MOVES = 16  # right answers before the picture: far enough to show the game's progress
+# Games whose picture at sixteen answers is a poor likeness: more answers, to a later stage
+# (Dino: the T. rex, not the Triceratops).
+MOVES_FOR = {"dino": 30}
 
 def question(pg):
     return pg.locator("#question, #question-text").first.inner_text().strip()
@@ -37,7 +42,7 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     pg.goto(url, wait_until="networkidle")
     pg.wait_for_timeout(500)
-    for move in range(MOVES):
+    for move in range(MOVES_FOR.get(game, MOVES)):
         q = question(pg)
         m = re.search(r"(\d+)\s*[x×]\s*(\d+)", q)
         # A missing factor ("3 x __ = 18", "__ x 3 = 18" or "3 x ? = 18", Evolution): the answer is

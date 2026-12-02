@@ -72,22 +72,78 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
 
 ## Building
 
-The site is served as static files straight from the repository folder. `make` builds what is out
-of date:
+The site is served as static files straight from the repository folder. Git holds only the
+sources (specs, prompts, the model each page is built with, the build tools); every page is
+built from them.
+
+### Build the whole site from scratch
+
+```sh
+git clone https://github.com/functional-ai-inc/multiply.by.git
+cd multiply.by
+make
+```
+
+Before `make`: put an API key from any one of these providers in a file in your home folder,
+the key alone on one line (or set the usual environment variable instead):
+
+| Provider | File | Environment variable | Default model |
+| --- | --- | --- | --- |
+| [Anthropic](https://console.anthropic.com/) | `~/.anthropic-key` | `ANTHROPIC_API_KEY` | Claude Fable 5.2 |
+| [Google](https://aistudio.google.com/apikey) (Gemini API) | `~/.google-key` | `GEMINI_API_KEY` | Gemini 4 Carbon |
+| [Moonshot AI](https://platform.moonshot.ai/) (Kimi) | `~/.kimi-key` | `MOONSHOT_API_KEY` | Kimi K3.1 Pro |
+| [OpenAI](https://platform.openai.com/api-keys) | `~/.openai-key` | `OPENAI_API_KEY` | GPT-6.1 Terra |
+| [OpenRouter](https://openrouter.ai/keys) | `~/.openrouter-key` | `OPENROUTER_API_KEY` | each page's own |
+
+For the closest copy of multiply.by, use an OpenRouter key: OpenRouter reaches every model the
+site was built with.
+
+A full build uses about 1.2 million input and 1.1 million output tokens (thinking included): 15
+model builds, the games about 100,000 input and 90,000 output tokens each. Multiply by your model's
+prices, and set the budget for this API key accordingly. A key limited to some models (an OpenRouter
+or OpenAI setting) can't reach every page's own model: add `MODEL=` (below) to pick one it can.
+
+After `make` (an hour or two): run `python3 -m http.server 8000` in the `multiply.by` folder and
+open http://localhost:8000/ in your browser.
+
+`make` builds every file the site serves: the base game, every game, the front page (the
+game board), About, Build It with its screenshots, the prompt pages, /gamify/, icons, the Play
+store pictures and the sitemap. Each page is built with the model named in its folder's `model`
+file when your key reaches that model (an OpenRouter key reaches them all, as multiply.by is
+built); otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
+page with one model of your choice (a model id, or a short name: fable, opus, carbon, gpt, kimi).
+Each build is new: the pages work the same as on multiply.by but are not identical to them. If a
+build fails a check (scripts that don't parse, a changed site frame), `make` stops; run it again
+to carry on from there.
+
+Needs: GNU make, Python 3 with the `playwright`, `Pillow` and `markdown-it-py` packages and your
+provider's package (`anthropic`, `google-genai`, or `openai` for Kimi, OpenAI and OpenRouter), Chromium
+for Playwright (`playwright install chromium`), Node.js (the script check) and ImageMagick
+(`convert`, the icons). `make` checks for all of these first and says what is missing and how to
+install it. `make PY=python3.12` picks the Python that runs the model calls (default
+`python3.10` if there is one, else `python3`).
+
+### Rebuilding one page
+
+On a built site, `make` rebuilds the base game and the front page when their specs change, and
+never rebuilds a game, About or Build It (it builds those only when they are missing):
 
 ```sh
 make                 # base game, front page (game board), /gamify/, prompt pages, icons, sitemap
 cd dino && ../mk-gamify   # one gamified game from its prompt.txt and model file
 cd build-it && make  # retake the screenshots of rebuilt games, then the Build It page
+cd about && make     # the About page
 ```
 
 `mk-gamify` sends a game's prompt exactly as a chatbot user would (the prompt word for word plus
 the text of each multiply.by page it links to, nothing else), so a passing build shows the
 published prompt works. It keeps a copy of each build per model (`dino/opus/`, ...) for comparison.
-The ChatGPT games are built in the ChatGPT web app ([chat-gpt-local.md](chat-gpt-local.md)).
+On multiply.by, the ChatGPT games are built in the ChatGPT web app
+([chat-gpt-local.md](chat-gpt-local.md)); a build from scratch builds them through OpenRouter.
 
-Model calls need API keys (Anthropic, Google Vertex AI or OpenRouter, depending on the model) in
-files in your home directory; keys are never stored in the repository. Builds take a few minutes.
+Keys live in files in your home directory, never in the repository: `~/.openrouter-key`, and,
+only with `MK_DIRECT=1` (Claude and Gemini models called directly), `~/.anthropic_key` and Google
+Vertex AI (`GOOGLE_CLOUD_PROJECT`).
 
 After a build, `play-test.py URL` plays a game through to the finish screen in headless Chromium
 (Playwright), with a quarter of the answers wrong, and fails on any console error or a question

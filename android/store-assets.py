@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "assets")
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--site", default="https://multiply.by")
+ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))  # serve-local sets SITE
 ap.add_argument("--only", default="icon,feature,phone,tablet,video")
 args = ap.parse_args()
 SITE = args.site.rstrip("/")

@@ -7,14 +7,55 @@ STORE_SHOTS = android/assets/phone/01-about.png
 
 # Every page's prompt as a web page too: FOLDER/prompt.txt -> FOLDER/prompt/index.html
 # (https://multiply.by/FOLDER/prompt/), and the front page's prompt.txt -> prompt/index.html.
-PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html \
-  $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
+PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html about/prompt/index.html \
+  build-it/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
-all: gamify/index.html android/index.html ios/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png sitemap.xml \
-  $(PROMPT_PAGES) $(STORE_SHOTS)
+# The Python with the anthropic and openai packages (python3.10 here; python3 elsewhere).
+PY ?= $(if $(shell command -v python3.10),python3.10,python3)
+# The games on the site: build-it/Makefile's list (grid.md's games), each built by mk-gamify.
+GAMES := $(shell sed -n 's/^GAMES *= *//p' build-it/Makefile)
+GAME_PAGES = $(GAMES:%=%/index.html)
+ifdef MODEL
+export MK_MODEL := $(MODEL)
+endif
+
+# Before anything is built: check-tools says what is missing (programs, Python packages, Chromium,
+# the OpenRouter key) and stops make. Once it passes it writes build/tools-ok and is not run again
+# (delete that file to check again).
+ifeq ($(wildcard build/tools-ok),)
+ifneq ($(shell ./check-tools $(PY) >&2 && echo ok),ok)
+$(error install what is listed above, then run make again)
+endif
+endif
+
+# FROM A FRESH CLONE, `make` builds the whole site: every file nginx serves. One API key is
+# enough, from OpenRouter, Anthropic, OpenAI or Google (mk-gamify, pick_call): each page is built
+# with its folder's model when the key reaches it, else with the key's default model.
+# `make MODEL=claude-opus-5-5` (any name a model file takes) builds every page with that model.
+# The games, About and Build It are built here ONLY WHEN MISSING (their prerequisites
+# are order-only), so on a built site `make` never rebuilds them: rebuild a game with
+# ../mk-gamify in its folder, About and Build It with make in their folders, as before.
+all: gamify/index.html android/index.html ios/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
+  $(GAME_PAGES) about/index.html build-it/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 
 prompt-pages: $(PROMPT_PAGES)
 .PHONY: all prompt-pages
+
+# THE GAMES (https://multiply.by/trains/, ...), only when missing: mk-gamify sends the game's
+# prompt.txt with the text of /gamify/ and checks the page against the base game's GAME name.
+$(GAME_PAGES): | base/index.html gamify/index.html grid/prompt/index.html
+	cd $(@D) && $(PY) ../mk-gamify
+
+# ABOUT and BUILD IT, only when missing (their own Makefiles rebuild them). Build It's screenshots
+# are taken of the games just built, served by serve-local.
+about/prompt.txt build-it/prompt.txt:
+	$(MAKE) -C $(@D) prompt.txt
+
+about/index.html: | about/prompt.txt
+	$(MAKE) -C about index.html PY=$(PY)
+
+build-it/index.html: | $(GAME_PAGES) base/index.html build-it/prompt.txt build/pwa-head.html
+	./serve-local $(MAKE) -C build-it PY=$(PY)
 
 # THE BASE GAME (https://multiply.by/base/)
 # Its complete prompt (base/prompt.txt, the file its SOURCE links to): game.txt with the
@@ -69,10 +110,10 @@ $(IOS_ICON): android/icon.svg render-svg.py
 .PHONY: ios-icon
 
 # The Play store screenshots (android/assets/phone/, tablet-7/, tablet-10/), retaken when a page
-# they show changes. store-assets.py photographs the LIVE site, so this runs after the page is
-# published (as every build here is). Needs Playwright with Chromium; about two minutes.
+# they show changes. store-assets.py photographs this folder's pages, served by serve-local (here
+# the same files as the live site). Needs Playwright with Chromium; about two minutes.
 $(STORE_SHOTS): about/index.html build-it/index.html index.html android/store-assets.py
-	cd android && python3 store-assets.py --only phone,tablet
+	cd android && ../serve-local python3 store-assets.py --only phone,tablet
 
 # https://multiply.by/chat-gpt-local.html: how Claude Code on the owner's desktop (with Claude in
 # Chrome) builds the ChatGPT games (trains, planes, planets, building, evolution), chat-gpt-local.md
@@ -172,9 +213,10 @@ og-image.png: og-image.svg
 	mv og-image.tmp.png og-image.png
 
 # sitemap.xml for search engines (robots.txt points to it): the public pages, each dated by its
-# index.html. Remade on every make (it takes a moment); it never depends on a page, so making it
-# never starts a page build. Pages are listed in make-sitemap.py.
-sitemap.xml:
+# index.html. Remade on every make (it takes a moment); it never depends on a page's date (only
+# order-only, so that a fresh clone's pages are there first), so making it never rebuilds a page.
+# Pages are listed in make-sitemap.py.
+sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html build-it/index.html
 	python3 make-sitemap.py > sitemap.xml.tmp
 	mv sitemap.xml.tmp sitemap.xml
 
