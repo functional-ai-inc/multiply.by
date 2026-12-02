@@ -5,28 +5,29 @@ Grow > Store presence > Main store listing). Written by hand; limits in brackets
 Multiply.by – Times Tables
 
 == Short description [80 characters] ==
-Learn the times tables with free games: no ads, no sign-up, works offline.
+Learn the times tables, quick and focused. Open source: build your own games.
 
-== Full description [4000 characters] ==
+== Full description [4000 characters; one line per paragraph, as Play keeps every line break] ==
 Multiply.by is a quick, focused way for children to learn the multiplication table.
 
-Each question shows one fact, such as 7 x 8, and four answers to tap. A fact counts as learned
-only when it is answered right: a missed one comes back near the end, until every fact is
-learned. After the game, a short practice round can bring back the facts that were hardest.
+Each question shows one fact, such as 7 x 8, and four answers to tap. A fact counts as learned only when it is answered right: a missed one comes back near the end, until every fact is learned. After the game, a short practice round can bring back the facts that were hardest. There is also a Test, which works like a real test instead of multiple choice: the child types each answer on a number pad, with no hints, and sees the score and every mistake at the end.
 
-Game Board:
-- Robot: build a robot, part by part.
-- Dinosaurs: meet a new dinosaur as you learn.
+Open source: build your own games
+Does your child love horses, football or volcanoes? Make a times-table game about it. Every game in the app was made from a short description of a few lines, and each one is a tap away, under SOURCE. On the Build It page, right in the app, you can copy one, change it to whatever your child loves, and paste it into an AI chat such as ChatGPT, Claude or Gemini to get your own game. No programming needed.
+
+12 ready-made games in the app:
+- Dinosaurs: meet the dinosaurs and see how they move.
+- Dot Array: see each fact as rows of dots, split into easy parts, and fill the jars.
 - Monster: feed a hungry monster and help it grow.
+- Robot: build a robot, part by part.
+- Block Craft: mine and build with blocks.
 - Trains: travel from steam engines to maglev trains.
 - Planes: the history of flight.
-- Buildings: from the Pyramids to the Shanghai Tower.
-- Space: a journey through the solar system.
+- Planets: a journey through the solar system.
 - Evolution: life on Earth, from the first cells on.
-- Block Craft: mine and build with blocks.
 - Chinese: build the Great Wall of China.
-- Dot Array: see each fact as rows of dots, split into easy parts, and fill the jars.
-- The base game: the plain multiplication table, no extras.
+- Test: type each answer, like a real test, and see your score and your mistakes.
+- Base Game: the plain multiplication table, no extras.
 
 Tables 2 to 9, both ways (3 x 4 and 4 x 3), up to 12 or up to 20: choose under RULES.
 
@@ -34,14 +35,7 @@ For parents and teachers:
 - Free. No ads, no in-app purchases, no subscriptions.
 - No sign-up and no account. The app collects no data; progress stays on the phone.
 - Works offline: every game is inside the app.
-- Links that leave the app (the website, sharing) ask a grown-up to solve a multiplication
-  question first.
-
-Built by AI, open to everyone:
-Every game was built by an AI model from a prompt of a few lines. The prompt is one tap away,
-under SOURCE in every game. On the Build It page, right in the app, you can see every game's
-prompt and build your own game about whatever your child loves, with ChatGPT, Claude or Gemini.
-No programming needed.
+- Links that leave the app (the website, sharing) ask a grown-up to solve a multiplication question first.
 
 Multiply.by is open source (MIT License) by Functional AI Inc.
 
@@ -49,4 +43,4 @@ Multiply.by is open source (MIT License) by Functional AI Inc.
 assets/multiply.mp4, uploaded to YouTube; paste its link.
 
 == Category and tags ==
-Category: Education. Tags: math, educational games.
+Category: Education. Tags: Education, Mathematics, Primary education.

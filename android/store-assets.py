@@ -11,10 +11,11 @@ were rebuilt. Each part takes a few seconds, the video about two minutes.
 
   icon-512.png          the store icon: the app's icon.svg (make-icons.py) at 512 x 512
   feature-graphic.png   1024 x 500, no transparency (Play's rule): logo, name, line, game pictures
-  phone/NN-PAGE.png     1080 x 1920 (9:16) phone screenshots, in store order; more than Play's
+  phone/phone-NN-PAGE.png  1080 x 1920 (9:16) phone screenshots, in store order; more than Play's
                         limit of 8, so pick which to upload. Games are shown mid-game: a few
                         questions answered right first.
-  tablet-7/, tablet-10/  portrait tablet screenshots, 1200 x 1920 and 1600 x 2560 (TABLETS)
+  tablet-7/, tablet-10/  portrait tablet screenshots, 1200 x 1920 and 1600 x 2560 (TABLETS),
+                        named like the phone's with the folder in front (tablet-7-01-about.png)
   multiply.mp4          the Robot game played from the start to the finish screen on a phone,
                         1080 x 1920, H.264: the first 10 moves (7 right, 3 wrong) at 1.4x
                         with the game's sounds and a mouse pointer, the rest at 12x, silent. Play takes a video only as a YouTube
@@ -65,6 +66,9 @@ PHONE = [
     ("07-dino", "/dino/", 5),
     ("08-evolution", "/evolution/", 5),
     ("09-planes", "/planes/", 5),
+    # The three build cards at the bottom of Build It (Android, iOS, Website), drawn wider so all
+    # three fit in one picture.
+    ("10-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 680),
 ]
 # Tablet screenshots (optional on Play, needed to be featured on tablets): the app is held
 # upright, so these are portrait too. (folder, CSS width x height, pixel ratio): 7-inch 1200 x
@@ -155,17 +159,17 @@ body { background: #fafaf9; font-family: system-ui, "Segoe UI", Roboto, Arial, s
   box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
 h1 { margin: 0; font-size: 76px; line-height: 1; color: #1e40af; letter-spacing: -1px; }
 p { margin: 8px 0 0; font-size: 30px; color: #374151; }
-.row { display: flex; gap: 12px; }
-.row img { width: 146px; height: 117px; object-fit: cover; border-radius: 14px;
+.row { display: flex; gap: 20px; }
+.row img { width: 210px; height: 168px; object-fit: cover; border-radius: 14px;
   border: 1px solid #e5e7eb; box-shadow: 0 2px 6px rgba(0,0,0,0.12); background: #fff; }
 </style></head><body>
 <div class="top">
   ICON
-  <div><h1>Multiply.by</h1><p>Learn the times tables with games</p></div>
+  <div><h1>Multiply.by</h1><p>Free, open source, build your own games</p></div>
 </div>
 <div class="row">IMAGES</div>
 </body></html>"""
-FEATURE_GAMES = ["monster", "robot", "trains", "dino", "planets", "blocks"]
+FEATURE_GAMES = ["dino", "base", "dots", "trains"]
 
 
 def feature(browser):
@@ -212,6 +216,7 @@ def shots(browser, folder, pages, w, h, ratio):
                 return y >= 1 ? Math.round(y) : 0;   // ignore a fraction of a pixel
             }""", top)
             pg.wait_for_timeout(300)
+        name = os.path.basename(folder) + "-" + name   # phone-01-about: unique when downloaded together
         path = os.path.join(folder, name + ".png")
         bottom = sh
         if end:

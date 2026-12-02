@@ -3,7 +3,7 @@ HEAD  = head.txt
 FILES = sw.js pwa.js manifest.webmanifest icon.svg pwa-icon.svg pwa-icon-maskable.svg og-image.svg
 ICONS = icon-192.png icon-512.png pwa-icon-192.png pwa-icon-512.png pwa-icon-maskable-512.png
 # Stands for all the Play store screenshots (phone and tablets), which store-assets.py makes together.
-STORE_SHOTS = android/assets/phone/01-about.png
+STORE_SHOTS = android/assets/phone/phone-01-about.png
 
 # Every page's prompt as a web page too: FOLDER/prompt.txt -> FOLDER/prompt/index.html
 # (https://multiply.by/FOLDER/prompt/), and the front page's prompt.txt -> prompt/index.html.
