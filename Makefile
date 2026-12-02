@@ -37,6 +37,7 @@ endif
 # ../mk-gamify in its folder, About and Build It with make in their folders, as before.
 all: gamify/index.html android/index.html ios/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
+	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
 prompt-pages: $(PROMPT_PAGES)
 .PHONY: all prompt-pages
@@ -110,10 +111,12 @@ $(IOS_ICON): android/icon.svg render-svg.py
 .PHONY: ios-icon
 
 # The Play store screenshots (android/assets/phone/, tablet-7/, tablet-10/), retaken when a page
-# they show changes. store-assets.py photographs this folder's pages, served by serve-local (here
-# the same files as the live site). Needs Playwright with Chromium; about two minutes.
+# they show changes. store-assets.py photographs the LIVE site (not serve-local: Build It fetches
+# each game's prompt.txt and build.txt from https://multiply.by/, which a page served from another
+# address may not read), so this runs after the page is published (as every build here is).
+# Needs Playwright with Chromium; about two minutes.
 $(STORE_SHOTS): about/index.html build-it/index.html index.html android/store-assets.py
-	cd android && ../serve-local python3 store-assets.py --only phone,tablet
+	cd android && python3 store-assets.py --only phone,tablet
 
 # https://multiply.by/chat-gpt-local.html: how Claude Code on the owner's desktop (with Claude in
 # Chrome) builds the ChatGPT games (trains, planes, planets, building, evolution), chat-gpt-local.md

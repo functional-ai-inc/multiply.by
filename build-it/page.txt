@@ -274,14 +274,21 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
      OpenRouter key: OpenRouter reaches every model the site was built with."
      "A full build uses about 1.2 million input and 1.1 million output tokens (thinking
      included). Set the budget for this API key accordingly."
-     "After make: run python3 -m http.server 8000 in the multiply.by folder, then open
-     http://localhost:8000/ in your browser."
-     The commands and file names in the notes (~/.anthropic-key, ~/.google-key, ~/.kimi-key,
-     ~/.openai-key, ~/.openrouter-key, make, python3 -m http.server 8000) are <code>, in the prompt box's monospace font at the notes' size, with
-     no background or border, each kept on one line (`white-space: nowrap`).
-     http://localhost:8000/ is plain text, not a link.
-  The notes are the card's last item: no requirements line, no open source line (make itself
-  says what is missing).
+     "After make, start a local web server in the multiply.by folder with the command below, then
+     open http://localhost:8000/ in your browser:"
+     The file names in the notes (~/.anthropic-key, ~/.google-key, ~/.kimi-key, ~/.openai-key,
+     ~/.openrouter-key) and "make" are <code>, in the prompt box's monospace font at the notes'
+     size, with no background or border, each kept on one line (`white-space: nowrap`).
+     http://localhost:8000/ is a link to itself, opening in a new tab, in the card's link look
+     (bold #1e40af, not underlined; underlined on hover and keyboard focus), shown exactly as
+     written:
+     <a href="http://localhost:8000/" target="_blank" rel="noopener">http://localhost:8000/</a>
+  5. Directly under the last note (8px below it), a SECOND COMMAND BOX, exactly like the first
+     (the cards' prompt box and COPY BUTTON: same look, same behavior, same check mark), holding
+     this one line and nothing else:
+       python3 -m http.server 8000
+     Its copy button copies exactly that line. It is the card's last item: no requirements line,
+     no open source line (make itself says what is missing).
 
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
 after each "- " is the SHORT NAME, see NAME; the screenshots are files in this folder; the
@@ -396,10 +403,12 @@ CHECKS
   and look: the blue browser icon and "Website Build" on one line, its text, a box with ONLY the
   three commands git clone ..., cd multiply.by and make, one per line, the GitHub address a bold
   link; its copy button puts exactly those three lines on the clipboard and shows the check mark.
-  Then the two notes in small text (before make: the API key file, from any of five providers; after make: python3
-  -m http.server 8000 and http://localhost:8000/), the card's last item. No mention of an AI
-  agent, no requirements line and no open source line in this card. At 360px it fits the screen, no sideways scroll; a long command wraps inside the
-  box.
+  Then the three notes in small text (before make: the API key file, from any of five
+  providers; the tokens a full build uses; after make: http://localhost:8000/, a bold link), and under them a
+  second box with only python3 -m http.server 8000, its copy button putting exactly that line on
+  the clipboard: the card's last item. No mention of an AI agent, no requirements line and no
+  open source line in this card. At 360px it fits the screen, no sideways scroll; a long command
+  wraps inside the box.
 - Card names, exactly as GAMES gives them (Robot Workshop, not Robot). No name changes after the page opens.
 - Each web address in a prompt box (e.g. https://multiply.by/gamify) is a link to itself, shown
   exactly as written, bold and not underlined; nothing else in the box is a link. Each game's copy button puts its prompt.txt text, with the

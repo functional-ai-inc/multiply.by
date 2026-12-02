@@ -84,6 +84,9 @@ cd multiply.by
 make
 ```
 
+Then, to see it: run `python3 -m http.server 8000` in the `multiply.by` folder and open
+http://localhost:8000/ in your browser.
+
 Before `make`: put an API key from any one of these providers in a file in your home folder,
 the key alone on one line (or set the usual environment variable instead):
 
@@ -103,8 +106,7 @@ model builds, the games about 100,000 input and 90,000 output tokens each. Multi
 prices, and set the budget for this API key accordingly. A key limited to some models (an OpenRouter
 or OpenAI setting) can't reach every page's own model: add `MODEL=` (below) to pick one it can.
 
-After `make` (an hour or two): run `python3 -m http.server 8000` in the `multiply.by` folder and
-open http://localhost:8000/ in your browser.
+The build takes an hour or two.
 
 `make` builds every file the site serves: the base game, every game, the front page (the
 game board), About, Build It with its screenshots, the prompt pages, /gamify/, icons, the Play
