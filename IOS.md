@@ -189,6 +189,11 @@ from a fork's pull request, so a fork can't use our key.
    developer.apple.com, Identifiers, or run the release workflow once: its archive step
    registers it, and the upload then fails until the app exists), SKU `multiply-by`. An upload
    needs the app's record to exist.
+4. With the app's Apple ID (App Store Connect, App Information, "Apple ID", a number): make the
+   rating card's tap open `https://apps.apple.com/app/id<APP_ID>?action=write-review` (after the
+   parental gate, like the other outside links) instead of `AppStore.requestReview`, which Apple
+   may not show (`WebViewController.swift`, the "review" message). The link always opens the
+   App Store's Write a Review page.
 
 ## App Store release, step by step
 
@@ -261,6 +266,19 @@ Chromium).
 - **Guideline 4.2, minimum functionality:** Apple rejects apps that are a website in a frame.
   The case for this one: the games are bundled and work with no network, the app has no browser
   chrome, and it does not show the website. Say so in the review notes.
+- **Guideline 2.3.10, other platforms:** Apple rejects apps whose metadata names other mobile
+  platforms, and reviewers can apply it to what the app shows. So the app's page script
+  (`WebViewController.swift`, `pageScript`) removes Google Play from every page: the footer's
+  "Get the app" column (badge and trademark line) and Build It's "Skip the build: get the
+  ready-made app on Google Play." line; the Android card's trademark line becomes "Android is a
+  trademark of Google LLC." The rating card (About, Build It) stays, as "Rate it on the App
+  Store": after the parental gate it opens Apple's own rating sheet (`AppStore.requestReview`;
+  guideline 5.6.1 allows no other review prompt). Apple shows that sheet at most three times a
+  year and never in TestFlight builds, so a tap there may show nothing. The Android Build card itself
+  stays: it builds an APK from open source, with no store. The website and the Android app are
+  unchanged.
+- **Review:** a person at Apple reviews every submission, updates included (usually a day or
+  two).
 - **Store listing (to do):** name "Multiply.by – Times Tables" (30 characters), subtitle,
   description, keywords, support URL, the 1024 x 1024 icon (from the app), screenshots for the
   6.9" iPhone (1320 x 2868) and the 13" iPad (2064 x 2752). `android/store-assets.py` can make

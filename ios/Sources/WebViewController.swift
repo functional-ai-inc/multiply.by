@@ -1,3 +1,4 @@
+import StoreKit
 import UIKit
 import WebKit
 
@@ -30,6 +31,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.applicationNameForUserAgent = "Mobile/15E148 MultiplyByApp/\(version)"
         let scripts = config.userContentController
         scripts.add(WeakHandler(self), name: "share")
+        scripts.add(WeakHandler(self), name: "review")
         scripts.addUserScript(WKUserScript(source: Self.pageScript, injectionTime: .atDocumentStart,
                                            forMainFrameOnly: false))
 
@@ -161,6 +163,15 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// navigator.share, replaced by pageScript: the text goes to the iOS share sheet after the
     /// parental gate, so the games take their phone path (layout.txt: SHARE THE SITE).
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "review", message.frameInfo.isMainFrame {
+            // "Rate it on the App Store" (pageScript, 4): Apple's own rating sheet, in the app,
+            // after the gate (a child's device). Apple decides whether it shows: at most three
+            // times a year, and never in TestFlight builds.
+            ParentalGate.ask(from: self) { [weak self] in
+                if let scene = self?.view.window?.windowScene { AppStore.requestReview(in: scene) }
+            }
+            return
+        }
         guard message.name == "share", message.frameInfo.isMainFrame,
               let d = message.body as? [String: Any] else { return }
         // A page that built its link from its own address would share the app's scheme.
@@ -278,6 +289,53 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
               if (document.documentElement) { o.disconnect(); style(); }
             });
             o.observe(document, { childList: true });
+          }
+
+          // 4. No Google Play in the App Store app (App Review guideline 2.3.10, IOS.md): the
+          //    footer's "Get the app" column (badge and trademark line) goes, any other paragraph
+          //    with a Play link goes (Build It's "Skip the build: get the ready-made app on Google
+          //    Play."), and the Android card's trademark line names Android only. The footer's
+          //    grid closes up to the columns left. The rating card (#rate-app, shown in the apps)
+          //    stays, its link turned into "Rate it on the App Store": Apple's rating sheet
+          //    (the "review" message).
+          function noPlay() {
+            var info = document.getElementById('site-info');
+            [].slice.call(document.querySelectorAll('a[href*="play.google.com"]')).forEach(function (a) {
+              if (!a.isConnected) return;
+              if (a.closest('#rate-app')) {
+                a.textContent = 'Rate it on the App Store';
+                a.setAttribute('href', '#rate-app');
+                a.removeAttribute('target');
+                a.addEventListener('click', function (e) {
+                  e.preventDefault();
+                  if (window.webkit && window.webkit.messageHandlers.review) {
+                    window.webkit.messageHandlers.review.postMessage('');
+                  }
+                });
+                return;
+              }
+              var box = null;
+              if (info && info.contains(a)) {
+                box = a;
+                while (box.parentElement && box.parentElement !== info) box = box.parentElement;
+              }
+              box = box || a.closest('p, li') || a;
+              box.parentNode.removeChild(box);
+            });
+            if (info && getComputedStyle(info).display === 'grid' &&
+                getComputedStyle(info).gridTemplateColumns.split(' ').length > info.children.length) {
+              info.style.gridTemplateColumns = 'repeat(' + info.children.length + ', minmax(0, 1fr))';
+            }
+            [].slice.call(document.querySelectorAll('p')).forEach(function (p) {
+              if (p.children.length === 0 &&
+                  p.textContent.trim() === 'Android and Google Play are trademarks of Google LLC.') {
+                p.textContent = 'Android is a trademark of Google LLC.';
+              }
+            });
+          }
+          if (window === window.top) {
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', noPlay);
+            else noPlay();
           }
         })();
         """
