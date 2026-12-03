@@ -1,0 +1,82 @@
+# The Android app (ANDROID.md, "Emulator test"), tested on GitHub's Linux runners, which have
+# the hardware acceleration an emulator needs. On every push to main and pull request that
+# touches the app, and by hand (Actions > Android test > Run workflow, or
+# `gh workflow run android-test.yml`). Builds the debug app with the live site's pages, then
+# android/app-test.py on two emulators: the app must survive its page engine dying, every game
+# must play to the end inside the app, and nothing may crash or stop responding.
+# The results are in the run's summary; screenshots and the device log in its artifacts.
+name: Android test
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '!android/assets/**', 'build-it/Makefile',
+            '.github/workflows/android-test.yml']
+  pull_request:
+    paths: ['android/**', '!android/assets/**', 'build-it/Makefile',
+            '.github/workflows/android-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The least memory the emulator allows (it raises less to 2.5 GB for this image); a cheap
+          # tablet's 1.5 GB can't be emulated, which is why the engine-death check kills the engine
+          # directly. Android 14, not older: an emulator image keeps its first WebView (Android
+          # 10's is 74, older than the games' JavaScript), while a phone's WebView updates from Play.
+          - name: Android 14, 2.5 GB
+            api: 34
+            ram: 2560
+          - name: Android 15, 4 GB
+            api: 35
+            ram: 4096
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle     # keeps the libraries between runs (Maven Central refused a burst: 429)
+      - name: Enable KVM (hardware acceleration for the emulator)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Gather the games (from https://multiply.by)
+        run: python3 android/gather-assets.py --web
+      - name: Build the debug app (and the release build's lint check)
+        run: cd android && ./gradlew --no-daemon assembleDebug lintVitalRelease
+      - name: websocket-client (app-test.py speaks the DevTools protocol to the app's WebView)
+        run: pip install websocket-client==1.8.0
+      - name: Test on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          # swangle_indirect: the emulator's newer software graphics; with swiftshader_indirect the
+          # emulator itself crashed now and then ("Failed to find ColorBuffer") when Dino began.
+          # -memory (MB): the action's ram-size input is not applied.
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none -memory ${{ matrix.ram }}
+          script: python3 android/app-test.py --apk android/app/build/outputs/apk/debug/app-debug.apk --out app-test-out
+      - name: Keep the screenshots and the device log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-test-api${{ matrix.api }}-${{ github.run_number }}
+          path: app-test-out
+          retention-days: 14

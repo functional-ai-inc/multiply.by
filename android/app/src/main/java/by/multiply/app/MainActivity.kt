@@ -5,7 +5,11 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -14,6 +18,7 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.annotation.RequiresApi
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -29,10 +34,15 @@ import org.json.JSONObject
  */
 class MainActivity : ComponentActivity() {
 
+    private lateinit var root: FrameLayout
     private lateinit var web: WebView
     private lateinit var site: SiteFiles
 
-    @SuppressLint("SetJavaScriptEnabled")
+    // Page engine deaths (onRenderProcessGone) in the minute since the first one, so a page that
+    // kills the engine every time it loads can't make the app reload it for ever.
+    private var engineDeaths = 0
+    private var firstEngineDeath = 0L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         site = SiteFiles(assets)
@@ -44,7 +54,7 @@ class MainActivity : ComponentActivity() {
             isAppearanceLightStatusBars = true
             isAppearanceLightNavigationBars = true
         }
-        val root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#FAFAF9")) }
+        root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#FAFAF9")) }
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
@@ -52,25 +62,8 @@ class MainActivity : ComponentActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        web = WebView(this)
-        root.addView(web, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         setContentView(root)
-
-        web.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            allowFileAccess = false
-            allowContentAccess = false
-            setSupportMultipleWindows(false)   // target="_blank" links open in this WebView
-            // Marks the app to the pages: a page that shows ads on the website creates no ad
-            // slots and loads no ad script when navigator.userAgent contains "MultiplyByApp"
-            // (ANDROID.md, "No ads anywhere in the app").
-            userAgentString = "$userAgentString MultiplyByApp/${BuildConfig.VERSION_NAME}"
-        }
-        web.webViewClient = Client()
-        setUpShare()
-        setUpHideDivision()
+        newWebView()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -88,6 +81,28 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** A new WebView in root, with the settings, the address rules and the page scripts. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun newWebView() {
+        web = WebView(this)
+        root.addView(web, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            setSupportMultipleWindows(false)   // target="_blank" links open in this WebView
+            // Marks the app to the pages: a page that shows ads on the website creates no ad
+            // slots and loads no ad script when navigator.userAgent contains "MultiplyByApp"
+            // (ANDROID.md, "No ads anywhere in the app").
+            userAgentString = "$userAgentString MultiplyByApp/${BuildConfig.VERSION_NAME}"
+        }
+        web.webViewClient = Client()
+        setUpShare()          // both attach to this WebView, so a new one needs them again
+        setUpHideDivision()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
@@ -99,6 +114,34 @@ class MainActivity : ComponentActivity() {
     }
 
     private inner class Client : WebViewClient() {
+
+        /**
+         * The page engine (WebView's renderer, a separate process from Android 8) died: Android
+         * killed it for memory, often while the app was in the background, or it crashed.
+         * Unhandled, that closes the whole app (a crash in Play's Android vitals). Instead: a new
+         * WebView reloads the page the child was on; if the engine dies again within a minute,
+         * the front page; a third time, the app closes after all, rather than reload in a loop.
+         * The game starts again from what it saved in localStorage; Back history is lost.
+         */
+        @RequiresApi(Build.VERSION_CODES.O)
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (view !== web) return true            // a WebView already replaced
+            val now = SystemClock.elapsedRealtime()
+            if (engineDeaths == 0 || now - firstEngineDeath > 60_000) {
+                engineDeaths = 0
+                firstEngineDeath = now
+            }
+            engineDeaths++
+            val url = view.url
+            Log.w(TAG, "Page engine gone (crashed: ${detail.didCrash()}, " +
+                "$engineDeaths in a minute) on $url")
+            if (engineDeaths >= 3) return false      // the app closes
+            root.removeView(view)
+            view.destroy()
+            newWebView()
+            web.loadUrl(if (engineDeaths == 1 && url != null) url else HOME)
+            return true
+        }
 
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url
@@ -187,6 +230,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        const val TAG = "MultiplyBy"   // app-test.py reads the engine deaths from the log
         const val ORIGIN = "https://multiply.by"
         const val HOME = "https://multiply.by/"
         const val HIDE_DIVISION_SCRIPT = """

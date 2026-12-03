@@ -158,7 +158,10 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   `store-assets.py` (the Play listing's pictures and video,
   into `android/assets/`) are in `android/`. The app's privacy policy, `PRIVACY.md`, is rendered the
   same way to /privacy/; the website's, `PRIVACY-WEBSITE.md` (ads on non-game pages, server log),
-  to /privacy/website/, linked from footer.txt.
+  to /privacy/website/, linked from footer.txt. `.github/workflows/android-test.yml` (GitHub's
+  emulators; none can run here) runs `android/app-test.py`: the app survives its page engine
+  dying (`onRenderProcessGone`), every game plays to the end in the app, no crash or ANR
+  (ANDROID.md, "Emulator test"); release step 0 checks it passed.
 - iOS app (App Store, bundle ID `by.multiply.app`; not uploaded yet): notes in `IOS.md`, which
   `make` renders to /ios/. Built on GitHub's macOS runners by `.github/workflows/ios.yml` (no Mac
   here): the check job (push to `ios/`, or by hand `-f job=check`) builds unsigned and keeps an

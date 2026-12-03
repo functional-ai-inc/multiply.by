@@ -116,6 +116,8 @@ nothing, so the app needs no income:
   out too: /match/, the model-comparison copies (/trains/carbon/, ...), robots.txt and the sitemap.
   It writes `files.txt`, the list the app serves from, and prints links to addresses that are not
   on the site.
+- `app-test.py`: the emulator test (below, "Emulator test"), run by
+  `.github/workflows/android-test.yml`.
 
 ## How the app works
 
@@ -176,6 +178,15 @@ nothing, so the app needs no income:
   copy button uses `navigator.clipboard.writeText` with a `select()` fallback.
   Links inside a prompt to the AI chat sites leave the app after the gate; links to bundled pages
   (https://multiply.by/gamify, /dots/prompt/, /selector/prompt/) stay inside.
+- **Page engine death:** from Android 8 the pages run in WebView's own process (the renderer).
+  Android kills it when memory runs low (cheap tablets, or while the app is in the background),
+  and it can crash; unhandled, that closes the whole app, a crash in Play's Android vitals.
+  `onRenderProcessGone` replaces the dead WebView with a new one (`newWebView`: settings, share
+  bridge, division style) and reloads the page the child was on; the game starts again from
+  what it saved in localStorage, and Back history is lost. If the engine dies again within a
+  minute, the new WebView opens the front page instead; a third time, the app closes after all,
+  rather than reload a page that kills the engine in a loop. Each death is logged (tag
+  `MultiplyBy`). On Android 7 the engine runs inside the app, and nothing can save it.
 - WebView settings: JavaScript on, DOM storage on, file and content access off, no extra windows
   (`target="_blank"` opens in the same view). `mediaPlaybackRequiresUserGesture` is left on (the
   games start audio after a tap).
@@ -183,6 +194,39 @@ nothing, so the app needs no income:
   clear of the system bars on a #fafaf9 background. Back: WebView history back, then the system's
   back (leaves the app). Rotation and dark-mode changes don't restart the Activity, so a game in
   progress survives them.
+
+## Emulator test (GitHub)
+
+`.github/workflows/android-test.yml` runs on GitHub's Linux runners (they have the hardware
+acceleration an emulator needs; this server has not) on every push to main that touches
+`android/` (except `android/assets/`) or the games list in `build-it/Makefile`, and by hand:
+`gh workflow run android-test.yml`, or Actions > Android test > Run workflow. It gathers the
+games from https://multiply.by, builds the debug app (and runs the release build's lint
+check, which a release build would otherwise fail at), then runs `app-test.py` on two emulators:
+Android 14 with 2.5 GB of memory and Android 15 with 4 GB. A cheap tablet's 1.5 GB can't be
+emulated (the emulator raises it to 2.5 GB), so the test kills the page engine itself. Not older
+than Android 14: an emulator image keeps its first WebView (Android 10's is 74, too old for the
+games' JavaScript), while a phone's WebView updates from Play. The emulators draw with
+`-gpu swangle_indirect`: with `swiftshader_indirect` the emulator itself crashed now and then
+when Dino began (its graphics layer, not the app or Android; a phone doesn't share it).
+
+1. **Page engine death** (Android 8+): with a game open, the test kills the WebView's renderer
+   process, as Android does when memory runs out. The app must stay open and reload the game;
+   after a second kill within a minute it shows the front page; after a third it closes.
+2. **Every game played to the end inside the app** (base and build-it/Makefile's GAMES, a
+   quarter of the answers wrong, as `play-test.py` does on the website), through the debug
+   build's WebView DevTools socket. Fails on a console error, an exception or a question that
+   stops advancing. The page engine's memory after each game is listed, so a heavy game stands
+   out. A game during which the engine was killed is reported as ENGINE DIED, a warning (it
+   depends on the emulator's memory that minute; the app must stay open).
+3. **No crash and no ANR** for the app in the device's log.
+
+The results are in the run's summary; screenshots of failures and the device log are kept as the
+run's artifacts for 14 days. Run it before every release; it tests the pages on the live site,
+so also after a game is rebuilt. Locally, with an emulator or a rooted test phone running and
+a debug build: `python3 app-test.py --apk app/build/outputs/apk/debug/app-debug.apk`
+(`--games dino,robot` for some games only). Play Console's pre-launch report (real devices,
+after an upload to a testing track) is the other check.
 
 ## What goes in the app
 
@@ -245,6 +289,11 @@ assets using https://multiply.by/android". It runs on the owner's desktop (the b
 report at the end. Install whatever is missing in the user's folders, no root (the table at the
 top).
 
+0. **Emulator test:** `gh run list -R functional-ai-inc/multiply.by --workflow
+   android-test.yml --branch main --limit 1` (or Actions > Android test on GitHub). If the latest
+   run is older than the last change to `android/` or to a game, or failed, run it (`gh workflow
+   run android-test.yml -R functional-ai-inc/multiply.by`, then `gh run watch`). A failure stops
+   the release: report it with the run's summary.
 1. **Code and games:** clone https://github.com/functional-ai-inc/multiply.by (or `git pull` an
    existing clone), then in the `android` folder `python3 gather-assets.py`: the current live
    games, About, Build It and their pictures.
