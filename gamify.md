@@ -212,6 +212,12 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   white. They may look "pressable": rounded corners, a soft shadow, and a 4px bottom border in a
   light gray (#d1d5db); while a button shows green or red, its border takes a darker shade of
   that color.
+- BIG ANSWER NUMBERS (CRITICAL): the answer numbers are as big and bold as in the base game:
+  `font-size: min(clamp(1.5rem, 8vmin, 4rem), 28cqh)` (or larger), `font-weight` 600 or more.
+  A general button rule must not undo this: a build had `#game button { font: inherit }`, whose
+  id outweighs `.answer { font-size: ... }`, and its answers came out at 16px in normal weight.
+  So set the size on `#answers .answer` (or put no `font` in a general button rule), and check
+  the COMPUTED font size of an answer, not just the CSS written for it.
 - GIVE FLOATING THINGS A PLACE: the floating points ("+13") rise from just right of the Points
   number (`position: absolute; left: 100%`), not over it; words and toasts pop above the mascot
   or the path, never over the question or the answers.
