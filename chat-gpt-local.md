@@ -19,8 +19,9 @@ The owner starts it with a prompt like:
 | Planets | `planets` |
 | Buildings | `building` |
 | Evolution | `evolution` |
+| Robot | `robot` |
 
-Build the games the owner names; if the request names none, build all five. Each folder name is
+Build the games the owner names; if the request names none, build all six. Each folder name is
 letters, digits and `-` only; stop if you are given anything else. (`plane/` and `train/` are
 older folders: don't build them unless the owner names them.)
 
