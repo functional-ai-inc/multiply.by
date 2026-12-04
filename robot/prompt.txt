@@ -5,6 +5,31 @@ Each stage builds a new, bigger robot: helper bot, explorer rover,
 space robot, giant mech.
 Flat, colorful style drawn in SVG, simple mechanical animations
 (bolts tightening, sparks, lights blinking).
+At the bottom of the finish page show a block "Robot Facts", one card
+for each robot, in this order:
+Spot (Boston Dynamics, USA), Optimus (Tesla, USA), NAO (Aldebaran,
+France), BellaBot (Pudu Robotics, China), Unitree H1 (Unitree Robotics,
+China), Tiangong Ultra (Beijing Humanoid Robot Innovation Center, China).
+Each card shows a photo-realistic picture of the robot doing its most
+famous feat, then:
+- Name
+- Country
+- Made by
+- Type (working robot or prototype)
+- Duties: what it does
+- Accomplishments: its most famous feat
+- Fun fact
+Pictures:
+- Spot climbing stairs; Optimus folding a T-shirt; NAO robots playing
+  soccer at RoboCup; BellaBot carrying plates in a restaurant, its cat
+  face on the screen; Unitree H1 robots dancing on a stage, spinning red
+  handkerchiefs, as at the 2025 Spring Festival Gala; Tiangong Ultra
+  running in a race.
+- Generate each picture as an image, then put it inside index.html as a
+  compressed JPEG data URI (about 800 pixels wide), so the file still works
+  on its own, offline.
+- Under each picture, in small grey text: "AI-generated picture".
+Write for children aged 5 to 8: short, simple sentences.
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.
 Follow https://multiply.by/gamify
