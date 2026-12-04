@@ -2,7 +2,7 @@ Create a space-travel multiplication game visiting the 8 planets.
 Use photorealistic images of the planets and note their surface 
 temperature and habitability.
 
-Below the game grid on the finish screen, show a block 
+On the finish screen, at the bottom of the page, show a block 
 "Planet Explorer's Log": summaries of each planet with thumbnail, 
 composition, mass, distance from sun, surface temperature, 
 habitability, distinguishing characteristics. 

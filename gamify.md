@@ -256,7 +256,7 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   game" (that file comes right after this guide at https://multiply.by/gamify/, and is also at
   https://multiply.by/grid/prompt/): no heading, all twelve of the site's games with
   their thumbnails (this one marked "Play again": the only way to start this game over, there is
-  no Play Again button), three to a row, in the order of ORDERS
+  no Play Again button), in ONE ROW that scrolls sideways (the games strip), in the order of ORDERS
   (https://multiply.by/orders.txt, which comes after the grid file at https://multiply.by/gamify/),
   and NO "More games" link after it (the grid already shows every game). The panel scrolls inside
   itself when it is taller than the screen; the page never does.
@@ -321,12 +321,25 @@ Use the base file's own names, so the building model ties your changes to its co
     complete!", "Final station reached!"), as big as the base "You Won!" or smaller, on one line
     on a 360px phone. Nothing above or under it: no kicker with the game's name (the title band
     already shows it) and no subtitle sentence ("All eight planets explored."); the stage pictures
-    say that. "Practice done!" stays as it is. This keeps the games grid on the first screen: at
-    360x640, with mistakes, the top row of the grid's tiles shows without scrolling.
+    say that. "Practice done!" stays as it is. This keeps the games strip on the first screen: at
+    360x640, with mistakes, the strip's tiles show without scrolling.
     Then ONE results line "Score: X · Time: T · Mistakes: M" (no best score, no
     Play Again button: this game's "Play again" tile in the grid starts over), then "Practice
     your mistakes" only after mistakes. It offers no other set: no next-level line and no
     "Next" button (to both ways, up to 12 or anything else); sets are chosen only in How to Play.
+  - FINISH (CRITICAL): keep the base file's "End game" button (`#finish-btn`, `finishNow()`,
+    `keepPlaying()`, `state.early`) exactly as it works there, so a player can end the game at any
+    point, see the finish screen and pick another game. It stays VISIBLE ON THE GAME SCREEN during
+    play (not inside a popup or the menu), outside `#answers`, in the game's own style but small
+    and quiet, never mistaken for an answer, and at least 9.6px text. In the "Your score so far"
+    form the game's win line is replaced by ONE short line in the game's own words that says how far
+    the player got, not that the game is won (e.g. "Your journey so far", "Stations so far"); the
+    results line, "Learned: P%" and "Keep playing" follow, then the games grid (this game's tile
+    "Keep playing"). THE JOURNEY shows ALL the stages, so the player sees what is ahead: the ones
+    reached in full color, the stage the player is at marked as reached, the ones not reached yet
+    faded (`opacity: 0.4`) but whole. Every other picture of the finish screen (a finished robot,
+    a sticker book) shows the player's progress so far. No win sound, no confetti, no mascot
+    celebration, and the game's own saved rewards change only as play earned them.
   - PRACTICE HARD ONES runs a short practice of the player's mistakes (`weakFacts()`, ANSWER
     LOG) and ends with "Practice done!". Its button is shown only when "Mistakes" is above 0.
     In a gamified game its text is "Practice your mistakes" (it replaces the base file's

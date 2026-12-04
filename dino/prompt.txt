@@ -6,7 +6,7 @@ SVG image to show how the animal moved.
 On the finish screen:
 1) Show lifelike images with animation showing how they move.
 
-2) Below the game grid show a block "Dinosaur Facts": 
+2) At the bottom of the page show a block "Dinosaur Facts": 
 summaries of each dinosaur with nickname, era, diet, habitat,
 weight, distinguishing characteristics. 
 

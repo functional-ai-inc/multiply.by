@@ -33,8 +33,8 @@ THE GRID
 - The games, in the order of ORDERS (below, after GAMES), each in its own CARD, in a CSS grid with 16px gaps and
   12px of space at the sides:
   - Phones (narrower than 640px): one column.
-  - Tablets (640px to 1023px): two columns (`grid-template-columns: repeat(2, 1fr)`).
-  - Laptops and wider (`@media (min-width: 1024px)`): three columns.
+  - Tablets and wider (640px and up): two columns (`grid-template-columns: repeat(2, 1fr)`), also
+    on laptops and wide screens (never three: big pictures and more of each prompt).
 - CARD: white, a 1px #e5e7eb border, 12px rounded corners, a soft shadow (0 1px 3px
   rgba(0,0,0,0.1)), padding 16px, a flex column with 12px gaps. Cards in one row are equally tall
   (the grid stretches them); the prompt box (below) is only as tall as its text: the extra
@@ -52,6 +52,8 @@ THE GRID
      progress picture, without the menu and the answers). It fills the card's width (`width: 100%;
      height: auto; display: block;`, no max-width), with a 1px #e5e7eb border and 12px rounded
      corners.
+     The Dinosaurs picture is the game's own ANIMATED T. rex (dino.svg, 412 x 330 like the
+     screenshots): the same <img>, it moves by itself.
   3. FACTS: one line, 0.875rem, #374151: "Model: " then the model name in bold, then, when
      build.txt gives one, the effort in normal weight (" (high effort)"), then " · ", then
      "Build time: " and the time in bold. On a narrow card the line may wrap after the " · ".
@@ -141,7 +143,7 @@ THE GRID
   5. PLAY: a link "Play NAME →" to the game (bold, dark blue #1e40af, no underline), at the
      bottom of the card.
 - THE ICON NOTE, at the bottom of the grid, under the last row of cards: a <p class="icon-note">
-  spanning every column of the grid (`grid-column: 1 / -1`: the whole width at one, two or three
+  spanning every column of the grid (`grid-column: 1 / -1`: the whole width at one or two
   columns), added after the cards (the script that fills the grid keeps it last), plain text (no
   card look: no border, background or shadow), 0.875rem, #374151, margin 0, exactly:
   "Tip: To start a downloaded game from an icon, rename index.html to the game's name (for
@@ -296,7 +298,7 @@ prompts are read from the prompt.txt addresses, see PROMPT; the model and build 
 build.txt addresses, see FACTS)
 - Dinosaurs
   - Game address: https://multiply.by/dino/
-  - Screenshot: /build-it/dino.png
+  - Screenshot: /build-it/dino.svg (ANIMATED: the game's own walking T. rex)
   - build.txt address: https://multiply.by/dino/build.txt
   - prompt.txt address: https://multiply.by/dino/prompt.txt
 - Trains
@@ -367,7 +369,7 @@ GAMES is skipped.
 #include orders.txt
 
 CHECKS
-- Twelve cards in the order of ORDERS (Robot Workshop where ORDERS says Robot): one column at 360px, two at 768px, three at 1280px (four full
+- Twelve cards in the order of ORDERS (Robot Workshop where ORDERS says Robot): one column at 360px, two at 768px and at 1280px (six full
   rows), with no sideways scroll at any width and nothing cut off.
 - Each card shows its name, screenshot, the model, effort and build time line (Dinosaurs:
   "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
@@ -375,7 +377,7 @@ CHECKS
   by single spaces (the base game: "Base game with no modifications. Your deliverable is a
   complete, playable, standalone index.html file that I can download and open in my browser.
   Details at https://multiply.by/base/prompt", the address a link); the name, the screenshot and "Play …" all open the game.
-- Under the last row of cards, across the grid's full width (all three columns at 1280px), "Tip:
+- Under the last row of cards, across the grid's full width (both columns at 1280px), "Tip:
   To start a downloaded game from an icon, rename index.html to the game's name (for example
   trains.html), then make a shortcut to it: on Windows, right-click, Show more options, Send to,
   Desktop; on a Mac, drag it to the Dock. Any computer: open the file in your browser and bookmark it." ("Tip:" and "Any computer:" bold),

@@ -82,7 +82,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   player has answered or touched the game since the page loaded), answerLog (whether each answer
   was right; see ANSWER LOG),
   practice (boolean: a PRACTICE HARD ONES round is being played), practiceIds (the ids of that
-  round's facts, or an empty list). Event
+  round's facts, or an empty list), early (boolean: the finish screen was opened with FINISH
+  before the game was won; see FINISH). Event
   handlers read and change
   `state` directly; there is no other copy of the game data.
 
@@ -94,7 +95,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     change to `state`: the five indicator values (see INDICATORS), the PROGRESS BAR, the speaker
     button (icon, aria-label, title), the classes and `disabled` property of the answer buttons
     (see FEEDBACK), the finish screen's results line (score, time, mistakes), the How to Play panel
-    (shown or hidden from `state.showInfo`) and the finish screen (from `state.isWon`).
+    (shown or hidden from `state.showInfo`) and the finish screen (from `state.isWon`; its "so far"
+    form from `state.early`, see FINISH).
 
   - HIDING (CRITICAL): the How to Play panel, the finish screen and every other popup that
     `update()` shows or hides are hidden with the HTML `hidden` property
@@ -204,7 +206,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 - `nextQuestion()`: set `state.feedback = null` and `state.picked = null`. If `state.deck` is empty,
   the game is won (if `state.practice` is true, the practice is done instead: see PRACTICE HARD
   ONES): stop the timer for good (`pauseTimer()`, then `state.timerActive = false`), set
-  `state.question = null` and `state.isWon = true`, record the best score (see BEST SCORE), call
+  `state.question = null`, `state.early = false` and `state.isWon = true`, record the best score
+  (see BEST SCORE), call
   `saveProgress()` and `update()`, then `playSound('win')`. Otherwise set
   `state.question = state.deck[0]` (it stays in the deck until it is answered right), set
   `state.choices` to a Fisher-Yates shuffle of the question's answer plus
@@ -300,7 +303,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     wrong answers first (ties: the fact's order in FACTS). All of them, however many, and nothing
     else: no right-only facts, no slow ones. After a game with no mistakes the list is empty.
   - The button "Practice hard ones" is shown on the finish screen (also for a finished game
-    restored at start-up) ONLY when the overlay's "Mistakes: M" is above 0: after a game with
+    restored at start-up; never in its "Your score so far" form, see FINISH) ONLY when the
+    overlay's "Mistakes: M" is above 0: after a game with
     mistakes (`weakFacts()` not empty), or after a practice with mistakes. With "Mistakes: 0" it
     is not shown at all (`hidden`, not just disabled): the results line is followed directly by
     the games grid.
@@ -339,6 +343,27 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   `window.location.reload()`. Reloading alone would restore the finished progress, reopen on the
   finish screen, and the tile would appear to do nothing. Keep the mute state (MUTE_KEY) as it
   is.
+
+- FINISH (end the game early: a bored player can see the finish screen and its results so far,
+  and pick another game from its games grid, without answering every question):
+  - The button "End game" (`#finish-btn`, see the Finish row in LAYOUT) is on the game screen during
+    play, from the first question on (also before any answer). It is hidden (`hidden`) during a
+    practice (`state.practice`); while the finish screen is open, it is covered by it.
+  - Its `click` calls `finishNow()`: cancel the pending feedback timeout, if any, and, if
+    `state.feedback` is not null, call `nextQuestion()` first (so the answer just given is settled)
+    and, if that won the game (the last fact answered right: `state.isWon`), return. Then
+    `pauseTimer()`, `state.timerActive = false`, `state.early = true`, `state.isWon = true`,
+    `saveProgress()` and `update()`. The question stays in `state.question` and in the deck.
+  - It is NOT a win: no win sound and no celebration, the best score (BEST_KEY) is NOT recorded,
+    and nothing about it is saved: the saved progress stays the unfinished game (`early` and
+    `isWon` are not part of it), so a reload, or coming back to this game later, continues the
+    game where it stopped, on a question, not on the finish screen.
+  - The finish screen then shows the results so far (see FINISH SCREEN). Its "Keep playing"
+    button and this game's tile in the games grid (named "Keep playing" instead of "Play again")
+    call `keepPlaying()`: `state.early = false`, `state.isWon = false`, `update()`. The same
+    question is on screen again (call `renderQuestion()`), and the clock starts again with the
+    next touch of the game (TIMER). "Start this set again" (RESET) in How to Play still starts the
+    set over from scratch.
 
 
 4. LAYOUT & VISUALS
@@ -450,6 +475,14 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     buttons' font size is `min(clamp(1.5rem, 8vmin, 4rem), 28cqh)` (cqh: of #answers), so a
     number is never taller than its button: on a short game area the buttons get shorter and
     their numbers smaller, but every number stays whole inside its button.
+
+  - Finish row: under the answers, a <div id="finish-row"> (`flex: 0 0 auto; display: flex;
+    justify-content: flex-end; margin-top: -0.5rem;`) holding the FINISH button, OUTSIDE #answers:
+    <button type="button" id="finish-btn">End game</button>
+    Look: small and quiet, not an answer: `font: inherit; font-size: 0.85rem; font-weight: 600;
+    color: #4b5563; background: white; border: 1px solid #d1d5db; border-radius: 999px;
+    padding: 0.2rem 0.9rem; margin: 0; cursor: pointer; touch-action: manipulation;`. The answers
+    shrink a little to make room; on every screen size the whole game still fits without scrolling.
 
 - Question card and answer buttons share one look: white background, `border: 1px solid #e5e7eb`,
   `border-radius: 0.5rem`, `box-shadow: 0 1px 3px rgba(0,0,0,0.1)`, text color #111827, text
@@ -861,6 +894,15 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   ALWAYS ONE line: the text shrinks with the screen width instead of wrapping (14.4px on a 360px
   phone, where "Score: 1260 · Time: 12:05 · Mistakes: 10" fits even in a wide font). There is no
   other score, time, best-score or mistakes line.
+- RESULTS SO FAR (after FINISH, `state.early` true): the same overlay, with the heading "Your
+  score so far" (#2563eb instead of green, `font-size: min(2.25rem, 9vw)`, one line on a 360px
+  phone) instead of "You Won!", the same results line of the game so far, and under it one line
+  `<p id="win-learned">` "Learned: P%" (the Learned indicator's number; same look as the results
+  line; shown only in this form). Then, instead of "Practice hard ones", a <button
+  id="keep-btn"> "Keep playing" (the look of "Practice hard ones", but a #2563eb background and
+  white text), then the games grid, this game's tile named "Keep playing" (a tap calls
+  `keepPlaying()`, not `startOver()`). After a real win and after a practice, #win-learned and
+  #keep-btn are hidden.
 - BUTTONS: no "Play Again" button (START OVER is this game's tile in the grid). After the results
   line, only when Mistakes is above 0, a <button id="practice-btn"> "Practice hard ones" (padding
   0.75rem 1.5rem, white background, a 2px solid #2563eb border, #2563eb bold 1rem text, rounded,
@@ -869,8 +911,9 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   or up to 20, in any set. The sets are chosen only in the Tables choice of How to Play.
 - THE GAMES GRID: at the END of the overlay (after the buttons), with a 1.5rem gap, the games grid
   exactly as "grid: the games grid of Multiply.by" describes it "On the finish screen of a game": no
-  heading, all twelve of the site's games with thumbnails, this game's tile marked "Play again" (a
-  tap calls `startOver()`, see START OVER), in the order of ORDERS, no "More games" link. Its two
+  heading, all twelve of the site's games with thumbnails in ONE ROW that scrolls sideways (the
+  games strip), this game's tile marked "Play again" (a tap calls `startOver()`, see START OVER),
+  in the order of ORDERS, no "More games" link. Its two
   files:
 Use https://multiply.by/grid/prompt/
 Use https://multiply.by/orders.txt
@@ -1050,12 +1093,20 @@ browser: deliver the file as soon as it is written. The site tests every page it
 
 - Finish screen layout: on a 360x640 phone the results line is ONE line and everything down to the
   "Practice hard ones" button (when shown) fits without scrolling; below it the games grid
-  (twelve tiles in four rows of three; one row that scrolls sideways in landscape) is reached by
+  (twelve tiles in one row that scrolls sideways inside itself, at every size) is reached by
   scrolling inside the overlay, never the page.
 
 - How to Play closes: after a tap on Close, the panel and its backdrop are gone (not just
   see-through) and the answers, the menu button and the speaker button take taps again. The same
   for every other popup the page has.
+
+- Finish: at any point of a game, one tap on "End game" (under the answers) opens the finish screen
+  with "Your score so far": the score, time and mistakes so far, "Learned: P%", "Keep playing", and
+  the games grid with this game's tile named "Keep playing". No win sound; the best score is not
+  changed. "Keep playing" (button or tile) brings back the same question, and the clock runs again
+  from the next touch. A reload after Finish continues the game (a question, not the finish
+  screen). "End game" is not shown during a practice. Tapping it while an answer's feedback shows
+  settles that answer first (the last fact answered right makes it a real "You Won!").
 
 - Reset: one tap on "Start this set again" (in How to Play, under Close) starts the current set
   from scratch at once, with no confirmation (score 0, Learned 0%, Mistakes 0, Time 0:00), keeping

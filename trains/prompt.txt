@@ -2,7 +2,7 @@ Multiply express: steam, mallard, diesel, high speed, maglev.
 Make the train images photo-realistic.
 Show the era and region where each train type was most popular.
 
-Below the game grid on the finish screen show a block "Train Facts"
+On the finish screen, at the bottom of the page, show a block "Train Facts"
 with era, top speed, engine tech, countries where it is (was)
 most popular.
 

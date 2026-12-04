@@ -13,12 +13,16 @@ PY ?= $(if $(shell command -v python3.10),python3.10,python3)
 # The games on the site (grid.md's list); the top-level Makefile builds these folders too.
 GAMES = trains monster dino planets chinese robot planes blocks evolution test dots
 SHOTS = base.png $(GAMES:%=%.png)
+# Animated pictures (game-svg.py: the game's own animated SVG, copied out with its CSS and colour
+# definitions), on the Build It card and the front page in place of the still screenshot (grid.md);
+# the still .png stays for the store pictures.
+ANIMS = dino.svg
 # The front page's strip pictures (thumbs.py: the game's main picture, 200 x 160). Made only when
 # missing (no prerequisites), so a hand-made one in ../thumbnails/ is never overwritten; delete a
 # file to make it again.
 THUMBS = $(GAMES:%=../thumbnails/%-thumbnail.png)
 
-all: $(SHOTS) $(THUMBS) index.html
+all: $(SHOTS) $(ANIMS) $(THUMBS) index.html
 
 ../thumbnails/%-thumbnail.png:
 	mkdir -p ../thumbnails
@@ -33,6 +37,10 @@ base.png: ../base/index.html shots.py
 %.png: ../%/index.html shots.py
 	python3 shots.py $* $@.tmp.png
 	mv $@.tmp.png $@
+
+%.svg: ../%/index.html game-svg.py
+	python3 game-svg.py $* $@.tmp.svg
+	mv $@.tmp.svg $@
 
 # page.html is the model's build; index.html is it with the web app's head tags (../head.txt:
 # manifest, app icon, pwa.js, which makes the words "install the web app" install the site)

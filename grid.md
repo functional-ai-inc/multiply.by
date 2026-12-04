@@ -3,8 +3,8 @@
 A grid of the site's games, one tile per game, for a child to pick the next game to play. It is
 used in two places, described at the end:
 
-- the **finish screen** of every game (under the stage pictures): the other games, with
-  small pictures;
+- the **finish screen** of every game (under the stage pictures): every game, with small
+  pictures, in ONE ROW that scrolls sideways (the games strip);
 - the **games page**, the site's front page, the game board (https://multiply.by/): every game,
   with big screenshots.
 
@@ -47,7 +47,7 @@ Build the grid exactly as this file describes. The page that uses it says which 
 |-------------|-----------|----------------------|--------------------------------|--------------------------------------------------------|--------------------------------------------|
 | Monster     | monster   | monster              | https://multiply.by/monster/   | https://multiply.by/thumbnails/monster-thumbnail.png   | https://multiply.by/build-it/monster.png   |
 | Trains      | trains    | multiply-express     | https://multiply.by/trains/    | https://multiply.by/thumbnails/trains-thumbnail.png    | https://multiply.by/build-it/trains.png    |
-| Dinosaurs   | dino      | dino                 | https://multiply.by/dino/      | https://multiply.by/thumbnails/dino-thumbnail.png      | https://multiply.by/build-it/dino.png      |
+| Dinosaurs   | dino      | dino                 | https://multiply.by/dino/      | https://multiply.by/thumbnails/dino-thumbnail.png      | https://multiply.by/build-it/dino.svg      |
 | Robot       | robot     | robot                | https://multiply.by/robot/     | https://multiply.by/thumbnails/robot-thumbnail.png     | https://multiply.by/build-it/robot.png     |
 | Planes      | planes    | flight               | https://multiply.by/planes/    | https://multiply.by/thumbnails/planes-thumbnail.png    | https://multiply.by/build-it/planes.png    |
 | Planets     | planets   | starhop              | https://multiply.by/planets/   | https://multiply.by/thumbnails/planets-thumbnail.png   | https://multiply.by/build-it/planets.png   |
@@ -58,7 +58,8 @@ Build the grid exactly as this file describes. The page that uses it says which 
 | Dot Array   | dots      | dots                 | https://multiply.by/dots/      | https://multiply.by/thumbnails/dots-thumbnail.png      | https://multiply.by/build-it/dots.png      |
 | Base Game   | base      | Multiply             | https://multiply.by/base/      | https://multiply.by/thumbnails/base-thumbnail.png      | https://multiply.by/build-it/base.png      |
 
-Twelve games. Base Game is the plain game all the others are built from. The STORAGE NAME is the
+Twelve games. The Dinosaurs screenshot is the game's own ANIMATED T. rex (an SVG file, 5:4
+like the others); it goes in the same `<img>` and moves by itself, no script needed. Base Game is the plain game all the others are built from. The STORAGE NAME is the
 game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStorage under
 `'openlang_Math_' + STORAGE NAME + '_best_score'`, for example `openlang_Math_dots_best_score`.
 
@@ -75,17 +76,39 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   (#16a34a, white check, 20px circle) on the top right corner of its PICTURE, never over the name,
   and the name "Play again"; a tap on it starts this game over with the game's own start-over code
   (START OVER in the base build instructions: the game has no separate Play Again button).
+  On the "Your score so far" screen (the game ended early with its "End game" button: FINISH in the
+  base build instructions) this tile is named "Keep playing" instead, with the same check badge,
+  and a tap continues the game where it stopped (`keepPlaying()`), never starts it over.
   On a page that is none of them, such as a game built elsewhere, all twelve with no badge.
 - ORDER: the order of ORDERS (https://multiply.by/orders.txt), never shuffled; this game's
   tile stays where the order puts it.
+- ONE ROW (the games strip): the tiles in a single row that never wraps and scrolls sideways
+  INSIDE ITSELF when they do not fit (a phone shows about three and a half tiles, the half tile
+  saying there is more): a `<nav class="games-strip" aria-label="More games">`, `display: flex;
+  gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scrollbar-width: none;` (and `.games-strip::-webkit-scrollbar { display: none; }`), `padding: 4px
+  2px 8px` (room for the hover lift and the focus outline), never wider than the panel: the
+  panel and the page never scroll sideways. On every screen size the same one row (no columns, no
+  second row).
+- TILES in the strip: `flex: 0 0 var(--tile)`, where `--tile` is a CSS variable on the strip:
+  88px, and 108px on wide screens (`@media (min-width: 768px)`). The tile is the one described
+  above, made smaller: `padding: 4px`, `gap: 3px`, 10px rounded corners, names 12px (14px on wide
+  screens), the picture with 6px rounded corners. All tiles the same height.
+- WITH A MOUSE (inside `@media (hover: hover)`): the strip shows a thin scrollbar
+  (`scrollbar-width: thin`, and for WebKit `.games-strip::-webkit-scrollbar { display: block;
+  height: 6px; }` with a #d1d5db rounded thumb), and the mouse wheel scrolls it sideways: a
+  `wheel` listener on the strip (`{ passive: false }`) that, when the wheel moves up or down
+  (`Math.abs(e.deltaY) > Math.abs(e.deltaX)`) and the strip can still scroll that way, adds
+  `e.deltaY` to its `scrollLeft` and calls `e.preventDefault()`; at either end the wheel scrolls
+  the panel as usual.
+- THIS GAME IN VIEW: each time the finish screen opens (after it is shown, so the strip has its
+  width), set the strip's `scrollLeft` (never `scrollIntoView`, which would also scroll the panel)
+  so this game's tile is whole on screen, centered when the strip can scroll that far:
+  `strip.scrollLeft = tile.offsetLeft - strip.offsetLeft - (strip.clientWidth -
+  tile.offsetWidth) / 2` (the browser clamps it). No animation. With no tile of this game, the
+  strip opens at its start.
 - PICTURES: the thumbnails, `<img src="THUMBNAIL" alt="" width="200" height="160"
-  loading="lazy">`. Names 13px.
-- COLUMNS: three on phones (`display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;`),
-  so twelve tiles are four full rows. Wider screens (`@media (min-width: 768px) and (min-height:
-  600px)`): four columns, three full rows, the grid at most 560px wide and centered, names 14px.
-- SHORT SCREENS (`@media (max-height: 500px)`, e.g. a phone on its side): ONE row that scrolls
-  sideways inside itself (`display: flex; overflow-x: auto; overflow-y: hidden;
-  overscroll-behavior-x: contain;`), tiles `flex: 0 0 96px`.
+  loading="lazy">`.
 - The finish screen is OPAQUE (a solid background, e.g. white): nothing of the game shows
   through it, at any size.
 - The finish screen may now be taller than the screen: it scrolls inside itself
@@ -125,11 +148,14 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 
 ## Checks
 
-- The finish screen at 360x640: the stage pictures and the results line as before, then (no heading)
-  twelve tiles in four rows of three (this game's with the check badge and "Play again"),
-  reachable by scrolling the panel, and no "More games" link after them; the page itself does not
-  scroll. At 640x360: one sideways-scrolling row. At 768x1024 and 1280x800: four columns in three
-  full rows, at most 560px wide.
+- The finish screen at 360x640, 640x360, 768x1024 and 1280x800: the stage pictures and the
+  results line as before, then (no heading) ONE ROW of twelve tiles that scrolls sideways inside
+  itself (about three and a half tiles show at 360px), this game's tile (check badge, "Play again")
+  whole on screen when the screen opens, and no "More games" link after it; the strip is never
+  wider than the panel, and neither the panel nor the page scrolls sideways; the page itself does
+  not scroll.
+- On a computer, the mouse wheel over the strip scrolls it sideways to its last tile, then scrolls
+  the panel.
 - Games page: twelve tiles, two columns at 360px, three at 768px, four at 1280px, no sideways
   scroll at any width, nothing cut off.
 - A tap anywhere on a tile opens its game and saves its key under `multiply_last_game`.

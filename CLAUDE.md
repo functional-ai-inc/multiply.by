@@ -48,7 +48,8 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
     Used by the game board (the front page: all twelve, screenshots) and,
     through gamify.md, the end of every gamified game's finish screen (all twelve,
-    this game marked "Play again", thumbnails, 3 x 4; /gamify/ includes grid.md after gamify.md). Games get it when rebuilt.
+    this game marked "Play again", thumbnails, one sideways-scrolling row (the games strip, as
+    selector.md's strip was); /gamify/ includes grid.md after gamify.md). Games get it when rebuilt.
   - `orders.txt` (tracked, served at /orders.txt, edited by the user): the one order of the game
     tiles on the game board and the finish screen's grid; never shuffled. grid.md points to it;
     /gamify/ includes it after grid.md; the front page build fetches it.
@@ -61,6 +62,11 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
     small): `thumbs.py` crops each game's main picture (the robot: a finished one drawn by the
     game's own buildMiniRobotSvg); made only when missing, so a hand-made replacement is kept.
     Tracked in git.
+    ANIMATED PICTURE (build-it/Makefile's ANIMS, now only `dino.svg`): `game-svg.py` opens the game
+    and copies out its own animated SVG (dinoSvg, the T. rex) with the CSS that moves it and the
+    colour definitions it uses, as one file that animates in a plain <img>; grid.md (so the game
+    board) and Build It's Dinosaurs card show it. The still .png stays for the store pictures.
+    Build It's grid is two cards across from 640px up.
 - `make` in this folder builds the base game and the front page. Base game: game.txt ->
   `base/prompt.txt` -> the model named in `model` (e.g. kimi; `run-model --fetch`, which also
   sends grid.md and orders.txt, the "Use" lines of the finish screen's games grid; it reuses
@@ -146,8 +152,8 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   `add_header Cache-Control "no-cache" always;` and `try_files $uri $uri/ =404;`, so caches,
   chatbots' fetch tools included, check back for the latest /gamify/ (it matches the /gamify
   redirect too, not /gamify.md).
-  A `location ~ ^/(build-it/[^/]+\.png|thumbnails/.+)$` block does the same (no-cache) for the
-  game screenshots and finish screen pictures, which are retaken under the same names after a
+  A `location ~ ^/(build-it/[^/]+\.(png|svg)|thumbnails/.+)$` block does the same (no-cache) for the
+  game screenshots (and dino.svg) and finish screen pictures, which are retaken under the same names after a
   rebuild. A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
   A `location ^~ /android/assets/` block has `autoindex on;` and the same no-cache header (no
   try_files: with it the listing is 403), so the Play listing's pictures can be browsed.

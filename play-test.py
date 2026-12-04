@@ -28,6 +28,11 @@ WHOLE game. A layout check after a rebuild is not enough: each build is a fresh 
 model, and a game can break on its second question (a kimi front page did). Exit status 1 if any
 page fails. Prints the move, question and answers where it stopped; a screenshot is saved as
 /tmp/play-test-<n>.png.
+END GAME (game.txt FINISH): after the third answer, the "End game" button (#finish-btn) must be on the
+game screen, outside #answers; a tap opens the finish screen as "Your score so far" (no "You Won!"),
+with a "Keep playing" button, and saves no best score; "Keep playing" brings back the same question;
+after a second "End game" a reload opens the game on a question, not the finish screen; then the
+game is played on to the end. A page built before the spec had the button passes with a note.
 END SCREEN PICTURE: when a page reaches its end screen, a screenshot of it (the finish screen) is saved
 in the game's own folder on this server as you-won-WxH.png (e.g. /var/www/multiply.by/monster/
 you-won-360x640.png for https://multiply.by/monster/), one per screen size; --no-final skips it.
@@ -259,6 +264,55 @@ def source_check(browser, url):
         ctx.close()
 
 
+VISIBLE_JS = """el => { if (!el) return false; const r = el.getBoundingClientRect();
+  if (!r.width || !r.height || r.bottom <= 0 || r.top >= innerHeight) return false;
+  for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+    const c = getComputedStyle(e);
+    if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; }
+  return true; }"""
+
+
+def end_game_check(pg):
+    """The End game button (game.txt FINISH). Returns (problem, note)."""
+    btn = pg.query_selector("#finish-btn")
+    if not btn:
+        return None, "no End game button (#finish-btn; built before the spec had it)"
+    if pg.evaluate("() => !!document.querySelector('#answers #finish-btn')"):
+        return "#finish-btn is inside #answers (it must be outside)", None
+    if not btn.evaluate(VISIBLE_JS):
+        return "the End game button (#finish-btn) is not visible on the game screen", None
+    q = lambda: pg.evaluate("() => (document.querySelector('#question, #question-text') || {}).innerText || ''").strip()
+    best = lambda: pg.evaluate("() => Object.keys(localStorage).filter(k => /_best_score$/.test(k))")
+    before = q()
+    btn.click(timeout=5000)
+    try:
+        pg.wait_for_function("() => /so far/i.test(document.body.innerText)", timeout=5000)
+    except Exception:
+        return "after End game no \"Your score so far\" screen", None
+    pg.wait_for_timeout(600)
+    if re.search(r"you won", pg.evaluate("() => document.body.innerText"), re.I):
+        return "End game shows \"You Won!\" (it must be \"Your score so far\")", None
+    if best():
+        return f"End game saved a best score ({best()[0]})", None
+    keep = pg.evaluate_handle("""() => { const v = """ + VISIBLE_JS + """;
+      const k = document.querySelector('#keep-btn');
+      if (v(k)) return k;
+      return [...document.querySelectorAll('button, a')].find(e => /keep playing/i.test(e.innerText) && v(e)) || null; }""")
+    if not keep.as_element():
+        return "no visible \"Keep playing\" after End game", None
+    keep.as_element().click(timeout=5000)
+    pg.wait_for_timeout(500)
+    if pg.evaluate("() => /so far/i.test(document.body.innerText)") or q() != before:
+        return f"Keep playing did not bring back the question {before!r} (now {q()!r})", None
+    pg.click("#finish-btn", timeout=5000)
+    pg.wait_for_timeout(500)
+    pg.reload(wait_until="networkidle")
+    pg.wait_for_timeout(500)
+    if pg.evaluate("() => /so far|you won/i.test(document.body.innerText)") or not q():
+        return "a reload after End game did not open the game on a question", None
+    return None, None
+
+
 def s_won_check(pg):
     return pg.evaluate("() => /you won|play again/i.test(document.body.innerText)")
 
@@ -278,7 +332,15 @@ def play(browser, url, n):
     small = [tiny(pg, "at start")]
     problem = menu_items_check(pg) or menu_check(pg) or source_check(browser, url)
     move = 0
+    note = None
     for move in range(1, (0 if problem else args.max) + 1):
+        if move == 4:
+            try:
+                problem, note = end_game_check(pg)
+            except Exception as e:
+                problem = f"End game check: {str(e).splitlines()[0]}"
+            if problem:
+                break
         s = pg.evaluate(STATE)
         if s["won"]:
             break
@@ -362,7 +424,8 @@ def play(browser, url, n):
         pg.screenshot(path=f"/tmp/play-test-{n}.png")
     ctx.close()
     print(f"{'FAIL' if problem else 'OK  '} {url}: {move} moves, {wrongs} wrong"
-          + (f" -- {problem} (screenshot /tmp/play-test-{n}.png)" if problem else ", reached the end"))
+          + (f" -- {problem} (screenshot /tmp/play-test-{n}.png)" if problem else ", reached the end")
+          + (f" ({note})" if note else ""))
     return not problem
 
 

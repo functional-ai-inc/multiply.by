@@ -55,6 +55,7 @@
 !/build-it/Makefile
 !/build-it/shots.py
 !/build-it/thumbs.py
+!/build-it/game-svg.py
 !/thumbnails/
 !/google-play.png
 !/games/
