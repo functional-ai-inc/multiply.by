@@ -1,15 +1,17 @@
 #!/bin/sh
 # Check that everything make needs is installed; print what is missing and how to get it, and
-# fail. Run by the Makefile until it passes once (it then writes build/tools-ok and is skipped).
+# fail. Run by the Makefile until it passes once (it then writes build/tools-ok and is skipped);
+# when it fails, the Makefile runs install-tools (Python packages and Chromium, in the home
+# folder) and then this again.
 # Usage: check-tools PYTHON   (the Python that calls the models: make's PY)
 PY=${1:-python3}
+# install-tools' Python environment first, as in tools.mk.
+PATH="$HOME/.local/share/multiply.by/venv/bin:$PATH"
 missing=""
 add() { missing="$missing
   - $1"; }
 
 command -v git >/dev/null 2>&1 || add "git"
-command -v node >/dev/null 2>&1 || add "Node.js (node: checks each page's scripts), https://nodejs.org/"
-command -v convert >/dev/null 2>&1 || add "ImageMagick (convert: the icons), e.g. sudo apt install imagemagick or brew install imagemagick"
 if ! command -v python3 >/dev/null 2>&1; then
   add "Python 3 (python3), https://www.python.org/"
 else
@@ -24,7 +26,12 @@ p = sync_playwright().start()
 ok = os.path.exists(p.chromium.executable_path)
 p.stop()
 sys.exit(0 if ok else 1)" 2>/dev/null; then
-    add "Chromium for Playwright (screenshots): python3 -m playwright install chromium"
+    add "Chromium for Playwright (screenshots, script checks, icons): python3 -m playwright install chromium"
+  elif ! python3 -c "
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    p.chromium.launch().close()" 2>/dev/null; then
+    add "the system libraries Chromium needs (it is installed but does not start), once, with sudo: sudo $(command -v python3) -m playwright install-deps chromium"
   fi
 fi
 # One API key, from any of five providers (mk-gamify, KEYS), and the Python package its calls use.

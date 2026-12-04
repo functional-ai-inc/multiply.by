@@ -75,6 +75,10 @@
 !/run-model
 !/serve-local
 !/check-tools
+!/clone-test.md
+!/install-tools
+!/tools.mk
+!/requirements.txt
 !/model
 !/home-model
 !/chinese/

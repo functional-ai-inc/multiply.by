@@ -10,8 +10,8 @@ STORE_SHOTS = android/assets/phone/phone-01-about.png
 PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html about/prompt/index.html \
   build-it/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
-# The Python with the anthropic and openai packages (python3.10 here; python3 elsewhere).
-PY ?= $(if $(shell command -v python3.10),python3.10,python3)
+# PY, the Python for the model calls, and the build's Python on PATH: tools.mk.
+include tools.mk
 # The games on the site: build-it/Makefile's list (grid.md's games), each built by mk-gamify.
 GAMES := $(shell sed -n 's/^GAMES *= *//p' build-it/Makefile)
 GAME_PAGES = $(GAMES:%=%/index.html)
@@ -19,12 +19,18 @@ ifdef MODEL
 export MK_MODEL := $(MODEL)
 endif
 
-# Before anything is built: check-tools says what is missing (programs, Python packages, Chromium,
-# the OpenRouter key) and stops make. Once it passes it writes build/tools-ok and is not run again
-# (delete that file to check again).
+# Before anything is built: check-tools checks for everything the build needs (programs, Python
+# packages, Chromium, an API key). If something is missing, install-tools installs the Python
+# packages and Chromium in the home folder (tools.mk's VENV; no sudo), and check-tools runs again,
+# saying what is still missing (an API key, git) and stopping make. Once it passes it writes
+# build/tools-ok and is not run again (delete that file to check again).
 ifeq ($(wildcard build/tools-ok),)
+ifneq ($(shell ./check-tools $(PY) >/dev/null 2>&1 && echo ok),ok)
+$(info make: installing what the build needs, in your home folder (once))
+INSTALLED := $(shell ./install-tools >&2 && echo ok)
 ifneq ($(shell ./check-tools $(PY) >&2 && echo ok),ok)
-$(error install what is listed above, then run make again)
+$(error add what is listed above, then run make again)
+endif
 endif
 endif
 
@@ -32,19 +38,27 @@ endif
 # enough, from OpenRouter, Anthropic, OpenAI or Google (mk-gamify, pick_call): each page is built
 # with its folder's model when the key reaches it, else with the key's default model.
 # `make MODEL=claude-opus-5-5` (any name a model file takes) builds every page with that model.
-# The games, About and Build It are built here ONLY WHEN MISSING (their prerequisites
-# are order-only), so on a built site `make` never rebuilds them: rebuild a game with
-# ../mk-gamify in its folder, About and Build It with make in their folders, as before.
-all: gamify/index.html android/index.html ios/index.html chat-gpt-local.html privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
+# A game is rebuilt when its prompt.txt, its model file or /gamify/ (gamify.md, grid.md,
+# orders.txt, the base prompt) is newer than its page; `make KEEP_GAMES=1` keeps every built game
+# as it is (and still builds a missing one). About and Build It are built here ONLY
+# WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
+# The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
+CHAT_GPT_LOCAL = $(if $(wildcard chat-gpt-local.md),chat-gpt-local.html)
+all: gamify/index.html android/index.html ios/index.html $(CHAT_GPT_LOCAL) privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
 prompt-pages: $(PROMPT_PAGES)
 .PHONY: all prompt-pages
 
-# THE GAMES (https://multiply.by/trains/, ...), only when missing: mk-gamify sends the game's
-# prompt.txt with the text of /gamify/ and checks the page against the base game's GAME name.
-$(GAME_PAGES): | base/index.html gamify/index.html grid/prompt/index.html
+# THE GAMES (https://multiply.by/trains/, ...), when missing or older than what they are built
+# from: mk-gamify sends the game's prompt.txt with the text of /gamify/ and checks the page
+# against the base game's GAME name.
+ifdef KEEP_GAMES
+$(GAME_PAGES): %/index.html: | %/prompt.txt %/model gamify/index.html base/index.html grid/prompt/index.html
+else
+$(GAME_PAGES): %/index.html: %/prompt.txt %/model gamify/index.html | base/index.html grid/prompt/index.html
+endif
 	cd $(@D) && $(PY) ../mk-gamify
 
 # ABOUT and BUILD IT, only when missing (their own Makefiles rebuild them). Build It's screenshots
@@ -142,7 +156,7 @@ privacy/website/index.html: PRIVACY-WEBSITE.md md-html.py
 # file "model" (carbon, fable, ...; see run-model).
 build/index.html: $(SPEC) model run-model grid/prompt/index.html grid.md orders.txt
 	mkdir -p build
-	./run-model --fetch $(SPEC) build/index.html
+	$(PY) run-model --fetch $(SPEC) build/index.html
 	python3 frame-check.py build/index.html || { mv build/index.html build/index.html.bad; exit 1; }
 
 # THE FRONT PAGE (https://multiply.by/): the game board, where a child picks a game.
@@ -164,7 +178,7 @@ grid/prompt/index.html: grid.md md-html.py
 # overwrite the base game's build/build.txt.
 build/home/index.html: prompt.txt grid.md grid/prompt/index.html orders.txt home-model run-model
 	mkdir -p build/home
-	./run-model --fetch prompt.txt build/home/index.html home-model
+	$(PY) run-model --any-model --fetch prompt.txt build/home/index.html home-model
 	python3 frame-check.py build/home/index.html || { mv build/home/index.html build/home/index.html.bad; exit 1; }
 
 # Icons, link preview picture and the web app's files (sw.js, pwa.js, manifest), copied verbatim
@@ -195,13 +209,13 @@ index.html: build/home/index.html build/head.html check-scripts.py
 	python3 check-scripts.py index.html.tmp
 	mv index.html.tmp index.html
 
-# App icons, rendered from icon.svg.
-$(filter icon-%,$(ICONS)): icon-%.png: icon.svg
-	convert -background none -density 300 icon.svg -resize $*x$* -depth 8 -strip $@.tmp.png
+# App icons, rendered from icon.svg with Chromium (render-svg.py).
+$(filter icon-%,$(ICONS)): icon-%.png: icon.svg render-svg.py
+	python3 render-svg.py icon.svg $@.tmp.png $*
 	mv $@.tmp.png $@
 
 # The web app's icons: the Android app's X with a "PWA" badge (head.txt), rendered with Chromium
-# by render-svg.py (ImageMagick drops the gradients, shadow and text).
+# by render-svg.py.
 pwa-icon-192.png pwa-icon-512.png: pwa-icon-%.png: pwa-icon.svg render-svg.py
 	python3 render-svg.py pwa-icon.svg $@.tmp.png $*
 	mv $@.tmp.png $@
@@ -211,8 +225,8 @@ pwa-icon-maskable-512.png: pwa-icon-maskable.svg render-svg.py
 	mv $@.tmp.png $@
 
 # Link preview picture (Open Graph), rendered from og-image.svg.
-og-image.png: og-image.svg
-	convert -background none -density 96 og-image.svg -depth 8 -strip og-image.tmp.png
+og-image.png: og-image.svg render-svg.py
+	python3 render-svg.py og-image.svg og-image.tmp.png
 	mv og-image.tmp.png og-image.png
 
 # sitemap.xml for search engines (robots.txt points to it): the public pages, each dated by its

@@ -1,0 +1,8 @@
+# The Python packages the build needs; make (install-tools) installs them in a virtual
+# environment in your home folder, ~/.local/share/multiply.by/venv.
+markdown-it-py
+Pillow
+playwright
+anthropic
+openai
+google-genai

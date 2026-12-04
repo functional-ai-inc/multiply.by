@@ -1,7 +1,7 @@
 #!/usr/bin/env python3.10
 """Build a page from its complete build instructions with the model named in ./model.
 
-Usage: run-model [--fetch] SPEC OUT [MODELFILE]   (e.g. run-model prompt.txt build/index.html)
+Usage: run-model [--any-model] [--fetch] SPEC OUT [MODELFILE]   (e.g. run-model prompt.txt build/index.html)
 
 The "model" file in the current folder holds one word: a short name (carbon, fable, opus, gpt, kimi)
 or a full model id, as for mk-gamify; MODELFILE names another such file (e.g. home-model). The model
@@ -14,6 +14,9 @@ folder as build.txt. MK_EFFORT as in mk-gamify.
 --fetch (the front page, the game board): SPEC is sent followed by the full text of each
 multiply.by page named on a line "Use https://multiply.by/...", as if fetched, as mk-gamify sends
 a prompt (a prompt page gives its prompt.txt, /grid/prompt/ gives grid.md). Other links in SPEC (the site's menu, for example) are not fetched.
+
+--any-model (the front page): when the model's own key fails or is missing, any other provider
+key's default model is tried before OpenRouter (mk-gamify, pick_call); games keep their model.
 """
 import importlib.machinery
 import importlib.util
@@ -28,11 +31,14 @@ spec = importlib.util.spec_from_loader("mk_gamify", loader)
 mk = importlib.util.module_from_spec(spec)
 loader.exec_module(mk)
 
+ANY_MODEL = "--any-model" in sys.argv  # the front page: any key's model will do (pick_call)
+if ANY_MODEL:
+    sys.argv.remove("--any-model")
 FETCH = sys.argv[1:2] == ["--fetch"]
 if FETCH:
     del sys.argv[1]
 if len(sys.argv) not in (3, 4):
-    sys.exit("usage: run-model [--fetch] SPEC OUT [MODELFILE]")
+    sys.exit("usage: run-model [--any-model] [--fetch] SPEC OUT [MODELFILE]")
 src, out = sys.argv[1:3]
 model_file = sys.argv[3] if len(sys.argv) == 4 else "model"
 if not os.path.isfile(model_file):
@@ -52,7 +58,7 @@ text = (spec_text.strip() + "\n\n\nBuild the page these instructions describe. A
         "the complete standalone index.html only, from <!DOCTYPE html> to </html>: no "
         "commentary, no markdown code fences, no placeholders, nothing left out.\n")
 start = time.time()
-call = mk.pick_call()  # whichever API key there is (mk-gamify)
+call = mk.pick_call(ANY_MODEL)  # whichever API key there is (mk-gamify)
 answer = call(text)
 
 html = re.sub(r"```[a-zA-Z]*", "", answer.strip())

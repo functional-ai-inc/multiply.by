@@ -5,10 +5,10 @@
 # shots.py and thumbs.py open the pages at $SITE (default https://multiply.by); the top-level
 # make runs this Makefile under ../serve-local, which serves this folder's parent and sets SITE.
 
-# The Python with the anthropic and openai packages (python3.10 here; python3 elsewhere).
+# PY, the Python for the model calls, and the build's Python on PATH: ../tools.mk.
 # run-claude.py calls the model with whichever API key there is (OpenRouter, Anthropic, OpenAI or
 # Google; see mk-gamify); with MK_DIRECT=1, the Anthropic API with ~/.anthropic_key.
-PY ?= $(if $(shell command -v python3.10),python3.10,python3)
+include ../tools.mk
 
 # The games on the site (grid.md's list); the top-level Makefile builds these folders too.
 GAMES = trains monster dino planets chinese robot planes blocks evolution test dots

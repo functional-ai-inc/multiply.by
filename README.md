@@ -99,7 +99,10 @@ the key alone on one line (or set the usual environment variable instead):
 | [OpenRouter](https://openrouter.ai/keys) | `~/.openrouter-key` | `OPENROUTER_API_KEY` | each page's own |
 
 For the closest copy of multiply.by, use an OpenRouter key: OpenRouter reaches every model the
-site was built with.
+site was built with. With more than one key, a model goes first to its own provider (Claude to
+the Anthropic API), and through OpenRouter if that call fails or its key is missing. The front
+page, About and Build It, where any good model will do, first try every other key you have (with
+its default model above), and OpenRouter last.
 
 A full build uses about 1.2 million input and 1.1 million output tokens (thinking included): 15
 model builds, the games about 100,000 input and 90,000 output tokens each. Multiply by your model's
@@ -118,20 +121,25 @@ Each build is new: the pages work the same as on multiply.by but are not identic
 build fails a check (scripts that don't parse, a changed site frame), `make` stops; run it again
 to carry on from there.
 
-Needs: GNU make, Python 3 with the `playwright`, `Pillow` and `markdown-it-py` packages and your
-provider's package (`anthropic`, `google-genai`, or `openai` for Kimi, OpenAI and OpenRouter), Chromium
-for Playwright (`playwright install chromium`), Node.js (the script check) and ImageMagick
-(`convert`, the icons). `make` checks for all of these first and says what is missing and how to
-install it. `make PY=python3.12` picks the Python that runs the model calls (default
-`python3.10` if there is one, else `python3`).
+Needs: GNU make, git, curl and Python 3, which Linux and macOS (with Xcode's command line tools)
+have (a minimal Linux may lack make: `sudo apt install make`). The first `make` installs everything else in your home folder, no sudo: the Python packages in
+`requirements.txt` in a virtual environment, `~/.local/share/multiply.by/venv`, and Chromium for
+Playwright (`~/.cache/ms-playwright`), which takes the screenshots, checks each page's scripts and
+renders the icons. Where Python has no `venv` module (Debian and Ubuntu without `python3-venv`), it
+downloads [uv](https://docs.astral.sh/uv/) to `~/.local/bin`, which brings its own Python. If
+something is still missing (an API key; on a bare Linux server, the system libraries Chromium needs,
+one `sudo` command), `make` says what and how to add it, then stops. `make PY=python3.12` picks
+another Python for the model calls.
 
 ### Rebuilding one page
 
-On a built site, `make` rebuilds the base game and the front page when their specs change, and
-never rebuilds a game, About or Build It (it builds those only when they are missing):
+On a built site, `make` rebuilds the base game, the front page and each game when what they are
+built from changes (a game: its prompt.txt, its model file or /gamify/, so an edit to gamify.md,
+grid.md, orders.txt or the base spec rebuilds every game; `make KEEP_GAMES=1` keeps the built
+games as they are). It never rebuilds About or Build It (it builds those only when they are missing):
 
 ```sh
-make                 # base game, front page (game board), /gamify/, prompt pages, icons, sitemap
+make                 # everything out of date: base game, front page, games, /gamify/, prompts, ...
 cd dino && ../mk-gamify   # one gamified game from its prompt.txt and model file
 cd build-it && make  # retake the screenshots of rebuilt games, then the Build It page
 cd about && make     # the About page

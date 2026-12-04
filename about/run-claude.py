@@ -177,7 +177,7 @@ def generate_html_any(build_instructions, model=MODEL, effort=None):
     if effort:
         os.environ["MK_EFFORT"] = effort
         mk.EFFORT = effort
-    call = mk.pick_call()
+    call = mk.pick_call(any_model=True)  # any key's model will do for this page
     prompt = f"""Build a web page using the attached build instructions.
 
 Build Instructions:

@@ -71,7 +71,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   `base/prompt.txt` -> the model named in `model` (e.g. kimi; `run-model --fetch`, which also
   sends grid.md and orders.txt, the "Use" lines of the finish screen's games grid; it reuses
   mk-gamify's model calls; build/build.txt notes tokens, cost, time) -> `build/index.html` -> head
-  tags from `head.txt` (icons, link previews) inserted -> `check-scripts.py` (node --check) ->
+  tags from `head.txt` (icons, link previews) inserted -> `check-scripts.py` (Chromium compiles each script, Runtime.compileScript) ->
   `base/index.html`. Front page: `home.txt` -> `prompt.txt` -> the model in `home-model` (opus;
   `run-model --fetch`: the prompt plus the full text of each page on a "Use https://multiply.by/..."
   line, as a chat's fetch gives it: grid.md, orders.txt) ->
@@ -86,15 +86,26 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   apple-touch-icon in head.html) is the Android app's X with a crimson "PWA" badge, so the two
   installed apps differ: in the corner, or at the bottom center in the maskable one (a round
   Android launcher icon would crop a corner badge). The tab icon stays "2x2".
-- About: `make` in `about/` (Opus via `about/run-claude.py`, through OpenRouter here).
+- About: `make` in `about/` (Opus via `about/run-claude.py`: Anthropic API here, OpenRouter if that fails).
 - FROM SCRATCH: `git clone` + `make` (with any one API key) builds every served file (README,
   "Build the whole site from scratch"). The games (build-it/Makefile's GAMES list; a new game
-  goes there), About and Build It are top-level targets built ONLY WHEN MISSING (order-only
-  prerequisites), so on this server `make` never rebuilds them. Screenshots (shots.py, thumbs.py,
+  goes there) are top-level targets rebuilt when missing or older than their prompt.txt, model
+  file or gamify/index.html (since 2026-12-04; before, only when missing). ON THIS SERVER, RUN THE
+  TOP-LEVEL MAKE AS `make KEEP_GAMES=1` (built games kept as they are; touching their index.html
+  does not do it, as make may remake gamify/index.html first), unless the owner asked for games
+  to be rebuilt: games are rebuilt only when the owner says "rebuild
+  GAME", and the ChatGPT games never here. About and Build It are built ONLY WHEN MISSING
+  (order-only prerequisites). Screenshots (shots.py, thumbs.py,
   store-assets.py) open `$SITE` (default the live site); the top-level make runs them under
   `serve-local`, which serves this folder at a local address. `PY` names the Python with the
   model packages (python3.10 here). `check-tools` runs first (programs, packages, Chromium, a key)
-  until it passes once and writes build/tools-ok.
+  until it passes once and writes build/tools-ok; when it fails, `install-tools` installs, with
+  no sudo and no agent, the packages in `requirements.txt` in a venv in
+  ~/.local/share/multiply.by/venv (uv in ~/.local/bin if python3 has no venv module) and
+  Playwright's Chromium, then check-tools runs again. `tools.mk` (included by every Makefile) puts
+  that venv first on PATH and sets PY (the venv, else python3.10, else python3; so nothing changes
+  on this server). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
+  and og-image.png rendered with Chromium (check-scripts.py, render-svg.py).
 - Custom games: `../mk-custom` from the game's folder; it combines game.txt + layout.txt + the
   folder's `custom.txt` (put at the top), sets GAME to the folder name and SOURCE to the folder.
   Served at /<folder>/ (no redirects).
@@ -111,11 +122,18 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   folder's prompt.txt is a few lines of prompt (not a CUSTOMIZATION section); the game's SOURCE opens
   it (as `prompt/`, which mk-gamify also makes). The folder's `model` file names the model (carbon, fable, opus, gpt, kimi or a full id; no
   default). Since 2026-12-02 ANY ONE API KEY builds everything (`pick_call` in mk-gamify, also
-  used by run-model and about/run-claude.py): with an OpenRouter key (this server) every model
-  goes through OpenRouter (fable -> anthropic/claude-fable-5.2, carbon -> google/gemini-4-carbon,
-  gpt = openai/gpt-6.1-terra, kimi = moonshotai/kimi-k3.1-pro); without one, a model goes to its
-  own provider when that key is there (~/.anthropic-key, ~/.openai-key, ~/.google-key = Gemini
-  API, ~/.kimi-key = Moonshot AI), else the key's DEFAULT_MODELS model replaces it (noted in build.txt). MK_MODEL (`make
+  used by run-model and about/run-claude.py): a model goes FIRST to its own provider when that
+  key is there (~/.anthropic-key or ~/.anthropic_key, ~/.openai-key, ~/.google-key = Gemini API,
+  ~/.kimi-key = Moonshot AI; on this server Claude goes to the Anthropic API), and if that call
+  fails (no credit, overload, network; noted in build.txt) the same request goes through
+  OpenRouter (since 2026-12-04; from 2026-12-02 OpenRouter came first). The front page, About
+  and Build It (`run-model --any-model`, about/run-claude.py; any good model will do) try every
+  other provider key there is, with its DEFAULT_MODELS model, before OpenRouter; games and the
+  base game keep their own model. A model without its own
+  key goes through OpenRouter when there is an OpenRouter key (fable ->
+  anthropic/claude-fable-5.2, carbon -> google/gemini-4-carbon, gpt = openai/gpt-6.1-terra, kimi =
+  moonshotai/kimi-k3.1-pro; on this server gpt, kimi and carbon), else the key's DEFAULT_MODELS
+  model replaces it (noted in build.txt). MK_MODEL (`make
   MODEL=...`) builds every page with one model. `MK_DIRECT=1` calls Claude (~/.anthropic_key)
   and Gemini (Vertex, GOOGLE_CLOUD_PROJECT) directly. An answer cut at the output limit is continued. mk-gamify
   (`MK_EFFORT`, `MK_FORCE=1`) does EXACTLY what a chat does, so an API pass proves the prompt and
