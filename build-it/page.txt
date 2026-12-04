@@ -93,10 +93,14 @@ THE GRID
      new text at once, with no rebuild):
      - At start-up, for each card, `fetch(GAME_TXT_ADDRESS, { cache: 'no-cache' })` (all cards
        at once, each on its own). While it loads, the box shows "Loading…" in #6b7280.
-     - When it arrives, the box shows the text EXACTLY AS IN THE FILE, as the game's SOURCE page
-       (its prompt page) shows it: only trimmed at both ends (`text.trim()`), every line break
-       and blank line kept, long lines wrapping to fit the card (`white-space: pre-wrap`).
-       Nothing is joined or changed. Build it from
+     - When it arrives, the box shows the text FLOWING, with its paragraphs kept: the file is
+       trimmed at both ends and split into paragraphs at each blank line (a line that is empty
+       or only spaces); inside a paragraph every line break becomes a single space and runs of
+       spaces become one, so the text wraps only to fit the card; each blank line in the file
+       is a BLANK LINE on the page (one empty line between paragraphs, however many blank lines
+       the file has there): `text.trim().split(/\n\s*\n/).map(p => p.trim().split(/\s+/)
+       .join(' ')).join('\n\n')`, shown with `white-space: pre-line`. The words themselves are shown exactly
+       as they are, nothing else changed. Build it from
        text nodes (`textContent`, `createTextNode`), never `innerHTML`: prompt.txt is plain text.
        WEB ADDRESSES ARE LINKS: each https:// address in the text (up to the next space; a
        final . , ; : ) or ] is not part of it) is an <a> made with createElement, its href and
@@ -106,7 +110,7 @@ THE GRID
        nodes.
      - If it fails (no answer, or a status other than 200), the box shows "The prompt could not be
        loaded:" and a link "open the prompt" to the game's prompt page, in #6b7280.
-     - The box: `white-space: pre-wrap; overflow-wrap: anywhere;` (it wraps inside the card,
+     - The box: `white-space: pre-line; overflow-wrap: anywhere;` (it wraps inside the card,
        never widens it), monospace at 0.8125rem, line-height 1.45, #111827 on #f9fafb, a 1px
        #e5e7eb border, 8px rounded corners, padding 10px 40px 10px 12px (room on the right for
        the copy button), `margin: 0; flex: none;` (as tall as its text, never stretched).
@@ -127,7 +131,7 @@ THE GRID
        currentColor, no fill), #6b7280, transparent background, no border, 32 x 32px, 6px rounded
        corners; #e5e7eb background and #111827 icon on hover and focus. It copies the prompt
        EXACTLY AS IN THE FILE (the fetched text with its line breaks, only trimmed at both ends;
-       the same text the box shows), with `navigator.clipboard.writeText`; where that is
+       not the flowing version shown), with `navigator.clipboard.writeText`; where that is
        missing or fails, it copies through a hidden <textarea> and `document.execCommand('copy')`.
        After copying, the icon turns into a check mark (green #15803d) and the title and
        aria-label say "Copied" for 1.5 seconds, then turn back. While the prompt loads the
@@ -372,8 +376,8 @@ CHECKS
   rows), with no sideways scroll at any width and nothing cut off.
 - Each card shows its name, screenshot, the model, effort and build time line (Dinosaurs:
   "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
-  read from the site, with its line breaks and blank lines as in the file, as on the game's
-  SOURCE page (the base game, one paragraph: "Base game with no modifications. Your deliverable is a
+  read from the site, flowing (no line breaks from the file inside a paragraph, the words
+  joined by single spaces), each blank line of the file a blank line on the page (the base game: "Base game with no modifications. Your deliverable is a
   complete, playable, standalone index.html file that I can download and open in my browser.
   Details at https://multiply.by/base/prompt", the address a link); the name, the screenshot and "Play …" all open the game.
 - Under the last row of cards, across the grid's full width (both columns at 1280px), "Tip:

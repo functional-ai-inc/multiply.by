@@ -17,6 +17,9 @@ its array is skipped). On a wrong answer the array stays and shakes.
 The jar fills as facts are learned. Stages: four jars, each bigger than the last.
 Flat style drawn in SVG; bright colors only for the jars and celebrations.
 
+On the finish screen, at the bottom of the page, show a block "Why Dots?"
+explaining how the dot array helps young children learn multiplication, and at what ages.
+
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.
 Use https://multiply.by/gamify

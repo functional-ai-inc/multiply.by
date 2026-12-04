@@ -178,7 +178,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   icon is made by `make ios-icon`.
 - `match/` (an older matching game) was deleted on 2026-11-23; `git checkout -- match` restores it.
 - Builds take a few minutes and go live as soon as they pass; run them in the background.
-- ChatGPT games (trains, planes, planets, building, evolution, robot) are never built here: the
+- ChatGPT games (trains, planes, planets, building, evolution) are never built here: the
   owner's desktop Claude Code with Claude in Chrome follows `chat-gpt-local.md` (NOT in git since
   2026-12-04, only on this server: keep a copy before moving servers; earlier versions are in git
   history; `make` renders it to https://multiply.by/chat-gpt-local.html, git-ignored), ending with
