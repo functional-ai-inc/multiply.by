@@ -1,4 +1,5 @@
-Use five most popular dinosaurs for the game stages.
+Game stages: Pterodactyl,Velociraptor,Brachiosaurus,
+Stegosaurus,Allosaurus,Tyrannosaurus rex.
 Make images as lifelike as possible, using all available 
 resources to create high definition SVG. Then animate the 
 SVG image to show how the animal moved.  
