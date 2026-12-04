@@ -141,7 +141,7 @@ cd about && make     # the About page
 the text of each multiply.by page it links to, nothing else), so a passing build shows the
 published prompt works. It keeps a copy of each build per model (`dino/opus/`, ...) for comparison.
 On multiply.by, the ChatGPT games are built in the ChatGPT web app
-([chat-gpt-local.md](chat-gpt-local.md)); a build from scratch builds them through OpenRouter.
+(by the owner's own notes); a build from scratch builds them through OpenRouter.
 
 Keys live in files in your home directory, never in the repository: `~/.openrouter-key`, and,
 only with `MK_DIRECT=1` (Claude and Gemini models called directly), `~/.anthropic_key` and Google
