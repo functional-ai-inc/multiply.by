@@ -184,12 +184,13 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   score).
 - USE THE SPACE RIGHT OF THE QUESTION for the mascot or the scene. The question card does not need
   the whole width: shrink it to half the row and give the other half to the mascot or the scene
-  (both `flex: 1 1 0; min-width: 0`), with a 0.75rem gap. CRITICAL: the question card is AT LEAST
-  HALF the width of the game area at every screen size, phones and phones held sideways included,
-  and its question is the largest text on the screen; never a small line above or beside a
-  picture. The question ("7 x 8") still fits in half, also on a 360px phone, because its font size
-  comes from the card. (Monster gives the question about 60%: question card `flex: 1`, MONSTER
-  BOX `flex: 0 0 40%`.) The mascot box is a
+  (both `flex: 1 1 0; min-width: 0`), with a 0.75rem gap. CRITICAL: the question card is EXACTLY
+  HALF the width of the top row at every screen size, phones and phones held sideways included:
+  never more (no `flex: 0 0 40%` or other fixed share for the picture, no `flex: 2`, no
+  `min-width` on the card or its text that lets it grow), never less. Its question is the
+  largest text on the screen; never a small line above or beside a picture. The question
+  ("7 x 8") still fits in half, also on a 360px phone, because its font size comes from the card
+  (`container-type: inline-size`, size in `cqw`). The mascot box is a
   centered column with the mascot, as large as fits (`flex: 1; min-height: 0; width: 100%`), and
   the Points under it.
 - NAME THE MAIN PICTURE: the one element that shows the game's main picture (the mascot, the
