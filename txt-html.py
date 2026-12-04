@@ -9,6 +9,8 @@ Makes https://multiply.by/FOLDER/prompt/ for every page's prompt.txt (the root's
 markup; only https:// addresses become links. The copy button copies the text exactly as in
 prompt.txt (line breaks kept). Long lines wrap to the screen (no sideways scroll on a phone). The
 title names the folder, for example "train/prompt.txt"; the prompt.txt file itself stays as it is.
+Beside the breadcrumb, a "Back to the game" button returns to the page the prompt builds (../;
+"Back to the game board" on /prompt/, "Back to About", "Back to Build it").
 No AI model: this page is made by this script alone.
 """
 import html
@@ -22,6 +24,8 @@ folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
 at_root = os.path.dirname(path) in ("", ".")
 title = "prompt.txt" if at_root else f"{folder}/prompt.txt"
 crumb = "multiply.by" if at_root else folder
+back = ("Back to the game board" if at_root else
+        {"about": "Back to About", "build-it": "Back to Build it"}.get(folder, "Back to the game"))
 
 URL = re.compile(r"https://[^\s<>\"']+")
 
@@ -69,6 +73,11 @@ main { padding: 12px; }
   text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; overflow-wrap: anywhere; }
 .crumb a { color: #1e40af; text-decoration: none; }
 .crumb a:hover { text-decoration: underline; }
+.back { flex: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  padding: 6px 12px 6px 8px; border: 1.5px solid #2563eb; border-radius: 8px; background: #fff;
+  color: #1e40af; font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.back svg { width: 16px; height: 16px; }
+.back:hover, .back:focus-visible { background: #2563eb; color: #fff; outline: none; }
 .box { position: relative; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; }
 pre { margin: 0; padding: 10px 44px 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere;
   font: 0.8125rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -100,6 +109,9 @@ COPY = ('<svg class="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentCol
         'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
         '<rect x="9" y="9" width="12" height="12" rx="2"/><rect x="3" y="3" width="12" '
         'height="12" rx="2"/></svg>')
+CHEVRON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" '
+           'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+           '<path d="M15 5 L8 12 L15 19"/></svg>')
 CHECK = ('<svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
          'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
          '<path d="M5 12.5 L10 17.5 L19 7"/></svg>')
@@ -196,7 +208,8 @@ sys.stdout.write(f"""<!doctype html>
 <button type="button" id="share-site" aria-label="Share multiply.by" title="Share multiply.by">{SHARE}</button>
 </header>
 <main>
-<div class="bar"><p class="crumb"><a href="../">{html.escape(crumb)}</a> / prompt.txt</p></div>
+<div class="bar"><p class="crumb"><a href="../">{html.escape(crumb)}</a> / prompt.txt</p>
+<a class="back" href="../">{CHEVRON}{html.escape(back)}</a></div>
 <div class="box">
 <button type="button" class="copy-btn" id="copy" aria-label="Copy prompt" title="Copy prompt">{COPY}{CHECK}</button>
 <pre id="text">{linked(text)}</pre>

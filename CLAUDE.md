@@ -13,8 +13,8 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model, effort and build time;
   `/about/`. Every page's SOURCE opens its prompt page, `prompt/` beside it (the front page's
   is `/prompt/`, the base game's `/base/prompt/`): the folder's prompt.txt word for word in a
-  box with a copy button, under the site's title band, made by `make` with `txt-html.py`
-  (generated, git-ignored; `make prompt-pages` makes only these). Pages built before this
+  box with a copy button, under the site's title band and a "Back to the game" button (to `../`),
+  made by `make` with `txt-html.py` (generated, git-ignored; `make prompt-pages` makes only these). Pages built before this
   change still link to prompt.txt until they are rebuilt.
 - `layout.txt` is the frame shared by every page: title band with the "x" logo (both link to
   https://multiply.by/), share icon and desktop share menu, THE ONE MENU of every page, footer. The
