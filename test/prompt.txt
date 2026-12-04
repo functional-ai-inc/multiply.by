@@ -27,6 +27,10 @@ user and the correct answer.
 Do not show a progress board underneath Test Results.
 Do not show the time on the results page.
 
+On the finish screen, at the bottom of the page, show a block "Why a Test?"
+explaining: Like a real classroom test: you type each answer, nothing is
+multiple choice, and you see your results only at the end.
+
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.
 
