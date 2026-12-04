@@ -327,14 +327,19 @@ Use the base file's own names, so the building model ties your changes to its co
     Play Again button: this game's "Play again" tile in the grid starts over), then "Practice
     your mistakes" only after mistakes. It offers no other set: no next-level line and no
     "Next" button (to both ways, up to 12 or anything else); sets are chosen only in How to Play.
-  - FINISH (CRITICAL): keep the base file's "End game" button (`#finish-btn`, `finishNow()`,
-    `keepPlaying()`, `state.early`) exactly as it works there, so a player can end the game at any
-    point, see the finish screen and pick another game. It stays VISIBLE ON THE GAME SCREEN during
-    play (not inside a popup or the menu), outside `#answers`, in the game's own style but small
-    and quiet, never mistaken for an answer, and at least 9.6px text. In the "Your score so far"
-    form the game's win line is replaced by ONE short line in the game's own words that says how far
-    the player got, not that the game is won (e.g. "Your journey so far", "Stations so far"); the
-    results line, "Learned: P%" and "Keep playing" follow, then the games grid (this game's tile
+  - PAUSE (CRITICAL): keep the base file's "Pause" button (`#pause-btn`, `pauseGame()`,
+    `keepPlaying()`, `state.paused`) exactly as it works there, so a player can stop at any point,
+    see the finish screen and pick another game or keep playing. It stays VISIBLE ON THE GAME
+    SCREEN during play (not inside a popup or the menu), outside `#answers`, in the game's own
+    style but small and quiet, never mistaken for an answer, and at least 9.6px text. It keeps
+    the base file's PAUSE ICON (two bars) before the word "Pause", and "Keep playing" keeps its
+    PLAY ICON (a triangle), both inline SVG in the text color, never emoji.
+    How to Play is the same in every game: keep the base file's points word for word, the
+    "Pause:" point included. In the "Your
+    score so far" form the game's win line is replaced by ONE short line in the game's own words
+    that says how far the player got, not that the game is won (e.g. "Your journey so far",
+    "Stations so far");
+    the results line, "Learned: P%" and "Keep playing" follow, then the games grid (this game's tile
     "Keep playing"). THE JOURNEY shows ALL the stages, so the player sees what is ahead: the ones
     reached in full color, the stage the player is at marked as reached, the ones not reached yet
     faded (`opacity: 0.4`) but whole. Every other picture of the finish screen (a finished robot,

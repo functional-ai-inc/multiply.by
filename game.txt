@@ -82,8 +82,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   player has answered or touched the game since the page loaded), answerLog (whether each answer
   was right; see ANSWER LOG),
   practice (boolean: a PRACTICE HARD ONES round is being played), practiceIds (the ids of that
-  round's facts, or an empty list), early (boolean: the finish screen was opened with FINISH
-  before the game was won; see FINISH). Event
+  round's facts, or an empty list), paused (boolean: the finish screen was opened with PAUSE
+  before the game was won; see PAUSE). Event
   handlers read and change
   `state` directly; there is no other copy of the game data.
 
@@ -96,7 +96,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     button (icon, aria-label, title), the classes and `disabled` property of the answer buttons
     (see FEEDBACK), the finish screen's results line (score, time, mistakes), the How to Play panel
     (shown or hidden from `state.showInfo`) and the finish screen (from `state.isWon`; its "so far"
-    form from `state.early`, see FINISH).
+    form from `state.paused`, see PAUSE).
 
   - HIDING (CRITICAL): the How to Play panel, the finish screen and every other popup that
     `update()` shows or hides are hidden with the HTML `hidden` property
@@ -206,7 +206,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 - `nextQuestion()`: set `state.feedback = null` and `state.picked = null`. If `state.deck` is empty,
   the game is won (if `state.practice` is true, the practice is done instead: see PRACTICE HARD
   ONES): stop the timer for good (`pauseTimer()`, then `state.timerActive = false`), set
-  `state.question = null`, `state.early = false` and `state.isWon = true`, record the best score
+  `state.question = null`, `state.paused = false` and `state.isWon = true`, record the best score
   (see BEST SCORE), call
   `saveProgress()` and `update()`, then `playSound('win')`. Otherwise set
   `state.question = state.deck[0]` (it stays in the deck until it is answered right), set
@@ -303,7 +303,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     wrong answers first (ties: the fact's order in FACTS). All of them, however many, and nothing
     else: no right-only facts, no slow ones. After a game with no mistakes the list is empty.
   - The button "Practice hard ones" is shown on the finish screen (also for a finished game
-    restored at start-up; never in its "Your score so far" form, see FINISH) ONLY when the
+    restored at start-up; never in its "Your score so far" form, see PAUSE) ONLY when the
     overlay's "Mistakes: M" is above 0: after a game with
     mistakes (`weakFacts()` not empty), or after a practice with mistakes. With "Mistakes: 0" it
     is not shown at all (`hidden`, not just disabled): the results line is followed directly by
@@ -344,23 +344,24 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   finish screen, and the tile would appear to do nothing. Keep the mute state (MUTE_KEY) as it
   is.
 
-- FINISH (end the game early: a bored player can see the finish screen and its results so far,
-  and pick another game from its games grid, without answering every question):
-  - The button "End game" (`#finish-btn`, see the Finish row in LAYOUT) is on the game screen during
+- PAUSE (stop the game at any point: the player sees the finish screen with the results so far
+  and can pick another game from its games grid, or keep playing, without answering every
+  question first):
+  - The button "Pause" (`#pause-btn`, see the Pause row in LAYOUT) is on the game screen during
     play, from the first question on (also before any answer). It is hidden (`hidden`) during a
     practice (`state.practice`); while the finish screen is open, it is covered by it.
-  - Its `click` calls `finishNow()`: cancel the pending feedback timeout, if any, and, if
+  - Its `click` calls `pauseGame()`: cancel the pending feedback timeout, if any, and, if
     `state.feedback` is not null, call `nextQuestion()` first (so the answer just given is settled)
     and, if that won the game (the last fact answered right: `state.isWon`), return. Then
-    `pauseTimer()`, `state.timerActive = false`, `state.early = true`, `state.isWon = true`,
+    `pauseTimer()`, `state.timerActive = false`, `state.paused = true`, `state.isWon = true`,
     `saveProgress()` and `update()`. The question stays in `state.question` and in the deck.
-  - It is NOT a win: no win sound and no celebration, the best score (BEST_KEY) is NOT recorded,
-    and nothing about it is saved: the saved progress stays the unfinished game (`early` and
-    `isWon` are not part of it), so a reload, or coming back to this game later, continues the
-    game where it stopped, on a question, not on the finish screen.
+  - It is NOT a win and does not end the game: no win sound and no celebration, the best score
+    (BEST_KEY) is NOT recorded, and nothing about it is saved: the saved progress stays the
+    unfinished game (`paused` and `isWon` are not part of it), so a reload, or coming back to this
+    game later, continues the game where it stopped, on a question, not on the finish screen.
   - The finish screen then shows the results so far (see FINISH SCREEN). Its "Keep playing"
     button and this game's tile in the games grid (named "Keep playing" instead of "Play again")
-    call `keepPlaying()`: `state.early = false`, `state.isWon = false`, `update()`. The same
+    call `keepPlaying()`: `state.paused = false`, `state.isWon = false`, `update()`. The same
     question is on screen again (call `renderQuestion()`), and the clock starts again with the
     next touch of the game (TIMER). "Start this set again" (RESET) in How to Play still starts the
     set over from scratch.
@@ -476,13 +477,16 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     number is never taller than its button: on a short game area the buttons get shorter and
     their numbers smaller, but every number stays whole inside its button.
 
-  - Finish row: under the answers, a <div id="finish-row"> (`flex: 0 0 auto; display: flex;
-    justify-content: flex-end; margin-top: -0.5rem;`) holding the FINISH button, OUTSIDE #answers:
-    <button type="button" id="finish-btn">End game</button>
+  - Pause row: under the answers, a <div id="pause-row"> (`flex: 0 0 auto; display: flex;
+    justify-content: flex-end; margin-top: -0.5rem;`) holding the PAUSE button, OUTSIDE #answers:
+    <button type="button" id="pause-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor"/></svg>Pause</button>
+    The PAUSE ICON (two bars, as on every video player) is this inline SVG in the text color,
+    never the ⏸ emoji (it looks different on every phone, sometimes a colored tile).
     Look: small and quiet, not an answer: `font: inherit; font-size: 0.85rem; font-weight: 600;
     color: #4b5563; background: white; border: 1px solid #d1d5db; border-radius: 999px;
-    padding: 0.2rem 0.9rem; margin: 0; cursor: pointer; touch-action: manipulation;`. The answers
-    shrink a little to make room; on every screen size the whole game still fits without scrolling.
+    padding: 0.2rem 0.9rem; margin: 0; cursor: pointer; touch-action: manipulation;
+    display: inline-flex; align-items: center; gap: 0.35rem;`. The answers shrink a little to make
+    room; on every screen size the whole game still fits without scrolling.
 
 - Question card and answer buttons share one look: white background, `border: 1px solid #e5e7eb`,
   `border-radius: 0.5rem`, `box-shadow: 0 1px 3px rgba(0,0,0,0.1)`, text color #111827, text
@@ -813,7 +817,7 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
 `update()`.
     - How to Play panel:
     - A heading "How to Play", then a bulleted list (<ul>/<li>). Keep it SHORT: the whole panel must
-      fit on a phone screen without scrolling. Start with exactly these four points, in this order,
+      fit on a phone screen without scrolling. Start with exactly these five points, in this order,
       each with its bold lead word, worded exactly (the SOURCE point below comes after them, as the
       last point):
         1. "<strong>Answer:</strong> tap the right answer to the question."
@@ -824,9 +828,10 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
         3. "<strong>Sound:</strong> the speaker button turns sound on and off."
         4. "<strong>Win:</strong> answer every question. A question you get wrong comes back at the
            end."
+        5. "<strong>Pause:</strong> shows more info about this game."
       Do not add icons, examples or any other explanation to these points.
 
-    - After these four points, one more point, which is the MODE CHOICE, exactly:
+    - After these five points, one more point, which is the MODE CHOICE, exactly:
       <li class="mode-row"><strong>Tables:</strong> <span class="mode-choice" role="radiogroup" aria-label="Tables"><button type="button" role="radio" data-mode="9">2–9</button><button type="button" role="radio" data-mode="both">Both ways</button><button type="button" role="radio" data-mode="12">Up to 12</button><button type="button" role="radio" data-mode="20">Up to 20</button></span><span class="mode-note">2–9 puts the smaller number first (3 x 4). Both ways adds 4 x 3.</span></li>
       `update()` sets `aria-checked="true"` on the button whose data-mode equals String(MODE) and
       "false" on the other three. One `click` listener on .mode-choice (event delegation with
@@ -894,15 +899,18 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   ALWAYS ONE line: the text shrinks with the screen width instead of wrapping (14.4px on a 360px
   phone, where "Score: 1260 · Time: 12:05 · Mistakes: 10" fits even in a wide font). There is no
   other score, time, best-score or mistakes line.
-- RESULTS SO FAR (after FINISH, `state.early` true): the same overlay, with the heading "Your
+- RESULTS SO FAR (after PAUSE, `state.paused` true): the same overlay, with the heading "Your
   score so far" (#2563eb instead of green, `font-size: min(2.25rem, 9vw)`, one line on a 360px
   phone) instead of "You Won!", the same results line of the game so far, and under it one line
   `<p id="win-learned">` "Learned: P%" (the Learned indicator's number; same look as the results
-  line; shown only in this form). Then, instead of "Practice hard ones", a <button
-  id="keep-btn"> "Keep playing" (the look of "Practice hard ones", but a #2563eb background and
-  white text), then the games grid, this game's tile named "Keep playing" (a tap calls
-  `keepPlaying()`, not `startOver()`). After a real win and after a practice, #win-learned and
-  #keep-btn are hidden.
+  line; shown only in this form). Then, instead of "Practice hard ones", the "Keep playing"
+  button, the PLAY ICON (a triangle pointing right, the partner of the PAUSE ICON; inline SVG in
+  the text color, never the ▶ emoji) before its words:
+    <button type="button" id="keep-btn"><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M3 1.5 L10.5 6 L3 10.5 Z" fill="currentColor"/></svg>Keep playing</button>
+  (the look of "Practice hard ones", but a #2563eb background, white text, and `display:
+  inline-flex; align-items: center; gap: 0.4rem;`), then the games grid, this game's tile named
+  "Keep playing" (a tap calls `keepPlaying()`, not `startOver()`). After a real win and after a
+  practice, #win-learned and #keep-btn are hidden.
 - BUTTONS: no "Play Again" button (START OVER is this game's tile in the grid). After the results
   line, only when Mistakes is above 0, a <button id="practice-btn"> "Practice hard ones" (padding
   0.75rem 1.5rem, white background, a 2px solid #2563eb border, #2563eb bold 1rem text, rounded,
@@ -1100,12 +1108,12 @@ browser: deliver the file as soon as it is written. The site tests every page it
   see-through) and the answers, the menu button and the speaker button take taps again. The same
   for every other popup the page has.
 
-- Finish: at any point of a game, one tap on "End game" (under the answers) opens the finish screen
+- Pause: at any point of a game, one tap on "Pause" (under the answers) opens the finish screen
   with "Your score so far": the score, time and mistakes so far, "Learned: P%", "Keep playing", and
   the games grid with this game's tile named "Keep playing". No win sound; the best score is not
   changed. "Keep playing" (button or tile) brings back the same question, and the clock runs again
-  from the next touch. A reload after Finish continues the game (a question, not the finish
-  screen). "End game" is not shown during a practice. Tapping it while an answer's feedback shows
+  from the next touch. A reload after Pause continues the game (a question, not the finish
+  screen). "Pause" is not shown during a practice. Tapping it while an answer's feedback shows
   settles that answer first (the last fact answered right makes it a real "You Won!").
 
 - Reset: one tap on "Start this set again" (in How to Play, under Close) starts the current set

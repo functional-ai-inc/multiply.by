@@ -76,7 +76,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   (#16a34a, white check, 20px circle) on the top right corner of its PICTURE, never over the name,
   and the name "Play again"; a tap on it starts this game over with the game's own start-over code
   (START OVER in the base build instructions: the game has no separate Play Again button).
-  On the "Your score so far" screen (the game ended early with its "End game" button: FINISH in the
+  On the "Your score so far" screen (the game paused with its "Pause" button: PAUSE in the
   base build instructions) this tile is named "Keep playing" instead, with the same check badge,
   and a tap continues the game where it stopped (`keepPlaying()`), never starts it over.
   On a page that is none of them, such as a game built elsewhere, all twelve with no badge.

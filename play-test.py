@@ -28,10 +28,10 @@ WHOLE game. A layout check after a rebuild is not enough: each build is a fresh 
 model, and a game can break on its second question (a kimi front page did). Exit status 1 if any
 page fails. Prints the move, question and answers where it stopped; a screenshot is saved as
 /tmp/play-test-<n>.png.
-END GAME (game.txt FINISH): after the third answer, the "End game" button (#finish-btn) must be on the
+PAUSE (game.txt PAUSE): after the third answer, the "Pause" button (#pause-btn) must be on the
 game screen, outside #answers; a tap opens the finish screen as "Your score so far" (no "You Won!"),
 with a "Keep playing" button, and saves no best score; "Keep playing" brings back the same question;
-after a second "End game" a reload opens the game on a question, not the finish screen; then the
+after a second "Pause" a reload opens the game on a question, not the finish screen; then the
 game is played on to the end. A page built before the spec had the button passes with a note.
 END SCREEN PICTURE: when a page reaches its end screen, a screenshot of it (the finish screen) is saved
 in the game's own folder on this server as you-won-WxH.png (e.g. /var/www/multiply.by/monster/
@@ -272,15 +272,15 @@ VISIBLE_JS = """el => { if (!el) return false; const r = el.getBoundingClientRec
   return true; }"""
 
 
-def end_game_check(pg):
-    """The End game button (game.txt FINISH). Returns (problem, note)."""
-    btn = pg.query_selector("#finish-btn")
+def pause_check(pg):
+    """The Pause button (game.txt PAUSE). Returns (problem, note)."""
+    btn = pg.query_selector("#pause-btn")
     if not btn:
-        return None, "no End game button (#finish-btn; built before the spec had it)"
-    if pg.evaluate("() => !!document.querySelector('#answers #finish-btn')"):
-        return "#finish-btn is inside #answers (it must be outside)", None
+        return None, "no Pause button (#pause-btn; built before the spec had it)"
+    if pg.evaluate("() => !!document.querySelector('#answers #pause-btn')"):
+        return "#pause-btn is inside #answers (it must be outside)", None
     if not btn.evaluate(VISIBLE_JS):
-        return "the End game button (#finish-btn) is not visible on the game screen", None
+        return "the Pause button (#pause-btn) is not visible on the game screen", None
     q = lambda: pg.evaluate("() => (document.querySelector('#question, #question-text') || {}).innerText || ''").strip()
     best = lambda: pg.evaluate("() => Object.keys(localStorage).filter(k => /_best_score$/.test(k))")
     before = q()
@@ -288,28 +288,28 @@ def end_game_check(pg):
     try:
         pg.wait_for_function("() => /so far/i.test(document.body.innerText)", timeout=5000)
     except Exception:
-        return "after End game no \"Your score so far\" screen", None
+        return "after Pause no \"Your score so far\" screen", None
     pg.wait_for_timeout(600)
     if re.search(r"you won", pg.evaluate("() => document.body.innerText"), re.I):
-        return "End game shows \"You Won!\" (it must be \"Your score so far\")", None
+        return "Pause shows \"You Won!\" (it must be \"Your score so far\")", None
     if best():
-        return f"End game saved a best score ({best()[0]})", None
+        return f"Pause saved a best score ({best()[0]})", None
     keep = pg.evaluate_handle("""() => { const v = """ + VISIBLE_JS + """;
       const k = document.querySelector('#keep-btn');
       if (v(k)) return k;
       return [...document.querySelectorAll('button, a')].find(e => /keep playing/i.test(e.innerText) && v(e)) || null; }""")
     if not keep.as_element():
-        return "no visible \"Keep playing\" after End game", None
+        return "no visible \"Keep playing\" after Pause", None
     keep.as_element().click(timeout=5000)
     pg.wait_for_timeout(500)
     if pg.evaluate("() => /so far/i.test(document.body.innerText)") or q() != before:
         return f"Keep playing did not bring back the question {before!r} (now {q()!r})", None
-    pg.click("#finish-btn", timeout=5000)
+    pg.click("#pause-btn", timeout=5000)
     pg.wait_for_timeout(500)
     pg.reload(wait_until="networkidle")
     pg.wait_for_timeout(500)
     if pg.evaluate("() => /so far|you won/i.test(document.body.innerText)") or not q():
-        return "a reload after End game did not open the game on a question", None
+        return "a reload after Pause did not open the game on a question", None
     return None, None
 
 
@@ -336,9 +336,9 @@ def play(browser, url, n):
     for move in range(1, (0 if problem else args.max) + 1):
         if move == 4:
             try:
-                problem, note = end_game_check(pg)
+                problem, note = pause_check(pg)
             except Exception as e:
-                problem = f"End game check: {str(e).splitlines()[0]}"
+                problem = f"Pause check: {str(e).splitlines()[0]}"
             if problem:
                 break
         s = pg.evaluate(STATE)
