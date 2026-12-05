@@ -1,8 +1,6 @@
-Robot workshop: the game builds six real robots, one per stage, in this
-order:
-Spot (Boston Dynamics, USA), Optimus (Tesla, USA), NAO (Aldebaran,
-France), BellaBot (Pudu Robotics, China), Unitree H1 (Unitree Robotics,
-China), Tiangong Ultra (Beijing Humanoid Robot Innovation Center, China).
+Robot workshop: the game builds six real robots, one per stage: 
+Spot (Boston Dynamics), Optimus (Tesla), NAO, BellaBot, Unitree H1,
+Tiangong Ultra.
 
 1) Make a high definition, lifelike picture of each robot, using all
    available resources to create a detailed SVG.
@@ -11,18 +9,17 @@ China), Tiangong Ultra (Beijing Humanoid Robot Innovation Center, China).
 3) Every right answer adds the next component, so the robot is built
    step by step on the workbench.
 
-No animation anywhere in the game: every picture is still.
 At the bottom of the finish page show a block "Robot Facts", one card
-for each robot, in the same order.
-
-Each card shows the robot's finished SVG picture from the game, then:
+for each robot, in the same order.  Each card shows the robot's finished 
+SVG picture from the game, then:
 - Name
 - Country
 - Made by
 - Type (working robot or prototype)
 - Duties: what it does
 - Accomplishments: its most famous feat
-- Fun fact
+- Fun fact.
+
 Write for children aged 5 to 8: short, simple sentences.
 
 Your deliverable is a playable, standalone index.html file

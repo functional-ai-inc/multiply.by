@@ -156,8 +156,7 @@ SVG pictures (only for a builder with no image tool):
   distant hills or a city, a track that recedes).
 - State each picture's shapes, colors (hex) and gradients in the design, so the building model
   doesn't fall back to a cartoon. Reuse shapes with `<defs>` and `<use>` to keep the file small.
-- Animation stays in CSS or SVG on top: steam puffs, a rising pantograph, speed lines, a moving
-  background. Parts that must line up with the picture are positioned in % of the picture box.
+- Parts that must line up with the picture are positioned in % of the picture box.
 - No placeholders that need a later step.
 
 Style (the house style of every multiply.by spec):
@@ -328,15 +327,16 @@ Use the base file's own names, so the building model ties your changes to its co
     Play Again button: this game's "Play again" tile in the grid starts over), then "Practice
     your mistakes" only after mistakes. It offers no other set: no next-level line and no
     "Next" button (to both ways, up to 12 or anything else); sets are chosen only in How to Play.
-  - PAUSE (CRITICAL): keep the base file's "Pause" button (`#pause-btn`, `pauseGame()`,
-    `keepPlaying()`, `state.paused`) exactly as it works there, so a player can stop at any point,
-    see the finish screen and pick another game or keep playing. It stays VISIBLE ON THE GAME
+  - PAUSE (CRITICAL): keep the base file's "Game details" button (`#pause-btn`, `pauseGame()`,
+    `keepPlaying()`, `state.paused`) exactly as it works there, so a parent, reviewer or player can
+    see the finish screen, with the game's details, at any point and pick another game or keep
+    playing. It stays VISIBLE ON THE GAME
     SCREEN during play (not inside a popup or the menu), outside `#answers`, in the game's own
     style but small and quiet, never mistaken for an answer, and at least 9.6px text. It keeps
-    the base file's PAUSE ICON (two bars) before the word "Pause", and "Keep playing" keeps its
-    PLAY ICON (a triangle), both inline SVG in the text color, never emoji.
+    the base file's INFO ICON (an "i" in a circle) before the words "Game details", and "Keep
+    playing" keeps its PLAY ICON (a triangle), both inline SVG in the text color, never emoji.
     How to Play is the same in every game: keep the base file's points word for word, the
-    "Pause:" point included. In the "Your
+    "Game details:" point included. In the "Your
     score so far" form the game's win line is replaced by ONE short line in the game's own words
     that says how far the player got, not that the game is won (e.g. "Your journey so far",
     "Stations so far");

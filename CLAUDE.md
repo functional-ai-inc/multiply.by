@@ -46,7 +46,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
     game in localStorage `multiply_last_game` (nothing reads it now).
   - `grid.md` (tracked; rendered by md-html.py to /grid/prompt/): the games grid and THE SITE'S
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
-    Used by the game board (the front page: all twelve, screenshots) and,
+    Used by the game board (the front page: all twelve, big icons) and,
     through gamify.md, the end of every gamified game's finish screen (all twelve,
     this game marked "Play again", thumbnails, one sideways-scrolling row (the games strip, as
     selector.md's strip was); /gamify/ includes grid.md after gamify.md). Games get it when rebuilt.
@@ -57,11 +57,14 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
     Every gamified game keeps exactly this menu (gamify.md).
   - `about/about.txt`: About (ABOUT is the current menu item).
   - `build-it/page.txt`: Build it yourself (/build-it/, was /gallery/). `make` there retakes the
-    screenshots (`shots.py`; also used by the game board) and builds the page (Claude). The
-    finish screen grid uses `thumbnails/GAME-thumbnail.png` instead (screenshots are illegible that
-    small): `thumbs.py` crops each game's main picture (the robot: a finished one drawn by the
-    game's own buildMiniRobotSvg); made only when missing, so a hand-made replacement is kept.
-    Tracked in git.
+    screenshots (`shots.py`; now only for the store pictures) and builds the page (Claude). The
+    finish screen grid uses `thumbnails/GAME-thumbnail.png`: `thumbs.py` crops each game's main
+    picture; made only when missing, so a hand-made replacement (test's clipboard) is kept.
+    Tracked in git. Since 2026-12-04 the game board and Build It's cards show the same kind of
+    picture big, `build-it/GAME-icon.webp` (`thumbs.py GAME OUT 824 660`; no question block, no
+    progress bar; the robot finished, Dot Array with its jar on the right, a seeded Math.random
+    so a remake gives the same picture), retaken by build-it/Makefile's ICONS when the game's
+    index.html is newer. Dinosaurs uses dino.svg (animated) instead.
     ANIMATED PICTURE (build-it/Makefile's ANIMS, now only `dino.svg`): `game-svg.py` opens the game
     and copies out its own animated SVG (dinoSvg, the T. rex) with the CSS that moves it and the
     colour definitions it uses, as one file that animates in a plain <img>; grid.md (so the game

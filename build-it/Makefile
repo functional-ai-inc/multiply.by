@@ -21,13 +21,26 @@ ANIMS = dino.svg
 # missing (no prerequisites), so a hand-made one in ../thumbnails/ is never overwritten; delete a
 # file to make it again.
 THUMBS = $(GAMES:%=../thumbnails/%-thumbnail.png)
+# The big icons of the game board (grid.md) and Build It's cards: the strip's picture (thumbs.py,
+# the game's main picture only: no question, no progress bar) at 824 x 660, WebP (small: the
+# front page loads twelve), retaken when the game
+# is rebuilt. Dinosaurs has dino.svg (ANIMS) instead.
+ICONS = base-icon.webp $(filter-out dino-icon.webp,$(GAMES:%=%-icon.webp))
 
-all: $(SHOTS) $(ANIMS) $(THUMBS) index.html
+all: $(SHOTS) $(ANIMS) $(THUMBS) $(ICONS) index.html
 
 ../thumbnails/%-thumbnail.png:
 	mkdir -p ../thumbnails
 	python3 thumbs.py $* $@.tmp.png
 	mv $@.tmp.png $@
+
+base-icon.webp: ../base/index.html thumbs.py
+	python3 thumbs.py base $@.tmp.webp 824 660
+	mv $@.tmp.webp $@
+
+%-icon.webp: ../%/index.html thumbs.py
+	python3 thumbs.py $* $@.tmp.webp 824 660
+	mv $@.tmp.webp $@
 
 # The base game (https://multiply.by/base/).
 base.png: ../base/index.html shots.py

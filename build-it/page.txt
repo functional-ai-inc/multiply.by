@@ -1,6 +1,6 @@
 Create a web page using a modern minimalist layout.
 Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no libraries, nothing
-loaded from any server except the screenshots and the prompt.txt and build.txt files below. All CSS
+loaded from any server except the game pictures and the prompt.txt and build.txt files below. All CSS
 in one <style> in the <head>, all code (if any) in one plain <script> at the end of the <body>.
 
 <title>Build It – Multiply.by: How Each Game Was Built</title>
@@ -44,16 +44,17 @@ THE GRID
      (no underline, color inherited; dark blue #1e40af on hover).
      The name is the game's SHORT NAME in GAMES below, exactly as written (the same name the front
      page and the games page use), written into the page: the page does not read the games' own
-     pages. It is used everywhere the card says NAME: the <h2>, the screenshot's alt text
-     ("Screenshot of NAME") and "Play NAME →".
-  2. SCREENSHOT: the game's screenshot, a link to the game too:
-     <a href="GAME ADDRESS"><img src="SCREENSHOT" alt="Screenshot of NAME" width="412" height="330" loading="lazy"></a>
-     The image is the game's own scene (412 x 330: the question, the mascot or scene and the
-     progress picture, without the menu and the answers). It fills the card's width (`width: 100%;
+     pages. It is used everywhere the card says NAME: the <h2>, the picture's alt text
+     ("Picture of NAME") and "Play NAME →".
+  2. PICTURE: the game's picture, a link to the game too:
+     <a href="GAME ADDRESS"><img src="PICTURE" alt="Picture of NAME" width="412" height="330" loading="lazy"></a>
+     The image is the game's main picture alone, the one on the games strip of every finish
+     screen, made big (5:4: the mascot, locomotive, plane, ...; no question, no progress bar, no
+     menu, no answers). It fills the card's width (`width: 100%;
      height: auto; display: block;`, no max-width), with a 1px #e5e7eb border and 12px rounded
      corners.
      The Dinosaurs picture is the game's own ANIMATED T. rex (dino.svg, 412 x 330 like the
-     screenshots): the same <img>, it moves by itself.
+     others): the same <img>, it moves by itself. The other pictures are still.
   3. FACTS: one line, 0.875rem, #374151: "Model: " then the model name in bold, then, when
      build.txt gives one, the effort in normal weight (" (high effort)"), then " · ", then
      "Build time: " and the time in bold. On a narrow card the line may wrap after the " · ".
@@ -296,90 +297,88 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
      no open source line (make itself says what is missing).
 
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
-after each "- " is the SHORT NAME, see NAME; the screenshots are files in this folder; the
+after each "- " is the SHORT NAME, see NAME; the pictures are files in this folder; the
 prompts are read from the prompt.txt addresses, see PROMPT; the model and build time from the
 build.txt addresses, see FACTS)
 - Dinosaurs
   - Game address: https://multiply.by/dino/
-  - Screenshot: /build-it/dino.svg (ANIMATED: the game's own walking T. rex)
+  - Picture: /build-it/dino.svg (ANIMATED: the game's own walking T. rex)
   - build.txt address: https://multiply.by/dino/build.txt
   - prompt.txt address: https://multiply.by/dino/prompt.txt
 - Trains
   - Game address: https://multiply.by/trains/
-  - Screenshot: /build-it/trains.png
+  - Picture: /build-it/trains-icon.webp
   - build.txt address: https://multiply.by/trains/build.txt
   - prompt.txt address: https://multiply.by/trains/prompt.txt
 - Robot Workshop
-  - Name in ORDERS: Robot
   - Game address: https://multiply.by/robot/
-  - Screenshot: /build-it/robot.png
+  - Picture: /build-it/robot-icon.webp
   - build.txt address: https://multiply.by/robot/build.txt
   - prompt.txt address: https://multiply.by/robot/prompt.txt
 - Planets
   - Game address: https://multiply.by/planets/
-  - Screenshot: /build-it/planets.png
+  - Picture: /build-it/planets-icon.webp
   - build.txt address: https://multiply.by/planets/build.txt
   - prompt.txt address: https://multiply.by/planets/prompt.txt
 - Evolution
   - Game address: https://multiply.by/evolution/
-  - Screenshot: /build-it/evolution.png
+  - Picture: /build-it/evolution-icon.webp
   - build.txt address: https://multiply.by/evolution/build.txt
   - prompt.txt address: https://multiply.by/evolution/prompt.txt
 - Test
   - Game address: https://multiply.by/test/
-  - Screenshot: /build-it/test.png
+  - Picture: /build-it/test-icon.webp
   - build.txt address: https://multiply.by/test/build.txt
   - prompt.txt address: https://multiply.by/test/prompt.txt
 - Planes
   - Game address: https://multiply.by/planes/
-  - Screenshot: /build-it/planes.png
+  - Picture: /build-it/planes-icon.webp
   - build.txt address: https://multiply.by/planes/build.txt
   - prompt.txt address: https://multiply.by/planes/prompt.txt
 - Chinese
   - Game address: https://multiply.by/chinese/
-  - Screenshot: /build-it/chinese.png
+  - Picture: /build-it/chinese-icon.webp
   - build.txt address: https://multiply.by/chinese/build.txt
   - prompt.txt address: https://multiply.by/chinese/prompt.txt
 - Monster
   - Game address: https://multiply.by/monster/
-  - Screenshot: /build-it/monster.png
+  - Picture: /build-it/monster-icon.webp
   - build.txt address: https://multiply.by/monster/build.txt
   - prompt.txt address: https://multiply.by/monster/prompt.txt
 - Block Craft
   - Game address: https://multiply.by/blocks/
-  - Screenshot: /build-it/blocks.png
+  - Picture: /build-it/blocks-icon.webp
   - build.txt address: https://multiply.by/blocks/build.txt
   - prompt.txt address: https://multiply.by/blocks/prompt.txt
 - Dot Array
   - Game address: https://multiply.by/dots/
-  - Screenshot: /build-it/dots.png
+  - Picture: /build-it/dots-icon.webp
   - build.txt address: https://multiply.by/dots/build.txt
   - prompt.txt address: https://multiply.by/dots/prompt.txt
 - Base Game (THE BASE GAME)
   - Game address: https://multiply.by/base/
-  - Screenshot: /build-it/base.png
+  - Picture: /build-it/base-icon.webp
   - build.txt address: https://multiply.by/build/build.txt
   - prompt.txt address: https://multiply.by/base/prompt.txt
   - Its prompt.txt is not shown in the box (see THE BASE GAME above).
 
 THE ORDER OF THE CARDS: the order of ORDERS, the file below (the site's one order of the games,
 also used by the front page and the games page). Each line of its list is a game's name in
-ORDERS: the SHORT NAME, or the game's "Name in ORDERS" where GAMES gives one (Robot Workshop is
-"Robot"). The order is written into the page when it is built, never shuffled. A game of GAMES
-missing from ORDERS comes after the others, in the order of GAMES; a name in ORDERS that is not in
-GAMES is skipped.
+ORDERS: the SHORT NAME. The order is written into the page when it is built, never shuffled. A
+game of GAMES missing from ORDERS comes after the others, in the order of GAMES; a name in ORDERS
+that is not in GAMES is skipped.
 
 #include orders.txt
 
 CHECKS
 - Twelve cards in the order of ORDERS (Robot Workshop where ORDERS says Robot): one column at 360px, two at 768px and at 1280px (six full
   rows), with no sideways scroll at any width and nothing cut off.
-- Each card shows its name, screenshot, the model, effort and build time line (Dinosaurs:
+- Each card shows its name, picture, the model, effort and build time line (Dinosaurs:
   "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
   read from the site, flowing (no line breaks from the file inside a paragraph, the words
   joined by single spaces), each blank line of the file a blank line on the page (the base game: "Base game with no modifications. Your deliverable is a
   complete, playable, standalone index.html file that I can download and open in my browser.
-  Details at https://multiply.by/base/prompt", the address a link); the name, the screenshot and "Play …" all open the game.
+  Details at https://multiply.by/base/prompt", the address a link); the name, the picture and "Play …" all open the game.
 - Under the last row of cards, across the grid's full width (both columns at 1280px), "Tip:
   To start a downloaded game from an icon, rename index.html to the game's name (for example
   trains.html), then make a shortcut to it: on Windows, right-click, Show more options, Send to,
@@ -422,7 +421,7 @@ CHECKS
 - Prompt boxes are at most 24rem tall: the Chinese and Dots prompts scroll inside their boxes
   (scroll bar, the copy button staying in the corner, not over the scroll bar), the others show
   whole with no scroll bar. The cards are no taller than that needs.
-- The page passes with the screenshots missing too: each image keeps its 412:330 space (its width
+- The page passes with the pictures missing too: each image keeps its 412:330 space (its width
   and height attributes) and shows its alt text.
 - After a prompt.txt or build.txt is changed on the site, reloading this page shows the new
   text, model, effort and build time, with no rebuild.

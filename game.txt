@@ -344,12 +344,15 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   finish screen, and the tile would appear to do nothing. Keep the mute state (MUTE_KEY) as it
   is.
 
-- PAUSE (stop the game at any point: the player sees the finish screen with the results so far
-  and can pick another game from its games grid, or keep playing, without answering every
-  question first):
-  - The button "Pause" (`#pause-btn`, see the Pause row in LAYOUT) is on the game screen during
-    play, from the first question on (also before any answer). It is hidden (`hidden`) during a
-    practice (`state.practice`); while the finish screen is open, it is covered by it.
+- PAUSE (the GAME DETAILS button: at any point a parent, reviewer or player sees the finish
+  screen, with this game's details and the results so far, and can pick another game from its
+  games grid, or keep playing, without answering every question first; the game also stops by
+  itself whenever it is not on screen, see TIMER):
+  - The button reads "Game details". Its code keeps the names `#pause-btn`, `#pause-row`,
+    `pauseGame()` and `state.paused` (from when it read "Pause"; tests look for them).
+  - The button "Game details" (`#pause-btn`, see the Pause row in LAYOUT) is on the game screen
+    during play, from the first question on (also before any answer). It is hidden (`hidden`)
+    during a practice (`state.practice`); while the finish screen is open, it is covered by it.
   - Its `click` calls `pauseGame()`: cancel the pending feedback timeout, if any, and, if
     `state.feedback` is not null, call `nextQuestion()` first (so the answer just given is settled)
     and, if that won the game (the last fact answered right: `state.isWon`), return. Then
@@ -478,10 +481,12 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     their numbers smaller, but every number stays whole inside its button.
 
   - Pause row: under the answers, a <div id="pause-row"> (`flex: 0 0 auto; display: flex;
-    justify-content: flex-end; margin-top: -0.5rem;`) holding the PAUSE button, OUTSIDE #answers:
-    <button type="button" id="pause-btn"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="0.8" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="0.8" fill="currentColor"/></svg>Pause</button>
-    The PAUSE ICON (two bars, as on every video player) is this inline SVG in the text color,
-    never the ⏸ emoji (it looks different on every phone, sometimes a colored tile).
+    justify-content: flex-end; margin-top: -0.5rem;`) holding the GAME DETAILS button, OUTSIDE
+    #answers:
+    <button type="button" id="pause-btn"><svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><circle cx="6" cy="6" r="5.25" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="5.35" y="5" width="1.3" height="4" rx="0.5" fill="currentColor"/><circle cx="6" cy="3.4" r="0.8" fill="currentColor"/></svg>Game details</button>
+    The INFO ICON (a small "i" in a circle, the usual sign for information) is this inline SVG in
+    the text color, never the ℹ️ emoji (it looks different on every phone, sometimes a colored
+    tile).
     Look: small and quiet, not an answer: `font: inherit; font-size: 0.85rem; font-weight: 600;
     color: #4b5563; background: white; border: 1px solid #d1d5db; border-radius: 999px;
     padding: 0.2rem 0.9rem; margin: 0; cursor: pointer; touch-action: manipulation;
@@ -828,7 +833,7 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
         3. "<strong>Sound:</strong> the speaker button turns sound on and off."
         4. "<strong>Win:</strong> answer every question. A question you get wrong comes back at the
            end."
-        5. "<strong>Pause:</strong> shows more info about this game."
+        5. "<strong>Game details:</strong> shows more about this game."
       Do not add icons, examples or any other explanation to these points.
 
     - After these five points, one more point, which is the MODE CHOICE, exactly:
@@ -904,7 +909,7 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   phone) instead of "You Won!", the same results line of the game so far, and under it one line
   `<p id="win-learned">` "Learned: P%" (the Learned indicator's number; same look as the results
   line; shown only in this form). Then, instead of "Practice hard ones", the "Keep playing"
-  button, the PLAY ICON (a triangle pointing right, the partner of the PAUSE ICON; inline SVG in
+  button, the PLAY ICON (a triangle pointing right, as on every video player; inline SVG in
   the text color, never the ▶ emoji) before its words:
     <button type="button" id="keep-btn"><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M3 1.5 L10.5 6 L3 10.5 Z" fill="currentColor"/></svg>Keep playing</button>
   (the look of "Practice hard ones", but a #2563eb background, white text, and `display:
@@ -1108,13 +1113,14 @@ browser: deliver the file as soon as it is written. The site tests every page it
   see-through) and the answers, the menu button and the speaker button take taps again. The same
   for every other popup the page has.
 
-- Pause: at any point of a game, one tap on "Pause" (under the answers) opens the finish screen
-  with "Your score so far": the score, time and mistakes so far, "Learned: P%", "Keep playing", and
-  the games grid with this game's tile named "Keep playing". No win sound; the best score is not
-  changed. "Keep playing" (button or tile) brings back the same question, and the clock runs again
-  from the next touch. A reload after Pause continues the game (a question, not the finish
-  screen). "Pause" is not shown during a practice. Tapping it while an answer's feedback shows
-  settles that answer first (the last fact answered right makes it a real "You Won!").
+- Game details: at any point of a game, one tap on "Game details" (under the answers) opens the
+  finish screen with "Your score so far": the score, time and mistakes so far, "Learned: P%",
+  "Keep playing", and the games grid with this game's tile named "Keep playing". No win sound; the
+  best score is not changed. "Keep playing" (button or tile) brings back the same question, and the
+  clock runs again from the next touch. A reload after Game details continues the game (a
+  question, not the finish screen). "Game details" is not shown during a practice. Tapping it
+  while an answer's feedback shows settles that answer first (the last fact answered right makes
+  it a real "You Won!").
 
 - Reset: one tap on "Start this set again" (in How to Play, under Close) starts the current set
   from scratch at once, with no confirmation (score 0, Learned 0%, Mistakes 0, Time 0:00), keeping

@@ -28,10 +28,10 @@ WHOLE game. A layout check after a rebuild is not enough: each build is a fresh 
 model, and a game can break on its second question (a kimi front page did). Exit status 1 if any
 page fails. Prints the move, question and answers where it stopped; a screenshot is saved as
 /tmp/play-test-<n>.png.
-PAUSE (game.txt PAUSE): after the third answer, the "Pause" button (#pause-btn) must be on the
-game screen, outside #answers; a tap opens the finish screen as "Your score so far" (no "You Won!"),
-with a "Keep playing" button, and saves no best score; "Keep playing" brings back the same question;
-after a second "Pause" a reload opens the game on a question, not the finish screen; then the
+PAUSE (game.txt PAUSE): after the third answer, the "Game details" button (#pause-btn; it read
+"Pause" before) must be on the game screen, outside #answers; a tap opens the finish screen as
+"Your score so far" (no "You Won!"), with a "Keep playing" button, and saves no best score; "Keep playing" brings back the same question;
+after a second tap on it a reload opens the game on a question, not the finish screen; then the
 game is played on to the end. A page built before the spec had the button passes with a note.
 END SCREEN PICTURE: when a page reaches its end screen, a screenshot of it (the finish screen) is saved
 in the game's own folder on this server as you-won-WxH.png (e.g. /var/www/multiply.by/monster/

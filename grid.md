@@ -6,7 +6,7 @@ used in two places, described at the end:
 - the **finish screen** of every game (under the stage pictures): every game, with small
   pictures, in ONE ROW that scrolls sideways (the games strip);
 - the **games page**, the site's front page, the game board (https://multiply.by/): every game,
-  with big screenshots.
+  with big pictures (the icons).
 
 Build the grid exactly as this file describes. The page that uses it says which of the two it is.
 
@@ -24,7 +24,7 @@ Build the grid exactly as this file describes. The page that uses it says which 
      one line (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis`).
   2. PICTURE: an `<img>` with `alt=""` (the name is already the tile's text), `display: block;
      width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover;`, 8px rounded corners.
-     Which picture (thumbnail or screenshot) depends on where the grid is used, see below. Both
+     Which picture (thumbnail or icon) depends on where the grid is used, see below. Both
      are 5:4. CRITICAL: the picture FILLS its 5:4 box edge to edge, as wide as the tile: no fixed
      height on the `<img>` or on a box around it (CRITICAL: `height: auto` in the CSS, or the
      `height` attribute below makes the box that many pixels tall, a narrow portrait strip that
@@ -33,7 +33,7 @@ Build the grid exactly as this file describes. The page that uses it says which 
      example) it is hidden (`onerror` sets its `visibility: hidden`), and the tile and its name
      stay. Its `src` is the FULL address from the list below (https://multiply.by/...), so it
      loads also in a page opened from a downloaded file. Every tile has its picture: NEVER put
-     emoji, icons, drawings or text-only links in place of the pictures.
+     emoji, symbols, drawings or text-only links in place of the pictures.
 - The names are written into the page from the games list below (with `textContent` when the
   script makes the tiles): the page reads nothing from the games (no fetch). The pictures are the
   only files the grid loads.
@@ -43,23 +43,27 @@ Build the grid exactly as this file describes. The page that uses it says which 
 
 ## The games
 
-| Short name  | Key       | Storage name         | Game address                   | Thumbnail (200 x 160)                                  | Screenshot (412 x 330)                     |
-|-------------|-----------|----------------------|--------------------------------|--------------------------------------------------------|--------------------------------------------|
-| Monster     | monster   | monster              | https://multiply.by/monster/   | https://multiply.by/thumbnails/monster-thumbnail.png   | https://multiply.by/build-it/monster.png   |
-| Trains      | trains    | multiply-express     | https://multiply.by/trains/    | https://multiply.by/thumbnails/trains-thumbnail.png    | https://multiply.by/build-it/trains.png    |
-| Dinosaurs   | dino      | dino                 | https://multiply.by/dino/      | https://multiply.by/thumbnails/dino-thumbnail.png      | https://multiply.by/build-it/dino.svg      |
-| Robot       | robot     | robot                | https://multiply.by/robot/     | https://multiply.by/thumbnails/robot-thumbnail.png     | https://multiply.by/build-it/robot.png     |
-| Planes      | planes    | flight               | https://multiply.by/planes/    | https://multiply.by/thumbnails/planes-thumbnail.png    | https://multiply.by/build-it/planes.png    |
-| Planets     | planets   | starhop              | https://multiply.by/planets/   | https://multiply.by/thumbnails/planets-thumbnail.png   | https://multiply.by/build-it/planets.png   |
-| Chinese     | chinese   | wall                 | https://multiply.by/chinese/   | https://multiply.by/thumbnails/chinese-thumbnail.png   | https://multiply.by/build-it/chinese.png   |
-| Block Craft | blocks    | blockcraft           | https://multiply.by/blocks/    | https://multiply.by/thumbnails/blocks-thumbnail.png    | https://multiply.by/build-it/blocks.png    |
-| Evolution   | evolution | evolution            | https://multiply.by/evolution/ | https://multiply.by/thumbnails/evolution-thumbnail.png | https://multiply.by/build-it/evolution.png |
-| Test        | test      | test                 | https://multiply.by/test/      | https://multiply.by/thumbnails/test-thumbnail.png      | https://multiply.by/build-it/test.png      |
-| Dot Array   | dots      | dots                 | https://multiply.by/dots/      | https://multiply.by/thumbnails/dots-thumbnail.png      | https://multiply.by/build-it/dots.png      |
-| Base Game   | base      | Multiply             | https://multiply.by/base/      | https://multiply.by/thumbnails/base-thumbnail.png      | https://multiply.by/build-it/base.png      |
+| Short name     | Key       | Storage name         | Game address                   | Thumbnail (200 x 160)                                  | Icon (412 x 330)                                 |
+|----------------|-----------|----------------------|--------------------------------|--------------------------------------------------------|--------------------------------------------------|
+| Monster        | monster   | monster              | https://multiply.by/monster/   | https://multiply.by/thumbnails/monster-thumbnail.png   | https://multiply.by/build-it/monster-icon.webp   |
+| Trains         | trains    | multiply-express     | https://multiply.by/trains/    | https://multiply.by/thumbnails/trains-thumbnail.png    | https://multiply.by/build-it/trains-icon.webp    |
+| Dinosaurs      | dino      | dino                 | https://multiply.by/dino/      | https://multiply.by/thumbnails/dino-thumbnail.png      | https://multiply.by/build-it/dino.svg            |
+| Robot Workshop | robot     | robot                | https://multiply.by/robot/     | https://multiply.by/thumbnails/robot-thumbnail.png     | https://multiply.by/build-it/robot-icon.webp     |
+| Planes         | planes    | flight               | https://multiply.by/planes/    | https://multiply.by/thumbnails/planes-thumbnail.png    | https://multiply.by/build-it/planes-icon.webp    |
+| Planets        | planets   | starhop              | https://multiply.by/planets/   | https://multiply.by/thumbnails/planets-thumbnail.png   | https://multiply.by/build-it/planets-icon.webp   |
+| Chinese        | chinese   | wall                 | https://multiply.by/chinese/   | https://multiply.by/thumbnails/chinese-thumbnail.png   | https://multiply.by/build-it/chinese-icon.webp   |
+| Block Craft    | blocks    | blockcraft           | https://multiply.by/blocks/    | https://multiply.by/thumbnails/blocks-thumbnail.png    | https://multiply.by/build-it/blocks-icon.webp    |
+| Evolution      | evolution | evolution            | https://multiply.by/evolution/ | https://multiply.by/thumbnails/evolution-thumbnail.png | https://multiply.by/build-it/evolution-icon.webp |
+| Test           | test      | test                 | https://multiply.by/test/      | https://multiply.by/thumbnails/test-thumbnail.png      | https://multiply.by/build-it/test-icon.webp      |
+| Dot Array      | dots      | dots                 | https://multiply.by/dots/      | https://multiply.by/thumbnails/dots-thumbnail.png      | https://multiply.by/build-it/dots-icon.webp      |
+| Base Game      | base      | Multiply             | https://multiply.by/base/      | https://multiply.by/thumbnails/base-thumbnail.png      | https://multiply.by/build-it/base-icon.webp      |
 
-Twelve games. The Dinosaurs screenshot is the game's own ANIMATED T. rex (an SVG file, 5:4
-like the others); it goes in the same `<img>` and moves by itself, no script needed. Base Game is the plain game all the others are built from. The STORAGE NAME is the
+Twelve games. The ICON is the thumbnail's picture, big: the game's main picture alone (the
+mascot, locomotive, plane, ...), with no question, no progress bar, no answers. The Dinosaurs icon
+is the game's own ANIMATED T. rex (an SVG file, 5:4 like the others); it goes in the same `<img>`
+and moves by itself, no script needed. The other icons are still pictures (Base Game, with no
+picture of its own, has its question card). Base Game is the plain game all the others are built
+from. The STORAGE NAME is the
 game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStorage under
 `'openlang_Math_' + STORAGE NAME + '_best_score'`, for example `openlang_Math_dots_best_score`.
 
@@ -76,7 +80,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   (#16a34a, white check, 20px circle) on the top right corner of its PICTURE, never over the name,
   and the name "Play again"; a tap on it starts this game over with the game's own start-over code
   (START OVER in the base build instructions: the game has no separate Play Again button).
-  On the "Your score so far" screen (the game paused with its "Pause" button: PAUSE in the
+  On the "Your score so far" screen (opened with the game's "Game details" button: PAUSE in the
   base build instructions) this tile is named "Keep playing" instead, with the same check badge,
   and a tap continues the game where it stopped (`keepPlaying()`), never starts it over.
   On a page that is none of them, such as a game built elsewhere, all twelve with no badge.
@@ -139,9 +143,9 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   usable) leaves the line EMPTY: no text at all (no "No results", no dash, no " · "). Every tile
   has the line, empty or not, at the same height (`min-height` of one line), so the tiles stay
   the same height.
-- PICTURES: the screenshots, `<img src="SCREENSHOT" alt="" width="412" height="330"
-  loading="lazy">` (a picture of the game's own scene: the question, the mascot or scene and the
-  progress picture, without the menu and the answers). Names 1.05rem (1.2rem on laptops).
+- PICTURES: the icons, `<img src="ICON" alt="" width="412" height="330" loading="lazy">` (the
+  game's main picture alone, the thumbnail's picture made big: no question, no progress bar).
+  Names 1.05rem (1.2rem on laptops).
 - COLUMNS: CSS grid with 12px gaps and 12px of space at the sides: two columns on phones
   (narrower than 640px), three on tablets (640px to 1023px), four on laptops and wider
   (`@media (min-width: 1024px)`).

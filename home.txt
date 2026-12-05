@@ -1,6 +1,6 @@
 Create a web page using a modern minimalist layout.
 Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no libraries, nothing
-loaded from any server except the games' screenshots (THE GRID below). All CSS in one <style> in
+loaded from any server except the games' pictures (THE GRID below). All CSS in one <style> in
 the <head>, all code in one plain <script> at the end of the <body>.
 
 This is the FRONT PAGE of https://multiply.by/, the GAME BOARD: a child picks a times-tables
@@ -43,8 +43,8 @@ THE GRID
 Use https://multiply.by/grid/prompt/
 Use https://multiply.by/orders.txt
 The games grid, as that file describes it "On the games page": all twelve games with their
-screenshots, sitting under the header, in the page column. The page loads nothing from any
-server except those screenshots.
+big pictures, sitting under the header, in the page column. The page loads nothing from any
+server except those pictures.
 
 CHECKS
 - The grid's checks for the games page (https://multiply.by/grid/prompt/).

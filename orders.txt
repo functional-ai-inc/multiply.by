@@ -4,7 +4,7 @@ One short name per line, exactly as in the games list of the games grid
 (https://multiply.by/grid/prompt/). 
 The tiles are always in this order: never shuffled, so a child finds each game in the same place every time. 
 
-Robot
+Robot Workshop
 Dot Array
 Dinosaurs
 Monster

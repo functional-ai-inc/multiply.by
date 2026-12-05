@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Make the front page's strip picture for a game: open it on a 412 x 732 phone screen, answer sixteen
 questions right (as shots.py), then take a picture of the game's MAIN PICTURE only (the locomotive,
-the monster, ...), fit it to 5:4 and save it at 200 x 160.
+the monster, ...), fit it to 5:4 and save it at 200 x 160, or at the size given (the big
+icons of the game board and Build It, GAME-icon.webp: 824 x 660, the same picture).
 The Makefile makes a thumbnail only when thumbnails/GAME-thumbnail.png is missing, so a hand-made
 one put there is kept; delete a file to make it again.
-Usage: thumbs.py GAME OUT.png"""
+Usage: thumbs.py GAME OUT.png [WIDTH HEIGHT]"""
 import io, os, re, sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -25,33 +26,67 @@ MAIN = {
     "base": ("#top-row", "contain", 16),  # the question box and the indicator column
     "dots": ("#main-picture", "trim", 1),  # the dots and both labels, the jar hidden
 }
+SEED = int(os.environ.get("THUMB_SEED", "1"))
+# Parts that float over the main picture but belong to it (kept when the floats are hidden).
+KEEP = {"dots": "#split-labels"}
 # Parts of the main picture to hide first (dark marks that "trim" would keep).
-HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer"}
-W, H = 200, 160
+HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer, #main-picture .pool, #main-picture .jar-slot"}
+# The board's frame (dark, so "trim" would keep it), drawn without its outline.
+NO_STROKE = {"dots": "#main-picture > rect:first-child"}
 game, out = sys.argv[1], sys.argv[2]
+W, H = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (200, 160)
+if W > 200:
+    # The big icon of Dot Array has the jar on the right of the dots (JAR: taken on its own).
+    JAR = {"dots": ".jar-slot .main-jar"}
+    # The plane's photo alone, without its card; the base game's question card alone (it has no
+    # other picture), without the indicator column.
+    MAIN["planes"] = ("#main-picture img", "contain", 16)
+    MAIN["base"] = ("#question", "contain", 16)
+    # The robot whole: the 18th right answer finishes the first one.
+    MAIN["robot"] = ("#main-picture", "contain", 18)
+else:
+    JAR = {}
 with sync_playwright() as p:
     browser = p.chromium.launch()
     ctx = browser.new_context(viewport={"width": 412, "height": 732}, device_scale_factor=3,
                               has_touch=True)
     pg = ctx.new_page()
+    if W > 200:
+        # The same questions every time (a seeded Math.random), so a big icon is the same picture
+        # each time it is made (Dot Array: 5 x 5 and 5 x 2).
+        pg.add_init_script("""(() => { let s = %d;
+          Math.random = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })()""" % SEED)
     site = os.environ.get("SITE", "https://multiply.by").rstrip("/")  # serve-local sets it
     pg.goto(f"{site}/{game}/", wait_until="networkidle")
     pg.wait_for_timeout(500)
     # A game not in MAIN names its picture as gamify.md asks: id="main-picture".
     selector, fit, answers = MAIN.get(game, ("#main-picture", "cover", 16))
+    answers = int(os.environ.get("THUMB_ANSWERS", answers))
     for move in range(answers):
         q = pg.locator("#question, #question-text").first.inner_text().strip()
+        # "7 x 8", or a missing factor ("9 x ? = 81", "? x 9 = 81", or with "__"), as play-test.py.
+        mf = (re.search(r"(\d+)\s*[x×]\s*(?:_+|\?)\s*=\s*(\d+)", q)
+              or re.search(r"(?:_+|\?)\s*[x×]\s*(\d+)\s*=\s*(\d+)", q))
         m = re.search(r"(\d+)\s*[x×]\s*(\d+)", q)
-        if not m:
+        if not (mf or m):
             sys.exit(f"{game}: move {move + 1}: no question found in {q!r}")
-        answer = str(int(m[1]) * int(m[2]))
+        answer = str(int(mf[2]) // int(mf[1])) if mf else str(int(m[1]) * int(m[2]))
         buttons = pg.locator("#answers button")
-        if pg.locator("#pad, #keypad").count():
-            # A number pad (#pad or #keypad) instead of answer buttons (Test): type the answer, then Enter.
+        # Each button's answer: its last line, without its key number (1-4), as play-test.py.
+        texts = pg.evaluate("""() => [...document.querySelectorAll('#answers button')].map((x, i) => {
+          let l = x.innerText.trim().split(String.fromCharCode(10)).map(t => t.trim()).filter(Boolean);
+          if (l.length > 1) { const k = l.lastIndexOf(String(i + 1)); if (k >= 0) l.splice(k, 1); }
+          return (l.pop() || '').trim(); })""")
+        ok = r"ok|enter|go|next|finish|done|submit|check|✓|✔"
+        if all(str(d) in texts for d in range(10)) and any(re.fullmatch(ok, t, re.I) for t in texts):
+            # A number pad (Test): tap the answer's digits, then OK.
+            for digit in answer:
+                buttons.nth(texts.index(digit)).click()
+            buttons.nth(next(i for i, t in enumerate(texts) if re.fullmatch(ok, t, re.I))).click()
+        elif pg.locator("#pad, #keypad").count():
             pg.keyboard.type(answer)
             pg.keyboard.press("Enter")
         else:
-            texts = [t.strip().split("\n")[-1].strip() for t in buttons.all_inner_texts()]
             buttons.nth(texts.index(answer)).click()
         try:  # the same question can come twice in a row: then just answer it again
             pg.wait_for_function("q => (document.getElementById('question') || document.getElementById('question-text')).innerText.trim() !== q",
@@ -59,30 +94,71 @@ with sync_playwright() as p:
         except Exception:
             pass
         pg.wait_for_timeout(700)
-    pg.wait_for_timeout(1500)
+    pg.wait_for_timeout(3000 if game == "dots" else 1500)
     # A build made from the current gamify.md marks its main picture with id="main-picture".
-    if game not in MAIN and pg.locator("#main-picture").count():
+    # A MAIN selector that the page no longer has (the game was rebuilt) gives way to it too.
+    if (game not in MAIN or not pg.locator(selector).count()) and pg.locator("#main-picture").count():
         selector = "#main-picture"
     # Hide whatever floats over the picture (labels, badges, points), but not the picture itself,
     # what is inside it, or what it sits in.
-    pg.evaluate("""sel => {
+    pg.evaluate("""([sel, keep]) => {
       const main = document.querySelector(sel), m = main.getBoundingClientRect();
       for (const e of document.body.querySelectorAll('*')) {
         if (e === main || main.contains(e) || e.contains(main)) continue;
+        if (keep && e.closest(keep)) continue;
         const pos = getComputedStyle(e).position;
         if (pos !== 'absolute' && pos !== 'fixed' && pos !== 'sticky') continue;
         const r = e.getBoundingClientRect();
         if (r.right > m.left && r.left < m.right && r.bottom > m.top && r.top < m.bottom)
           e.style.visibility = 'hidden';
       }
-    }""", selector)
+    }""", [selector, KEEP.get(game, "")])
     if game in HIDE:
         pg.evaluate("s => document.querySelectorAll(s).forEach(e => e.style.visibility = 'hidden')",
                     HIDE[game])
     pg.wait_for_timeout(200)
+    if game in NO_STROKE:
+        pg.evaluate("s => document.querySelectorAll(s).forEach(e => e.style.stroke = 'none')",
+                    NO_STROKE[game])
+    pg.wait_for_timeout(200)
     shot = Image.open(io.BytesIO(pg.locator(selector).first.screenshot())).convert("RGB")
+    jar = None
+    if game in JAR:
+        # The jar alone, with its pink fill (the slot it sits in made visible again).
+        pg.evaluate("s => { document.querySelectorAll(s).forEach(e => e.style.visibility = 'visible'); }",
+                    "#main-picture .jar-slot, " + JAR[game])
+        jar = Image.open(io.BytesIO(pg.locator(JAR[game]).first.screenshot())).convert("RGB")
+        # Only the jar: the page's light background around it (its box is taller, for the
+        # hidden part of the fill) becomes white, and the picture is cut to what is left.
+        bg = jar.getpixel((jar.width - 1, jar.height - 1))
+        jar = jar.point(lambda v: v)  # a copy
+        px = jar.load()
+        for y in range(jar.height):
+            for x in range(jar.width):
+                if max(abs(a - b) for a, b in zip(px[x, y], bg)) < 12 and min(px[x, y]) > 200:
+                    px[x, y] = (255, 255, 255)
+        box = jar.convert("L").point(lambda v: 255 if v < 245 else 0).getbbox()
+        jar = jar.crop(box) if box else jar
     browser.close()
 
+if game == "planes" and W > 200:
+    # The photo's rounded corners and border cut off, so the sky fills the sides above and below.
+    i = round(0.05 * shot.height)
+    shot = shot.crop((i, i, shot.width - i, shot.height - i))
+    # The photo's top and bottom rows drawn out into 5:4 (sky above and below, no seam).
+    w, h = shot.size
+    nh = round(w * H / W)
+    if nh > h:
+        top = (nh - h) // 2
+        canvas = Image.new("RGB", (w, nh))
+        # (blurred sideways: one stretched row of pixels shows as streaks)
+        soft = lambda row, bh: row.resize((max(1, w // 40), 1), Image.BOX).resize((w, bh), Image.BILINEAR)
+        canvas.paste(soft(shot.crop((0, 0, w, 3)), top), (0, 0))
+        canvas.paste(soft(shot.crop((0, h - 3, w, h)), nh - h - top), (0, top + h))
+        canvas.paste(shot, (0, top))
+        shot = canvas
+    fit = "cover"
+fill = None
 w, h = shot.size
 if fit == "trim":
     # Only the dark marks (the dots and their labels), with a margin, centred on white.
@@ -90,6 +166,16 @@ if fit == "trim":
     if box:
         m = round(0.12 * max(box[2] - box[0], box[3] - box[1]))
         marks = shot.crop(box)
+        if jar:
+            # The jar on the right of the dots, its bottom level with theirs, 60% of their height,
+            # a margin apart.
+            jh = round(0.6 * marks.height)
+            jar = jar.resize((round(jar.width * jh / jar.height), jh), Image.LANCZOS)
+            gap = round(0.15 * marks.width)
+            both = Image.new("RGB", (marks.width + gap + jar.width, marks.height), "white")
+            both.paste(marks, (0, 0))
+            both.paste(jar, (marks.width + gap, marks.height - jar.height))
+            marks = both
         shot = Image.new("RGB", (marks.width + 2 * m, marks.height + 2 * m), "white")
         shot.paste(marks, (m, m))
         w, h = shot.size
@@ -97,7 +183,7 @@ if fit == "trim":
 if fit == "contain":
     # The whole picture, centred on a 5:4 canvas of its corner colour.
     cw, ch = max(w, round(h * W / H)), max(h, round(w * H / W))
-    canvas = Image.new("RGB", (cw, ch), shot.getpixel((2, 2)))
+    canvas = Image.new("RGB", (cw, ch), fill or shot.getpixel((2, 2)))
     canvas.paste(shot, ((cw - w) // 2, (ch - h) // 2))
     shot, w, h = canvas, cw, ch
 # Crop to 5:4 around the centre (cover), then size to W x H.
@@ -107,8 +193,12 @@ if w / h > W / H:
 else:
     nh = round(w * H / W)
     shot = shot.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
-# 256 colours: half the size or less, no visible loss at this size.
 shot = shot.resize((W, H), Image.LANCZOS)
+if W > 200:  # a big icon: WebP (photographs keep their colours; a tenth of a PNG's size)
+    shot.save(out, "WEBP", quality=80, method=6)
+    print(f"{game}: {out}")
+    sys.exit()
+# 256 colours: half the size or less, no visible loss at this size.
 shot.quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(
     out, "PNG", optimize=True)
 print(f"{game}: {out}")
