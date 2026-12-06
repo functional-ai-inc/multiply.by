@@ -1,3 +1,6 @@
+# Builds the whole site, every file nginx serves, from the specs in specs/ and the games' prompts:
+# `make` (`make KEEP_GAMES=1` keeps the games already built). Its tools are in bin/; see README.md.
+
 SPEC  = base/prompt.txt
 HEAD  = specs/head.txt
 FILES = sw.js pwa.js manifest.webmanifest icon.svg pwa-icon.svg pwa-icon-maskable.svg og-image.svg
