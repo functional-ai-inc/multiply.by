@@ -83,10 +83,6 @@
 !/building/prompt.txt
 !/building/build.txt
 !/building/model
-!/match/
-/match/*
-!/match/build-instructions.txt
-!/match/Makefile
 
 # Every game's sources: its prompt, its model and its build notes (never the built page).
 !/robot/
