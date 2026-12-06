@@ -49,10 +49,6 @@
 !/build-it/game-svg.py
 !/thumbnails/
 !/google-play.png
-!/games/
-/games/*
-!/games/README.md
-!/games/index.html
 !/robots.txt
 !/requirements.txt
 !/chinese/
