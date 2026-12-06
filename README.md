@@ -69,9 +69,15 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
   [ANDROID.md](docs/ANDROID.md). Privacy policies: [PRIVACY.md](docs/PRIVACY.md) (app) and
   [PRIVACY-WEBSITE.md](docs/PRIVACY-WEBSITE.md) (website).
-- **Folders.** [specs/](specs/) holds the site-wide specs (game.txt, home.txt, layout.txt, ...),
-  [bin/](bin/) the build tools, [docs/](docs/) the notes; served files and each game's folder
-  are at the top.
+- **Folders.** Each has a README.md saying what is in it.
+  - [specs/](specs/): the site-wide specs (base game, front page, shared frame, list of games).
+  - [bin/](bin/): the build tools. [docs/](docs/): the notes (apps, privacy policies).
+  - One folder per game ([dino/](dino/), [trains/](trains/), ...): its prompt, model and build
+    notes. [about/](about/) and [build-it/](build-it/): those two pages.
+  - [android/](android/), [ios/](ios/): the apps. [thumbnails/](thumbnails/): the games' small
+    pictures. [games/](games/): the board's old address.
+  - At the top: the [Makefile](Makefile), the Python packages the build needs
+    ([requirements.txt](requirements.txt)), and the files the site serves from its root.
 
 ## Building
 
