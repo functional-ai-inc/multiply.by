@@ -3,12 +3,12 @@
 # The page is written under a temporary name and renamed into place,
 # so a visitor never gets a half-written page.
 # shots.py and thumbs.py open the pages at $SITE (default https://multiply.by); the top-level
-# make runs this Makefile under ../serve-local, which serves this folder's parent and sets SITE.
+# make runs this Makefile under ../bin/serve-local, which serves this folder's parent and sets SITE.
 
-# PY, the Python for the model calls, and the build's Python on PATH: ../tools.mk.
+# PY, the Python for the model calls, and the build's Python on PATH: ../bin/tools.mk.
 # run-claude.py calls the model with whichever API key there is (OpenRouter, Anthropic, OpenAI or
 # Google; see mk-gamify); with MK_DIRECT=1, the Anthropic API with ~/.anthropic_key.
-include ../tools.mk
+include ../bin/tools.mk
 
 # The games on the site (grid.md's list); the top-level Makefile builds these folders too.
 GAMES = trains monster dino planets chinese robot planes blocks evolution test dots
@@ -58,25 +58,25 @@ base.png: ../base/index.html shots.py
 # page.html is the model's build; index.html is it with the web app's head tags (../head.txt:
 # manifest, app icon, pwa.js, which makes the words "install the web app" install the site)
 # inserted before </head>, so a change to them needs no new model build.
-page.html: prompt.txt ../check-scripts.py
+page.html: prompt.txt ../bin/check-scripts.py
 	ANTHROPIC_API_KEY="$$(cat $$HOME/.anthropic_key 2>/dev/null)" $(PY) ../about/run-claude.py prompt.txt page.html.tmp
-	python3 ../check-scripts.py page.html.tmp
-	python3 ../frame-check.py page.html.tmp
+	python3 ../bin/check-scripts.py page.html.tmp
+	python3 ../bin/frame-check.py page.html.tmp
 	mv page.html.tmp page.html
 
 ../build/pwa-head.html: ../head.txt
 	$(MAKE) -C .. build/pwa-head.html
 
-index.html: page.html ../build/pwa-head.html ../check-scripts.py
+index.html: page.html ../build/pwa-head.html ../bin/check-scripts.py
 	test "$$(grep -c "</head>" page.html)" = 1
 	sed "/<\/head>/e cat ../build/pwa-head.html" page.html > index.html.tmp
-	python3 ../check-scripts.py index.html.tmp
+	python3 ../bin/check-scripts.py index.html.tmp
 	mv index.html.tmp index.html
 
 # The page's complete build instructions (the file SOURCE links to): page.txt with the
 # site's shared layout.txt put in at its "#include layout.txt" line.
-prompt.txt: page.txt ../layout.txt ../footer.txt ../orders.txt ../assemble-spec
-	../assemble-spec page.txt > prompt.txt.tmp
+prompt.txt: page.txt ../layout.txt ../footer.txt ../orders.txt ../bin/assemble-spec
+	../bin/assemble-spec page.txt > prompt.txt.tmp
 	mv prompt.txt.tmp prompt.txt
 
 .PHONY: all

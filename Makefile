@@ -11,7 +11,7 @@ PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html about/prompt/inde
   build-it/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
 # PY, the Python for the model calls, and the build's Python on PATH: tools.mk.
-include tools.mk
+include bin/tools.mk
 # The games on the site: build-it/Makefile's list (grid.md's games), each built by mk-gamify.
 GAMES := $(shell sed -n 's/^GAMES *= *//p' build-it/Makefile)
 GAME_PAGES = $(GAMES:%=%/index.html)
@@ -25,10 +25,10 @@ endif
 # saying what is still missing (an API key, git) and stopping make. Once it passes it writes
 # build/tools-ok and is not run again (delete that file to check again).
 ifeq ($(wildcard build/tools-ok),)
-ifneq ($(shell ./check-tools $(PY) >/dev/null 2>&1 && echo ok),ok)
+ifneq ($(shell bin/check-tools $(PY) >/dev/null 2>&1 && echo ok),ok)
 $(info make: installing what the build needs, in your home folder (once))
-INSTALLED := $(shell ./install-tools >&2 && echo ok)
-ifneq ($(shell ./check-tools $(PY) >&2 && echo ok),ok)
+INSTALLED := $(shell bin/install-tools >&2 && echo ok)
+ifneq ($(shell bin/check-tools $(PY) >&2 && echo ok),ok)
 $(error add what is listed above, then run make again)
 endif
 endif
@@ -59,7 +59,7 @@ $(GAME_PAGES): %/index.html: | %/prompt.txt %/model gamify/index.html base/index
 else
 $(GAME_PAGES): %/index.html: %/prompt.txt %/model gamify/index.html | base/index.html grid/prompt/index.html
 endif
-	cd $(@D) && $(PY) ../mk-gamify
+	cd $(@D) && $(PY) ../bin/mk-gamify
 
 # ABOUT and BUILD IT, only when missing (their own Makefiles rebuild them). Build It's screenshots
 # are taken of the games just built, served by serve-local.
@@ -70,14 +70,14 @@ about/index.html: | about/prompt.txt
 	$(MAKE) -C about index.html PY=$(PY)
 
 build-it/index.html: | $(GAME_PAGES) base/index.html build-it/prompt.txt build/pwa-head.html
-	./serve-local $(MAKE) -C build-it PY=$(PY)
+	bin/serve-local $(MAKE) -C build-it PY=$(PY)
 
 # THE BASE GAME (https://multiply.by/base/)
 # Its complete prompt (base/prompt.txt, the file its SOURCE links to): game.txt with the
 # site's shared layout.txt put in at its "#include layout.txt" line.
-$(SPEC): game.txt layout.txt assemble-spec
+$(SPEC): game.txt layout.txt bin/assemble-spec
 	mkdir -p base
-	./assemble-spec game.txt > $(SPEC).tmp
+	bin/assemble-spec game.txt > $(SPEC).tmp
 	mv $(SPEC).tmp $(SPEC)
 
 # https://multiply.by/gamify/: ONE file for building a GAMIFIED game in any chatbot: gamify.md,
@@ -85,40 +85,40 @@ $(SPEC): game.txt layout.txt assemble-spec
 # complete
 # prompt, HTML-escaped in a <pre> (Gemini's web app refuses a .txt upload but takes an .html one).
 # No AI model involved.
-gamify/index.html: gamify.md grid.md orders.txt $(SPEC) gamify-html.py
+gamify/index.html: gamify.md grid.md orders.txt $(SPEC) bin/gamify-html.py
 	mkdir -p gamify
-	python3 gamify-html.py gamify.md grid.md orders.txt $(SPEC) > gamify/index.html.tmp
+	python3 bin/gamify-html.py gamify.md grid.md orders.txt $(SPEC) > gamify/index.html.tmp
 	mv gamify/index.html.tmp gamify/index.html
 
-# The prompt pages: the prompt.txt text, exactly, in a box with a copy button (txt-html.py). No AI model.
-prompt/index.html: prompt.txt txt-html.py
+# The prompt pages: the prompt.txt text, exactly, in a box with a copy button (bin/txt-html.py). No AI model.
+prompt/index.html: prompt.txt bin/txt-html.py
 	mkdir -p prompt
-	python3 txt-html.py prompt.txt > prompt/index.html.tmp
+	python3 bin/txt-html.py prompt.txt > prompt/index.html.tmp
 	mv prompt/index.html.tmp prompt/index.html
 
-$(filter-out prompt/index.html,$(PROMPT_PAGES)): %/prompt/index.html: %/prompt.txt txt-html.py
+$(filter-out prompt/index.html,$(PROMPT_PAGES)): %/prompt/index.html: %/prompt.txt bin/txt-html.py
 	mkdir -p $(@D)
-	python3 txt-html.py $< > $@.tmp
+	python3 bin/txt-html.py $< > $@.tmp
 	mv $@.tmp $@
 
 # https://multiply.by/android/: the Android app notes, ANDROID.md rendered as a page. No AI model.
-android/index.html: docs/ANDROID.md md-html.py
+android/index.html: docs/ANDROID.md bin/md-html.py
 	mkdir -p android
-	python3 md-html.py docs/ANDROID.md > android/index.html.tmp
+	python3 bin/md-html.py docs/ANDROID.md > android/index.html.tmp
 	mv android/index.html.tmp android/index.html
 
 # https://multiply.by/ios/: the iPhone and iPad app notes, IOS.md rendered as a page. No AI model.
-ios/index.html: docs/IOS.md md-html.py
+ios/index.html: docs/IOS.md bin/md-html.py
 	mkdir -p ios
-	python3 md-html.py docs/IOS.md > ios/index.html.tmp
+	python3 bin/md-html.py docs/IOS.md > ios/index.html.tmp
 	mv ios/index.html.tmp ios/index.html
 
 # The iOS app icon (tracked in git): the Android app's icon.svg at 1024 x 1024 with no
 # transparency (App Store rule). `make ios-icon` after changing the icon's design.
 IOS_ICON = ios/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 ios-icon: $(IOS_ICON)
-$(IOS_ICON): android/icon.svg render-svg.py
-	python3 render-svg.py android/icon.svg $@.tmp.png 1024
+$(IOS_ICON): android/icon.svg bin/render-svg.py
+	python3 bin/render-svg.py android/icon.svg $@.tmp.png 1024
 	python3 -c "from PIL import Image; i = Image.open('$@.tmp.png').convert('RGBA'); \
 	  b = Image.new('RGB', i.size, (255, 237, 213)); b.paste(i, mask=i.split()[3]); b.save('$@')"
 	rm -f $@.tmp.png
@@ -135,106 +135,106 @@ $(STORE_SHOTS): about/index.html build-it/index.html index.html android/store-as
 # https://multiply.by/chat-gpt-local.html: how Claude Code on the owner's desktop (with Claude in
 # Chrome) builds the ChatGPT games (trains, planes, planets, building, evolution), chat-gpt-local.md
 # rendered as a page. No AI model.
-chat-gpt-local.html: docs/chat-gpt-local.md md-html.py
-	python3 md-html.py docs/chat-gpt-local.md > chat-gpt-local.html.tmp
+chat-gpt-local.html: docs/chat-gpt-local.md bin/md-html.py
+	python3 bin/md-html.py docs/chat-gpt-local.md > chat-gpt-local.html.tmp
 	mv chat-gpt-local.html.tmp chat-gpt-local.html
 
 # https://multiply.by/privacy/: the privacy policy (the app's Play listing links to it), PRIVACY.md
 # rendered as a page. No AI model.
-privacy/index.html: docs/PRIVACY.md md-html.py
+privacy/index.html: docs/PRIVACY.md bin/md-html.py
 	mkdir -p privacy
-	python3 md-html.py docs/PRIVACY.md > privacy/index.html.tmp
+	python3 bin/md-html.py docs/PRIVACY.md > privacy/index.html.tmp
 	mv privacy/index.html.tmp privacy/index.html
 
 # https://multiply.by/privacy/website/: the website's own privacy policy (footer link), PRIVACY-WEBSITE.md
-privacy/website/index.html: docs/PRIVACY-WEBSITE.md md-html.py
+privacy/website/index.html: docs/PRIVACY-WEBSITE.md bin/md-html.py
 	mkdir -p privacy/website
-	python3 md-html.py docs/PRIVACY-WEBSITE.md > privacy/website/index.html.tmp
+	python3 bin/md-html.py docs/PRIVACY-WEBSITE.md > privacy/website/index.html.tmp
 	mv privacy/website/index.html.tmp privacy/website/index.html
 
 # The plain game page, built from base/prompt.txt (no head tags) by the model named in the
-# file "model" (carbon, fable, ...; see run-model).
-build/index.html: $(SPEC) model run-model grid/prompt/index.html grid.md orders.txt
+# file "model" (carbon, fable, ...; see bin/run-model).
+build/index.html: $(SPEC) model bin/run-model grid/prompt/index.html grid.md orders.txt
 	mkdir -p build
-	$(PY) run-model --fetch $(SPEC) build/index.html
-	python3 frame-check.py build/index.html || { mv build/index.html build/index.html.bad; exit 1; }
+	$(PY) bin/run-model --fetch $(SPEC) build/index.html
+	python3 bin/frame-check.py build/index.html || { mv build/index.html build/index.html.bad; exit 1; }
 
 # THE FRONT PAGE (https://multiply.by/): the game board, where a child picks a game.
 # Its complete prompt, prompt.txt (generated; SOURCE opens it as /prompt/): home.txt with the
 # site's layout.txt and footer.txt put in at its "#include" lines.
-prompt.txt: home.txt layout.txt footer.txt assemble-spec
-	./assemble-spec home.txt > prompt.txt.tmp
+prompt.txt: home.txt layout.txt footer.txt bin/assemble-spec
+	bin/assemble-spec home.txt > prompt.txt.tmp
 	mv prompt.txt.tmp prompt.txt
 
 # https://multiply.by/grid/prompt/: grid.md (the games grid: finish screens and the games page)
-# rendered as a page (md-html.py). No AI model.
-grid/prompt/index.html: grid.md md-html.py
+# rendered as a page (bin/md-html.py). No AI model.
+grid/prompt/index.html: grid.md bin/md-html.py
 	mkdir -p grid/prompt
-	python3 md-html.py grid.md > grid/prompt/index.html.tmp
+	python3 bin/md-html.py grid.md > grid/prompt/index.html.tmp
 	mv grid/prompt/index.html.tmp grid/prompt/index.html
 
-# run-model --fetch sends prompt.txt with the full text of its "Use" lines (grid.md, orders.txt), as a
+# bin/run-model --fetch sends prompt.txt with the full text of its "Use" lines (grid.md, orders.txt), as a
 # chat's fetch would, to the model named in home-model. build/home/ so that its build.txt does not
 # overwrite the base game's build/build.txt.
-build/home/index.html: prompt.txt grid.md grid/prompt/index.html orders.txt home-model run-model
+build/home/index.html: prompt.txt grid.md grid/prompt/index.html orders.txt home-model bin/run-model
 	mkdir -p build/home
-	$(PY) run-model --any-model --fetch prompt.txt build/home/index.html home-model
-	python3 frame-check.py build/home/index.html || { mv build/home/index.html build/home/index.html.bad; exit 1; }
+	$(PY) bin/run-model --any-model --fetch prompt.txt build/home/index.html home-model
+	python3 bin/frame-check.py build/home/index.html || { mv build/home/index.html build/home/index.html.bad; exit 1; }
 
 # Icons, link preview picture and the web app's files (sw.js, pwa.js, manifest), copied verbatim
 # from head.txt.
-$(FILES) &: $(HEAD) extract-files.py
-	python3 extract-files.py $(HEAD) . $(FILES)
+$(FILES) &: $(HEAD) bin/extract-files.py
+	python3 bin/extract-files.py $(HEAD) . $(FILES)
 
-build/head.html: $(HEAD) extract-files.py
-	python3 extract-files.py $(HEAD) build head.html
+build/head.html: $(HEAD) bin/extract-files.py
+	python3 bin/extract-files.py $(HEAD) build head.html
 
 # The web app's head tags (manifest, app icon, pwa.js), which build-it/Makefile puts into Build It.
-build/pwa-head.html: $(HEAD) extract-files.py
-	python3 extract-files.py $(HEAD) build pwa-head.html
+build/pwa-head.html: $(HEAD) bin/extract-files.py
+	python3 bin/extract-files.py $(HEAD) build pwa-head.html
 
 # Every served file is written under a temporary name and renamed into place,
 # so a visitor never gets a half-written page.
 
 # The served pages: the plain page with the head tags (icons, link previews) inserted before </head>.
-base/index.html: build/index.html build/head.html check-scripts.py
+base/index.html: build/index.html build/head.html bin/check-scripts.py
 	test "$$(grep -c "</head>" build/index.html)" = 1
 	sed "/<\/head>/e cat build/head.html" build/index.html > base/index.html.tmp
-	python3 check-scripts.py base/index.html.tmp
+	python3 bin/check-scripts.py base/index.html.tmp
 	mv base/index.html.tmp base/index.html
 
-index.html: build/home/index.html build/head.html check-scripts.py
+index.html: build/home/index.html build/head.html bin/check-scripts.py
 	test "$$(grep -c "</head>" build/home/index.html)" = 1
 	sed "/<\/head>/e cat build/head.html" build/home/index.html > index.html.tmp
-	python3 check-scripts.py index.html.tmp
+	python3 bin/check-scripts.py index.html.tmp
 	mv index.html.tmp index.html
 
-# App icons, rendered from icon.svg with Chromium (render-svg.py).
-$(filter icon-%,$(ICONS)): icon-%.png: icon.svg render-svg.py
-	python3 render-svg.py icon.svg $@.tmp.png $*
+# App icons, rendered from icon.svg with Chromium (bin/render-svg.py).
+$(filter icon-%,$(ICONS)): icon-%.png: icon.svg bin/render-svg.py
+	python3 bin/render-svg.py icon.svg $@.tmp.png $*
 	mv $@.tmp.png $@
 
 # The web app's icons: the Android app's X with a "PWA" badge (head.txt), rendered with Chromium
-# by render-svg.py.
-pwa-icon-192.png pwa-icon-512.png: pwa-icon-%.png: pwa-icon.svg render-svg.py
-	python3 render-svg.py pwa-icon.svg $@.tmp.png $*
+# by bin/render-svg.py.
+pwa-icon-192.png pwa-icon-512.png: pwa-icon-%.png: pwa-icon.svg bin/render-svg.py
+	python3 bin/render-svg.py pwa-icon.svg $@.tmp.png $*
 	mv $@.tmp.png $@
 
-pwa-icon-maskable-512.png: pwa-icon-maskable.svg render-svg.py
-	python3 render-svg.py pwa-icon-maskable.svg $@.tmp.png 512
+pwa-icon-maskable-512.png: pwa-icon-maskable.svg bin/render-svg.py
+	python3 bin/render-svg.py pwa-icon-maskable.svg $@.tmp.png 512
 	mv $@.tmp.png $@
 
 # Link preview picture (Open Graph), rendered from og-image.svg.
-og-image.png: og-image.svg render-svg.py
-	python3 render-svg.py og-image.svg og-image.tmp.png
+og-image.png: og-image.svg bin/render-svg.py
+	python3 bin/render-svg.py og-image.svg og-image.tmp.png
 	mv og-image.tmp.png og-image.png
 
 # sitemap.xml for search engines (robots.txt points to it): the public pages, each dated by its
 # index.html. Remade on every make (it takes a moment); it never depends on a page's date (only
 # order-only, so that a fresh clone's pages are there first), so making it never rebuilds a page.
-# Pages are listed in make-sitemap.py.
+# Pages are listed in bin/make-sitemap.py.
 sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html build-it/index.html
-	python3 make-sitemap.py > sitemap.xml.tmp
+	python3 bin/make-sitemap.py > sitemap.xml.tmp
 	mv sitemap.xml.tmp sitemap.xml
 
 .PHONY: all sitemap.xml

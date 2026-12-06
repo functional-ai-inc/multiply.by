@@ -6,7 +6,7 @@
 # Where python3 has no venv module (Debian and Ubuntu without python3-venv), uv
 # (https://docs.astral.sh/uv/) is downloaded to ~/.local/bin and brings its own Python.
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."  # the site folder (requirements.txt), above bin/
 VENV="$HOME/.local/share/multiply.by/venv"
 if [ ! -x "$VENV/bin/python3" ]; then
   mkdir -p "$(dirname "$VENV")"

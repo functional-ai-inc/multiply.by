@@ -13,8 +13,8 @@
 #
 # With a "model" file in the folder (one word, as for the base game: kimi, carbon, gemini-4-neon,
 # ...), the page is built by run-model with that model, and build.txt notes the build.
-# Usage, from the game's folder:  ../mk-custom
-#                         or:  CLAUDE_MODEL=claude-fable-5-2 ../mk-custom
+# Usage, from the game's folder:  ../bin/mk-custom
+#                         or:  CLAUDE_MODEL=claude-fable-5-2 ../bin/mk-custom
 
 ROOT=/var/www/multiply.by
 SPEC=$ROOT/game.txt
@@ -46,7 +46,7 @@ fi
 
 # Served files are written under a temporary name and renamed into place, so
 # a visitor never gets a half-written page.
-$ROOT/assemble-spec "$SPEC" | sed -e "s/^- GAME: .*/- GAME: $NAME/" \
+$ROOT/bin/assemble-spec "$SPEC" | sed -e "s/^- GAME: .*/- GAME: $NAME/" \
 	-e "s#https://multiply.by/base/prompt/#https://multiply.by/$REL/prompt/#" |
 awk -v input="$INPUT" '
 	BEGIN {
@@ -61,7 +61,7 @@ mv prompt.txt.tmp prompt.txt
 date
 if [ -f model ]; then
 	# The folder names its model (carbon, kimi, gemini-4-neon, ...), as for the base game.
-	"$ROOT/run-model" prompt.txt index.html.tmp || exit 1
+	"$ROOT/bin/run-model" prompt.txt index.html.tmp || exit 1
 elif [ -n "$CLAUDE_MODEL" ]; then
 	ANTHROPIC_API_KEY="$(cat "$HOME/.anthropic_key")" python3.10 "$ROOT/about/run-claude.py" \
 		--model "$CLAUDE_MODEL" --effort "${MK_EFFORT:-high}" \
@@ -71,7 +71,7 @@ else
 fi
 date
 
-python3 $ROOT/check-scripts.py index.html.tmp || exit 1
-python3 $ROOT/frame-check.py index.html.tmp || exit 1
+python3 $ROOT/bin/check-scripts.py index.html.tmp || exit 1
+python3 $ROOT/bin/frame-check.py index.html.tmp || exit 1
 mv index.html.tmp index.html
 echo "Built `pwd`/index.html (`wc -c < index.html` bytes)"

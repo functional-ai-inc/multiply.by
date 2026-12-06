@@ -13,7 +13,7 @@ import functools, http.server, os, subprocess, sys, threading
 
 if len(sys.argv) < 2:
     sys.exit("usage: serve-local COMMAND [ARGS...]")
-root = os.path.dirname(os.path.realpath(__file__))
+root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))  # the site folder, above bin/
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

@@ -6,7 +6,7 @@ purpose, and a new game is added here."""
 import os, sys, time
 
 SITE = "https://multiply.by/"
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the site folder, above bin/
 # (path, the file served there, priority)
 PAGES = [
     ("", "index.html", "1.0"),             # the front page: the game board

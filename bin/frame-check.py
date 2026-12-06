@@ -92,7 +92,7 @@ def main():
     if not args:
         sys.exit(__doc__)
     if where is None:
-        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "layout.txt")
+        here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "layout.txt")
         where = here if os.path.exists(here) else LAYOUT_URL
     layout = read_layout(where)
     ok = all([check(p, layout) for p in args])

@@ -69,6 +69,8 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
   [ANDROID.md](docs/ANDROID.md). Privacy policies: [PRIVACY.md](docs/PRIVACY.md) (app) and
   [PRIVACY-WEBSITE.md](docs/PRIVACY-WEBSITE.md) (website).
+- **Folders.** [bin/](bin/) holds the build tools, [docs/](docs/) the notes; served files and
+  each game's folder are at the top.
 
 ## Building
 
@@ -140,7 +142,7 @@ games as they are). It never rebuilds About or Build It (it builds those only wh
 
 ```sh
 make                 # everything out of date: base game, front page, games, /gamify/, prompts, ...
-cd dino && ../mk-gamify   # one gamified game from its prompt.txt and model file
+cd dino && ../bin/mk-gamify   # one gamified game from its prompt.txt and model file
 cd build-it && make  # retake the screenshots of rebuilt games, then the Build It page
 cd about && make     # the About page
 ```
@@ -155,7 +157,7 @@ Keys live in files in your home directory, never in the repository: `~/.openrout
 only with `MK_DIRECT=1` (Claude and Gemini models called directly), `~/.anthropic_key` and Google
 Vertex AI (`GOOGLE_CLOUD_PROJECT`).
 
-After a build, `play-test.py URL` plays a game through to the finish screen in headless Chromium
+After a build, `bin/play-test.py URL` plays a game through to the finish screen in headless Chromium
 (Playwright), with a quarter of the answers wrong, and fails on any console error or a question
 that stops advancing.
 

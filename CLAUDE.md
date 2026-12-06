@@ -5,6 +5,11 @@ Every page is ONE self-contained HTML file built by an AI model from a plain-tex
 generated file (index.html, prompt.txt, sw.js, ...) by hand: change the spec and
 rebuild. GitHub: functional-ai-inc/multiply.by (public).
 
+Folders (since 2026-12-06): `bin/` holds the build tools (mk-gamify, run-model, assemble-spec,
+play-test.py, ...; each finds the site folder as the one above bin/), `docs/` the notes (ANDROID.md,
+IOS.md, PRIVACY*.md, clone-test.md; chat-gpt-local.md, not in git). Below, a tool or note named
+without a folder is in one of these. Served files and each game's folder stay at the top.
+
 ## How a page is built
 - Site map: `/` is the front page: the GAME BOARD, the picture chooser of all the games (spec
   `home.txt`; since 2026-11-30, before that a game with a strip of games, and the board was at
@@ -109,19 +114,19 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   that venv first on PATH and sets PY (the venv, else python3.10, else python3; so nothing changes
   on this server). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
   and og-image.png rendered with Chromium (check-scripts.py, render-svg.py).
-- Custom games: `../mk-custom` from the game's folder; it combines game.txt + layout.txt + the
+- Custom games: `../bin/mk-custom` from the game's folder; it combines game.txt + layout.txt + the
   folder's `custom.txt` (put at the top), sets GAME to the folder name and SOURCE to the folder.
   Served at /<folder>/ (no redirects).
   - The division game (`divide/`, Divide.by) was removed on 2026-11-23 (Evolution covers missing
     factors). https://divide.by redirects to /divide/ and nginx sends /divide/ (with /games/) to
     https://multiply.by/ (sites-enabled/divide.by and sites-enabled/multiply.by). Its custom.txt is in git history.
   - `monster/`: Multiply Monster, a gamified version for 2nd and 3rd graders (Munch, path, stickers,
-    stars; the first builds had `?easy` = 2, 5 and 10). Now built with `../mk-gamify` (see below)
+    stars; the first builds had `?easy` = 2, 5 and 10). Now built with `../bin/mk-gamify` (see below)
     from `monster/prompt.txt` (a short prompt), model `fable` (since 2026-11-29: with the "detailed
     SVG" prompt, Opus ran out of its 128K output tokens; DeepSeek V4 Pro was tried and dropped: too
     many broken builds). The hand-made `custom.txt` of the first build (by mk-custom) was deleted
     on 2026-11-29 (nothing used it); it is in git history.
-- Gamified games from a short prompt (e.g. `trains/`): `../mk-gamify` from the game's folder. The
+- Gamified games from a short prompt (e.g. `trains/`): `../bin/mk-gamify` from the game's folder. The
   folder's prompt.txt is a few lines of prompt (not a CUSTOMIZATION section); the game's SOURCE opens
   it (as `prompt/`, which mk-gamify also makes). The folder's `model` file names the model (carbon, fable, opus, gpt, kimi or a full id; no
   default). Since 2026-12-02 ANY ONE API KEY builds everything (`pick_call` in mk-gamify, also
@@ -164,7 +169,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   gamify.md or the base spec changes (no hand copying). It replaced gamify.txt (gone).
 - `sitemap.xml` (generated, served) lists the public pages and /gamify/ with the dates
   their files changed; `make` remakes it every time. Add a new game to the list in
-  `make-sitemap.py`. `robots.txt` (tracked) points to it.
+  `bin/make-sitemap.py`. `robots.txt` (tracked) points to it.
 - nginx (`/etc/nginx/sites-enabled/multiply.by`, not in git; reapply on a new server): the main
   server block has `charset utf-8;` and a `location ~ \.md$` block with
   `default_type "text/plain; charset=utf-8";` and `try_files $uri =404;`. Without it nginx sends
@@ -223,7 +228,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
 - After a rebuild, test the live page with Playwright (python, chromium) at 360x640, 640x360
   (landscape), 768x1024 (tablet) and 1280x800: no console errors, nothing cut off, no page scroll
   on the game, share menu, menu bar, animations, wrong-answer distractors (position and parity).
-  Then play every rebuilt game page through to the finish screen with `./play-test.py URL ...` (a
+  Then play every rebuilt game page through to the finish screen with `bin/play-test.py URL ...` (a
   quarter of the answers wrong; fails on any console error or a question that stops advancing): a
   fresh build can break on its second question, which a layout check misses (a kimi front page did).
   Headless Chromium uses DejaVu Sans, about 15% wider than phone fonts.

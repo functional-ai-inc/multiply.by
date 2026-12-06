@@ -79,10 +79,10 @@ On the VM, with the build done (`~/exit` is 0):
    `gamify/index.html`, `sitemap.xml`, the icons and `og-image.png`, the Play store pictures
    (`android/assets/phone/`).
 2. **The pages the models wrote work.** For each page a model built (base game, front page,
-   every game, About, Build It): `python3 check-scripts.py PAGE` and `python3 frame-check.py
+   every game, About, Build It): `python3 bin/check-scripts.py PAGE` and `python3 bin/frame-check.py
    PAGE` pass (frame-check fails a page built before 2026-11-30 only on this server, not here).
    Serve the folder on the VM (`python3 -m http.server 8000 &`), then
-   `./play-test.py http://localhost:8000/base/ http://localhost:8000/GAME/ ...` for the base
+   `bin/play-test.py http://localhost:8000/base/ http://localhost:8000/GAME/ ...` for the base
    game and every game: each plays to the finish screen with no console error. Use the VM's
    virtual environment Python (`~/.local/share/multiply.by/venv/bin/python3`, which make set up).
 3. **Files made without a model match this server exactly.** Copy the VM's built folder back

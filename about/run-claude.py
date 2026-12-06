@@ -169,7 +169,7 @@ def generate_html_any(build_instructions, model=MODEL, effort=None):
     are printed by them)."""
     import importlib.machinery, importlib.util
     root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-    loader = importlib.machinery.SourceFileLoader("mk_gamify", os.path.join(root, "mk-gamify"))
+    loader = importlib.machinery.SourceFileLoader("mk_gamify", os.path.join(root, "bin", "mk-gamify"))
     mk = importlib.util.module_from_spec(importlib.util.spec_from_loader("mk_gamify", loader))
     loader.exec_module(mk)
     name = os.environ.get("MK_MODEL") or model

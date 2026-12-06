@@ -11,7 +11,7 @@
 #
 # Usage: assemble-spec PAGE.txt > prompt.txt
 
-ROOT=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)  # the site folder, above bin/
 PAGE=$1
 if [ ! -f "$PAGE" ]; then echo "assemble-spec: no file \"$PAGE\"" >&2; exit 1; fi
 GAMES=$(grep -c '^#include game\.txt$' "$PAGE")

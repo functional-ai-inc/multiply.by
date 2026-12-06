@@ -51,7 +51,7 @@ ap.add_argument("--min-font", type=float, default=9)
 ap.add_argument("--max-page", type=float, default=600)
 ap.add_argument("--no-final", action="store_true")
 args = ap.parse_args()
-SITE_ROOT = os.path.dirname(os.path.abspath(__file__))
+SITE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the site folder, above bin/
 
 
 def final_picture(pg, url):
