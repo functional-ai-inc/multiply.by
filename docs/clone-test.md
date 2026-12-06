@@ -107,7 +107,7 @@ them are never the same twice: they are checked by step 2, not compared.
 
 ## 4. Log time and tokens
 
-Add a section to `clone-test-log.md` (in this folder; newest first) with:
+Add a section to `clone-test-log.md` (in docs/, beside this file; not in git; newest first) with:
 
 - date, git commit, VM image and machine type, the programs installed before `git clone`;
 - the result (passed, or where it stopped and why), and every finding of step 3;

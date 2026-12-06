@@ -67,8 +67,8 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built, and
   `/about/` ([about/about.txt](about/about.txt)) is About.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
-  [ANDROID.md](ANDROID.md). Privacy policies: [PRIVACY.md](PRIVACY.md) (app) and
-  [PRIVACY-WEBSITE.md](PRIVACY-WEBSITE.md) (website).
+  [ANDROID.md](docs/ANDROID.md). Privacy policies: [PRIVACY.md](docs/PRIVACY.md) (app) and
+  [PRIVACY-WEBSITE.md](docs/PRIVACY-WEBSITE.md) (website).
 
 ## Building
 

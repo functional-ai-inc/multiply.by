@@ -178,18 +178,18 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
   rebuild. A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
   A `location ^~ /android/assets/` block has `autoindex on;` and the same no-cache header (no
   try_files: with it the listing is 403), so the Play listing's pictures can be browsed.
-- Android app (Google Play, `multiply.by.app`): notes in `ANDROID.md`, which `make` renders to
+- Android app (Google Play, `multiply.by.app`): notes in `docs/ANDROID.md`, which `make` renders to
   /android/ (`md-html.py`; generated, git-ignored), the one way to build the app: on the local
   machine with the Gradle wrapper, as /android/ describes (the release build signs with the
   upload key in ~/.multiply-play/, never in git). The Kotlin project, `gather-assets.py` and
   `store-assets.py` (the Play listing's pictures and video,
-  into `android/assets/`) are in `android/`. The app's privacy policy, `PRIVACY.md`, is rendered the
-  same way to /privacy/; the website's, `PRIVACY-WEBSITE.md` (ads on non-game pages, server log),
+  into `android/assets/`) are in `android/`. The app's privacy policy, `docs/PRIVACY.md`, is rendered the
+  same way to /privacy/; the website's, `docs/PRIVACY-WEBSITE.md` (ads on non-game pages, server log),
   to /privacy/website/, linked from footer.txt. `.github/workflows/android-test.yml` (GitHub's
   emulators; none can run here) runs `android/app-test.py`: the app survives its page engine
   dying (`onRenderProcessGone`), every game plays to the end in the app, no crash or ANR
   (ANDROID.md, "Emulator test"); release step 0 checks it passed.
-- iOS app (App Store, bundle ID `by.multiply.app`; not uploaded yet): notes in `IOS.md`, which
+- iOS app (App Store, bundle ID `by.multiply.app`; not uploaded yet): notes in `docs/IOS.md`, which
   `make` renders to /ios/. Built on GitHub's macOS runners by `.github/workflows/ios.yml` (no Mac
   here): the check job (push to `ios/`, or by hand `-f job=check`) builds unsigned and keeps an
   `.ipa` to sideload; the release job (`gh workflow run ios.yml -f job=release`) signs in Apple's
@@ -200,7 +200,7 @@ rebuild. GitHub: functional-ai-inc/multiply.by (public).
 - `match/` (an older matching game) was deleted on 2026-11-23; `git checkout -- match` restores it.
 - Builds take a few minutes and go live as soon as they pass; run them in the background.
 - ChatGPT games (trains, planes, planets, building, evolution) are never built here: the
-  owner's desktop Claude Code with Claude in Chrome follows `chat-gpt-local.md` (NOT in git since
+  owner's desktop Claude Code with Claude in Chrome follows `docs/chat-gpt-local.md` (NOT in git since
   2026-12-04, only on this server: keep a copy before moving servers; earlier versions are in git
   history; `make` renders it to https://multiply.by/chat-gpt-local.html, git-ignored), ending with
   `make` in build-it/.

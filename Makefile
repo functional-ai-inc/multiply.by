@@ -43,7 +43,7 @@ endif
 # as it is (and still builds a missing one). About and Build It are built here ONLY
 # WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
-CHAT_GPT_LOCAL = $(if $(wildcard chat-gpt-local.md),chat-gpt-local.html)
+CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
 all: gamify/index.html android/index.html ios/index.html $(CHAT_GPT_LOCAL) privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
@@ -102,15 +102,15 @@ $(filter-out prompt/index.html,$(PROMPT_PAGES)): %/prompt/index.html: %/prompt.t
 	mv $@.tmp $@
 
 # https://multiply.by/android/: the Android app notes, ANDROID.md rendered as a page. No AI model.
-android/index.html: ANDROID.md md-html.py
+android/index.html: docs/ANDROID.md md-html.py
 	mkdir -p android
-	python3 md-html.py ANDROID.md > android/index.html.tmp
+	python3 md-html.py docs/ANDROID.md > android/index.html.tmp
 	mv android/index.html.tmp android/index.html
 
 # https://multiply.by/ios/: the iPhone and iPad app notes, IOS.md rendered as a page. No AI model.
-ios/index.html: IOS.md md-html.py
+ios/index.html: docs/IOS.md md-html.py
 	mkdir -p ios
-	python3 md-html.py IOS.md > ios/index.html.tmp
+	python3 md-html.py docs/IOS.md > ios/index.html.tmp
 	mv ios/index.html.tmp ios/index.html
 
 # The iOS app icon (tracked in git): the Android app's icon.svg at 1024 x 1024 with no
@@ -135,21 +135,21 @@ $(STORE_SHOTS): about/index.html build-it/index.html index.html android/store-as
 # https://multiply.by/chat-gpt-local.html: how Claude Code on the owner's desktop (with Claude in
 # Chrome) builds the ChatGPT games (trains, planes, planets, building, evolution), chat-gpt-local.md
 # rendered as a page. No AI model.
-chat-gpt-local.html: chat-gpt-local.md md-html.py
-	python3 md-html.py chat-gpt-local.md > chat-gpt-local.html.tmp
+chat-gpt-local.html: docs/chat-gpt-local.md md-html.py
+	python3 md-html.py docs/chat-gpt-local.md > chat-gpt-local.html.tmp
 	mv chat-gpt-local.html.tmp chat-gpt-local.html
 
 # https://multiply.by/privacy/: the privacy policy (the app's Play listing links to it), PRIVACY.md
 # rendered as a page. No AI model.
-privacy/index.html: PRIVACY.md md-html.py
+privacy/index.html: docs/PRIVACY.md md-html.py
 	mkdir -p privacy
-	python3 md-html.py PRIVACY.md > privacy/index.html.tmp
+	python3 md-html.py docs/PRIVACY.md > privacy/index.html.tmp
 	mv privacy/index.html.tmp privacy/index.html
 
 # https://multiply.by/privacy/website/: the website's own privacy policy (footer link), PRIVACY-WEBSITE.md
-privacy/website/index.html: PRIVACY-WEBSITE.md md-html.py
+privacy/website/index.html: docs/PRIVACY-WEBSITE.md md-html.py
 	mkdir -p privacy/website
-	python3 md-html.py PRIVACY-WEBSITE.md > privacy/website/index.html.tmp
+	python3 md-html.py docs/PRIVACY-WEBSITE.md > privacy/website/index.html.tmp
 	mv privacy/website/index.html.tmp privacy/website/index.html
 
 # The plain game page, built from base/prompt.txt (no head tags) by the model named in the

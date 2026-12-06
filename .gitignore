@@ -7,12 +7,12 @@
 !/CLAUDE.md
 !/README.md
 !/LICENSE
+!/docs/
+/docs/chat-gpt-local.md
+/docs/clone-test-log.md
 !/gamify.md
 !/grid.md
 !/orders.txt
-!/ANDROID.md
-!/PRIVACY.md
-!/PRIVACY-WEBSITE.md
 !/android/
 /android/index.html
 /android/app/src/main/assets/
@@ -27,7 +27,6 @@
 /android/assets/*
 !/android/assets/listing.txt
 !/android/assets/play-console.txt
-!/IOS.md
 !/.github/
 !/ios/
 /ios/index.html
@@ -69,13 +68,11 @@
 !/md-html.py
 !/txt-html.py
 !/reformat-spec.py
-!/MATCH-TO-FOUR.txt
 !/mk-custom
 !/mk-gamify
 !/run-model
 !/serve-local
 !/check-tools
-!/clone-test.md
 !/install-tools
 !/tools.mk
 !/requirements.txt
