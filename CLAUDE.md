@@ -238,3 +238,9 @@ game's folder stay at the top.
 - Commit only when the user asks. Push every commit to GitHub straight after it (`git push origin
   main`; the owner is the only writer), and report a push that fails. A mistake in a pushed commit
   is fixed by a new commit, never by rewriting history.
+- Commit messages: GitHub's front page shows, beside each folder, the message of the last commit
+  that touched it. Start a message with what changed, in plain words, and where a change spans
+  folders split it into one commit per folder when that is natural, each message about that
+  folder's part. Every top-level folder has a README.md saying what it holds (never one in
+  .github/ itself: GitHub would show it instead of the main README); keep it true when a folder
+  changes.
