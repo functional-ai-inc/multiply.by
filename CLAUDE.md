@@ -18,7 +18,7 @@ shows); the rest at the top is built by make.
 ## How a page is built
 - Site map: `/` is the front page: the GAME BOARD, the picture chooser of all the games (spec
   `home.txt`; since 2026-11-30, before that a game with a strip of games, and the board was at
-  /games/, which nginx and `games/index.html`, a hand-written redirect page for the apps, now send
+  /games/, which nginx now sends
   to /); `/base/` is the base game (spec `game.txt`); each gamified game is in its own folder (`/trains/`, ...);
   `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model, effort and build time;
   `/about/`. Every page's SOURCE opens its prompt page, `prompt/` beside it (the front page's
