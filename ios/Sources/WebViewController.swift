@@ -88,10 +88,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if url.scheme == SiteFiles.scheme {
             let path = url.path.isEmpty ? "/" : url.path
             // Division was removed (2026-11-23); older game builds still link to it. As on the
-            // website, /divide/ is /games/, inside the app.
+            // website, /divide/ goes to the front page, inside the app.
             if path.hasPrefix("/divide") {
                 decisionHandler(.cancel)
-                webView.load(URLRequest(url: URL(string: SiteFiles.origin + "/games/")!))
+                webView.load(URLRequest(url: URL(string: SiteFiles.origin + "/")!))
                 return
             }
             if site.isFolderWithoutSlash(path), var c = URLComponents(url: url, resolvingAgainstBaseURL: false) {
