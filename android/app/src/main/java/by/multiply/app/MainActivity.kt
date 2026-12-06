@@ -147,9 +147,9 @@ class MainActivity : ComponentActivity() {
             val url = request.url
             if (isSite(url)) {
                 // Division was removed (2026-11-23); older game builds still link to it. As on
-                // the website, /divide/ is /games/, inside the app.
+                // the website, /divide/ goes to the front page, inside the app.
                 if (url.path?.startsWith("/divide") == true) {
-                    view.loadUrl("$ORIGIN/games/")
+                    view.loadUrl("$ORIGIN/")
                     return true
                 }
                 if (site.fileFor(url.path) != null) return false      // bundled: load it here

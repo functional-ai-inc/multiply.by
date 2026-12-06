@@ -7,8 +7,7 @@ OUT defaults to app/src/main/assets/site (next to this script). The pages come f
 web folder when this script runs inside it (on the multiply.by server), otherwise, or with --web,
 they are downloaded from https://multiply.by: the built pages are not in the git repo.
 
-Starts from the front page (/, the game board) and /games/ (its old address, now a page that sends
-the app to /) and follows every link to a page or file on https://multiply.by that exists, so a new
+Starts from the front page (/, the game board) and follows every link to a page or file on https://multiply.by that exists, so a new
 game reaches the app as soon as the front page links to it. Pages that carry (or will carry) ads, and pages that are not for children,
 are never bundled: the app sends them to the browser behind the parental gate.
 Writes OUT/files.txt, the list the app serves from.
@@ -24,7 +23,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 URL = "https://multiply.by"
-START = ["/", "/games/"]
+START = ["/"]
 # Never bundled: the service worker and the unfinished FAQ. About, Build It (with its prompts and
 # build notes), /gamify/ and /android/ ARE bundled, so the site's own pages open inside the app, not
 # behind the parental gate.
