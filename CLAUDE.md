@@ -11,7 +11,9 @@ and front page's models; `#include layout.txt` lines still name the file alone),
 tools (mk-gamify, run-model, assemble-spec, play-test.py, ...; each finds the site folder as the one
 above bin/), `docs/` the notes (ANDROID.md, IOS.md, PRIVACY*.md, clone-test.md; chat-gpt-local.md,
 not in git). Below, a tool or note named without a folder is in one of these. Served files and each
-game's folder stay at the top.
+game's folder stay at the top. Top-level files in git: README.md, LICENSE (MIT), Makefile,
+requirements.txt (the build's Python packages), robots.txt and google-play.png (the badge footer.txt
+shows); the rest at the top is built by make.
 
 ## How a page is built
 - Site map: `/` is the front page: the GAME BOARD, the picture chooser of all the games (spec
