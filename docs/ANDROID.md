@@ -106,8 +106,7 @@ nothing, so the app needs no income:
   `app/src/main/assets/site/`, git-ignored). It downloads the pages from https://multiply.by
   (run inside a copy of the site's folder with its built pages, it reads them there instead;
   `--web` always downloads; both give the same files).
-  It starts at / (the game board) and /games/ (its old address, now a page that sends the app to
-  /) and follows every link to a file that exists on the site, so a new game linked from the front
+  It starts at / (the game board) and follows every link to a file that exists on the site, so a new game linked from the front
   page is bundled with no list to edit. That includes About
   and Build It (with every game's prompt.txt and build.txt, which Build It reads), each page's
   SOURCE prompt page, the grid and orders files, both privacy policies, /gamify/ (the
@@ -169,7 +168,7 @@ nothing, so the app needs no income:
   https://multiply.by/divide/), and so did About. The app adds a style before each page is drawn
   (`HIDE_DIVISION_SCRIPT`, a document-start script like the share one) that hides
   `#division-line` and any link to /divide (with its list item), and `shouldOverrideUrlLoading`
-  sends any /divide address to /games/ inside the app (as nginx does on the website), never to the
+  sends any /divide address to the front page inside the app (as nginx does on the website), never to the
   parental gate. Rebuilt games lose the line anyway (game.txt no longer has it); the four built
   in the ChatGPT web app (Evolution, Space, Train, Trains) keep it until the user rebuilds them.
   Needs an app release.
