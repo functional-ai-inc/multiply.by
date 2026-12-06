@@ -1,8 +1,8 @@
 # The Python packages the build needs; make (install-tools) installs them in a virtual
 # environment in your home folder, ~/.local/share/multiply.by/venv.
-markdown-it-py
-Pillow
-playwright
-anthropic
-openai
-google-genai
+markdown-it-py  # the notes and /gamify/ pages
+Pillow          # pictures: thumbnails, game icons, store images, the iOS icon
+playwright      # Chromium: script checks, icons, screenshots, play tests
+anthropic       # model calls with an Anthropic key
+openai          # model calls with an OpenRouter, OpenAI or Moonshot key
+google-genai    # model calls with a Gemini key
