@@ -84,7 +84,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   base build instructions) this tile is named "Keep playing" instead, with the same check badge,
   and a tap continues the game where it stopped (`keepPlaying()`), never starts it over.
   On a page that is none of them, such as a game built elsewhere, all twelve with no badge.
-- ORDER: the order of ORDERS (https://multiply.by/orders.txt), never shuffled; this game's
+- ORDER: the order of ORDERS (https://multiply.by/specs/orders.txt), never shuffled; this game's
   tile stays where the order puts it.
 - ONE ROW (the games strip): the tiles in a single row that never wraps and scrolls sideways
   INSIDE ITSELF when they do not fit (a phone shows about three and a half tiles, the half tile
@@ -123,7 +123,7 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 
 ## On the games page
 
-- TILES: all twelve games, in the order of ORDERS (https://multiply.by/orders.txt).
+- TILES: all twelve games, in the order of ORDERS (https://multiply.by/specs/orders.txt).
 - SCORE LINE: under the picture, ONE line with the game's best score and the current game's
   mistakes, centered, `white-space: nowrap; overflow: hidden; text-overflow: ellipsis`, 0.7rem on
   phones (narrower than 640px), 0.8rem on tablets (640px to 1023px), 0.9rem on laptops and wider:

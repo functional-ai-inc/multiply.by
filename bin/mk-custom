@@ -2,7 +2,7 @@
 # Build a custom game in the current directory, a folder of the site (for example
 # /var/www/multiply.by/chinese, served at https://multiply.by/chinese/).
 #
-# prompt.txt is the main (four-answer) game's spec ($ROOT/game.txt, with the
+# prompt.txt is the main (four-answer) game's spec ($ROOT/specs/game.txt, with the
 # site's shared layout.txt put in by assemble-spec) with custom.txt from this directory
 # inserted at the top, under a line saying it overrides the rest. GAME is set to the folder name so
 # each game keeps its own saved progress, and SOURCE links to this game's own spec
@@ -17,8 +17,8 @@
 #                         or:  CLAUDE_MODEL=claude-fable-5-2 ../bin/mk-custom
 
 ROOT=/var/www/multiply.by
-SPEC=$ROOT/game.txt
-LAYOUT=$ROOT/layout.txt
+SPEC=$ROOT/specs/game.txt
+LAYOUT=$ROOT/specs/layout.txt
 INPUT=custom.txt
 NAME=`basename "$PWD"`
 case "$PWD/" in

@@ -7,11 +7,9 @@
 !/LICENSE
 !/docs/
 !/bin/
+!/specs/
 /docs/chat-gpt-local.md
 /docs/clone-test-log.md
-!/gamify.md
-!/grid.md
-!/orders.txt
 !/android/
 /android/index.html
 /android/app/src/main/assets/
@@ -35,11 +33,6 @@
 /ios/build/
 /ios/DerivedData/
 /ios/*.ipa
-!/game.txt
-!/home.txt
-!/layout.txt
-!/footer.txt
-!/head.txt
 !/about/
 /about/*
 !/about/about.txt
@@ -59,8 +52,6 @@
 !/games/index.html
 !/robots.txt
 !/requirements.txt
-!/model
-!/home-model
 !/chinese/
 /chinese/*
 !/chinese/prompt.txt

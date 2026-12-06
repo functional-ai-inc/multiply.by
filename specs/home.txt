@@ -41,7 +41,7 @@ tagline (on phones, the header) 12px below it.
 
 THE GRID
 Use https://multiply.by/grid/prompt/
-Use https://multiply.by/orders.txt
+Use https://multiply.by/specs/orders.txt
 The games grid, as that file describes it "On the games page": all twelve games with their
 big pictures, sitting under the header, in the page column. The page loads nothing from any
 server except those pictures.

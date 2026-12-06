@@ -7,7 +7,7 @@ The CSS and the JavaScript block must appear in the page as they are (whitespace
 Each line of the HTML block must appear, in order, except its slots: the tagline's text and
 SOURCE's address (only the part before them is checked), the HTML comments (MUTE, RULES) and
 the current page's mark (` aria-current="page"`, removed from the page before the HTML check).
-layout.txt is read from beside this script, or else from https://multiply.by/layout.txt.
+layout.txt is read from specs/ in the site folder (above this script's bin/), or else from https://multiply.by/specs/layout.txt.
 Exits non-zero, naming the first difference, if a page redrew the frame.
 """
 import os
@@ -15,7 +15,7 @@ import re
 import sys
 import urllib.request
 
-LAYOUT_URL = "https://multiply.by/layout.txt"
+LAYOUT_URL = "https://multiply.by/specs/layout.txt"
 
 
 def read_layout(where):
@@ -92,7 +92,7 @@ def main():
     if not args:
         sys.exit(__doc__)
     if where is None:
-        here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "layout.txt")
+        here = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "specs", "layout.txt")
         where = here if os.path.exists(here) else LAYOUT_URL
     layout = read_layout(where)
     ok = all([check(p, layout) for p in args])

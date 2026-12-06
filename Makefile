@@ -1,5 +1,5 @@
 SPEC  = base/prompt.txt
-HEAD  = head.txt
+HEAD  = specs/head.txt
 FILES = sw.js pwa.js manifest.webmanifest icon.svg pwa-icon.svg pwa-icon-maskable.svg og-image.svg
 ICONS = icon-192.png icon-512.png pwa-icon-192.png pwa-icon-512.png pwa-icon-maskable-512.png
 # Stands for all the Play store screenshots (phone and tablets), which store-assets.py makes together.
@@ -75,9 +75,9 @@ build-it/index.html: | $(GAME_PAGES) base/index.html build-it/prompt.txt build/p
 # THE BASE GAME (https://multiply.by/base/)
 # Its complete prompt (base/prompt.txt, the file its SOURCE links to): game.txt with the
 # site's shared layout.txt put in at its "#include layout.txt" line.
-$(SPEC): game.txt layout.txt bin/assemble-spec
+$(SPEC): specs/game.txt specs/layout.txt bin/assemble-spec
 	mkdir -p base
-	bin/assemble-spec game.txt > $(SPEC).tmp
+	bin/assemble-spec specs/game.txt > $(SPEC).tmp
 	mv $(SPEC).tmp $(SPEC)
 
 # https://multiply.by/gamify/: ONE file for building a GAMIFIED game in any chatbot: gamify.md,
@@ -85,9 +85,9 @@ $(SPEC): game.txt layout.txt bin/assemble-spec
 # complete
 # prompt, HTML-escaped in a <pre> (Gemini's web app refuses a .txt upload but takes an .html one).
 # No AI model involved.
-gamify/index.html: gamify.md grid.md orders.txt $(SPEC) bin/gamify-html.py
+gamify/index.html: specs/gamify.md specs/grid.md specs/orders.txt $(SPEC) bin/gamify-html.py
 	mkdir -p gamify
-	python3 bin/gamify-html.py gamify.md grid.md orders.txt $(SPEC) > gamify/index.html.tmp
+	python3 bin/gamify-html.py specs/gamify.md specs/grid.md specs/orders.txt $(SPEC) > gamify/index.html.tmp
 	mv gamify/index.html.tmp gamify/index.html
 
 # The prompt pages: the prompt.txt text, exactly, in a box with a copy button (bin/txt-html.py). No AI model.
@@ -154,31 +154,31 @@ privacy/website/index.html: docs/PRIVACY-WEBSITE.md bin/md-html.py
 
 # The plain game page, built from base/prompt.txt (no head tags) by the model named in the
 # file "model" (carbon, fable, ...; see bin/run-model).
-build/index.html: $(SPEC) model bin/run-model grid/prompt/index.html grid.md orders.txt
+build/index.html: $(SPEC) specs/model bin/run-model grid/prompt/index.html specs/grid.md specs/orders.txt
 	mkdir -p build
-	$(PY) bin/run-model --fetch $(SPEC) build/index.html
+	$(PY) bin/run-model --fetch $(SPEC) build/index.html specs/model
 	python3 bin/frame-check.py build/index.html || { mv build/index.html build/index.html.bad; exit 1; }
 
 # THE FRONT PAGE (https://multiply.by/): the game board, where a child picks a game.
 # Its complete prompt, prompt.txt (generated; SOURCE opens it as /prompt/): home.txt with the
 # site's layout.txt and footer.txt put in at its "#include" lines.
-prompt.txt: home.txt layout.txt footer.txt bin/assemble-spec
-	bin/assemble-spec home.txt > prompt.txt.tmp
+prompt.txt: specs/home.txt specs/layout.txt specs/footer.txt bin/assemble-spec
+	bin/assemble-spec specs/home.txt > prompt.txt.tmp
 	mv prompt.txt.tmp prompt.txt
 
 # https://multiply.by/grid/prompt/: grid.md (the games grid: finish screens and the games page)
 # rendered as a page (bin/md-html.py). No AI model.
-grid/prompt/index.html: grid.md bin/md-html.py
+grid/prompt/index.html: specs/grid.md bin/md-html.py
 	mkdir -p grid/prompt
-	python3 bin/md-html.py grid.md > grid/prompt/index.html.tmp
+	python3 bin/md-html.py specs/grid.md > grid/prompt/index.html.tmp
 	mv grid/prompt/index.html.tmp grid/prompt/index.html
 
 # bin/run-model --fetch sends prompt.txt with the full text of its "Use" lines (grid.md, orders.txt), as a
 # chat's fetch would, to the model named in home-model. build/home/ so that its build.txt does not
 # overwrite the base game's build/build.txt.
-build/home/index.html: prompt.txt grid.md grid/prompt/index.html orders.txt home-model bin/run-model
+build/home/index.html: prompt.txt specs/grid.md grid/prompt/index.html specs/orders.txt specs/home-model bin/run-model
 	mkdir -p build/home
-	$(PY) bin/run-model --any-model --fetch prompt.txt build/home/index.html home-model
+	$(PY) bin/run-model --any-model --fetch prompt.txt build/home/index.html specs/home-model
 	python3 bin/frame-check.py build/home/index.html || { mv build/home/index.html build/home/index.html.bad; exit 1; }
 
 # Icons, link preview picture and the web app's files (sw.js, pwa.js, manifest), copied verbatim

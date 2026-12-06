@@ -5,10 +5,13 @@ Every page is ONE self-contained HTML file built by an AI model from a plain-tex
 generated file (index.html, prompt.txt, sw.js, ...) by hand: change the spec and
 rebuild. GitHub: functional-ai-inc/multiply.by (public).
 
-Folders (since 2026-12-06): `bin/` holds the build tools (mk-gamify, run-model, assemble-spec,
-play-test.py, ...; each finds the site folder as the one above bin/), `docs/` the notes (ANDROID.md,
-IOS.md, PRIVACY*.md, clone-test.md; chat-gpt-local.md, not in git). Below, a tool or note named
-without a folder is in one of these. Served files and each game's folder stay at the top.
+Folders (since 2026-12-06): `specs/` holds the site-wide specs (game.txt, home.txt, layout.txt,
+footer.txt, head.txt, orders.txt, grid.md, gamify.md, and `model` and `home-model`, the base game's
+and front page's models; `#include layout.txt` lines still name the file alone), `bin/` the build
+tools (mk-gamify, run-model, assemble-spec, play-test.py, ...; each finds the site folder as the one
+above bin/), `docs/` the notes (ANDROID.md, IOS.md, PRIVACY*.md, clone-test.md; chat-gpt-local.md,
+not in git). Below, a tool or note named without a folder is in one of these. Served files and each
+game's folder stay at the top.
 
 ## How a page is built
 - Site map: `/` is the front page: the GAME BOARD, the picture chooser of all the games (spec
@@ -55,7 +58,7 @@ without a folder is in one of these. Served files and each game's folder stay at
     through gamify.md, the end of every gamified game's finish screen (all twelve,
     this game marked "Play again", thumbnails, one sideways-scrolling row (the games strip, as
     selector.md's strip was); /gamify/ includes grid.md after gamify.md). Games get it when rebuilt.
-  - `orders.txt` (tracked, served at /orders.txt, edited by the user): the one order of the game
+  - `orders.txt` (tracked, served at /specs/orders.txt, edited by the user): the one order of the game
     tiles on the game board and the finish screen's grid; never shuffled. grid.md points to it;
     /gamify/ includes it after grid.md; the front page build fetches it.
   - `game.txt`: the base game (/base/). The site menu plus MUTE and RULES (popup, with the reset button).

@@ -55,7 +55,7 @@ base.png: ../base/index.html shots.py
 	python3 game-svg.py $* $@.tmp.svg
 	mv $@.tmp.svg $@
 
-# page.html is the model's build; index.html is it with the web app's head tags (../head.txt:
+# page.html is the model's build; index.html is it with the web app's head tags (../specs/head.txt:
 # manifest, app icon, pwa.js, which makes the words "install the web app" install the site)
 # inserted before </head>, so a change to them needs no new model build.
 page.html: prompt.txt ../bin/check-scripts.py
@@ -64,7 +64,7 @@ page.html: prompt.txt ../bin/check-scripts.py
 	python3 ../bin/frame-check.py page.html.tmp
 	mv page.html.tmp page.html
 
-../build/pwa-head.html: ../head.txt
+../build/pwa-head.html: ../specs/head.txt
 	$(MAKE) -C .. build/pwa-head.html
 
 index.html: page.html ../build/pwa-head.html ../bin/check-scripts.py
@@ -75,7 +75,7 @@ index.html: page.html ../build/pwa-head.html ../bin/check-scripts.py
 
 # The page's complete build instructions (the file SOURCE links to): page.txt with the
 # site's shared layout.txt put in at its "#include layout.txt" line.
-prompt.txt: page.txt ../layout.txt ../footer.txt ../orders.txt ../bin/assemble-spec
+prompt.txt: page.txt ../specs/layout.txt ../specs/footer.txt ../specs/orders.txt ../bin/assemble-spec
 	../bin/assemble-spec page.txt > prompt.txt.tmp
 	mv prompt.txt.tmp prompt.txt
 

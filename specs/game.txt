@@ -929,7 +929,7 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   in the order of ORDERS, no "More games" link. Its two
   files:
 Use https://multiply.by/grid/prompt/
-Use https://multiply.by/orders.txt
+Use https://multiply.by/specs/orders.txt
   The overlay then scrolls inside itself (`overflow-y: auto`, `overscroll-behavior: contain`) and
   opens scrolled to its top; the page behind it never scrolls. The thumbnails are the only files
   the game loads, and only when the overlay opens (`loading="lazy"`).

@@ -19,7 +19,7 @@ if [ "$GAMES" -gt 1 ]; then
 	echo "assemble-spec: $PAGE may have at most one \"#include game.txt\" line" >&2; exit 1
 fi
 TMP=$(mktemp); trap 'rm -f "$TMP"' EXIT
-sed -e '/^#include game\.txt$/{r '"$ROOT/game.txt" -e 'd}' "$PAGE" > "$TMP"
+sed -e '/^#include game\.txt$/{r '"$ROOT/specs/game.txt" -e 'd}' "$PAGE" > "$TMP"
 if [ "$(grep -c '^#include layout\.txt$' "$TMP")" != 1 ]; then
 	echo "assemble-spec: $PAGE needs exactly one \"#include layout.txt\" line" >&2; exit 1
 fi
@@ -28,6 +28,6 @@ if [ "$(grep -c '^#include footer\.txt$' "$TMP")" -gt 1 ]; then
 fi
 # With game.txt in, the base game's addresses become the root's everywhere (layout.txt has some).
 if [ "$GAMES" = 1 ]; then BASE='s#https://multiply\.by/base/#https://multiply.by/#g'; else BASE=''; fi
-sed -e '/^#include layout\.txt$/{r '"$ROOT/layout.txt" -e 'd}' \
-	-e '/^#include footer\.txt$/{r '"$ROOT/footer.txt" -e 'd}' \
-	-e '/^#include orders\.txt$/{r '"$ROOT/orders.txt" -e 'd}' "$TMP" | sed -e "$BASE"
+sed -e '/^#include layout\.txt$/{r '"$ROOT/specs/layout.txt" -e 'd}' \
+	-e '/^#include footer\.txt$/{r '"$ROOT/specs/footer.txt" -e 'd}' \
+	-e '/^#include orders\.txt$/{r '"$ROOT/specs/orders.txt" -e 'd}' "$TMP" | sed -e "$BASE"

@@ -44,12 +44,12 @@ Every game on the site has a **SOURCE** button that shows the exact prompt it wa
 | [Chinese](https://multiply.by/chinese/) | [chinese/prompt.txt](chinese/prompt.txt) | Gemini |
 | [Dot Array](https://multiply.by/dots/) | [dots/prompt.txt](dots/prompt.txt) | Claude Fable |
 | [Test](https://multiply.by/test/) | [test/prompt.txt](test/prompt.txt) | Claude Opus |
-| [Base Game](https://multiply.by/base/) | [game.txt](game.txt) | Kimi |
+| [Base Game](https://multiply.by/base/) | [game.txt](specs/game.txt) | Kimi |
 
 Each game folder has its `prompt.txt`, a `model` file naming the model, and `build.txt` with the
 model, tokens, cost and time of the build that is live.
 
-All games share one base game ([game.txt](game.txt)): 120 multiplication facts (the 2 to 9 times
+All games share one base game ([game.txt](specs/game.txt)): 120 multiplication facts (the 2 to 9 times
 tables, 11 x 11 and the 12 times table, then the 11 and 13 to 20 times tables), spaced repetition,
 and progress saved in the browser. No sign-up, nothing sent to a server.
 
@@ -59,18 +59,19 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   page (title band, menu, footer) and `footer.txt` the site info; a spec pulls them in with
   `#include` lines, and `assemble-spec` expands them into the page's `prompt.txt`, one file a
   person can paste into any chatbot.
-- **Shared lists.** [grid.md](grid.md) is the site's one list of games, and
-  [orders.txt](orders.txt) the order of their tiles everywhere. [gamify.md](gamify.md) is the guide
+- **Shared lists.** [grid.md](specs/grid.md) is the site's one list of games, and
+  [orders.txt](specs/orders.txt) the order of their tiles everywhere. [gamify.md](specs/gamify.md) is the guide
   for building a gamified game.
-- **Pages.** `/` is the front page ([home.txt](home.txt)), the game board where a child picks a
-  game, `/base/` ([game.txt](game.txt)) the base game every other game is built from,
+- **Pages.** `/` is the front page ([home.txt](specs/home.txt)), the game board where a child picks a
+  game, `/base/` ([game.txt](specs/game.txt)) the base game every other game is built from,
   `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built, and
   `/about/` ([about/about.txt](about/about.txt)) is About.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
   [ANDROID.md](docs/ANDROID.md). Privacy policies: [PRIVACY.md](docs/PRIVACY.md) (app) and
   [PRIVACY-WEBSITE.md](docs/PRIVACY-WEBSITE.md) (website).
-- **Folders.** [bin/](bin/) holds the build tools, [docs/](docs/) the notes; served files and
-  each game's folder are at the top.
+- **Folders.** [specs/](specs/) holds the site-wide specs (game.txt, home.txt, layout.txt, ...),
+  [bin/](bin/) the build tools, [docs/](docs/) the notes; served files and each game's folder
+  are at the top.
 
 ## Building
 

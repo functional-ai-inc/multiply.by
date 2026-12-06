@@ -257,7 +257,7 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   https://multiply.by/grid/prompt/): no heading, all twelve of the site's games with
   their thumbnails (this one marked "Play again": the only way to start this game over, there is
   no Play Again button), in ONE ROW that scrolls sideways (the games strip), in the order of ORDERS
-  (https://multiply.by/orders.txt, which comes after the grid file at https://multiply.by/gamify/),
+  (https://multiply.by/specs/orders.txt, which comes after the grid file at https://multiply.by/gamify/),
   and NO "More games" link after it (the grid already shows every game). The panel scrolls inside
   itself when it is taller than the screen; the page never does.
 

@@ -14,7 +14,7 @@ index.html: prompt.txt ../bin/check-scripts.py
 
 # The page's complete build instructions (the file SOURCE links to): about.txt with the
 # site's shared layout.txt put in at its "#include layout.txt" line.
-prompt.txt: about.txt ../layout.txt ../footer.txt ../bin/assemble-spec
+prompt.txt: about.txt ../specs/layout.txt ../specs/footer.txt ../bin/assemble-spec
 	../bin/assemble-spec about.txt > prompt.txt.tmp
 	mv prompt.txt.tmp prompt.txt
 
