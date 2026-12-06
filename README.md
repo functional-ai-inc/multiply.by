@@ -75,7 +75,7 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   - One folder per game ([dino/](dino/), [trains/](trains/), ...): its prompt, model and build
     notes. [about/](about/) and [build-it/](build-it/): those two pages.
   - [android/](android/), [ios/](ios/): the apps. [thumbnails/](thumbnails/): the games' small
-    pictures. [games/](games/): the board's old address.
+    pictures.
   - At the top: the [Makefile](Makefile), the Python packages the build needs
     ([requirements.txt](requirements.txt)), and the files the site serves from its root.
 
