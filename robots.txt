@@ -1,3 +1,4 @@
+# Search engines may index every page; the sitemap (remade by make) lists them.
 User-agent: *
 Allow: /
 
