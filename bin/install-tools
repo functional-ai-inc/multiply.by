@@ -1,7 +1,11 @@
 #!/bin/sh
-# Install what make needs, all in your home folder, no sudo: a Python virtual environment in
+# Install what make needs, in your home folder: a Python virtual environment in
 # ~/.local/share/multiply.by/venv with the packages in requirements.txt, and Playwright's
-# Chromium (in ~/.cache/ms-playwright, or ~/Library/Caches/ms-playwright on a Mac).
+# Chromium (in ~/.cache/ms-playwright, or ~/Library/Caches/ms-playwright on a Mac). The one thing
+# outside it: on a Linux without the system libraries and fonts Chromium needs (a bare server,
+# such as Ubuntu's cloud images; a desktop has them), it adds them with sudo (apt-get only),
+# asking for your password once: libatomic1 for Playwright's own Node.js, then Playwright's
+# list for Chromium (playwright install-deps chromium).
 # Run by the Makefile when check-tools finds something missing; safe to run again.
 # Where python3 has no venv module (Debian and Ubuntu without python3-venv), uv
 # (https://docs.astral.sh/uv/) is downloaded to ~/.local/bin and brings its own Python.
@@ -25,5 +29,18 @@ fi
 echo "make: installing the Python packages (requirements.txt) in $VENV" >&2
 "$VENV/bin/python3" -m pip install --quiet --upgrade pip >&2
 "$VENV/bin/python3" -m pip install --quiet -r requirements.txt >&2
+PW="$VENV/bin/python3 -m playwright"
+starts() { "$VENV/bin/python3" -c "
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    p.chromium.launch().close()" >/dev/null 2>&1; }
+# Linux with apt-get, when Playwright's Node.js does not start (no libatomic1) or Chromium
+# would not: the system libraries, with sudo.
+if [ "$(uname -s)" = Linux ] && command -v apt-get >/dev/null 2>&1 &&
+   { ! $PW --version >/dev/null 2>&1 || { $PW install chromium >&2 && ! starts; }; }; then
+  echo "make: adding the system libraries and fonts Chromium needs (sudo; asks for your password once)" >&2
+  sudo apt-get install -y libatomic1 >&2
+  sudo $PW install-deps chromium >&2
+fi
 echo "make: installing Chromium for Playwright" >&2
-"$VENV/bin/python3" -m playwright install chromium >&2
+$PW install chromium >&2
