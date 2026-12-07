@@ -54,8 +54,8 @@ Then:
    https://multiply.by (about 4 MB) into `app/src/main/assets/site/`. The built pages are not in
    the repo, so this step is needed; run it again to pick up new games. Or, without the network
    at build time, take the snapshot of the last release: `git submodule update --init` fetches
-   it into `android/pages` (a separate repo, see "F-Droid"), and the build copies it in when
-   `app/src/main/assets/site/` is empty.
+   it into `android/pages` (a separate repo, see [F-Droid](https://multiply.by/f-droid/)), and
+   the build copies it in when `app/src/main/assets/site/` is empty.
 3. Build, either way:
    - **Android Studio:** open the `android` folder, then Build > Build App Bundle(s) / APK(s) >
      Build APK(s).
@@ -310,9 +310,10 @@ top).
 5. **Store assets:** `python3 store-assets.py` (all of them: icon, feature graphic, phone and
    tablet screenshots, video; about three minutes). Look at a few of the pictures: a game caught
    mid-animation or a blank picture is remade (`--only phone`, for example).
-6. **Pages snapshot** (for F-Droid, see "F-Droid"): `git submodule update --init`, then
-   `python3 gather-assets.py pages/site` (the same pages as step 1), and in `pages/` commit
-   ("Pages snapshot for versionCode N") and `git push origin HEAD:main`.
+6. **Pages snapshot** (for [F-Droid](https://multiply.by/f-droid/)): the pages this release was
+   built with go to the pages repo. `git submodule update --init`, then
+   `rm -rf pages/site && cp -r app/src/main/assets/site pages/site`; in `pages/`, `git add -A`,
+   commit ("Pages snapshot for versionCode N") and `git push origin HEAD:main`.
 7. **Commit the version:** commit `app/build.gradle.kts` and the `pages` submodule pointer
    (`git add app/build.gradle.kts pages`; message "Android: versionCode N"), so the repo always
    holds the last number built and the pages it was built with. Then tag it
@@ -324,64 +325,9 @@ End with the full paths of the `.aab` (what the owner uploads to Play), the rele
 
 ## F-Droid
 
-F-Droid (https://f-droid.org, the free-software app store) builds every app itself from a tagged
-commit of its source repo, with no network beyond the code, and signs it with its own key. The
-app fits: MIT, only AndroidX libraries, no ads, no tracking, offline.
-
-- **The pages:** F-Droid cannot run `gather-assets.py` (it downloads, or reads the web server's
-  folder), and the built pages stay out of the main repo. So each release's pages go into a
-  separate public repo, https://github.com/functional-ai-inc/multiply.by-app-pages (`site/` =
-  the app's `assets/site/`; generated, never edited by hand), which this repo has as a git
-  submodule at `android/pages`. A plain `git clone` does not fetch it; F-Droid's
-  `submodules: true` does, at the commit the tagged release records. When
-  `app/src/main/assets/site/` is empty, the build copies `pages/site/` in.
-- **Release:** steps 6 and 7 of "Play release, step by step" (the snapshot, the tag); F-Droid's
-  bot picks up the new tag, so there is nothing to send them.
-- **Signing:** `-Punsigned` lets a release build run without the upload key; F-Droid signs it.
-  F-Droid's key differs from Play's, so an F-Droid install and a Play install do not update each
-  other (uninstall one to switch).
-- **Store listing:** F-Droid reads it from the repo, in `fastlane/metadata/android/en-US/`
-  (`title.txt`, `short_description.txt`, `full_description.txt`, `images/icon.png`,
-  `images/phoneScreenshots/`); not made yet: copy them from `android/assets/` (listing.txt, the
-  icon, the phone screenshots).
-- **Getting in:** a merge request to https://gitlab.com/fdroid/fdroiddata adding
-  `metadata/multiply.by.app.yml` (needs a GitLab account; or a request at
-  https://gitlab.com/fdroid/rfp for volunteers to package it). A first draft:
-
-  ```yaml
-  Categories:
-    - Education
-    - Games
-  License: MIT
-  AuthorName: Functional AI Inc.
-  WebSite: https://multiply.by/
-  SourceCode: https://github.com/functional-ai-inc/multiply.by
-  IssueTracker: https://github.com/functional-ai-inc/multiply.by/issues
-
-  AutoName: Multiply.by
-
-  RepoType: git
-  Repo: https://github.com/functional-ai-inc/multiply.by.git
-
-  Builds:
-    - versionName: '1.0'
-      versionCode: 12
-      commit: v1.0-12
-      subdir: android/app
-      submodules: true
-      gradle:
-        - yes
-      gradleprops:
-        - unsigned
-
-  AutoUpdateMode: Version
-  UpdateCheckMode: Tags
-  CurrentVersion: '1.0'
-  CurrentVersionCode: 12
-  ```
-
-  The links to the website (ads on some pages) open in the browser behind the parental gate;
-  the app itself has none: say so in the merge request.
+The same app on F-Droid, the free-software app store: https://multiply.by/f-droid/
+(`docs/F-DROID.md`). Steps 6 and 7 above (the pages snapshot and the tag) are what it
+builds from.
 
 ## Google Play requirements
 

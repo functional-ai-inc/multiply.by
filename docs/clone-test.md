@@ -91,7 +91,8 @@ On the VM, with the build done (`~/exit` is 0):
    - the assembled prompts: `prompt.txt`, `base/prompt.txt`, `about/prompt.txt`,
      `build-it/prompt.txt`;
    - every prompt page, `*/prompt/index.html` and `prompt/index.html`;
-   - `gamify/index.html`, `grid/prompt/index.html`, `android/index.html`, `ios/index.html`,
+   - `gamify/index.html`, `grid/prompt/index.html`, `android/index.html`, `f-droid/index.html`,
+     `ios/index.html`,
      `privacy/index.html`, `privacy/website/index.html`;
    - head.txt's files: `sw.js`, `pwa.js`, `manifest.webmanifest`, `icon.svg`, `pwa-icon.svg`,
      `pwa-icon-maskable.svg`, `og-image.svg`.
