@@ -40,6 +40,35 @@ with **no network** beyond fetching the code, and signs it with **its own key**.
 - **Updates:** F-Droid's bot checks the repo for new tags (`v1.0-12` style) and builds each one,
   so nothing is sent to F-Droid for a new release.
 
+## Build it the F-Droid way
+
+Anyone can run the same build F-Droid runs: from the code on GitHub alone, with the pages of the
+last release from the pages repo, nothing downloaded from https://multiply.by. What an AI agent
+does when asked to "build the app the F-Droid way using https://multiply.by/f-droid":
+
+1. **Tools:** Java 17, the Android SDK (API 36) and git, installed in the user's own folders if
+   missing, with no root, exactly as in "Build the app yourself" in
+   [the Android app notes](https://multiply.by/android/) (about 2 GB of disk, 8 GB of RAM;
+   Linux, Mac or Windows). Python is not needed.
+2. **The code with the pages:**
+   `git clone --recurse-submodules https://github.com/functional-ai-inc/multiply.by.git`, then
+   `cd multiply.by/android`. In an existing clone: `git pull` and `git submodule update --init`.
+   To build a released version as F-Droid did, check out its tag first (`git checkout v1.0-12`,
+   then `git submodule update --init`).
+3. **Build:** `./gradlew assembleRelease -Punsigned` (Windows: `gradlew.bat`). Gradle copies the
+   pages from `pages/site/` into the app (the build says "Games copied from the pages
+   submodule") and makes `app/build/outputs/apk/release/app-release-unsigned.apk`: what F-Droid
+   builds before signing it with its own key.
+4. **Sign it to install it** (a phone refuses an unsigned APK): make a key once with
+   `keytool -genkeypair -keystore my-key.jks -storetype PKCS12 -alias me -keyalg RSA -keysize
+   4096 -validity 10000`, then with the SDK's build tools
+   `apksigner sign --ks my-key.jks --out multiply-by.apk app-release-unsigned.apk`
+   (`apksigner` is in the SDK's `build-tools/36.0.0/`). Keep the key: updates must be signed
+   with it. Like any build of your own, it cannot be installed over the Play or F-Droid version:
+   uninstall that first.
+5. When the build is done, print the full path of the signed APK, so the person who asked for it
+   can find it. If a step fails, say which step and show the error.
+
 ## Every release
 
 Done as steps 6 and 7 of "Play release, step by step" in
