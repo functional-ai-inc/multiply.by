@@ -1,6 +1,6 @@
-The history of flight in six stages:
-Wright Flyer, Douglas DC-3, de Havilland Comet, Boeing 747, Airbus A380, 
-Comac CE-25A.  Use photorealistic images. Show era, country, capacity.
+The history of passenger flight:
+Douglas DC-3, de Havilland Comet, Boeing 747, Airbus A380, 
+Comac CE-25A. Use photorealistic images. Show era, country, capacity.
 
 On the finish screen, at the bottom of the page, show a block "Plane Facts": 
 summaries of each plane with thumbnail, era, passenger capacity, 
