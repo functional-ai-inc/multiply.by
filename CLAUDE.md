@@ -157,7 +157,8 @@ shows); the rest at the top is built by make.
   base game keep their own model. A model without its own
   key goes through OpenRouter when there is an OpenRouter key (fable ->
   anthropic/claude-fable-5.2, carbon -> google/gemini-4-carbon, gpt = openai/gpt-6.1-terra, kimi =
-  moonshotai/kimi-k3.1-pro; on this server gpt, kimi and carbon), else the key's DEFAULT_MODELS
+  moonshotai/kimi-k3.1-pro; on this server gpt and kimi; carbon since 2026-12-07 goes to
+  Google, ~/.google-key), else the key's DEFAULT_MODELS
   model replaces it (noted in build.txt). MK_MODEL (`make
   MODEL=...`) builds every page with one model. `MK_DIRECT=1` calls Claude (~/.anthropic_key)
   and Gemini (Vertex, GOOGLE_CLOUD_PROJECT) directly. An answer cut at the output limit is continued. A request the network or provider
