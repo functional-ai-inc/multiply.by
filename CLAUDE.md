@@ -160,7 +160,9 @@ shows); the rest at the top is built by make.
   moonshotai/kimi-k3.1-pro; on this server gpt, kimi and carbon), else the key's DEFAULT_MODELS
   model replaces it (noted in build.txt). MK_MODEL (`make
   MODEL=...`) builds every page with one model. `MK_DIRECT=1` calls Claude (~/.anthropic_key)
-  and Gemini (Vertex, GOOGLE_CLOUD_PROJECT) directly. An answer cut at the output limit is continued. mk-gamify
+  and Gemini (Vertex, GOOGLE_CLOUD_PROJECT) directly. An answer cut at the output limit is continued. A request the network or provider
+  breaks off (stream aborted, timeout, 5xx, 429) is sent again word for word, up to twice
+  (`send` in mk-gamify, since 2026-12-07; a clone test stopped on one). mk-gamify
   (`MK_EFFORT`, `MK_FORCE=1`) does EXACTLY what a chat does, so an API pass proves the prompt and
   /gamify/ work as published: it sends prompt.txt word for word plus the full text of each
   multiply.by file it links to (as if fetched; /gamify/ is remade by make first and sent as the

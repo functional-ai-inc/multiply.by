@@ -427,14 +427,44 @@ def pick_call(any_model=False):
         for i, route in enumerate(routes):
             call = use(route)
             if i == len(routes) - 1:
-                return call(text)
+                return send(call, text)
             try:
-                return call(text)
+                return send(call, text)
             except Exception as e:
                 note(f"Note: {MODEL} on the {VIA} API failed ({type(e).__name__}: "
                      f"{str(e)[:300]}); trying the next key")
     use(routes[0])
     return run
+
+
+RETRY_WAITS = (30, 90)  # seconds before each new try of a request the network or provider broke
+
+
+def transient(e):
+    """An API or network error that says nothing about the request: the connection or the answer's
+    stream broke ("The operation was aborted"), a timeout, an overload or a server error (5xx, 429).
+    Not a refusal, a bad key, no credit or a bad request, which a new try would not change."""
+    if type(e).__module__.split(".")[0] not in ("openai", "anthropic", "google", "httpx",
+                                                 "httpcore"):
+        return False
+    status = getattr(e, "status_code", None) or getattr(e, "code", None)
+    return not isinstance(status, int) or status in (408, 429) or status >= 500
+
+
+def send(call, text):
+    """call(text), sent again (the same request, word for word) when the network or the provider
+    breaks it off (transient), up to len(RETRY_WAITS) more times, each noted in build.txt. Like
+    pressing "retry" after a network error in a chat: the model is never asked to fix or resend a
+    page, and an answer that arrives and fails a check is still a failed build."""
+    for wait in RETRY_WAITS + (None,):
+        try:
+            return call(text)
+        except Exception as e:
+            if wait is None or not transient(e):
+                raise
+            note(f"Note: {MODEL} on the {VIA} API broke off ({type(e).__name__}: "
+                 f"{str(e)[:300]}); the same request again in {wait} seconds")
+            time.sleep(wait)
 
 
 def call_claude(text):
