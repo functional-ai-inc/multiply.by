@@ -67,24 +67,35 @@ dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
 }
 
-// The pages come from gather-assets.py (they are not in the repo): stop with a clear message.
-val siteFiles = layout.projectDirectory.file("src/main/assets/site/files.txt")
+// The pages come from gather-assets.py (they are not in the repo). Without them, the snapshot in
+// the pages submodule (android/pages, a separate repo: the F-Droid build) is copied in; with
+// neither, stop with a clear message.
+val siteDir = layout.projectDirectory.dir("src/main/assets/site").asFile
+val siteFiles = File(siteDir, "files.txt")
+val pagesSite = rootProject.file("pages/site")
 tasks.named("preBuild") {
     doFirst {
-        if (!siteFiles.asFile.exists()) {
+        if (!siteFiles.exists() && File(pagesSite, "files.txt").exists()) {
+            pagesSite.copyRecursively(siteDir, overwrite = true)
+            logger.lifecycle("Games copied from the pages submodule (android/pages/site).")
+        }
+        if (!siteFiles.exists()) {
             throw GradleException(
-                "The games are missing: run  python3 gather-assets.py  in the android folder first.")
+                "The games are missing: run  python3 gather-assets.py  in the android folder first " +
+                "(or  git submodule update --init  for the pages snapshot).")
         }
     }
 }
 
-// A release build without the upload key would be unsigned, and Play refuses it: stop instead.
+// A release build without the upload key would be unsigned, and Play refuses it: stop instead
+// (unless -Punsigned, below).
 gradle.taskGraph.whenReady {
     val release = allTasks.any {
         it.project == project && it.name.endsWith("Release") &&
             (it.name.startsWith("bundle") || it.name.startsWith("assemble"))
     }
-    if (release && !keyFile.exists()) {
+    // -Punsigned (the F-Droid build, which signs with its own key) allows an unsigned release.
+    if (release && !keyFile.exists() && !project.hasProperty("unsigned")) {
         throw GradleException(
             "No upload key: put upload-key.properties and upload-key.jks in ~/.multiply-play/ " +
             "(or in the android folder). See ANDROID.md, \"Release build\".")

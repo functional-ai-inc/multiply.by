@@ -1,0 +1,3 @@
+[submodule "android/pages"]
+	path = android/pages
+	url = https://github.com/functional-ai-inc/multiply.by-app-pages.git
