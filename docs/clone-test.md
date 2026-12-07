@@ -3,8 +3,9 @@
 Instructions for an AI agent (Claude Code on the multiply.by server, with the gcloud CLI). The
 test shows that README's "Build the whole site from scratch" works on a machine that has never
 seen the site: a fresh VM runs only the three commands README gives, and nothing else is done
-to help it. Then the result is checked against this server and the run's time and tokens are
-logged.
+to help it. Then the result is checked against this server, served at https://test.multiply.by
+for the owner to look at, and the run's time and tokens are logged. The VM stays up until the
+next run replaces it.
 
 Run it when the owner asks ("run the clone test"). It costs a full build (about 1.2 million input
 and 1.1 million output tokens through OpenRouter, the ChatGPT games included) and a few hours.
@@ -24,11 +25,28 @@ and 1.1 million output tokens through OpenRouter, the ChatGPT games included) an
 A stock Ubuntu LTS image, nothing preinstalled (it is the "fresh install"); the project and zone
 come from `gcloud config list`. SSH goes through IAP (`--tunnel-through-iap`).
 
+- The VM of the last run is still up (step 4 serves it): delete it first,
+  `gcloud compute instances delete multiply-test --quiet`, if `gcloud compute instances list`
+  shows it.
+- The VM takes the reserved static address `multiply-test-ip` (in the zone's region), which the
+  DNS record of test.multiply.by points to, so the record never changes between runs. If
+  `gcloud compute addresses describe multiply-test-ip` finds none, reserve it
+  (`gcloud compute addresses create multiply-test-ip --region REGION`) and ask the owner to add
+  an A record `test` -> that address at multiply.by's DNS host (DigitalOcean; no tool for it on
+  this server). Check with `dig +short test.multiply.by` that the name gives the address.
+
 ```sh
-gcloud compute instances create multiply-test --machine-type e2-standard-4 \
-  --image-family ubuntu-2404-lts-amd64 --image-project ubuntu-os-cloud --boot-disk-size 30GB \
-  --labels purpose=multiply-clone-test
+gcloud compute instances create multiply-test --machine-type e2-small \
+  --image-family ubuntu-2404-lts-amd64 --image-project ubuntu-os-cloud --boot-disk-size 10GB \
+  --address multiply-test-ip --labels purpose=multiply-clone-test
 ```
+
+2 shared CPUs, 2 GB of memory and 10 GB of disk, less than an ordinary laptop: the build mostly
+waits for the models and runs one thing at a time, and its heaviest part is one headless
+Chromium. The memory and disk log of step 2 shows whether that is enough.
+
+Ports 80 and 443 are open to every VM in the project (firewall rules `allow-http`,
+`allow-https`).
 
 Wait until `gcloud compute ssh multiply-test --tunnel-through-iap --command true` works (a minute
 or two after creating it).
@@ -59,14 +77,21 @@ make
 ```sh
 gcloud compute ssh multiply-test --tunnel-through-iap --command 'nohup bash -c "
   date +%s > ~/start; git clone https://github.com/functional-ai-inc/multiply.by.git &&
-  cd multiply.by && make; echo \$? > ~/exit; date +%s > ~/end" > ~/make.log 2>&1 &'
+  cd multiply.by && make; echo \$? > ~/exit; date +%s > ~/end" > ~/make.log 2>&1 &
+  nohup bash -c "while [ ! -e ~/exit ]; do echo \$(date +%s) \$(free -m | grep Mem:) \$(df -m --output=used / | tail -1); sleep 60; done" > ~/usage.log 2>&1 &'
 ```
+
+`~/usage.log` gets one line a minute: the time, free's `Mem:` line (total, used, ... in MB) and the
+disk used (MB).
 
 Check on it every 10 to 15 minutes (`tail ~/make.log`; done when `~/exit` exists). Do not touch
 the VM's files, rerun a step, add a key or fix anything while it runs: the test is what the three
-commands do alone. If `make` stops with an error, that is the test's result: log it (step 4) with
-the end of make.log, then stop (step 5). Running `make` again to carry on is a separate, second
-result, done only when the owner asks.
+commands do alone. If `make` stops with an error, that is the test's result: remove the key (next
+paragraph), log it (step 5) with the end of make.log, and stop. Running `make` again to carry on
+is a separate, second result, done only when the owner asks.
+
+When `~/exit` exists, delete the API key from the VM (`rm ~/.openrouter-key`): the VM stays up
+and nothing after the build calls a model.
 
 ## 3. Verify the site
 
@@ -110,11 +135,43 @@ On the VM, with the build done (`~/exit` is 0):
 Model-built pages (the games, base game, front page, About, Build It) and the screenshots of
 them are never the same twice: they are checked by step 2, not compared.
 
-## 4. Log time and tokens
+## 4. Serve it at test.multiply.by
+
+After step 3 (the build itself is done, so this does not touch the test).
+
+First make the VM small: serving a static site needs almost nothing, and the VM stays up until the
+next run. `gcloud compute instances stop multiply-test`, `gcloud compute instances
+set-machine-type multiply-test --machine-type e2-micro`, `gcloud compute instances start
+multiply-test` (it keeps its address). Then, on the VM:
+
+1. `sudo apt-get install -y nginx certbot python3-certbot-nginx`, and `chmod 711 ~` so nginx can
+   reach the clone (`~/multiply.by`; Ubuntu's home folders are closed to other users).
+2. Write `/etc/nginx/sites-available/test.multiply.by` from the FIRST server block of this server's
+   `/etc/nginx/sites-enabled/multiply.by` (so the test site behaves like the live one: the .git
+   block, redirects, no-cache blocks, charset, .md as text), changed only so:
+   - `server_name test.multiply.by;` and `root` the clone's full path (`/home/USER/multiply.by`);
+   - the `listen 443 ssl` and `ssl_*`/letsencrypt lines removed and `listen 80;` put in their place
+     (certbot adds HTTPS in item 3);
+   - `add_header X-Robots-Tag "noindex, nofollow" always;` added at the server level, so search
+     engines do not index a copy of the site. (A location block with its own `add_header` drops
+     the server's: add the same line to each such block too.)
+   Link it into `sites-enabled/`, remove `sites-enabled/default`, `sudo nginx -t`, `sudo systemctl
+   reload nginx`.
+3. HTTPS: `sudo certbot --nginx -d test.multiply.by --non-interactive --agree-tos
+   --register-unsafely-without-email --redirect` (needs the DNS record of step 1).
+4. Check from this server: `curl -sI https://test.multiply.by/` is 200 with the X-Robots-Tag
+   header; `/gamify/` has `Cache-Control: no-cache`; `/docs/clone-test.md` is `text/plain`;
+   `/.git/config` is 404; `/games/` is a 301 to `/`; `http://test.multiply.by/` redirects to
+   https. Then run `bin/page-check.py https://test.multiply.by/` (the front page) from this server.
+
+## 5. Log time and tokens
 
 Add a section to `clone-test-log.md` (in docs/, beside this file; not in git; newest first) with:
 
 - date, git commit, VM image and machine type, the programs installed before `git clone`;
+- whether https://test.multiply.by serves the build (step 4);
+- the most memory and disk used during the build (the largest numbers in `~/usage.log`), against
+  the VM's 2 GB and 10 GB (if memory ran short, the next run takes e2-medium, 4 GB);
 - the result (passed, or where it stopped and why), and every finding of step 3;
 - time: `git clone` to the end of `make` (`~/end` minus `~/start`), and the slowest steps (the
   times in each build.txt);
@@ -125,10 +182,16 @@ Add a section to `clone-test-log.md` (in docs/, beside this file; not in git; ne
   dollars actually charged; the build.txt costs are estimates);
 - any model a page was built with instead of its own (the "Note: built with" lines).
 
-Tell the owner the result, the findings and the totals in a few lines.
+Delete the copied files in the scratchpad. Tell the owner the result, the findings, the totals and
+the address https://test.multiply.by in a few lines.
 
-## 5. Delete the VM
+## 6. Deploy (only when the owner asks)
 
-Always, also when the build failed (it holds the API key):
-`gcloud compute instances delete multiply-test --quiet`. Check with `gcloud compute instances
-list` that it is gone, and delete the copied files in the scratchpad.
+When the owner, having looked at https://test.multiply.by, says to deploy it: `make deploy` in
+this folder (`bin/deploy-from-test`). It copies every file the VM's make generated and each
+game's `build.txt` over this folder, the live site, the ChatGPT games included, and deletes
+nothing. It refuses when the VM's build did not pass or was made from another commit than this
+folder's HEAD, and keeps the files it replaces in `build/deploy-backup-TIME.tar.gz` (to undo:
+`tar xzf` it here). Then, as after any rebuild, run `bin/page-check.py` (`--chatgpt` for the
+gpt games) and `bin/play-test.py` on the live front page and every game, and tell the owner the
+changed `build.txt` files are ready to commit.
