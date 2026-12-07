@@ -6,10 +6,11 @@ describes the frame; the rest of this file describes the page itself, including 
 has and the address of its SOURCE.
 
 THE FRAME IS GIVEN AS FINISHED CODE (CRITICAL): SITE FRAME CODE, near the end of this section,
-holds its complete HTML, CSS and JavaScript. Paste those three blocks UNCHANGED and fill in only
-their marked slots (the tagline's text, MUTE and RULES on a game page, the SOURCE address, the
-current page). Never write the title band, share menu, menu bar or footer yourself, not even
-"the same, but shorter": the descriptions below explain the code and are the checks it passes.
+holds its complete HTML, CSS and JavaScript. Paste those three blocks UNCHANGED (not minified or
+reformatted, no rule left out, even one that does nothing on this page) and fill in only their
+marked slots (the tagline's text, MUTE and RULES on a game page, the SOURCE address, the current
+page). Never write the title band, share menu, menu bar or footer yourself, not even
+"the same, but shorter": the descriptions below explain the code.
 
 - PAGE COLUMN: the title band, the menu bar, the page's content and the footer sit in one column:
   width 100% on phones; on screens 768px wide or wider, `width: min(720px, max(400px, 75vh))`,
@@ -643,31 +644,3 @@ THE JAVASCRIPT:
       } catch (e) {}
     })();
     /* END OF SITE FRAME SCRIPT */
-
-CHECKS FOR THE SITE LAYOUT (THE FINISHED PAGE MUST PASS ALL OF THESE)
-- Title band: the band at the very top (blue text on white) is ONE line, "Multiply.by: learn the
-  multiplication table", followed at the right end by the blue share icon, the text filling the rest
-  of the band's width without being cut off, on a 360px phone, a large phone, in landscape and on
-  desktop; the menu bar is directly below it. Tapping the text opens https://multiply.by/.
-- Share icon: tapping it on a phone opens the phone's share menu with the three-line message from
-  `siteShareText()`, ending with https://multiply.by/build-it/ (`SITE_LINK`), the same on every
-  page and in every game. On a computer it opens a small menu
-  under the icon: WhatsApp, Facebook, X, Bluesky, LinkedIn, Reddit, Email and Copy link, in that
-  order; each site opens in a new tab with the link (and, for WhatsApp and Email, the three-line
-  message) filled in, and Copy link shows "Link copied" for 2 seconds. The menu closes on a choice,
-  a press outside it, or Escape.
-- Logo: the dark red "x" at the left of the title band is shown on every page at every size and
-  opens https://multiply.by/.
-- Menu bar, on a 360px phone and in landscape (640x360): one line with MUTE (game pages) or
-  ABOUT (the front page, Build it, About) at the left, the GAMES icon, BUILD IT and SOURCE as outlined buttons, and the menu button; nothing cut off. The
-  GAMES icon opens https://multiply.by/. The menu button opens the panel with GAME BOARD
-  (icon and words), ABOUT (and RULES on game pages), one per line; no RESET; no HOME. Choosing
-  an item, Escape, or a tap outside closes it, and that closing tap does nothing else (on a game it does not
-  answer). With the panel never opened, the first tap on an answer counts.
-- Menu bar at 768x1024 and 1280x800: one row, MUTE, ABOUT, RULES (game pages), then GAMES (an
-  outlined button with the icon and GAME BOARD, like BUILD IT, on every page), BUILD IT and SOURCE
-  at the right; no HOME, no RESET; no menu button; no two items overlap or touch, and SOURCE ends
-  inside the column's right edge. The current page's item is marked.
-- Footer text: the footer reads exactly "Copyright (c) <current year> by Functional AI Inc.
-  Published under the MIT License.", with normal spaces between all words, and none of it is cut
-  off at 360px (it may wrap onto two lines there).

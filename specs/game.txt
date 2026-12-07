@@ -49,6 +49,15 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   Everything the game needs is inside this one file, so it works when opened straight from the
   computer's disk, even with no internet connection.
 
+- OUTPUT: the entire file, from <!DOCTYPE html> to </html>, with nothing omitted, shortened or
+  replaced by a placeholder. Before finishing, read the script through and confirm that every `{`,
+  `(` and `[` is closed, including inside each `if` block. If a length limit cuts your reply and you
+  are asked to continue, resume at the exact next character, repeating nothing and dropping
+  nothing. No console errors at any point. Do not test the page in a browser: deliver the file as
+  soon as it is written. The site tests every page itself.
+- NO `alert()`, `confirm()` OR `prompt()` anywhere: in the Android app they show nothing, and
+  `confirm()` always answers "cancel", so a button behind it does nothing there.
+
 - All CSS in one <style> element in the <head>. All game code in one plain <script> (no
   type="module", no type="text/babel") at the very end of the <body>, plus the small word-list and
   safe-storage scripts in the <head> described below.
@@ -67,6 +76,9 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 
 - Directly after the title, include exactly:
   <meta name="description" content="Speed through the multiplication table (times tables 2 to 9, up to 12 or up to 20): one tap per answer, against the clock. Free and open source, no sign-up.">
+
+
+#include layout.txt
 
 
 3. ARCHITECTURE & STATE (CRITICAL)
@@ -335,7 +347,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   shows each game's best. The time is never compared: finishing is winning.
 
 - START OVER (CRITICAL): the finish screen has NO "Play Again" button: this game's tile in the
-  games grid, marked "Play again" (see THE GAMES GRID), starts the game over. Its tap (the link's
+  games grid, with its replay badge (labelled "Play again"; see THE GAMES GRID), starts the game
+  over. Its tap (the link's
   default prevented) calls `startOver()`, which MUST first set a module-level flag
   `resetting = true` (from then on `saveProgress()` returns at once without writing: the reload
   fires `pagehide`, whose save would otherwise write the finished game straight back), then clear
@@ -363,7 +376,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     unfinished game (`paused` and `isWon` are not part of it), so a reload, or coming back to this
     game later, continues the game where it stopped, on a question, not on the finish screen.
   - The finish screen then shows the results so far (see FINISH SCREEN). Its "Keep playing"
-    button and this game's tile in the games grid (named "Keep playing" instead of "Play again")
+    button and this game's tile in the games grid (labelled "Keep playing" instead of "Play again")
     call `keepPlaying()`: `state.paused = false`, `state.isWon = false`, `update()`. The same
     question is on screen again (call `renderQuestion()`), and the clock starts again with the
     next touch of the game (TIMER). "Start this set again" (RESET) in How to Play still starts the
@@ -710,7 +723,7 @@ Unlock (at start-up):
 8. HEADER AND FOOTER
 --------------------
 The title band, the share icon, the menu bar and the footer are the same on every page of the site:
-they are described in SITE LAYOUT, directly after this section 8, and given there as finished code
+they are described in SITE LAYOUT, directly after section 2, and given there as finished code
 (SITE FRAME CODE): paste its HTML, CSS and JavaScript unchanged, filling in only its slots. On this
 page:
 
@@ -838,11 +851,16 @@ RESET: A <button type="button" id="reset-btn"> with the exact text "Start this s
 How to Play panel under "Close" (NOT in the menu), to start the current set again from scratch.
 Look: full width, a 1.5px #dc2626 border, white background, text #b91c1c, bold, 0.85rem, rounded
 0.375rem, padding 0.4rem: plainly a different button from Close, so a child closing the panel
-does not mistake it. Its `click` does the reset (the panel's own closing click on the backdrop
-does no harm: the page reloads). ONE tap resets at once, with no confirmation (no "Sure?", no second tap, no `confirm()`), with exactly
-the same steps as START OVER (`resetting = true`, `safeStorage.removeItem(STORAGE_KEY)`,
-`window.location.reload()`). It clears only the current set's progress (score, learned facts,
-mistakes, time) and keeps the best score (BEST_KEY) and the sound setting (MUTE_KEY).
+does not mistake it. ONE tap resets at once: its click handler is exactly this line, with
+nothing before the reset:
+    document.getElementById('reset-btn').addEventListener('click', startOver);
+(`startOver()` is START OVER: `resetting = true`, `safeStorage.removeItem(STORAGE_KEY)`,
+`window.location.reload()`; the panel's own closing click on the backdrop does no harm: the page
+reloads). CRITICAL: NO CONFIRMATION of any kind: no `confirm()`, no "Are you sure?" dialog, no
+second tap. In the Android app `confirm()` shows nothing and always answers "cancel", so a reset
+behind it would never happen there. The red button apart from Close is the only safeguard. It
+clears only the current set's progress (score, learned facts, mistakes, time) and keeps the best
+score (BEST_KEY) and the sound setting (MUTE_KEY).
 
 FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
 - Covers the app container (`position: absolute; inset: 0;`, z-index 40, an opaque white
@@ -863,35 +881,44 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   other score, time, best-score or mistakes line.
 - RESULTS SO FAR (after PAUSE, `state.paused` true): the same overlay, with the heading "Your
   score so far" (#2563eb instead of green, `font-size: min(2.25rem, 9vw)`, one line on a 360px
-  phone) instead of "You Won!", the same results line of the game so far, and under it one line
-  `<p id="win-learned">` "Learned: P%" (the Learned indicator's number; same look as the results
-  line; shown only in this form). Then, instead of "Practice hard ones", the "Keep playing"
-  button, the PLAY ICON (a triangle pointing right, as on every video player; inline SVG in
-  the text color, never the ▶ emoji) before its words:
+  phone) instead of "You Won!", and the "Keep playing" button ON THE HEADING'S LINE, right after
+  it: the heading and the button in one row (`display: flex; align-items: center;
+  justify-content: center; flex-wrap: wrap; gap: 0.5rem 0.75rem;`). Where both do not fit (a
+  narrow phone), the button wraps to directly under the heading, still above everything else;
+  the heading is never cut off or shrunk for it. The button has the PLAY ICON (a triangle
+  pointing right, as on every video player; inline SVG in the text color, never the ▶ emoji)
+  before its words:
     <button type="button" id="keep-btn"><svg viewBox="0 0 12 12" width="14" height="14" aria-hidden="true"><path d="M3 1.5 L10.5 6 L3 10.5 Z" fill="currentColor"/></svg>Keep playing</button>
-  (the look of "Practice hard ones", but a #2563eb background, white text, and `display:
-  inline-flex; align-items: center; gap: 0.4rem;`), then the games grid, this game's tile named
-  "Keep playing" (a tap calls `keepPlaying()`, not `startOver()`). After a real win and after a
-  practice, #win-learned and #keep-btn are hidden.
+  (`display: inline-flex; align-items: center; gap: 0.4rem; flex: none; white-space: nowrap;`,
+  padding 0.5rem 1rem, a #2563eb background, white bold 1rem text, no border, rounded 0.5rem).
+  Then the same results line of the game so far, and under it one line `<p id="win-learned">`
+  "Learned: P%" (the Learned indicator's number; same look as the results line; shown only in
+  this form), no "Practice hard ones", then the games grid, this game's tile labelled "Keep
+  playing" (a tap calls `keepPlaying()`, not `startOver()`). After a real win and after a
+  practice, #win-learned and #keep-btn are hidden and the heading stands alone, centered.
 - BUTTONS: no "Play Again" button (START OVER is this game's tile in the grid). After the results
   line, only when Mistakes is above 0, a <button id="practice-btn"> "Practice hard ones" (padding
   0.75rem 1.5rem, white background, a 2px solid #2563eb border, #2563eb bold 1rem text, rounded,
   no margins; see PRACTICE HARD ONES). There is no share button on the finish screen. The finish
   screen offers NO other set: no next-level line, no "Next" button, no link to both ways, up to 12
   or up to 20, in any set. The sets are chosen only in the Tables choice of How to Play.
-- THE GAMES GRID: at the END of the overlay (after the buttons), with a 1.5rem gap, the games grid
+- THE GAMES GRID: after the buttons, with a 1.5rem gap (the last thing in the overlay, unless a
+  gamified game's prompt asks for its own block at the bottom of the page: that block comes after
+  the grid and must not be left out), the games grid
   exactly as "grid: the games grid of Multiply.by" describes it "On the finish screen of a game": no
-  heading, all twelve of the site's games with thumbnails in ONE ROW that scrolls sideways (the
-  games strip), this game's tile marked "Play again" (a tap calls `startOver()`, see START OVER),
-  in the order of ORDERS, no "More games" link. Its two
-  files:
+  heading, all twelve of the site's games as thumbnails ONLY (no names or other text on the
+  tiles: each link's `aria-label` and `title` carry the name), 4 columns on phones and 6 from
+  640px (pure CSS, nothing scrolls sideways), this game's tile with a replay badge and labelled
+  "Play again" (a tap calls `startOver()`, see START OVER), in the order of ORDERS, no "More
+  games" link. Each tile's picture is
+  `<img src="https://multiply.by/thumbnails/KEY-thumbnail.png">` (KEY from the games list), never
+  emoji, a drawing or an embedded copy (in a preview or sandbox without internet the pictures stay
+  blank: expected, change nothing). Its two files:
 Use https://multiply.by/grid/prompt/
 Use https://multiply.by/specs/orders.txt
   The overlay then scrolls inside itself (`overflow-y: auto`, `overscroll-behavior: contain`) and
   opens scrolled to its top; the page behind it never scrolls. The thumbnails are the only files
   the game loads, and only when the overlay opens (`loading="lazy"`).
-
-#include layout.txt
 
 
 9. CODE ORGANIZATION
@@ -992,139 +1019,6 @@ generated dataset, the shuffled deck, `wrongAnswers` and `CONFIG`.
 - First win: no best score is saved, so the score is saved as the best (not shown on the finish
   screen). After START OVER, a game with a lower score keeps the first game's score as the best; a
   higher one replaces it. The time never decides the best.
-
-
-11. ACCEPTANCE CHECKS (THE FINISHED PAGE MUST PASS ALL OF THESE)
------------------------------------------------------------------
-These checks describe what the finished page must do. Do not run them or test the page in a
-browser: deliver the file as soon as it is written. The site tests every page itself.
-
-- Complete, valid code: output the entire file, from <!DOCTYPE html> to </html>, with nothing
-  omitted, shortened or replaced by a placeholder. Before finishing, read the script through and
-  confirm that every `{`, `(` and `[` is closed, including inside each `if` block. If a length
-  limit cuts your reply and you are asked to continue, resume at the exact next character,
-  repeating nothing and dropping nothing.
-- Opened from disk: saving the file and opening it by double-click (a file:// address), with no
-  internet connection, the game loads and plays normally.
-- No outside requests: the page loads nothing from any server except https://multiply.by/, and
-  plays normally without it.
-
-- Indicators: Score, Learned, Mistakes and Time are in a column to the right of the
-  question, each a small label above a large number, all inside the screen with nothing cut off, on
-  a 360x640 phone, in landscape (as a 2 x 2 block) and on desktop. There is no stats line under the
-  header.
-- Progress bar: a narrow black bar between the question and the indicators, as tall as the question
-  card, hidden until the first answer of a game, rising a step with each right answer (not on a
-  wrong one), full on the finish screen, hidden again after START OVER; its fill always matches the
-  Learned %.
-
-- One question per screen: the question card at the top and exactly four answer buttons in a 2 x 2
-  grid below it, all visible without scrolling on a 360x640 phone, in landscape and on desktop.
-
-- Answers: exactly one of the four is right; the four are all different; the right one is in a
-  random place; the three wrong ones are near misses from `wrongAnswers` (for 6 x 8 with k = 1: 42,
-  54, 56), and the right answer is equally often the smallest, second, third or largest of the four.
-  For every fact with a factor of 10 or more (all of the 12 times table, 11 x 11, and every fact in
-  up to 20 with a factor above 9), all four answers end in the same digit (for 8 x 17: 136 with,
-  say, 126, 146 and 156).
-
-- Title band and share icon: as in CHECKS FOR THE SITE LAYOUT: the share icon shares
-  https://multiply.by/build-it/ in every set. Neither the share icon nor the title link starts the timer.
-
-- Animations after a right answer: the tapped answer pops (grows a little and settles) while it is
-  green, and the next question slides in from the right with its answers fading in. None of it
-  delays the next question or blocks a tap, and none of it plays when the phone is set to reduce
-  motion.
-
-
-- No scrolling: the page never scrolls or bounces, in the browser or installed as an app, whatever
-  the phone's font size; a finger dragged across the game does nothing. The footer (the copyright
-  line) is always fully visible at the bottom of the screen, in the browser and installed as an app.
-
-- Tapping: on a phone and with a mouse, one tap or click on an answer answers the question at once,
-  even when the finger slides a little during the tap. A long press answers only once.
-  Taps while the result is shown do nothing.
-
-- Right answer: the button turns green, the score goes up, and the next question appears after
-  200ms. Wrong answer: the tapped button turns red and the right answer green for 2000ms, the score
-  drops by 5 (also below 0: a wrong first answer shows Score -5), Mistakes goes up by 1, Learned %
-  does not change, and the question is asked again near the end of the game.
-
-- Winning: when every fact has been answered right, "You Won!" shows one results line "Score: X ·
-  Time: M:SS · Mistakes: M" (no best score, no Play Again button) and plays the win sound. The
-  timer starts at the first touch of the game (not at page load), does not run while the page is
-  hidden, and continues across reloads. After a tap on this game's "Play again" tile the game MUST
-  start fresh (score 0, Learned 0%, a new question, not the finish screen).
-
-- Clock: the Time indicator shows the playing time, ticking during play, starting at 0:00 and from
-  the first touch; it fits on one line on a 360px-wide phone. Each mode keeps its own best score,
-  which START OVER and RESET keep.
-
-- Finish screen layout: on a 360x640 phone the results line is ONE line and everything down to the
-  "Practice hard ones" button (when shown) fits without scrolling; below it the games grid
-  (twelve tiles in one row that scrolls sideways inside itself, at every size) is reached by
-  scrolling inside the overlay, never the page.
-
-- How to Play closes: after a tap on Close, the panel and its backdrop are gone (not just
-  see-through) and the answers, the menu button and the speaker button take taps again. The same
-  for every other popup the page has.
-
-- Game details: at any point of a game, one tap on "Game details" (under the answers) opens the
-  finish screen with "Your score so far": the score, time and mistakes so far, "Learned: P%",
-  "Keep playing", and the games grid with this game's tile named "Keep playing". No win sound; the
-  best score is not changed. "Keep playing" (button or tile) brings back the same question, and the
-  clock runs again from the next touch. A reload after Game details continues the game (a
-  question, not the finish screen). "Game details" is not shown during a practice. Tapping it
-  while an answer's feedback shows settles that answer first (the last fact answered right makes
-  it a real "You Won!").
-
-- Reset: one tap on "Start this set again" (in How to Play, under Close) starts the current set
-  from scratch at once, with no confirmation (score 0, Learned 0%, Mistakes 0, Time 0:00), keeping
-  the best score. The menu has no RESET item.
-
-- Header buttons and links work on phones: the logo, the speaker button, BUILD IT, SOURCE, the
-  GAMES icon, the menu button and, in its panel, GAMES, ABOUT and RULES, the How to
-  Play panel with Close and "Start this set again", the "Play again" tile and the Tables choice
-  respond to a normal tap.
-- On the finish screen the title band and the menu bar stay visible and sharp above the overlay,
-  and the logo, GAMES, BUILD IT, SOURCE, the menu button (its panel opens above the overlay) and the
-  title band's link work there; nothing of the overlay's content is hidden under them, at 360x640
-  and in landscape.
-
-- Blocked storage: with site data blocked (or `window.localStorage` throwing on access), the game
-  loads and plays normally with no console errors; progress is just not kept after reload.
-
-- Normal storage: with storage available, score, learned facts, the mistake count, the
-  playing time, the answer log, and mute state survive a page reload.
-
-- Practice hard ones: the finish screen has the button only after a game with mistakes; it
-  starts a practice of exactly the facts answered wrongly (a wrong first answer of the game
-  included), no others. After a game with no mistakes ("Mistakes: 0") there is no such button,
-  only the games grid. Finishing the practice shows "Practice done!" with its time and mistakes, and
-  the button again only if that practice had mistakes. The
-  practice never changes the saved game, the best score or the answer log.
-
-- Answer log: after each answer, the saved progress has one more `{ right }` entry under that
-  fact's id in answerLog (the first answer of the game included), and no answer times.
-
-- Four modes: the page address without an argument plays 36 facts (no factor above 9), with
-  `?both` 64 (those 36 plus the 28 with two different factors the other way round: both 3 x 4 and
-  4 x 3 come up, 7 x 7 only once), with `?12` 48 (ids 1 to 48) and with `?20` 116 (smaller factor
-  9 or less, larger up to 20, e.g. 8 x 17). A reversed fact ("4 x 3") has the same wrong answers
-  as its original.
-  The Tables choice in How to Play shows the current set and tapping another changes to it at once
-  with no page load, also in a chatbot's sandboxed preview. Each mode keeps its own saved progress
-  and best score across reloads, and START OVER stays in its mode; the sound setting is shared. On
-  page load the address alone decides the mode. The finish screen offers no other set (no
-  next-level line, no "Next" button) in any set. How to Play shows the four Tables
-  buttons on one line and the Both ways note, and fits a 360 x 640 phone without scrolling.
-- Sound effects: sound is ON by default: on a first visit the speaker shows the sound waves, and
-  from the first tap on (phones allow sound only after a touch) a right answer, a wrong answer and
-  winning each play their own short sound, on phones as well as on desktop. Every right answer
-  plays the same chime.
-  Reloading a finished game plays nothing. No fact is ever spoken.
-- No console errors at any point.
-
 
 
 ------

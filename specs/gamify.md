@@ -31,6 +31,9 @@ The base game itself is fully described by its Base Build Instructions, which fo
      published. The share icon in the title band shares https://multiply.by/build-it/ with the
      site's message, the same on every page (SHARE THE SITE): keep it exactly. There is no
      "Share my results" button: don't add one.
+   - DELIVER: send index.html as soon as it is written. Do not open, run or test it in a browser,
+     preview or sandbox: the site tests every page itself, and a test browser without internet
+     shows the games grid's pictures blank, which is expected and never a reason to change it.
 3. BUILD INSTRUCTIONS INSTEAD (only when the person asks for the build instructions, or the
    spec, rather than the game): one complete new `prompt.txt`, as a file named so.
    Copy the base file EXACTLY, word for word, with only these changes:
@@ -90,8 +93,8 @@ writing, and write all of it down: the model that builds the game sees only the 
 - What is dropped? Say it: "No mistakes line", "No clock". The menu is never
   changed (see "Menu" in G4: the same items as the base game).
 - The look: a palette (hex colors), a font stack, the background, the mascot. Draw every picture
-  as inline SVG, CSS or emoji, giving its shapes and colors and the face for each state, unless
-  the prompt asks for photo-realistic pictures (see "Photo-realistic pictures" below).
+  as inline SVG or CSS, never emoji, giving its shapes and colors and the face for each state,
+  unless the prompt asks for photo-realistic pictures (see "Photo-realistic pictures" below).
 - The sound: see "Sounds that match the stages" below.
 
 ### Sounds that match the stages
@@ -129,8 +132,9 @@ What may change is the right-answer chime, to fit the game's STAGES:
 ### Photo-realistic pictures
 
 This section applies ONLY when the prompt asks for photo-realistic (or "as real as possible")
-pictures. Otherwise every picture is inline SVG, CSS or emoji (see "The look" above), and no
-photos are made. The result must be one index.html with every picture inside it. How the
+pictures. Otherwise every picture is inline SVG or CSS, never emoji (see "The look" above), and
+no photos are made. The result must be one index.html with every picture inside it, except the
+games grid's thumbnails, which are loaded from https://multiply.by/thumbnails/ (see grid.md). How the
 photo-realistic pictures are made depends on the builder:
 - A builder that can make images itself (CRITICAL; for example ChatGPT, or a coding agent with an
   image model) makes REAL photo-realistic images with its image tool and embeds them as data URIs.
@@ -249,16 +253,25 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   fit (`flex: 1 1 0; min-width: 0`) on a 360px phone; with two rows on a short screen (`max-height:
   500px`) the pictures shrink further so the results line stays on screen. After "Practice your
   mistakes" ("Practice done!") the rows are the same.
-- THE GAMES GRID ON THE FINISH SCREEN: at the end of the finish screen (and of "Practice
+- THE GAMES GRID ON THE FINISH SCREEN: near the end of the finish screen (and of "Practice
   done!"), after the stage pictures, the results line and any button, the games grid
   exactly as "grid: the games grid of Multiply.by" describes it "On the finish screen of a
   game" (that file comes right after this guide at https://multiply.by/gamify/, and is also at
-  https://multiply.by/grid/prompt/): no heading, all twelve of the site's games with
-  their thumbnails (this one marked "Play again": the only way to start this game over, there is
-  no Play Again button), in ONE ROW that scrolls sideways (the games strip), in the order of ORDERS
+  https://multiply.by/grid/prompt/): no heading, all twelve of the site's games as their
+  thumbnails ONLY, no names or other text on the tiles (this one with a replay badge, labelled
+  "Play again": the only way to start this game over, there is no Play Again button), 4 columns on
+  phones and 6 from 640px (pure CSS, nothing scrolls sideways), in the order of ORDERS
   (https://multiply.by/specs/orders.txt, which comes after the grid file at https://multiply.by/gamify/),
   and NO "More games" link after it (the grid already shows every game). The panel scrolls inside
   itself when it is taller than the screen; the page never does.
+- THE GAME'S OWN BLOCK (when the prompt asks for one "at the bottom of the page", e.g. "Plane
+  Facts"; CRITICAL: never left out, whatever the grid rules say about the end of the finish
+  screen): after the games grid, the last thing on the finish screen, also on "so far". ONE COLUMN at every screen
+  size: one card per row, each as wide as the panel, never two or more cards side by side. A
+  card's picture is the stage's own picture shown WHOLE (`object-fit: contain` or the picture's
+  own aspect ratio; never cropped to a small square) at FULL SIZE: the full width of the card
+  (`width: 100%`, height from the picture's aspect ratio), above the card's text, never a small
+  picture beside it, even when the prompt says "thumbnail".
 
 ## G4. What the base game provides (names to refer to)
 
@@ -320,8 +333,8 @@ Use the base file's own names, so the building model ties your changes to its co
     complete!", "Final station reached!"), as big as the base "You Won!" or smaller, on one line
     on a 360px phone. Nothing above or under it: no kicker with the game's name (the title band
     already shows it) and no subtitle sentence ("All eight planets explored."); the stage pictures
-    say that. "Practice done!" stays as it is. This keeps the games strip on the first screen: at
-    360x640, with mistakes, the strip's tiles show without scrolling.
+    say that. "Practice done!" stays as it is. This keeps the finish screen short: at 360x640,
+    with mistakes, the games grid starts on the first screen.
     Then ONE results line "Score: X · Time: T · Mistakes: M" (no best score, no
     Play Again button: this game's "Play again" tile in the grid starts over), then "Practice
     your mistakes" only after mistakes. It offers no other set: no next-level line and no
@@ -329,9 +342,14 @@ Use the base file's own names, so the building model ties your changes to its co
   - PAUSE (CRITICAL): keep the base file's "Game details" button (`#pause-btn`, `pauseGame()`,
     `keepPlaying()`, `state.paused`) exactly as it works there, so a parent, reviewer or player can
     see the finish screen, with the game's details, at any point and pick another game or keep
-    playing. It stays VISIBLE ON THE GAME
-    SCREEN during play (not inside a popup or the menu), outside `#answers`, in the game's own
-    style but small and quiet, never mistaken for an answer, and at least 9.6px text. It keeps
+    playing. It stays VISIBLE ON THE GAME SCREEN during play (not inside a popup or the menu).
+    PLACE (CRITICAL): exactly where the base file puts it, in its own row (`#pause-row`) DIRECTLY
+    UNDER the answers, outside `#answers`, right-aligned: the last thing on the game screen,
+    below everything else. NEVER at the top, in a header or progress row, beside the question or
+    the picture, or anywhere above the answers, even when there is room there: a parent looks for
+    it under the game. It is a BUTTON, never a text link: the base file's look (white pill, thin
+    gray border), in the game's own colors, small and quiet, never mistaken for an answer, and at
+    least 9.6px text. It keeps
     the base file's INFO ICON (an "i" in a circle) before the words "Game details", and "Keep
     playing" keeps its PLAY ICON (a triangle), both inline SVG in the text color, never emoji.
     How to Play is the same in every game: keep the base file's points word for word, the
@@ -339,8 +357,9 @@ Use the base file's own names, so the building model ties your changes to its co
     score so far" form the game's win line is replaced by ONE short line in the game's own words
     that says how far the player got, not that the game is won (e.g. "Your journey so far",
     "Stations so far");
-    the results line, "Learned: P%" and "Keep playing" follow, then the games grid (this game's tile
-    "Keep playing"). THE JOURNEY shows ALL the stages, so the player sees what is ahead: the ones
+    the "Keep playing" button is on that line, right after it (RESULTS SO FAR in the base file:
+    it wraps to directly under the line on a narrow phone); the results line and "Learned: P%"
+    follow, then the games grid (this game's tile labelled "Keep playing"). THE JOURNEY shows ALL the stages, so the player sees what is ahead: the ones
     reached in full color, the stage the player is at marked as reached, the ones not reached yet
     faded (`opacity: 0.4`) but whole. Every other picture of the finish screen (a finished robot,
     a sticker book) shows the player's progress so far. No win sound, no confetti, no mascot
@@ -353,8 +372,9 @@ Use the base file's own names, so the building model ties your changes to its co
   - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES icon,
     BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
     GAME BOARD (icon and words), ABOUT and RULES (a popup, which holds the reset button,
-    "Start this set again"; RESET is not a menu item). CRITICAL: a gamified game keeps EXACTLY
-    this menu, the same items in the same order, with the same ids and classes: it adds no item and
+    "Start this set again", which resets at ONE tap: never behind `confirm()`, which in the
+    Android app always answers "cancel"; see RESET in the base file; RESET is not a menu item).
+    CRITICAL: a gamified game keeps EXACTLY this menu, the same items in the same order, with the same ids and classes: it adds no item and
     drops none. A new panel (a sticker book, a garage, a map) opens from a button inside the game
     area, not from the menu bar.
   - The menu is part of the site frame: see "Site frame" below. Never rebuild it from this
@@ -380,8 +400,8 @@ Use the base file's own names, so the building model ties your changes to its co
   element gets `pointer-events: none` and is removed when done. Animate only `transform` and
   `opacity`. Respect REDUCED_MOTION.
 - Everything the game needs stays in ONE file: nothing from any server except
-  https://multiply.by/ (the base file's rule). Draw the game's own pictures with inline SVG, CSS
-  and emoji (photo-realistic pictures: see G2). The games grid on the finish screen loads its
+  https://multiply.by/ (the base file's rule). Draw the game's own pictures with inline SVG or
+  CSS, never emoji (photo-realistic pictures: see G2). The games grid on the finish screen loads its
   thumbnails from https://multiply.by/ (never emoji or drawings in their place), and the game works
   without them.
 - No page scroll on the game, at any screen size. Give a rule for short screens (`max-height:
@@ -390,9 +410,8 @@ Use the base file's own names, so the building model ties your changes to its co
 - Floating or popping elements need a stated position, or they land on top of labels. For
   example: "the sticker pops up above the path".
 - Overlays should be stated as opaque, or the game shows through.
-- When a feature of the base game doesn't fit, drop it explicitly, including its acceptance checks. When you
-  drop the timer, say what replaces "Time" in the results line (monster: stars from the number of
-  mistakes).
+- When a feature of the base game doesn't fit, drop it explicitly. When you drop the timer, say
+  what replaces "Time" in the results line (monster: stars from the number of mistakes).
 - Name every element id that other rules refer to. Otherwise ids may differ between
   builds (e.g. `win-overlay` / `won-overlay`).
 - KEEP THE BASE AUDIO CODE EXACTLY (CRITICAL), including the start-up listener that wakes the
