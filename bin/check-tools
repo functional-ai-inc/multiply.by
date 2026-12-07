@@ -17,8 +17,18 @@ if ! command -v python3 >/dev/null 2>&1; then
 else
   python3 -c "import markdown_it" 2>/dev/null || add "Python package markdown-it-py: python3 -m pip install markdown-it-py"
   python3 -c "import PIL" 2>/dev/null || add "Python package Pillow: python3 -m pip install Pillow"
+  # On a bare Linux server Playwright's own Node.js (which downloads and drives Chromium) may not
+  # start (Ubuntu's server images lack libatomic1), and Chromium lacks its system libraries: one
+  # sudo command adds both, then the next make downloads Chromium.
+  if command -v apt-get >/dev/null 2>&1; then
+    deps="sudo apt-get install -y libatomic1 && sudo $(command -v python3) -m playwright install-deps chromium"
+  else
+    deps="your system's libatomic package, then sudo $(command -v python3) -m playwright install-deps chromium"
+  fi
   if ! python3 -c "import playwright" 2>/dev/null; then
     add "Python package playwright (screenshots): python3 -m pip install playwright, then python3 -m playwright install chromium"
+  elif ! err=$(python3 -m playwright --version 2>&1); then
+    add "the system libraries Playwright and Chromium need (Playwright does not start: $(printf '%s' "$err" | head -1 | cut -c1-160)), once, with sudo: $deps"
   elif ! python3 -c "
 import os, sys
 from playwright.sync_api import sync_playwright
@@ -31,7 +41,7 @@ sys.exit(0 if ok else 1)" 2>/dev/null; then
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     p.chromium.launch().close()" 2>/dev/null; then
-    add "the system libraries Chromium needs (it is installed but does not start), once, with sudo: sudo $(command -v python3) -m playwright install-deps chromium"
+    add "the system libraries Chromium needs (it is installed but does not start), once, with sudo: $deps"
   fi
 fi
 # One API key, from any of five providers (mk-gamify, KEYS), and the Python package its calls use.
