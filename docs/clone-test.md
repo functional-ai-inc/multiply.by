@@ -69,6 +69,15 @@ the system's Python. On the VM:
    - `add_header X-Robots-Tag "noindex, nofollow" always;` added at the server level, so search
      engines do not index a copy of the site. (A location block with its own `add_header` drops
      the server's: add the same line to each such block too.)
+   - the pages' full addresses pointed at the test copy, so its links stay on it (the pages link
+     to https://multiply.by/... in full, so they work from a downloaded file), with these lines
+     at the server level (nginx rewrites the HTML it sends; the files on disk stay as built):
+     ```nginx
+     sub_filter_once off;
+     sub_filter '"https://multiply.by/' '"https://test.multiply.by/';
+     sub_filter "'https://multiply.by/" "'https://test.multiply.by/";
+     sub_filter '`https://multiply.by/' '`https://test.multiply.by/';
+     ```
    Link it into `sites-enabled/`, remove `sites-enabled/default`, `sudo nginx -t`, `sudo systemctl
    reload nginx`.
 3. HTTPS: `sudo /snap/bin/certbot --nginx -d test.multiply.by --non-interactive --agree-tos
