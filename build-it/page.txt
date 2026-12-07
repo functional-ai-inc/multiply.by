@@ -309,7 +309,11 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
      (bold #1e40af, not underlined, new tab), to https://github.com/functional-ai-inc/multiply.by.
      The copy button copies exactly those three lines, with their line breaks, and is enabled
      from the start. No "Prompt" or "Commands" label.
-  4. Under the box, THE NOTES, in SMALL TEXT (0.75rem, #374151, line-height 1.5), one <p> each,
+  4. Under the box, a note on what the build needs, like the other cards' (0.8125rem, #374151),
+     one line, exactly:
+     "Requires about 1 GB of disk and 2 GB of RAM; Linux or Mac. No administrator (root) access
+     needed."
+  5. Under that, THE NOTES, in SMALL TEXT (0.75rem, #374151, line-height 1.5), one <p> each,
      margin 0 with 4px between them, exactly:
      "Before make: put an API key in a file in your home folder: ~/.anthropic-key, ~/.google-key,
      ~/.kimi-key, ~/.openai-key or ~/.openrouter-key. For the closest copy of this site, use an
@@ -325,12 +329,11 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
      (bold #1e40af, not underlined; underlined on hover and keyboard focus), shown exactly as
      written:
      <a href="http://localhost:8000/" target="_blank" rel="noopener">http://localhost:8000/</a>
-  5. Directly under the last note (8px below it), a SECOND COMMAND BOX, exactly like the first
+  6. Directly under the last note (8px below it), a SECOND COMMAND BOX, exactly like the first
      (the cards' prompt box and COPY BUTTON: same look, same behavior, same check mark), holding
      this one line and nothing else:
        python3 -m http.server 8000
-     Its copy button copies exactly that line. It is the card's last item: no requirements line,
-     no open source line (make itself says what is missing).
+     Its copy button copies exactly that line. It is the card's last item: no open source line.
 
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
 after each "- " is the SHORT NAME, see NAME; the pictures are files in this folder; the
@@ -450,11 +453,12 @@ CHECKS
   and look: the blue browser icon and "Website Build" on one line, its text, a box with ONLY the
   three commands git clone ..., cd multiply.by and make, one per line, the GitHub address a bold
   link; its copy button puts exactly those three lines on the clipboard and shows the check mark.
-  Then the three notes in small text (before make: the API key file, from any of five
+  Under it the needs line "Requires about 1 GB of disk and 2 GB of RAM; Linux or Mac. No
+  administrator (root) access needed.", then the three notes in small text (before make: the API key file, from any of five
   providers; the tokens a full build uses; after make: http://localhost:8000/, a bold link), and under them a
   second box with only python3 -m http.server 8000, its copy button putting exactly that line on
-  the clipboard: the card's last item. No mention of an AI agent, no requirements line and no
-  open source line in this card. At 360px it fits the screen, no sideways scroll; a long command
+  the clipboard: the card's last item. No mention of an AI agent and no open source line in this
+  card. At 360px it fits the screen, no sideways scroll; a long command
   wraps inside the box.
 - Card names, exactly as GAMES gives them (Robot Workshop, not Robot). No name changes after the page opens.
 - Each web address in a prompt box (e.g. https://multiply.by/gamify) is a link to itself, shown
