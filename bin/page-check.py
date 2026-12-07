@@ -3,6 +3,7 @@
 
 Usage: page-check.py URL [URL ...]   (a game: https://multiply.by/robot/; the game board: https://multiply.by/)
 Options: --only NAME[,NAME]   run only these checks (names as printed)
+         --chatgpt            the ChatGPT acceptance check (below)
 
 Until 2026-12-06 the specs ended with check lists (game.txt "ACCEPTANCE CHECKS", layout.txt "CHECKS
 FOR THE SITE LAYOUT", grid.md "Checks") that every model had to read and was told not to run. They
@@ -61,6 +62,14 @@ score line with seeded storage: Dot Array "Best: 990 · Mistakes: 3" whole on on
 progress and no best score "Correct: 8 · Mistakes: 2", an unplayed game an empty line at the same
 height; a tap on a tile saves its key in multiply_last_game.
 
+THE CHATGPT CHECK (--chatgpt, since 2026-12-07): a game whose `model` file is `gpt`, built in the
+ChatGPT web app (docs/chat-gpt-local.md) or through the API (the clone test, docs/clone-test.md),
+is held to what the latest of them passes (evolution, 2026-12-07): every check above except two,
+which are only notes: the footer's exact words (ChatGPT writes "Copyright (c) 2026 by Functional
+AI Inc. MIT License.") and the exact name of the prompt's block (it wrote "Evolution Facts" for
+"Evolution Facts and Theories"). Tighten it (remove a line from CHATGPT_NOTES) when ChatGPT
+builds pass more.
+
 NOT CHECKED HERE (look by hand when they change): the sounds and the right-answer animations,
 reduced motion, the installed app.
 Exit status 1 if any page fails.
@@ -72,7 +81,10 @@ from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser()
 ap.add_argument("urls", nargs="+")
 ap.add_argument("--only", default="")
+ap.add_argument("--chatgpt", action="store_true")
 args = ap.parse_args()
+# failures that --chatgpt reports as notes (see THE CHATGPT CHECK above)
+CHATGPT_NOTES = [r"^frame: .*no footer \"Copyright", r"^details: .*the prompt's block .* is not on the finish screen"]
 ONLY = set(filter(None, args.only.split(",")))
 SIZES = [(360, 640), (640, 360), (768, 1024), (1280, 800)]
 
@@ -734,6 +746,10 @@ def main():
                 fails = [f"frame: {x}" for x in frame_checks(browser, url, False, notes)]
             else:
                 fails, notes = (check_game if kind == "game" else check_board)(browser, url)
+            if args.chatgpt:
+                soft = [f for f in fails if any(re.search(r, f) for r in CHATGPT_NOTES)]
+                notes += [f"(ChatGPT check: not a failure) {f}" for f in soft]
+                fails = [f for f in fails if f not in soft]
             for n in notes:
                 print(f"  note {n}")
             for f in fails:

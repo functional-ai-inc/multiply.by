@@ -9,7 +9,8 @@ The scripts `make` runs to build the site. Each finds the site folder as the one
   far its site frame's code differs from layout.txt (not a failure since 2026-12-07).
 - `play-test.py`: plays a game to its finish screen in a headless browser.
 - `page-check.py`: the acceptance checks (the site frame by what it does, layout, answers,
-  storage, the games grid, the game board), moved out of the specs on 2026-12-06.
+  storage, the games grid, the game board), moved out of the specs on 2026-12-06; `--chatgpt`
+  is the lighter check for games whose model is gpt.
 - `gamify-html.py`, `md-html.py`, `txt-html.py`: make the /gamify/, notes and prompt pages.
 - `render-svg.py`, `extract-files.py`, `make-sitemap.py`: icons, the web app's files, the sitemap.
 - `check-tools`, `install-tools`, `tools.mk`: check for and install what the build needs.
