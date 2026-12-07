@@ -13,5 +13,7 @@ The scripts `make` runs to build the site. Each finds the site folder as the one
   is the lighter check for games whose model is gpt.
 - `gamify-html.py`, `md-html.py`, `txt-html.py`: make the /gamify/, notes and prompt pages.
 - `render-svg.py`, `extract-files.py`, `make-sitemap.py`: icons, the web app's files, the sitemap.
+- `deploy-from-test` (`make deploy`): copies the clone test's build from its VM over the live
+  site (docs/clone-test.md, step 6).
 - `check-tools`, `install-tools`, `tools.mk`: check for and install what the build needs.
 - `serve-local`, `mk-custom`, `reformat-spec.py`: a local server, the older custom-game builder, spec line wrapping.

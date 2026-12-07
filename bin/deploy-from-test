@@ -1,0 +1,49 @@
+#!/bin/sh
+# make deploy: copy the clone test's build (docs/clone-test.md; https://test.multiply.by) over the
+# site folder, which nginx serves: the live site. Run it on the multiply.by server, only when the
+# owner asks, after the clone test passed.
+#
+# It copies every file the VM's make generated (git-ignored) and each game's build.txt (tracked:
+# the notes of the page that is now live; commit them). The ChatGPT games are copied too. Nothing
+# is deleted. It refuses when the VM's build failed or was made from another commit than this
+# folder's HEAD. The files it replaces are kept first in build/deploy-backup-TIME.tar.gz
+# (restore: tar xzf that file in the site folder).
+set -e
+cd "$(dirname "$0")/.."
+VM=${TEST_VM:-multiply-test}
+
+echo "deploy: packing the build on $VM"
+gcloud compute ssh "$VM" --tunnel-through-iap --command '
+  set -e
+  [ "$(cat ~/exit 2>/dev/null)" = 0 ] || { echo "deploy: the build on this VM did not pass (~/exit)" >&2; exit 1; }
+  cd ~/multiply.by
+  git rev-parse HEAD > ~/deploy-commit
+  { git ls-files --others --ignored --exclude-standard
+    git diff --name-only | grep "/build\.txt$" || true
+  } | grep -v -e "^build/tools-ok$" -e "__pycache__/" -e "\.pyc$" > ~/deploy-files
+  tar czf ~/deploy.tar.gz -T ~/deploy-files
+  echo "deploy: $(wc -l < ~/deploy-files) files, $(du -h ~/deploy.tar.gz | cut -f1)"'
+
+mkdir -p build
+gcloud compute scp --tunnel-through-iap "$VM:~/deploy.tar.gz" "$VM:~/deploy-commit" build/
+
+vm_commit=$(cat build/deploy-commit)
+if [ "$vm_commit" != "$(git rev-parse HEAD)" ]; then
+  echo "deploy: the VM built $vm_commit, but this folder is at $(git rev-parse HEAD): run the" \
+    "clone test again on this commit, or check out that one" >&2
+  exit 1
+fi
+
+backup=build/deploy-backup-$(date +%Y%m%d-%H%M%S).tar.gz
+tar tzf build/deploy.tar.gz | while IFS= read -r f; do [ -f "$f" ] && printf '%s\n' "$f"; done \
+  > build/deploy-replaced
+tar czf "$backup" -T build/deploy-replaced
+echo "deploy: the $(wc -l < build/deploy-replaced) files it replaces are kept in $backup"
+
+# The VM's times are kept: they are in the order make built the files, so make here sees them
+# up to date and rebuilds nothing.
+tar xzf build/deploy.tar.gz --no-same-owner
+rm -f build/deploy.tar.gz build/deploy-commit build/deploy-replaced
+echo "deploy: done. Now check the live site: bin/page-check.py and bin/play-test.py on the front"
+echo "page and every game (page-check.py --chatgpt for the gpt games), then commit the build.txt"
+echo "files (git status)."
