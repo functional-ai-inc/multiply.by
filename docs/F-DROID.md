@@ -127,6 +127,3 @@ A reviewer test-builds the app and may ask questions; expect a few weeks.
 - **An F-Droid "srclib"** (the pages repo named in F-Droid's metadata instead of a submodule):
   every release would need a hand edit in fdroiddata to name the new snapshot; with the
   submodule F-Droid's bot updates by itself.
-- **IzzyOnDroid** (an F-Droid-compatible repository that takes a signed APK from GitHub
-  Releases): quicker to get into, but less visible, and it would need an APK release on GitHub
-  for every version. Possible later, alongside.
