@@ -4,8 +4,8 @@ Notes for putting the multiply.by Android app on F-Droid (https://f-droid.org), 
 free and open-source Android apps. Status on 2026-12-07: prepared, not submitted yet.
 
 The app itself, its build and its Google Play release are in
-[ANDROID.md](https://multiply.by/android/) (`docs/ANDROID.md`); this page is only what F-Droid
-adds.
+[the Android app notes](https://multiply.by/android/) (`docs/ANDROID.md`); this page is only
+what F-Droid adds.
 
 ## Why F-Droid
 
@@ -42,8 +42,9 @@ with **no network** beyond fetching the code, and signs it with **its own key**.
 
 ## Every release
 
-Done as steps 6 and 7 of "Play release, step by step" in ANDROID.md, so the Play and F-Droid
-versions are the same build of the same pages:
+Done as steps 6 and 7 of "Play release, step by step" in
+[the Android app notes](https://multiply.by/android/), so the Play and F-Droid versions are the
+same build of the same pages:
 
 6. **Pages snapshot:** the pages that release was built with are copied into the pages repo,
    committed ("Pages snapshot for versionCode N") and pushed.
