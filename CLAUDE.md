@@ -115,8 +115,10 @@ shows); the rest at the top is built by make.
   TOP-LEVEL MAKE AS `make KEEP_GAMES=1` (built games kept as they are; touching their index.html
   does not do it, as make may remake gamify/index.html first), unless the owner asked for games
   to be rebuilt: games are rebuilt only when the owner says "rebuild
-  GAME", and the ChatGPT games never here. About and Build It are built ONLY WHEN MISSING
-  (order-only prerequisites). Screenshots (shots.py, thumbs.py,
+  GAME", and the ChatGPT games never here. The one exception: `make deploy` (when the owner asks)
+  copies the clone test's whole build from its VM, the ChatGPT games included, over this folder
+  (docs/clone-test.md, step 6; `bin/deploy-from-test`). About and Build It are built ONLY
+  WHEN MISSING (order-only prerequisites). Screenshots (shots.py, thumbs.py,
   store-assets.py) open `$SITE` (default the live site); the top-level make runs them under
   `serve-local`, which serves this folder at a local address. `PY` names the Python with the
   model packages (python3.10 here). `check-tools` runs first (programs, packages, Chromium, a key)

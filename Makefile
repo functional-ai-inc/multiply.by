@@ -247,3 +247,12 @@ sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html build-i
 	mv sitemap.xml.tmp sitemap.xml
 
 .PHONY: all sitemap.xml
+
+# DEPLOY (on the multiply.by server, only when the owner asks): copy the clone test's build from
+# its VM (docs/clone-test.md, https://test.multiply.by) over this folder, the live site: every
+# generated file and each game's build.txt, the ChatGPT games included. It refuses a failed build
+# or one of another commit, and keeps the files it replaces in build/deploy-backup-TIME.tar.gz.
+# `make deploy TEST_VM=name` for another VM.
+deploy:
+	TEST_VM=$(or $(TEST_VM),multiply-test) bin/deploy-from-test
+.PHONY: deploy
