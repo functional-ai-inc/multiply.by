@@ -136,8 +136,9 @@ have (a minimal Linux may lack make: `sudo apt install make`). The first `make` 
 Playwright (`~/.cache/ms-playwright`), which takes the screenshots, checks each page's scripts and
 renders the icons. Where Python has no `venv` module (Debian and Ubuntu without `python3-venv`), it
 downloads [uv](https://docs.astral.sh/uv/) to `~/.local/bin`, which brings its own Python. If
-something is still missing (an API key; on a bare Linux server, the system libraries Chromium needs,
-one `sudo` command), `make` says what and how to add it, then stops. `make PY=python3.12` picks
+something is still missing (an API key; on a bare Linux server such as Ubuntu's cloud images, the
+system libraries Playwright and Chromium need, one `sudo` command it prints), `make` says what and
+how to add it, then stops: add it and run `make` again. `make PY=python3.12` picks
 another Python for the model calls.
 
 ### Rebuilding one page
