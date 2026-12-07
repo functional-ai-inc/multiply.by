@@ -3,9 +3,9 @@
 Instructions for an AI agent (Claude Code on the multiply.by server, with the gcloud CLI). The
 test shows that README's "Build the whole site from scratch" works on a machine that has never
 seen the site: a fresh VM runs only the three commands README gives, and nothing else is done
-to help it. Then the result is checked against this server, served at https://test.multiply.by
-for the owner to look at, and the run's time and tokens are logged. The VM stays up until the
-next run replaces it.
+to help it. The VM serves the folder at https://test.multiply.by from before the build starts, so
+the owner can watch the pages appear. Then the result is checked against this server and the
+run's time and tokens are logged. The VM stays up until the next run replaces it.
 
 Run it when the owner asks ("run the clone test"). It costs a full build (about 1.2 million input
 and 1.1 million output tokens through OpenRouter, the ChatGPT games included) and a few hours.
@@ -16,7 +16,7 @@ and 1.1 million output tokens through OpenRouter, the ChatGPT games included) an
   working tree is committed and pushed (`git status --short`, `git log origin/main..main`); if
   not, stop and tell the owner (commit only when the owner asks).
 - Bring this server's generated files up to date with the pushed sources, without rebuilding the
-  games: `make KEEP_GAMES=1` (step 3 compares the VM's files with these). It may rebuild the base
+  games: `make KEEP_GAMES=1` (step 4 compares the VM's files with these). It may rebuild the base
   game and the front page; run it in the background and wait for it.
 - Note the time and the git commit (`git rev-parse --short HEAD`).
 
@@ -25,7 +25,7 @@ and 1.1 million output tokens through OpenRouter, the ChatGPT games included) an
 A stock Ubuntu LTS image, nothing preinstalled (it is the "fresh install"); the project and zone
 come from `gcloud config list`. SSH goes through IAP (`--tunnel-through-iap`).
 
-- The VM of the last run is still up (step 4 serves it): delete it first,
+- The VM of the last run is still up (it serves test.multiply.by): delete it first,
   `gcloud compute instances delete multiply-test --quiet`, if `gcloud compute instances list`
   shows it.
 - The VM takes the reserved static address `multiply-test-ip` (in the zone's region), which the
@@ -43,7 +43,7 @@ gcloud compute instances create multiply-test --machine-type e2-small \
 
 2 shared CPUs, 2 GB of memory and 10 GB of disk, less than an ordinary laptop: the build mostly
 waits for the models and runs one thing at a time, and its heaviest part is one headless
-Chromium. The memory and disk log of step 2 shows whether that is enough.
+Chromium. The memory and disk log of step 3 shows whether that is enough.
 
 Ports 80 and 443 are open to every VM in the project (firewall rules `allow-http`,
 `allow-https`).
@@ -51,15 +51,43 @@ Ports 80 and 443 are open to every VM in the project (firewall rules `allow-http
 Wait until `gcloud compute ssh multiply-test --tunnel-through-iap --command true` works (a minute
 or two after creating it).
 
-## 2. Run the three commands
+## 2. Serve it at test.multiply.by
+
+Before the build, so the owner can open https://test.multiply.by and watch the pages appear as
+make writes them (it answers 404 until `git clone` has made the folder). nginx and certbot are not
+build tools and do not help the build: certbot comes as a snap, so it adds no Python packages to
+the system's Python. On the VM:
+
+1. `sudo apt-get install -y nginx`, `sudo snap install --classic certbot`, and `chmod 711 ~` so
+   nginx can reach the clone (`~/multiply.by`; Ubuntu's home folders are closed to other users).
+2. Write `/etc/nginx/sites-available/test.multiply.by` from the FIRST server block of this server's
+   `/etc/nginx/sites-enabled/multiply.by` (so the test site behaves like the live one: the .git
+   block, redirects, no-cache blocks, charset, .md as text), changed only so:
+   - `server_name test.multiply.by;` and `root` the clone's full path (`/home/USER/multiply.by`);
+   - the `listen 443 ssl` and `ssl_*`/letsencrypt lines removed and `listen 80;` put in their place
+     (certbot adds HTTPS in item 3);
+   - `add_header X-Robots-Tag "noindex, nofollow" always;` added at the server level, so search
+     engines do not index a copy of the site. (A location block with its own `add_header` drops
+     the server's: add the same line to each such block too.)
+   Link it into `sites-enabled/`, remove `sites-enabled/default`, `sudo nginx -t`, `sudo systemctl
+   reload nginx`.
+3. HTTPS: `sudo /snap/bin/certbot --nginx -d test.multiply.by --non-interactive --agree-tos
+   --register-unsafely-without-email --redirect` (needs the DNS record of step 1).
+4. Check from this server: `curl -sI https://test.multiply.by/` answers (404 for now) with the
+   X-Robots-Tag header, and `http://test.multiply.by/` redirects to https.
+
+Tell the owner the address: the build can be watched there from now on.
+
+## 3. Run the three commands
 
 Prepare only what README's "Build the whole site from scratch" asks a reader to have:
 
 - The API key: copy `~/.openrouter-key` from this server to the VM's home folder
   (`gcloud compute scp ... multiply-test:~/.openrouter-key`), then `chmod 600` it. Never print it.
-- The programs README's "Needs" names that the image lacks: install those, and only those, with
-  `sudo apt-get install -y` (stock Ubuntu 24.04 has git, curl and Python 3 but not `make`). Note
-  each one in the log: README should name every program a fresh machine has to install.
+- The programs README's "Needs" names that the image lacks: install those, and only those (besides
+  step 2's nginx and certbot), with `sudo apt-get install -y` (stock Ubuntu 24.04 has git, curl
+  and Python 3 but not `make`). Note each one in the log: README should name every program a
+  fresh machine has to install.
 
 Note the OpenRouter usage before the build, on the VM:
 `curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $(cat ~/.openrouter-key)"`
@@ -93,7 +121,7 @@ is a separate, second result, done only when the owner asks.
 When `~/exit` exists, delete the API key from the VM (`rm ~/.openrouter-key`): the VM stays up
 and nothing after the build calls a model.
 
-## 3. Verify the site
+## 4. Verify the site
 
 On the VM, with the build done (`~/exit` is 0):
 
@@ -131,48 +159,28 @@ On the VM, with the build done (`~/exit` is 0):
    `og-image.png`: same size, and compared pixel by pixel with Pillow (the share of pixels that
    differ; fonts can differ slightly between machines). Look at any that differ by more than 1%.
 5. **sitemap.xml lists the same addresses** as this server's (its dates differ).
+6. **test.multiply.by serves it like the live site.** From this server: `curl -sI
+   https://test.multiply.by/` is 200 with the X-Robots-Tag header; `/gamify/` has
+   `Cache-Control: no-cache`; `/docs/clone-test.md` is `text/plain`; `/.git/config` is 404;
+   `/games/` is a 301 to `/`. Then `bin/page-check.py https://test.multiply.by/` (the front page).
 
 Model-built pages (the games, base game, front page, About, Build It) and the screenshots of
-them are never the same twice: they are checked by step 2, not compared.
+them are never the same twice: they are checked by item 2, not compared.
 
-## 4. Serve it at test.multiply.by
-
-After step 3 (the build itself is done, so this does not touch the test).
-
-First make the VM small: serving a static site needs almost nothing, and the VM stays up until the
+Then make the VM small: serving a static site needs almost nothing, and the VM stays up until the
 next run. `gcloud compute instances stop multiply-test`, `gcloud compute instances
 set-machine-type multiply-test --machine-type e2-micro`, `gcloud compute instances start
-multiply-test` (it keeps its address). Then, on the VM:
-
-1. `sudo apt-get install -y nginx certbot python3-certbot-nginx`, and `chmod 711 ~` so nginx can
-   reach the clone (`~/multiply.by`; Ubuntu's home folders are closed to other users).
-2. Write `/etc/nginx/sites-available/test.multiply.by` from the FIRST server block of this server's
-   `/etc/nginx/sites-enabled/multiply.by` (so the test site behaves like the live one: the .git
-   block, redirects, no-cache blocks, charset, .md as text), changed only so:
-   - `server_name test.multiply.by;` and `root` the clone's full path (`/home/USER/multiply.by`);
-   - the `listen 443 ssl` and `ssl_*`/letsencrypt lines removed and `listen 80;` put in their place
-     (certbot adds HTTPS in item 3);
-   - `add_header X-Robots-Tag "noindex, nofollow" always;` added at the server level, so search
-     engines do not index a copy of the site. (A location block with its own `add_header` drops
-     the server's: add the same line to each such block too.)
-   Link it into `sites-enabled/`, remove `sites-enabled/default`, `sudo nginx -t`, `sudo systemctl
-   reload nginx`.
-3. HTTPS: `sudo certbot --nginx -d test.multiply.by --non-interactive --agree-tos
-   --register-unsafely-without-email --redirect` (needs the DNS record of step 1).
-4. Check from this server: `curl -sI https://test.multiply.by/` is 200 with the X-Robots-Tag
-   header; `/gamify/` has `Cache-Control: no-cache`; `/docs/clone-test.md` is `text/plain`;
-   `/.git/config` is 404; `/games/` is a 301 to `/`; `http://test.multiply.by/` redirects to
-   https. Then run `bin/page-check.py https://test.multiply.by/` (the front page) from this server.
+multiply-test` (it keeps its address, and nginx starts with it).
 
 ## 5. Log time and tokens
 
 Add a section to `clone-test-log.md` (in docs/, beside this file; not in git; newest first) with:
 
 - date, git commit, VM image and machine type, the programs installed before `git clone`;
-- whether https://test.multiply.by serves the build (step 4);
+- whether https://test.multiply.by serves the build (step 4, item 6);
 - the most memory and disk used during the build (the largest numbers in `~/usage.log`), against
   the VM's 2 GB and 10 GB (if memory ran short, the next run takes e2-medium, 4 GB);
-- the result (passed, or where it stopped and why), and every finding of step 3;
+- the result (passed, or where it stopped and why), and every finding of step 4;
 - time: `git clone` to the end of `make` (`~/end` minus `~/start`), and the slowest steps (the
   times in each build.txt);
 - tokens and cost of each model build, as a table with a total: the base game
