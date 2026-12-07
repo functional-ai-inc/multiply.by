@@ -114,9 +114,23 @@ disk used (MB).
 
 Check on it every 10 to 15 minutes (`tail ~/make.log`; done when `~/exit` exists). Do not touch
 the VM's files, rerun a step, add a key or fix anything while it runs: the test is what the three
-commands do alone. If `make` stops with an error, that is the test's result: remove the key (next
-paragraph), log it (step 5) with the end of make.log, and stop. Running `make` again to carry on
-is a separate, second result, done only when the owner asks.
+commands do alone, plus what README tells a reader to do when `make` stops.
+
+The one stop README expects: on a bare server `make` stops at its tool check (exit 2, near the
+start) and prints one `sudo` command for the system libraries Playwright and Chromium need (as
+on 2026-12-07: Ubuntu's image lacks libatomic1). Do exactly that command, copied from make.log,
+and no other, note it in the log, then carry on as README says, with `make` again (`~/start`
+stays; the clone is already there):
+
+```sh
+gcloud compute ssh multiply-test --tunnel-through-iap --command 'rm ~/exit; nohup bash -c "
+  cd multiply.by && make; echo \$? > ~/exit; date +%s > ~/end" >> ~/make.log 2>&1 &
+  nohup bash -c "while [ ! -e ~/exit ]; do echo \$(date +%s) \$(free -m | grep Mem:) \$(df -m --output=used / | tail -1); sleep 60; done" >> ~/usage.log 2>&1 &'
+```
+
+A second stop of that kind, or any other stop with an error, is the test's result: remove the key
+(next paragraph), log it (step 5) with the end of make.log, and stop. Running `make` again to
+carry on is a separate, second result, done only when the owner asks.
 
 When `~/exit` exists, delete the API key from the VM (`rm ~/.openrouter-key`): the VM stays up
 and nothing after the build calls a model.
