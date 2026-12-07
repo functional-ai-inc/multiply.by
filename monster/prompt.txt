@@ -4,6 +4,18 @@ Instead of the usual sounds, for correct answer use a pleasant
 gulp, slurp, crunch or mmm-mmm sound that corresponds to the evolution stage.
 Use detailed SVG for the monster images.
 
-Details at https://multiply.by/gamify
+Instead of the question format in the spec below, use this format: 2 x ? = 4.
+
+On the finish screen, add a block at the bottom "Friendly Monsters".
+Compose a couple of paragraphs with this idea:
+Monsters are frequently portrayed in a positive light 
+across literature, film, and television to challenge 
+stereotypes and explore themes of empathy, acceptance, 
+and inner beauty.
+Feeding a monster is a common motif in games for
+young children.
+
 Your deliverable is a complete, playable, standalone index.html file 
 that I can download and open in my browser.
+
+Details at https://multiply.by/gamify
