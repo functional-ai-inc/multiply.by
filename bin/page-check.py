@@ -1,0 +1,747 @@
+#!/usr/bin/env python3
+"""Check a built page against the site's acceptance checks, which are no longer in the prompts.
+
+Usage: page-check.py URL [URL ...]   (a game: https://multiply.by/robot/; the game board: https://multiply.by/)
+Options: --only NAME[,NAME]   run only these checks (names as printed)
+
+Until 2026-12-06 the specs ended with check lists (game.txt "ACCEPTANCE CHECKS", layout.txt "CHECKS
+FOR THE SITE LAYOUT", grid.md "Checks") that every model had to read and was told not to run. They
+are here now, as code, and the prompts only say what to build. Run it after every rebuild, with
+play-test.py (which plays a game to the end: console errors, a question that stops advancing, Game
+details and Keep playing, the menu panel's closing tap, no HOME or RESET item, SOURCE, tiny text,
+page size). frame-check.py only notes how far the frame's code differs from layout.txt.
+
+THE SITE FRAME (every page; since 2026-12-07 the gate, while frame-check.py only notes how far the
+frame's code differs from layout.txt): checked by what it does, whatever its ids or colours:
+  frame      two links to https://multiply.by/ (logo/title, GAME BOARD), BUILD IT to /build-it/,
+             SOURCE to the page's prompt/; at the four sizes nothing in the title band or menu
+             bar cut off or overlapping, the title not cut; the footer "Copyright (c) YEAR by
+             Functional AI Inc. Published under the MIT License."; on a phone the menu button
+             shows ABOUT (and RULES on a game) and Escape closes it; MUTE changes on a tap; the
+             share button gives a working way to share https://multiply.by/build-it/, on a
+             computer and on a phone: the share sheet with it, or a Copy link that copies it
+             (owner, 2026-12-07); no share sheet on a phone, or a share menu without WhatsApp ..
+             Email, is only a note.
+
+A GAME page (it has #answers) gets:
+  layout     at 360x640, 640x360, 768x1024 and 1280x800: the page does not scroll either way; the
+             question, the four answers and the footer are whole on screen
+  requests   nothing is loaded from any host but multiply.by (data: and blob: are fine)
+  offline    the file saved to disk and opened as file:// with the network cut: a question shows and
+             a right answer moves on, no uncaught exceptions
+  answers    60 questions with ?20: one right answer, four different ones, the right one equally
+             often the smallest .. largest and in each of the four places, and all four ending in
+             the same digit when a factor is 10 or more
+  timing     the next question shows soon after a right answer (within 0.2 s, allowing 0.5 s);
+             a wrong answer keeps the question about 2 s (still there at 1.5 s, gone by 3.5 s)
+  wrong      a wrong answer: score -5 (below 0 too), mistakes +1, learned unchanged   [needs `state`]
+  timer      no timer before the first touch                                          [needs `state`]
+  modes      36 facts with no argument, 64 with ?both, 48 with ?12, 116 with ?20       [needs `state`]
+  storage    with localStorage throwing, the game loads and plays with no errors
+  reload     score, learned facts and mistakes survive a reload                       [needs `state`]
+  rules      RULES opens How to Play; after Close an answer takes the tap again;
+             "Start this set again" (#reset-btn) restarts the set: score, learned, mistakes 0
+  details    (a page built before the button: a note) "Game details" opens "so far" with the results line on one line at 360px, and the
+             games grid as grid.md describes it (below)
+A page whose `state` is not a global (a game that wraps its code) skips the [needs `state`]
+checks with a note.
+
+THE GAMES GRID (grid.md, finish screen; since 2026-12-07, before that a sideways strip), at the
+four sizes: 12 a.game-tile, 4 columns below 640px and 6 from 640px, nothing scrolls sideways,
+every tile with an <img> from https://multiply.by/thumbnails/...-thumbnail.png (no emoji or
+drawings instead), each picture box 5:4 and as wide as its tile, NO text on the tiles, each link's
+aria-label the game's short name, this game's tile labelled "Keep playing", no heading over the
+grid and no "More games" link; when the game's prompt.txt asks for a block "NAME", NAME is on the
+finish screen. On "so far", #keep-btn is on the heading's line (or, on a narrow
+phone, directly under it), above the results line.
+
+THE GAME BOARD (a page with .game-tile and no #answers): 12 tiles; 2 columns at 360px, 3 at 768px,
+4 at 1280px; no sideways scroll; each picture box 5:4, from build-it/*-icon.webp or dino.svg; the
+score line with seeded storage: Dot Array "Best: 990 · Mistakes: 3" whole on one line, a game with
+progress and no best score "Correct: 8 · Mistakes: 2", an unplayed game an empty line at the same
+height; a tap on a tile saves its key in multiply_last_game.
+
+NOT CHECKED HERE (look by hand when they change): the sounds and the right-answer animations,
+reduced motion, the installed app.
+Exit status 1 if any page fails.
+"""
+import argparse, os, re, sys, tempfile, urllib.parse, urllib.request
+from collections import Counter
+from playwright.sync_api import sync_playwright
+
+ap = argparse.ArgumentParser()
+ap.add_argument("urls", nargs="+")
+ap.add_argument("--only", default="")
+args = ap.parse_args()
+ONLY = set(filter(None, args.only.split(",")))
+SIZES = [(360, 640), (640, 360), (768, 1024), (1280, 800)]
+
+STATE_JS = """() => {
+  const q = document.querySelector('#question, #question-text');
+  const b = [...document.querySelectorAll('#answers button')];
+  const ans = (x, i) => {
+    let l = x.innerText.trim().split(String.fromCharCode(10)).map(t => t.trim()).filter(Boolean);
+    if (l.length > 1) { const k = l.lastIndexOf(String(i + 1)); if (k >= 0) l.splice(k, 1); }
+    return (l.pop() || '').trim();
+  };
+  let s = null;
+  try { if (typeof state !== 'undefined') s = JSON.parse(JSON.stringify(state)); } catch (e) {}
+  return {q: q ? q.innerText.trim() : '', a: b.map(ans), s};
+}"""
+
+
+def right_answer(q):
+    mf = (re.search(r"(\d+)\s*[x×]\s*(?:_+|\?)\s*=\s*(\d+)", q)
+          or re.search(r"(?:_+|\?)\s*[x×]\s*(\d+)\s*=\s*(\d+)", q))
+    if mf:
+        return str(int(mf[2]) // int(mf[1]))
+    m = re.search(r"(\d+)\s*[x×]\s*(\d+)", q)
+    return str(int(m[1]) * int(m[2])) if m else None
+
+
+def factors(q):
+    m = re.search(r"(\d+)\s*[x×]\s*(\d+)", q)
+    return (int(m[1]), int(m[2])) if m else None
+
+
+def learned(s):
+    return len(s.get("learnedIds") or []) if s else None
+
+
+class Page:
+    """One browser page with its console errors and outside requests."""
+
+    def __init__(self, browser, w=360, h=640, init=None, offline=False, phone=False):
+        extra = {"is_mobile": True, "has_touch": True} if phone else {}
+        self.ctx = browser.new_context(viewport={"width": w, "height": h}, **extra)
+        if init:
+            self.ctx.add_init_script(init)
+        if offline:
+            self.ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith("file:") else r.abort())
+        self.pg = self.ctx.new_page()
+        self.errors, self.outside = [], set()
+        self.pg.on("pageerror", lambda e: self.errors.append(f"exception: {e}"))
+        self.pg.on("console", lambda m: m.type == "error" and "net::ERR" not in m.text
+                   and "Failed to load resource" not in m.text and self.errors.append(m.text[:200]))
+        self.pg.on("request", self._req)
+
+    def _req(self, r):
+        u = urllib.parse.urlparse(r.url)
+        if u.scheme in ("http", "https") and u.hostname not in ("multiply.by", "www.multiply.by", "localhost", "127.0.0.1"):
+            self.outside.add(u.hostname)
+
+    def open(self, url):
+        self.pg.goto(url, wait_until="load")
+        self.pg.wait_for_timeout(400)
+        return self
+
+    def st(self):
+        return self.pg.evaluate(STATE_JS)
+
+    def tap(self, i, wait_change=True):
+        before = self.st()
+        self.pg.locator("#answers button").nth(i).click(timeout=5000)
+        if not wait_change:
+            return
+        for _ in range(60):
+            self.pg.wait_for_timeout(100)
+            now = self.st()
+            if (now["q"], now["a"]) != (before["q"], before["a"]):
+                return now
+        raise AssertionError(f"the question did not move on after a tap ({before['q']!r})")
+
+    def tap_right(self):
+        s = self.st()
+        r = right_answer(s["q"])
+        if r not in s["a"]:
+            raise AssertionError(f"no right answer to {s['q']!r} among {s['a']}")
+        return self.tap(s["a"].index(r))
+
+    def tap_wrong(self):
+        s = self.st()
+        r = right_answer(s["q"])
+        return [i for i, a in enumerate(s["a"]) if a != r][0]
+
+    def visible_click(self, pattern):
+        """Click the visible button or link whose text matches pattern; on phones open the menu panel first."""
+        rx = re.compile(pattern, re.I)
+        for attempt in range(2):
+            for el in self.pg.locator("button, a, [role=button]").all():
+                try:
+                    if el.is_visible() and rx.fullmatch(el.inner_text().strip()):
+                        el.click(timeout=3000)
+                        self.pg.wait_for_timeout(400)
+                        return True
+                except Exception:
+                    pass
+            t = self.pg.locator("#menu-toggle")
+            if attempt == 0 and t.count() and t.first.is_visible():
+                t.first.click()
+                self.pg.wait_for_timeout(300)
+        return False
+
+    def close(self):
+        self.ctx.close()
+
+
+def boxes_inside(pg):
+    return pg.evaluate("""() => {
+      const out = [], W = innerWidth, H = innerHeight, se = document.scrollingElement;
+      if (se.scrollHeight > H + 1) out.push('the page scrolls down (' + se.scrollHeight + ' > ' + H + ')');
+      if (se.scrollWidth > W + 1) out.push('the page scrolls sideways (' + se.scrollWidth + ' > ' + W + ')');
+      const whole = (e, name) => { if (!e) { out.push(name + ' missing'); return; }
+        const r = e.getBoundingClientRect();
+        if (r.top < -1 || r.left < -1 || r.bottom > H + 1 || r.right > W + 1 || !r.width)
+          out.push(name + ' not whole on screen'); };
+      whole(document.querySelector('#question, #question-text'), 'the question');
+      const b = document.querySelectorAll('#answers button');
+      if (b.length !== 4) out.push(b.length + ' answer buttons, not 4');
+      b.forEach((e, i) => whole(e, 'answer ' + (i + 1)));
+      whole(document.querySelector('#footer, footer'), 'the footer');
+      return out;
+    }""")
+
+
+GRID_JS = """() => {
+  const out = [], tiles = [...document.querySelectorAll('a.game-tile')];
+  if (!tiles.length) return ['no games grid (no a.game-tile tiles)'];
+  if (tiles.length !== 12) out.push(tiles.length + ' tiles, not 12');
+  const grid = tiles[0].parentElement, gr = grid.getBoundingClientRect();
+  const cols = new Set(tiles.map(t => Math.round(t.getBoundingClientRect().left))).size;
+  const want = innerWidth < 640 ? 4 : 6;
+  if (cols !== want) out.push(cols + ' columns, not ' + want + ' (4 below 640px, 6 from 640px)');
+  if (grid.scrollWidth > grid.clientWidth + 1) out.push('the grid scrolls sideways');
+  if (gr.width > grid.parentElement.getBoundingClientRect().width + 1) out.push('the grid is wider than its panel');
+  if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');
+  const NAMES = ['Monster', 'Trains', 'Dinosaurs', 'Robot Workshop', 'Planes', 'Planets', 'Chinese',
+                 'Block Craft', 'Evolution', 'Test', 'Dot Array', 'Base Game'];
+  const me = tiles.find(t => { try { return new URL(t.href, location.href).pathname === location.pathname; } catch (e) { return false; } });
+  let noPic = 0, badSrc = [], badBox = [], text = [], badLabel = [];
+  tiles.forEach(t => {
+    const img = t.querySelector('img');
+    if (!img) { noPic++; return; }
+    if (t !== me && !/^https:\\/\\/multiply\\.by\\/thumbnails\\/[a-z]+-thumbnail\\.png$/.test(img.getAttribute('src') || ''))
+      badSrc.push((img.getAttribute('src') || '').slice(0, 60));
+    const r = img.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    if (Math.abs(r.height - r.width * 0.8) > 1.5 || r.width < tr.width - 6) badBox.push(Math.round(r.width) + 'x' + Math.round(r.height));
+    const own = t.innerText.replace(/\\s+/g, ' ').trim();
+    if (own) text.push(own);
+    const label = (t.getAttribute('aria-label') || '').trim();
+    if (t === me ? !/keep playing|play again/i.test(label) : !NAMES.includes(label)) badLabel.push(label || '(none)');
+  });
+  if (noPic) out.push(noPic + ' tile(s) with no picture (emoji or drawings instead?)');
+  if (badSrc.length) out.push('pictures not from multiply.by/thumbnails/: ' + badSrc.slice(0, 3).join(', '));
+  if (badBox.length) out.push('picture boxes not 5:4 or not as wide as the tile: ' + badBox.slice(0, 3).join(', '));
+  if (text.length) out.push('text on the tiles (pictures only): ' + text.slice(0, 3).map(x => JSON.stringify(x)).join(', '));
+  if (badLabel.length) out.push("aria-labels not the games' short names: " + badLabel.slice(0, 3).map(x => JSON.stringify(x)).join(', '));
+  if (/\\p{Extended_Pictographic}/u.test(grid.innerText)) out.push('emoji in the grid');
+  if (!me) out.push('no tile for this game');
+  else if (!/keep playing/i.test(me.getAttribute('aria-label') || '')) out.push("this game's tile is labelled " + JSON.stringify(me.getAttribute('aria-label')) + ", not 'Keep playing'");
+  const prev = grid.previousElementSibling;
+  if (prev && /^H[1-6]$/.test(prev.tagName)) out.push('a heading over the grid: ' + JSON.stringify(prev.innerText.trim()));
+  const box = grid.closest('[id$=overlay], [role=dialog], section, div') || document.body;
+  if ([...box.querySelectorAll('h1,h2,h3,h4,a')].some(e => e.offsetParent && /^\\s*more games\\s*$/i.test(e.innerText)))
+    out.push("a 'More games' heading or link");
+  // "Keep playing" on the heading's line (or directly under it on a narrow phone), above the results
+  const kb = document.getElementById('keep-btn');
+  const head = [...document.querySelectorAll('h1,h2,h3')].find(e => e.offsetParent && /so far/i.test(e.innerText));
+  const res = document.getElementById('win-results');
+  if (!kb || !kb.offsetParent) out.push('no visible #keep-btn on the so-far screen');
+  else if (head) {
+    const k = kb.getBoundingClientRect(), hd = head.getBoundingClientRect();
+    const beside = k.top < hd.bottom && k.bottom > hd.top, under = k.top >= hd.bottom - 1 && k.top - hd.bottom < 24;
+    if (!(beside || (innerWidth < 640 && under))) out.push("#keep-btn is not on the heading's line" + (innerWidth < 640 ? ' or directly under it' : ''));
+    if (res && k.top > res.getBoundingClientRect().top) out.push('#keep-btn is below the results line');
+  }
+  return out;
+}"""
+
+
+FRAME_JS = r"""top => {
+  // The site frame by what it does (layout.txt), whatever its ids, colours or code: a redrawn
+  // frame passes if it works (owner, 2026-12-07: function over cosmetics).
+  const out = [], W = innerWidth, here = location.href;
+  const shown = e => { const r = e.getBoundingClientRect(); if (!r.width || !r.height) return false;
+    for (let x = e; x && x !== document.documentElement; x = x.parentElement) { const c = getComputedStyle(x);
+      if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } return true; };
+  const abs = a => { try { return new URL(a.getAttribute('href'), here); } catch (e) { return null; } };
+  const links = [...document.querySelectorAll('a[href]')].filter(shown);
+  const to = test => links.filter(a => { const u = abs(a); return u && test(u); });
+  const site = u => /^(www\.)?multiply\.by$/.test(u.hostname);
+  if (to(u => site(u) && u.pathname === '/').length < 2) out.push('no logo/title link and GAME BOARD link to https://multiply.by/ (two links to /)');
+  if (!to(u => site(u) && u.pathname === '/build-it/').length) out.push('no visible BUILD IT link to https://multiply.by/build-it/');
+  const dir = here.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+  if (!to(u => u.href.replace(/[?#].*$/, '') === dir + 'prompt/' || /\/prompt\/?$/.test(u.pathname) && u.pathname.startsWith(new URL(dir).pathname)).length)
+    out.push("no visible SOURCE link to this page's prompt/");
+  // the title band and menu bar: everything visible above the page's content
+  const bar = [...document.querySelectorAll('a, button, h1')].filter(e => shown(e) && e.getBoundingClientRect().bottom <= top + 1);
+  for (const e of bar) { const r = e.getBoundingClientRect();
+    if (r.left < -1 || r.right > W + 1) out.push('cut off at the screen edge: ' + JSON.stringify((e.innerText || e.getAttribute('aria-label') || e.id).trim().slice(0, 30))); }
+  const h1 = bar.find(e => e.tagName === 'H1');
+  if (h1 && h1.scrollWidth > h1.clientWidth + 1) out.push('the title is cut off');
+  const items = bar.filter(e => e.tagName !== 'H1');
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+    const a = items[i], b = items[j]; if (a.contains(b) || b.contains(a)) continue;
+    const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+    if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2)
+      out.push('overlapping: ' + [a, b].map(e => JSON.stringify((e.innerText || e.getAttribute('aria-label') || e.id).trim().slice(0, 20))).join(' and '));
+  }
+  const foot = (document.body.innerText || '').replace(/\s+/g, ' ');
+  if (!/Copyright \(c\) 20\d\d by Functional AI Inc\. Published under the MIT License\./.test(foot)) out.push('no footer "Copyright (c) YEAR by Functional AI Inc. Published under the MIT License."');
+  return [...new Set(out)];
+}"""
+
+CONTENT_TOP = """() => { const e = document.querySelector('#question, #question-text, a.game-tile, main');
+  return e ? e.getBoundingClientRect().top : innerHeight; }"""
+SHARE_NAMES = ["WhatsApp", "Facebook", "X", "Bluesky", "LinkedIn", "Reddit", "Email", "Copy link"]
+
+
+def frame_checks(browser, url, game, notes=None):
+    """The frame's behaviour: links, title band and menu bar at four sizes, phone menu, share, mute."""
+    out = []
+    notes = notes if notes is not None else []
+    for w, h in SIZES:
+        p = Page(browser, w, h).open(url)
+        out += [f"{w}x{h}: {x}" for x in p.pg.evaluate(FRAME_JS, p.pg.evaluate(CONTENT_TOP))]
+        p.close()
+    # phone menu: the menu button opens ABOUT (and RULES on a game); Escape closes it
+    p = Page(browser).open(url)
+    pg = p.pg
+    about = lambda: pg.evaluate("""() => [...document.querySelectorAll('a[href]')].some(a => a.offsetParent
+        && /\\/about\\/?$/.test(new URL(a.getAttribute('href'), location.href).pathname))""")
+    rules = lambda: pg.locator("button:visible, a:visible", has_text=re.compile(r"^\s*rules\s*$", re.I)).count() > 0
+    tog = pg.locator("#menu-toggle:visible")
+    if not tog.count():
+        tog = pg.locator("button[aria-label*=menu i]:visible:not([aria-label*=share i])")
+    if tog.count():
+        tog.first.click()
+        pg.wait_for_timeout(400)
+        if not about():
+            out.append("360x640: the menu button does not show ABOUT")
+        if game and not rules():
+            out.append("360x640: the menu button does not show RULES")
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(300)
+        if about() and pg.locator("#menu-panel:visible").count():
+            out.append("360x640: Escape does not close the menu panel")
+    elif not about() or (game and not rules()):
+        out.append("360x640: no menu button, and ABOUT/RULES are not in the bar")
+    # mute (games): a tap changes the button (icon, label or pressed state)
+    if game:
+        m = pg.locator("#mute-btn:visible, button[aria-label*=mute i]:visible, button[aria-label*=sound i]:visible")
+        if not m.count():
+            out.append("360x640: no MUTE button")
+        else:
+            before = m.first.evaluate("e => e.outerHTML")
+            m.first.click()
+            pg.wait_for_timeout(300)
+            if m.first.evaluate("e => e.outerHTML") == before:
+                out.append("360x640: a tap on MUTE changes nothing")
+    out += [f"360x640: {e}" for e in p.errors]
+    p.close()
+    share_btn = "#share-site:visible, button[aria-label*=share i]:visible, button[title*=share i]:visible"
+    # SHARE (owner, 2026-12-07): REQUIRED is a working way to share https://multiply.by/build-it/:
+    # the phone's share sheet with it, or a Copy link that really puts it on the clipboard. The
+    # eight services and the share sheet are layout.txt's recommended frame: their absence is a note.
+    stub = """Object.defineProperty(navigator, 'share', {configurable: true, value: d => { window.__shared = d; return Promise.resolve(); }});"""
+    for where, w, h, phone in (("1280x800", 1280, 800, False), ("phone", 360, 640, True)):
+        p = Page(browser, w, h, init=stub if phone else None, phone=phone).open(url)
+        pg = p.pg
+        p.ctx.grant_permissions(["clipboard-read", "clipboard-write"])
+        b = pg.locator(share_btn)
+        if not b.count():
+            out.append(f"{where}: no share button")
+            p.close()
+            continue
+        b.first.click()
+        pg.wait_for_timeout(400)
+        shared = "multiply.by/build-it" in pg.evaluate("() => JSON.stringify(window.__shared || null)")
+        copied = False
+        copy = pg.locator("a:visible, button:visible", has_text=re.compile(r"^\s*copy( the)? link\s*$", re.I))
+        if copy.count():
+            try:
+                pg.evaluate("() => navigator.clipboard.writeText('')")
+                copy.first.click()
+                pg.wait_for_timeout(400)
+                copied = "multiply.by/build-it" in (pg.evaluate("() => navigator.clipboard.readText()") or "")
+            except Exception:
+                pass
+        if not (shared or copied):
+            out.append(f"{where}: the share button gives no way to share https://multiply.by/build-it/ "
+                       "(no share sheet with it, no Copy link that copies it)")
+        if phone and not shared:
+            notes.append("phone: no share sheet (navigator.share); Copy link only")
+        if not phone:
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(200)
+            b.first.click() if not copy.count() or not copy.first.is_visible() else None
+            pg.wait_for_timeout(300)
+            services = [n for n in SHARE_NAMES if n != "Copy link"]  # its text may now read "Link copied"
+            seen = [n for n in services if pg.locator("a, button", has_text=re.compile(r"^\s*" + re.escape(n) + r"\s*$", re.I)).count()]
+            missing = [n for n in services if n not in seen]
+            if missing:
+                notes.append("1280x800: the share menu has no " + ", ".join(missing))
+        p.close()
+    return out
+
+
+def check_game(browser, url):
+    fails, notes = [], []
+    q20 = url + ("&" if "?" in url else "?") + "20"
+
+    def run(name, fn):
+        if ONLY and name not in ONLY:
+            return
+        try:
+            r = fn()
+            if r:
+                fails.extend(f"{name}: {x}" for x in (r if isinstance(r, list) else [r]))
+            else:
+                print(f"  ok   {name}")
+        except Exception as e:
+            fails.append(f"{name}: {str(e).splitlines()[0][:200]}")
+
+    has_state = Page(browser).open(url)
+    stateful = has_state.st()["s"] is not None
+    has_state.close()
+    if not stateful:
+        notes.append("no global `state`: wrong, timer, modes and reload skipped")
+
+    def layout():
+        out = []
+        for w, h in SIZES:
+            p = Page(browser, w, h).open(url)
+            out += [f"{w}x{h}: {x}" for x in boxes_inside(p.pg)]
+            p.tap_right()
+            out += [f"{w}x{h} after an answer: {x}" for x in boxes_inside(p.pg)]
+            out += [f"{w}x{h}: {e}" for e in p.errors]
+            p.close()
+        return out
+
+    def requests():
+        p = Page(browser).open(url)
+        for _ in range(4):
+            p.tap_right()
+        out = [f"loads from {h}" for h in sorted(p.outside)]
+        p.close()
+        return out
+
+    def offline():
+        html = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "page-check"})).read()
+        d = tempfile.mkdtemp(prefix="page-check-")
+        f = os.path.join(d, "index.html")
+        open(f, "wb").write(html)
+        p = Page(browser, offline=True).open("file://" + f)
+        out = []
+        if not right_answer(p.st()["q"]):
+            out.append("no question when opened from disk with no network")
+        else:
+            p.tap_right()
+        out += [e for e in p.errors if e.startswith("exception")]
+        p.close()
+        return out
+
+    def answers():
+        p = Page(browser).open(q20)
+        ranks, places, out, n = Counter(), Counter(), [], 0
+        while n < 60:
+            s = p.st()
+            if not right_answer(s["q"]):
+                break
+            r, nums = right_answer(s["q"]), s["a"]
+            if nums.count(r) != 1:
+                out.append(f"{s['q']}: right answer {r} shown {nums.count(r)} times in {nums}")
+            if len(set(nums)) != 4:
+                out.append(f"{s['q']}: answers not all different: {nums}")
+            try:
+                v = sorted(int(x) for x in nums)
+                ranks[v.index(int(r))] += 1
+            except ValueError:
+                pass
+            places[nums.index(r) if r in nums else -1] += 1
+            fa = factors(s["q"])
+            if fa and max(fa) >= 10 and len({x[-1:] for x in nums}) != 1:
+                out.append(f"{s['q']}: not all ending in the same digit: {nums}")
+            p.tap_right()
+            n += 1
+        if n < 40:
+            out.append(f"only {n} questions read")
+        for name, c in (("the right answer's rank (smallest..largest)", ranks), ("the right answer's place", places)):
+            low = [k for k in range(4) if c[k] < n / 4 * 0.35]
+            if n >= 40 and low:
+                out.append(f"{name} is lopsided: {dict(sorted(c.items()))} in {n} questions")
+        p.close()
+        return out[:8]
+
+    def timing():
+        p = Page(browser).open(url)
+        out = []
+        s = p.st()
+        r = right_answer(s["q"])
+        t = p.pg.evaluate("() => performance.now()")
+        p.pg.locator("#answers button").nth(s["a"].index(r)).click()
+        for _ in range(100):
+            if (p.st()["q"], p.st()["a"]) != (s["q"], s["a"]):
+                break
+            p.pg.wait_for_timeout(25)
+        dt = p.pg.evaluate("() => performance.now()") - t
+        if dt > 700:
+            out.append(f"the next question came {dt:.0f} ms after a right answer (200 ms)")
+        s = p.st()
+        p.pg.locator("#answers button").nth(p.tap_wrong()).click()
+        p.pg.wait_for_timeout(1500)
+        if p.st()["q"] != s["q"]:
+            out.append("a wrong answer's feedback was gone before 1.5 s (2 s)")
+        p.pg.wait_for_timeout(2000)
+        if (p.st()["q"], p.st()["a"]) == (s["q"], s["a"]):
+            out.append("the question did not move on 3.5 s after a wrong answer (2 s)")
+        p.close()
+        return out
+
+    def wrong():
+        p = Page(browser).open(url)
+        a = p.st()["s"]
+        p.pg.locator("#answers button").nth(p.tap_wrong()).click()
+        p.pg.wait_for_timeout(300)
+        b = p.st()["s"]
+        out = []
+        if b.get("score") != a.get("score", 0) - 5:
+            out.append(f"score {a.get('score')} -> {b.get('score')} after a wrong first answer (-5, below 0 too)")
+        if b.get("mistakes") != a.get("mistakes", 0) + 1:
+            out.append(f"mistakes {a.get('mistakes')} -> {b.get('mistakes')} (+1)")
+        if learned(b) != learned(a):
+            out.append("learned facts changed after a wrong answer")
+        p.close()
+        return out
+
+    def timer():
+        p = Page(browser).open(url)
+        p.pg.wait_for_timeout(1200)
+        s = p.st()["s"]
+        bad = s.get("timerActive") or (s.get("playMs") or 0) > 0
+        p.close()
+        return "the timer runs before the first touch" if bad else None
+
+    def modes():
+        out = []
+        for arg, n in (("", 36), ("?both", 64), ("?12", 48), ("?20", 116)):
+            p = Page(browser).open(url.split("?")[0] + arg)
+            k = p.pg.evaluate("() => { try { return FACTS.length } catch (e) { return null } }")
+            if k is None:
+                s = p.st()["s"]
+                k = len(s.get("deck") or []) + learned(s)
+            if k != n:
+                out.append(f"{arg or 'no argument'}: {k} facts, not {n}")
+            p.close()
+        return out
+
+    def storage():
+        init = """Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });"""
+        p = Page(browser, init=init).open(url)
+        out = []
+        if not right_answer(p.st()["q"]):
+            out.append("no question with storage blocked")
+        else:
+            for _ in range(3):
+                p.tap_right()
+        out += p.errors
+        p.close()
+        return out
+
+    def reload():
+        p = Page(browser).open(url)
+        p.pg.locator("#answers button").nth(p.tap_wrong()).click()
+        p.pg.wait_for_timeout(2600)
+        for _ in range(3):
+            p.tap_right()
+        p.pg.wait_for_timeout(600)
+        a = p.st()["s"]
+        p.pg.reload()
+        p.pg.wait_for_timeout(600)
+        b = p.st()["s"]
+        out = [f"{k} {a.get(k)} -> {b.get(k)} after a reload" for k in ("score", "mistakes") if a.get(k) != b.get(k)]
+        if learned(a) != learned(b):
+            out.append(f"learned {learned(a)} -> {learned(b)} after a reload")
+        p.close()
+        return out
+
+    def rules():
+        p = Page(browser).open(url)
+        out = []
+        p.tap_right()
+        if not p.visible_click(r"rules|how to play"):
+            p.close()
+            return "no RULES item to open How to Play"
+        if not p.visible_click(r"close|×|✕"):
+            out.append("no Close button in How to Play")
+        on_top = p.pg.evaluate("""() => { const b = document.querySelector('#answers button'), r = b.getBoundingClientRect();
+          const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && b.parentElement.contains(e); }""")
+        if not on_top:
+            out.append("after Close, something still covers the answers")
+        else:
+            p.tap_right()
+        if p.visible_click(r"rules|how to play"):
+            rb = p.pg.locator("#reset-btn")
+            if not rb.count() or not rb.first.is_visible():
+                out.append("no visible #reset-btn ('Start this set again') in How to Play")
+            else:
+                rb.first.click()
+                p.pg.wait_for_timeout(500)
+                s = p.st()["s"]
+                if s and (s.get("score") or s.get("mistakes") or learned(s)):
+                    out.append(f"after 'Start this set again': score {s.get('score')}, mistakes {s.get('mistakes')}, learned {learned(s)}")
+        out += p.errors
+        p.close()
+        return out
+
+    # THE GAME'S OWN BLOCK (gamify.md): a prompt that asks for a block "NAME" at the bottom of the
+    # page must get it on the finish screen (a ChatGPT build left "Plane Facts" out, 2026-12-07)
+    own_block = None
+    try:
+        ptxt = urllib.request.urlopen(urllib.request.Request(url.split("?")[0].rstrip("/") + "/prompt.txt",
+                                      headers={"User-Agent": "page-check"}), timeout=15).read().decode("utf-8", "replace")
+        m = re.search(r'block\s+"([^"]+)"', ptxt)
+        own_block = m[1].strip() if m else None
+    except Exception:
+        pass
+
+    def details():
+        out = []
+        for w, h in SIZES:
+            p = Page(browser, w, h).open(url)
+            p.tap_right()
+            # #pause-btn "Game details" since 2026-12-05; older builds: #finish-btn "End game", "Pause"
+            b = p.pg.locator("#pause-btn:visible, #finish-btn:visible")
+            if not b.count():
+                b = p.pg.locator("button:visible", has_text=re.compile(r"^\s*(game details|end game|pause)\s*$", re.I))
+            if not b.count():
+                p.close()
+                notes.append("no 'Game details' button (#pause-btn; built before it?): details and the games grid skipped")
+                return None
+            b.first.click()
+            p.pg.wait_for_timeout(700)
+            if not re.search(r"so far", p.pg.inner_text("body"), re.I):
+                out.append(f"{w}x{h}: Game details did not open 'so far'")
+            if w == 360:
+                lines = p.pg.evaluate("""() => { const e = document.getElementById('win-results'); if (!e) return 1;
+                  return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || 20)); }""")
+                if lines > 1:
+                    out.append("at 360px the results line takes more than one line")
+            out += [f"{w}x{h}: {x}" for x in p.pg.evaluate(GRID_JS)]
+            if own_block and own_block.lower() not in p.pg.inner_text("body").lower():
+                out.append(f'{w}x{h}: the prompt\'s block "{own_block}" is not on the finish screen')
+            elif own_block:
+                # its pictures at FULL SIZE: the full width of the card, never thumbnails (2026-12-07)
+                small = p.pg.evaluate(OWN_PICS_JS, own_block)
+                if small:
+                    out.append(f'{w}x{h}: "{own_block}" pictures are not full width ({small})')
+            out += [f"{w}x{h}: {e}" for e in p.errors]
+            p.close()
+        return out
+
+    run("frame", lambda: frame_checks(browser, url, True, notes))
+    for name, fn in (("layout", layout), ("requests", requests), ("offline", offline),
+                     ("answers", answers), ("timing", timing), ("storage", storage),
+                     ("rules", rules), ("details", details)):
+        run(name, fn)
+    if stateful:
+        for name, fn in (("wrong", wrong), ("timer", timer), ("modes", modes), ("reload", reload)):
+            run(name, fn)
+    return fails, notes
+
+
+# the pictures of the game's own block: each at least 3/4 of the block's width
+OWN_PICS_JS = """name => {
+  const head = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6,summary,legend,[role=heading]')]
+    .find(e => e.textContent.trim().toLowerCase().includes(name.toLowerCase()) && e.getClientRects().length);
+  if (!head) return '';
+  let box = head.parentElement;
+  while (box && box !== document.body && !box.querySelector('img, svg, canvas')) box = box.parentElement;
+  if (!box || box === document.body) return '';
+  const bw = box.getBoundingClientRect().width;
+  const pics = [...box.querySelectorAll('img, svg, canvas')].filter(e => !e.parentElement.closest('svg'))
+    .map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 24);
+  const small = pics.filter(r => r.width < 0.75 * bw);
+  return small.length ? small.length + ' of ' + pics.length + ', e.g. ' + Math.round(small[0].width) + 'px in a '
+    + Math.round(bw) + 'px block' : '';
+}"""
+
+
+BOARD_SEED = """try {
+  localStorage.setItem('openlang_Math_dots_best_score', '990');
+  localStorage.setItem('openlang_Math_dots_progress', JSON.stringify({mistakes: 3, learnedIds: [1,2,3]}));
+  localStorage.setItem('openlang_Math_robot_progress', JSON.stringify({mistakes: 2, learnedIds: [1,2,3,4,5,6,7,8]}));
+  localStorage.removeItem('openlang_Math_monster_best_score'); localStorage.removeItem('openlang_Math_monster_progress');
+} catch (e) {}"""
+
+
+def check_board(browser, url):
+    fails = []
+    for (w, h), cols in zip([(360, 640), (640, 360), (768, 1024), (1280, 800)], (2, 3, 3, 4)):
+        p = Page(browser, w, h, init=BOARD_SEED).open(url)
+        r = p.pg.evaluate("""() => {
+          const out = [], tiles = [...document.querySelectorAll('a.game-tile')];
+          if (tiles.length !== 12) out.push(tiles.length + ' tiles, not 12');
+          const cols = new Set(tiles.map(t => Math.round(t.getBoundingClientRect().left))).size;
+          if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');
+          tiles.forEach(t => { const img = t.querySelector('img'); if (!img) { out.push('a tile with no picture'); return; }
+            const s = img.getAttribute('src') || '', r = img.getBoundingClientRect();
+            if (!/build-it\\/([a-z]+-icon\\.webp|dino\\.svg)$/.test(s)) out.push('picture not an icon: ' + s.slice(0, 60));
+            if (Math.abs(r.height - r.width * 0.8) > 1.5) out.push('picture box not 5:4: ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
+          const tile = k => tiles.find(t => new URL(t.href).pathname === '/' + k + '/');
+          const line = k => { const t = tile(k); if (!t) return null;
+            return [...t.querySelectorAll('*')].find(e => /Best:|Correct:|Mistakes:/.test(e.innerText || '') && !e.querySelector('img') && e.children.length <= 3) || null; };
+          const dots = line('dots'), robot = line('robot');
+          if (!dots || !/Best: 990 · Mistakes: 3/.test(dots.innerText)) out.push('Dot Array: not "Best: 990 · Mistakes: 3" (' + (dots ? dots.innerText : 'no line') + ')');
+          else if (dots.scrollWidth > dots.clientWidth + 1) out.push('Dot Array: the score line is cut off');
+          if (!robot || !/Correct: 8 · Mistakes: 2/.test(robot.innerText)) out.push('Robot: not "Correct: 8 · Mistakes: 2" (' + (robot ? robot.innerText : 'no line') + ')');
+          const m = tile('monster');
+          if (m && /Best:|Correct:|Mistakes:/.test(m.innerText)) out.push('Monster (not played): its score line is not empty');
+          const hs = new Set(tiles.map(t => Math.round(t.getBoundingClientRect().height)));
+          if (hs.size > 1) out.push('tiles of different heights: ' + [...hs].join(', '));
+          return {out, cols};
+        }""")
+        fails += [f"{w}x{h}: {x}" for x in r["out"]]
+        if r["cols"] != cols:
+            fails.append(f"{w}x{h}: {r['cols']} columns, not {cols}")
+        fails += [f"{w}x{h}: {e}" for e in p.errors]
+        if w == 360:
+            p.pg.locator("a.game-tile").first.click()
+            p.pg.wait_for_load_state("load")
+            k = p.pg.evaluate("() => { try { return localStorage.getItem('multiply_last_game') } catch (e) { return null } }")
+            if not k:
+                fails.append("a tap on a tile saves nothing in multiply_last_game")
+        p.close()
+    if not ONLY or "frame" in ONLY:
+        notes = []
+        fails += [f"frame: {x}" for x in frame_checks(browser, url, False, notes)]
+        return fails, notes
+    return fails, []
+
+
+def main():
+    bad = 0
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for url in args.urls:
+            print(url)
+            probe = Page(browser).open(url)
+            kind = "game" if probe.pg.locator("#answers").count() else "board" if probe.pg.locator("a.game-tile").count() else None
+            probe.close()
+            if kind is None:  # another page of the site (About, Build It): the frame only
+                kind = "page"
+                notes = []
+                fails = [f"frame: {x}" for x in frame_checks(browser, url, False, notes)]
+            else:
+                fails, notes = (check_game if kind == "game" else check_board)(browser, url)
+            for n in notes:
+                print(f"  note {n}")
+            for f in fails:
+                print(f"  FAIL {f}")
+            print(f"  {'FAILED' if fails else 'passed'} ({kind})")
+            bad += bool(fails)
+        browser.close()
+    sys.exit(1 if bad else 0)
+
+
+main()

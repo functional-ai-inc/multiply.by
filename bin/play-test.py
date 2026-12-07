@@ -83,7 +83,7 @@ STATE = """() => {
   };
   return {q: q ? q.innerText.trim() : '', a: b.map(ans),
           enabled: b.filter(x => !x.disabled).length,
-          won: /you won|play again/i.test(document.body.innerText)};
+          won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
 }"""
 
 
@@ -314,7 +314,7 @@ def pause_check(pg):
 
 
 def s_won_check(pg):
-    return pg.evaluate("() => /you won|play again/i.test(document.body.innerText)")
+    return pg.evaluate("() => (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))")
 
 
 def play(browser, url, n):
@@ -384,7 +384,7 @@ def play(browser, url, n):
                 """old => { const q = document.querySelector('#question, #question-text');
                   const a = [...document.querySelectorAll('#answers button')].map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
                   return (q ? q.innerText.trim() : '') !== old.q || a !== old.a.join('|')
-                         || /you won|play again/i.test(document.body.innerText); }""",
+                         || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label')))); }""",
                 arg=s, timeout=10000)
         except Exception as e:
             if move == 1:
@@ -398,7 +398,7 @@ def play(browser, url, n):
                 s = pg.evaluate(STATE)
                 answer(right)
                 pg.wait_for_function("old => document.querySelector('#question, #question-text').innerText.trim() !== old.q"
-                                     " || /you won|play again/i.test(document.body.innerText)",
+                                     " || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))",
                                      arg=s, timeout=10000)
             except Exception:
                 problem = (f"FROZE at move {move}: {s['q']!r} {s['a']} after a "

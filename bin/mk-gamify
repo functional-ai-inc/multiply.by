@@ -13,10 +13,11 @@ passes here shows that the prompt and /gamify/ work as published:
   - from the answer, the page (<!DOCTYPE html> ... </html>) becomes index.html; whatever the
     model wrote before it (its CUSTOMIZATION design, if it followed gamify.md) is saved as
     customization.txt.
-  - the page is checked, never changed: its scripts must parse (check-scripts.py), its site frame
-    must be layout.txt's SITE FRAME CODE unchanged (frame-check.py) and its SOURCE
+  - the page is checked, never changed: its scripts must parse (check-scripts.py) and its SOURCE
     must open this game's prompt page (prompt/, made from prompt.txt by txt-html.py, as make does);
-    a page that fails is not published. A GAME name shared with
+    a page that fails is not published. frame-check.py only notes how far its site frame differs
+    from layout.txt's SITE FRAME CODE (since 2026-12-07 a redrawn frame that works passes;
+    page-check.py tests that after the build). A GAME name shared with
     another game on the site (shared saved progress) is reported.
 The only thing added to the conversation is mechanical: Gemini 4 Carbon stops each answer at
 65,536 tokens and is asked to continue.
@@ -601,7 +602,7 @@ def main():
         if subprocess.run(["python3", f"{ROOT}/bin/check-scripts.py", tmp]).returncode:
             die(f"script check failed; the page is left in {tmp}")
         if subprocess.run(["python3", f"{ROOT}/bin/frame-check.py", tmp]).returncode:
-            die(f"site frame check failed (layout.txt, SITE FRAME CODE); the page is left in {tmp}")
+            print("note: the site frame's code differs from layout.txt (not a failure since 2026-12-07; page-check.py tests what the frame does)")
         write_atomic(f"{sub}/customization.txt", design)
         os.replace(tmp, f"{sub}/index.html")
         print(f"Trial built {cwd}/{sub}/index.html ({os.path.getsize(sub + '/index.html')} bytes); "
@@ -613,7 +614,7 @@ def main():
     if subprocess.run(["python3", f"{ROOT}/bin/check-scripts.py", "index.html.tmp"]).returncode:
         die("script check failed; the page is left in index.html.tmp")
     if subprocess.run(["python3", f"{ROOT}/bin/frame-check.py", "index.html.tmp"]).returncode:
-        die("site frame check failed (layout.txt, SITE FRAME CODE); the page is left in index.html.tmp")
+        print("note: the site frame's code differs from layout.txt (not a failure since 2026-12-07; page-check.py tests what the frame does)")
     write_atomic("customization.txt", design)
     os.replace("index.html.tmp", "index.html")
     print(f"Built {cwd}/index.html ({os.path.getsize('index.html')} bytes)")

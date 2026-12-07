@@ -5,8 +5,11 @@ The scripts `make` runs to build the site. Each finds the site folder as the one
 - `mk-gamify`: builds a game from its folder's prompt (`cd dino && ../bin/mk-gamify`).
 - `run-model`: builds the base game and the front page with an AI model.
 - `assemble-spec`: puts the shared frame (`#include` lines) into a page's spec.
-- `check-scripts.py`, `frame-check.py`: check a built page before it goes live.
+- `check-scripts.py`: checks a built page's scripts before it goes live; `frame-check.py` notes how
+  far its site frame's code differs from layout.txt (not a failure since 2026-12-07).
 - `play-test.py`: plays a game to its finish screen in a headless browser.
+- `page-check.py`: the acceptance checks (the site frame by what it does, layout, answers,
+  storage, the games grid, the game board), moved out of the specs on 2026-12-06.
 - `gamify-html.py`, `md-html.py`, `txt-html.py`: make the /gamify/, notes and prompt pages.
 - `render-svg.py`, `extract-files.py`, `make-sitemap.py`: icons, the web app's files, the sitemap.
 - `check-tools`, `install-tools`, `tools.mk`: check for and install what the build needs.
