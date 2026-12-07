@@ -1,11 +1,13 @@
 Evolution in six stages: 
-protocells in hydrothermal vents,bilaterian worm,land tetrapod,
-early mammal,tree primate,Homo heidelbergensis.
+protocells in hydrothermal vents,early single cell organism,
+bilaterian worm,land tetrapod,early mammal,tree primate,
+Homo heidelbergensis.
 Use photorealistic images, show epoch, location and capsule facts.
 
 Instead of the question format in the spec below, use this format: 2 x ? = 4.
 
-On the finish screen, at the bottom of the page, show a block "Evolution Facts": 
+On the finish screen, at the bottom of the page, show a block 
+"Evolution Facts and Theories": 
 summaries of each stage with thumbnail, era, location, food source,
 predators, distinguishing characteristics. 
 
