@@ -87,7 +87,8 @@ Prepare only what README's "Build the whole site from scratch" asks a reader to 
 - The programs README's "Needs" names that the image lacks: install those, and only those (besides
   step 2's nginx and certbot), with `sudo apt-get install -y` (stock Ubuntu 24.04 has git, curl
   and Python 3 but not `make`). Note each one in the log: README should name every program a
-  fresh machine has to install.
+  fresh machine has to install. The system libraries and fonts Chromium needs are not installed
+  here: `make` adds them itself with sudo (the VM's sudo asks no password).
 
 Note the OpenRouter usage before the build, on the VM:
 `curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $(cat ~/.openrouter-key)"`
@@ -114,23 +115,12 @@ disk used (MB).
 
 Check on it every 10 to 15 minutes (`tail ~/make.log`; done when `~/exit` exists). Do not touch
 the VM's files, rerun a step, add a key or fix anything while it runs: the test is what the three
-commands do alone, plus what README tells a reader to do when `make` stops.
+commands do alone.
 
-The one stop README expects: on a bare server `make` stops at its tool check (exit 2, near the
-start) and prints one `sudo` command for the system libraries Playwright and Chromium need (as
-on 2026-12-07: Ubuntu's image lacks libatomic1). Do exactly that command, copied from make.log,
-and no other, note it in the log, then carry on as README says, with `make` again (`~/start`
-stays; the clone is already there):
-
-```sh
-gcloud compute ssh multiply-test --tunnel-through-iap --command 'rm ~/exit; nohup bash -c "
-  cd multiply.by && make; echo \$? > ~/exit; date +%s > ~/end" >> ~/make.log 2>&1 &
-  nohup bash -c "while [ ! -e ~/exit ]; do echo \$(date +%s) \$(free -m | grep Mem:) \$(df -m --output=used / | tail -1); sleep 60; done" >> ~/usage.log 2>&1 &'
-```
-
-A second stop of that kind, or any other stop with an error, is the test's result: remove the key
-(next paragraph), log it (step 5) with the end of make.log, and stop. Running `make` again to
-carry on is a separate, second result, done only when the owner asks.
+If `make` stops with an error, that is the test's result (a stop at its tool check means `make`
+could not install what it needs: a finding): remove the key (next paragraph), log it (step 5) with
+the end of make.log, and stop. Running `make` again to carry on is a separate, second result,
+done only when the owner asks.
 
 When `~/exit` exists, delete the API key from the VM (`rm ~/.openrouter-key`): the VM stays up
 and nothing after the build calls a model.
