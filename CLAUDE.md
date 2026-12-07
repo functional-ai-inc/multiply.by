@@ -258,6 +258,10 @@ shows); the rest at the top is built by make.
   animations. Then play every rebuilt game page through to the finish screen with `bin/play-test.py URL ...` (a
   quarter of the answers wrong; fails on any console error or a question that stops advancing): a
   fresh build can break on its second question, which a layout check misses (a kimi front page did).
+  A game whose `model` file is `gpt` (the ChatGPT games: chat-gpt-local.md, and the clone test,
+  docs/clone-test.md, which builds them through the API) gets `bin/page-check.py --chatgpt`
+  instead: only what ChatGPT builds pass now (since 2026-12-07 everything but the footer's exact
+  words and the finish block's exact name, which are notes); tighten it as they pass more.
   Headless Chromium uses DejaVu Sans, about 15% wider than phone fonts.
 - Commit only when the user asks. Push every commit to GitHub straight after it (`git push origin
   main`; the owner is the only writer), and report a push that fails. A mistake in a pushed commit
