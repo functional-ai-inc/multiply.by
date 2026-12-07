@@ -26,7 +26,8 @@ frame's code differs from layout.txt): checked by what it does, whatever its ids
 
 A GAME page (it has #answers) gets:
   layout     at 360x640, 640x360, 768x1024 and 1280x800: the page does not scroll either way; the
-             question, the four answers and the footer are whole on screen
+             question, the four answers and the footer are whole on screen, the question's text
+             inside its card
   requests   nothing is loaded from any host but multiply.by (data: and blob: are fine)
   offline    the file saved to disk and opened as file:// with the network cut: a question shows and
              a right answer moves on, no uncaught exceptions
@@ -205,7 +206,16 @@ def boxes_inside(pg):
         const r = e.getBoundingClientRect();
         if (r.top < -1 || r.left < -1 || r.bottom > H + 1 || r.right > W + 1 || !r.width)
           out.push(name + ' not whole on screen'); };
-      whole(document.querySelector('#question, #question-text'), 'the question');
+      const q = document.querySelector('#question, #question-text');
+      whole(q, 'the question');
+      if (q && q.textContent.trim()) {  // the text itself inside its card (a cqw size on the card
+        const g = document.createRange(); g.selectNodeContents(q);  // measures the game area)
+        const t = g.getBoundingClientRect(), c = q.getBoundingClientRect();
+        const v = t.height / 4;  // the line box is taller than the digits: a quarter of it may stick out
+        if (t.left < c.left - 1 || t.right > c.right + 1 || t.top < c.top - v || t.bottom > c.bottom + v)
+          out.push('the question text runs out of its card (' + Math.round(t.width) + 'x' +
+                   Math.round(t.height) + ' in ' + Math.round(c.width) + 'x' + Math.round(c.height) + ')');
+      }
       const b = document.querySelectorAll('#answers button');
       if (b.length !== 4) out.push(b.length + ' answer buttons, not 4');
       b.forEach((e, i) => whole(e, 'answer ' + (i + 1)));
