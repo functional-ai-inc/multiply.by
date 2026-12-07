@@ -18,7 +18,7 @@ MAIN = {
     "trains": ("#train-photo", "cover", 16),
     "monster": ("#main-picture", "contain", 16),
     "dino": ("#top-row svg", "cover", 16),
-    "robot": ("#robot-stage", "contain", 16),
+    "robot": ("#main-picture", "contain", 18),  # the robot whole: the 18th right answer finishes it
     "planes": ("#aircraft-photo", "contain", 16),
     "planets": ("#planet-image", "cover", 16),
     "chinese": ("#wall-svg", "cover", 30),
@@ -42,10 +42,12 @@ if W > 200:
     # other picture), without the indicator column.
     MAIN["planes"] = ("#main-picture img", "contain", 16)
     MAIN["base"] = ("#question", "contain", 16)
-    # The robot whole: the 18th right answer finishes the first one.
-    MAIN["robot"] = ("#main-picture", "contain", 18)
 else:
     JAR = {}
+# The strip picture of these games: only this part of the main picture (left, top, right, bottom,
+# as fractions of it), so the small picture shows the subject big (Robot: the robot and its
+# platform, not the whole workshop).
+ZOOM = {"robot": (0.09, 0.22, 0.91, 0.84)} if W <= 200 else {}
 with sync_playwright() as p:
     browser = p.chromium.launch()
     ctx = browser.new_context(viewport={"width": 412, "height": 732}, device_scale_factor=3,
@@ -160,6 +162,10 @@ if game == "planes" and W > 200:
     fit = "cover"
 fill = None
 w, h = shot.size
+if game in ZOOM:
+    l, t, r, b = ZOOM[game]
+    shot = shot.crop((round(l * w), round(t * h), round(r * w), round(b * h)))
+    w, h = shot.size
 if fit == "trim":
     # Only the dark marks (the dots and their labels), with a margin, centred on white.
     box = shot.convert("L").point(lambda v: 255 if v < 90 else 0).getbbox()
