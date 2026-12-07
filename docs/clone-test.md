@@ -91,8 +91,13 @@ Tell the owner the address: the build can be watched there from now on.
 
 Prepare only what README's "Build the whole site from scratch" asks a reader to have:
 
-- The API key: copy `~/.openrouter-key` from this server to the VM's home folder
-  (`gcloud compute scp ... multiply-test:~/.openrouter-key`), then `chmod 600` it. Never print it.
+- The API keys: copy each of this server's key files that is there, `~/.openrouter-key`,
+  `~/.anthropic_key`, `~/.google-key` (Gemini API) and `~/.openai-key`, to the VM's home folder
+  under the same name (`gcloud compute scp ... multiply-test:~/NAME`), then `chmod 600` them.
+  Never print a key. Each model then goes to its own provider (Carbon, Neon and Hydrogen to Google, Fable and Opus to Anthropic) and the rest through OpenRouter (mk-gamify, pick_call): since
+  2026-12-07 the test does not run everything through OpenRouter, whose long Carbon streams broke
+  off three times in a row (clone-test-log.md, fourth run). README's "any one key" builds are
+  not what this tests.
 - The programs README's "Needs" names that the image lacks: install those, and only those (besides
   step 2's nginx and certbot), with `sudo apt-get install -y` (stock Ubuntu 24.04 has git, curl
   and Python 3 but not `make`). Note each one in the log: README should name every program a
@@ -127,12 +132,12 @@ the VM's files, rerun a step, add a key or fix anything while it runs: the test 
 commands do alone.
 
 If `make` stops with an error, that is the test's result (a stop at its tool check means `make`
-could not install what it needs: a finding): remove the key (next paragraph), log it (step 5) with
+could not install what it needs: a finding): remove the keys (next paragraph), log it (step 5) with
 the end of make.log, and stop. Running `make` again to carry on is a separate, second result,
 done only when the owner asks.
 
-When `~/exit` exists, delete the API key from the VM (`rm ~/.openrouter-key`): the VM stays up
-and nothing after the build calls a model.
+When `~/exit` exists, delete the API keys from the VM (`rm -f ~/.openrouter-key ~/.anthropic_key
+~/.google-key ~/.openai-key`): the VM stays up and nothing after the build calls a model.
 
 ## 4. Verify the site
 
