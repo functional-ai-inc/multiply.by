@@ -15,6 +15,10 @@ val keyFile: File = listOf(
     File(System.getProperty("user.home"), ".multiply-play/upload-key.properties"),
 ).firstOrNull { it.exists() } ?: rootProject.file("upload-key.properties")
 
+// -Punsigned: no signing at all, even when the key is there (the F-Droid build signs with its own key).
+val unsigned = project.hasProperty("unsigned")
+val signWithKey = keyFile.exists() && !unsigned
+
 android {
     namespace = "by.multiply.app"
     compileSdk = 36
@@ -27,8 +31,9 @@ android {
         versionName = "1.0"
     }
 
-    // Release signing with the upload key (keyFile, above).
-    if (keyFile.exists()) {
+    // Release signing with the upload key (keyFile, above), unless -Punsigned (the F-Droid build:
+    // unsigned even on a machine that has the key).
+    if (signWithKey) {
         val key = Properties().apply { keyFile.inputStream().use { load(it) } }
         signingConfigs {
             create("upload") {
@@ -45,7 +50,7 @@ android {
 
     buildTypes {
         release {
-            if (keyFile.exists()) signingConfig = signingConfigs.getByName("upload")
+            if (signWithKey) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -95,7 +100,7 @@ gradle.taskGraph.whenReady {
             (it.name.startsWith("bundle") || it.name.startsWith("assemble"))
     }
     // -Punsigned (the F-Droid build, which signs with its own key) allows an unsigned release.
-    if (release && !keyFile.exists() && !project.hasProperty("unsigned")) {
+    if (release && !keyFile.exists() && !unsigned) {
         throw GradleException(
             "No upload key: put upload-key.properties and upload-key.jks in ~/.multiply-play/ " +
             "(or in the android folder). See ANDROID.md, \"Release build\".")
