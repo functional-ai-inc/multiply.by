@@ -2,7 +2,7 @@
 
 Notes for packaging the multiply.by games as an Android app.
 
-**What the build needs:** Java 17 and the Android SDK, installed in the user's own folders if
+**What the build needs:** Java 17 or newer and the Android SDK, installed in the user's own folders if
 missing.
 
 **No root or administrator access:** the install neither needs nor uses it. Everything goes in
@@ -17,7 +17,7 @@ of free disk.
 
 | | Linux | Mac | Windows |
 |---|---|---|---|
-| JDK folder (`JAVA_HOME`) | `~/.local/jdk-17` | `~/.local/jdk-17/Contents/Home` | `%USERPROFILE%\.jdks\jdk-17` |
+| JDK folder (`JAVA_HOME`), if none is installed | `~/.local/jdk-17` | `~/.local/jdk-17/Contents/Home` | `%USERPROFILE%\.jdks\jdk-17` |
 | Android SDK (`ANDROID_HOME`) | `~/Android/Sdk` | `~/Library/Android/sdk` | `%LOCALAPPDATA%\Android\Sdk` |
 | Gradle and libraries (first build) | `~/.gradle` | `~/.gradle` | `%USERPROFILE%\.gradle` |
 | Build command | `./gradlew assembleDebug` | `./gradlew assembleDebug` | `gradlew.bat assembleDebug` |
@@ -29,7 +29,8 @@ If a step fails, say which step and show the error.
 
 Anyone can build the app from the public repo, on Linux, Mac or Windows. You need:
 
-- **Java 17** (a JDK) and the **Android SDK** with Android 16 (API 36). Android Studio installs
+- **Java 17 or newer** (a JDK; one already installed, e.g. Android Studio's or JetBrains' in
+  `~/.jdks`, will do) and the **Android SDK** with Android 16 (API 36). Android Studio installs
   both; without it, install a JDK 17 and Google's command-line tools, then
   `sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"`.
   **Accept the SDK licenses** before the first build: `yes | sdkmanager --licenses` (Windows:

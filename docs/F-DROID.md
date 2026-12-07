@@ -45,7 +45,7 @@ with **no network** beyond fetching the code, and signs it with **its own key**.
 Anyone can run the same build F-Droid runs: from the code on GitHub alone, with the pages of the
 last release from the pages repo. What an AI agent does when asked to "build the app the F-Droid way using https://multiply.by/f-droid":
 
-1. **Tools:** Java 17, the Android SDK (API 36) and git, installed in the user's own folders if
+1. **Tools:** Java 17 or newer, the Android SDK (API 36) and git, installed in the user's own folders if
    missing, with no root, exactly as in "Build the app yourself" in
    [the Android app notes](https://multiply.by/android/) (about 2 GB of disk, 8 GB of RAM;
    Linux, Mac or Windows). Python is not needed.
