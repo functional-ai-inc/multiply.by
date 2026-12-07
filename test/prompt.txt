@@ -10,16 +10,17 @@ No sound or other feedback indicating right or wrong answer.
 Keep a record of each mistake, including the question and the
 mistaken answer.
 
-For the finish screen:
+After all questions are answered:
 Title (instead of "You Won"): "Test Results: %correct".
+
 If 100% correct: show this headline 
 "Congratulations, you know the multiplication table!"
-Otherwise:
+
+Otherwise (assuming 5 mistakes):
 Show the practice button directly under the title, above the
 list of mistakes, with the text "Practice your 5 mistakes".
 Put the list of mistakes in a block that is closed by default
-and opens with a tap on its title: "See your 5 mistakes".
-In both, 5 is the number of questions in the list
+and opens with a tap on its title: "See your 5 mistakes"
 ("Practice your 1 mistake", "See your 1 mistake" for one).
 In it, list each mistake along with the answer given by the
 user and the correct answer.
@@ -27,9 +28,10 @@ user and the correct answer.
 Do not show a progress board underneath Test Results.
 Do not show the time on the results page.
 
-On the finish screen, at the bottom of the page, show a block "Why a Test?"
-explaining: Like a real classroom test: you type each answer, nothing is
-multiple choice, there is no gamification, and you see your results only at the end.
+On the finish screen, at the bottom of the page, show a block 
+"Why a Test?" explaining: Like a real classroom test: you supply 
+each answer (nothing is multiple choice), there is no 
+gamification, and you see your results only at the end.
 
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.
