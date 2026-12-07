@@ -10,8 +10,9 @@
 # Google; see mk-gamify); with MK_DIRECT=1, the Anthropic API with ~/.anthropic_key.
 include ../bin/tools.mk
 
-# The games on the site (grid.md's list); the top-level Makefile builds these folders too.
-GAMES = trains monster dino planets chinese robot planes blocks evolution test dots
+# The games on the site (grid.md's list), in specs/orders.txt's order (the base game, built first
+# anyway, is not here); the top-level Makefile builds these folders too, in this order.
+GAMES = robot dots dino monster blocks trains planes planets evolution chinese test
 SHOTS = base.png $(GAMES:%=%.png)
 # Animated pictures (game-svg.py: the game's own animated SVG, copied out with its CSS and colour
 # definitions), on the Build It card and the front page in place of the still screenshot (grid.md);
