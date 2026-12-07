@@ -79,7 +79,8 @@ writing, and write all of it down: the model that builds the game sees only the 
   loud the celebrations are. It does NOT change the table sets (see "Modes" in G4).
 - What is the core reward loop? Every right answer should visibly DO something (feed a monster,
   move a rocket, grow a garden, fill a stone on a path). Tie it to the game's own events: a right
-  answer, a wrong answer, a fact learned, a streak, a win.
+  answer, a wrong answer, a fact learned, a win. There is no streak (right answers in a row):
+  young players don't follow it, and it takes their mind off the facts.
 - What shows progress? A path, map or collection that fills as facts are learned. It can replace
   the progress bar and some indicators.
 - What do mistakes do? For young players, keep them gentle: no lost points, a friendly face, and
@@ -98,9 +99,9 @@ writing, and write all of it down: the model that builds the game sees only the 
 (CRITICAL, unless the game's prompt asks for its own sounds: see THE PROMPT'S OWN SOUNDS below)
 No background music, no ambient or looping sound, and no new kinds of sound effects
 (no engine noise, horns, whooshes, animal calls, voices or noise-based sounds). The game's only
-sounds are the base build instructions' own: the STREAK CHIME, sequences of rising tones played
-with `playSound(name, semitones)` from the `SOUNDS` table, plus the base wrong-answer "uh-oh" and
-win tune, unchanged. Keep `playSound()`, `isMutedNow()` and the iOS sound fixes exactly as the base
+sounds are the base build instructions' own, played with `playSound(name)` from the `SOUNDS`
+table: the right-answer chime (a short rising run of tones), the wrong-answer "uh-oh" and the win
+tune. Keep `playSound()`, `isMutedNow()` and the iOS sound fixes exactly as the base
 file gives them.
 
 THE PROMPT'S OWN SOUNDS (the one exception): when the game's prompt asks for particular sounds
@@ -112,16 +113,15 @@ under 0.6 s and no louder than the base sounds, and play them only where `playSo
 they too check `isMutedNow()` and keep the iOS sound fixes. Everything the prompt does not
 replace stays as this section says. Write each new sound into the design.
 
-What may change is how those rising sequences fit the game's STAGES:
+What may change is the right-answer chime, to fit the game's STAGES:
 - Divide the game into STAGES that the player can see change, tied to progress (at most 8).
   For example, Train has 4 stages, one train each (steam, diesel, high-speed rail, maglev): each
   time another quarter of the facts is learned, the picture changes to the next train, and its
   stage name and chime change with it.
-- Adjust the NUMBER and LENGTH of the rising sequences to the stages. The base game climbs 12
-  semitones, then switches between the three-note ('correct') and four-note ('correct2') chime.
-  A gamified game may, for example, give each stage a chime of its own (more notes, or a higher
-  starting pitch, for a later stage), or set the length of a climb to match a stage. Every chime is
-  still a short rising run of tones (`triangle` or `sine` notes, under 0.4 s), as in the base table.
+- The base game plays the same chime ('correct') for every right answer. A gamified game may give
+  each stage a chime of its own (more notes, or a higher starting pitch, for a later stage); within
+  a stage every right answer plays the same chime. Every chime is still a short rising run of tones
+  (`triangle` or `sine` notes, under 0.4 s), as in the base table.
 - The chime changes at the same moment as the picture: the first right answer of a new stage plays
   the new stage's chime. Write the new `SOUNDS` entries out in full, as the base file does.
 - Not louder than the base sounds; a chime must not run into the next question's.
@@ -170,8 +170,8 @@ Style (the house style of every multiply.by spec):
 
 ## G3. The screen of a gamified game
 
-The base screen is made for practice: a large question card, a progress bar, and a column of five
-indicators (Score, Streak, Learned, Mistakes, Time) on the right of the top row, above the four
+The base screen is made for practice: a large question card, a progress bar, and a column of four
+indicators (Score, Learned, Mistakes, Time) on the right of the top row, above the four
 answer buttons. A gamified game needs room for its mascot or world, and most of the indicators mean
 little to a young player. Rearrange the screen, and state the new layout exactly (flex sizes,
 heights, gaps), because the building model otherwise keeps the base layout. What Monster does:
@@ -218,9 +218,8 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   id outweighs `.answer { font-size: ... }`, and its answers came out at 16px in normal weight.
   So set the size on `#answers .answer` (or put no `font` in a general button rule), and check
   the COMPUTED font size of an answer, not just the CSS written for it.
-- GIVE FLOATING THINGS A PLACE: the floating points ("+13") rise from just right of the Points
-  number (`position: absolute; left: 100%`), not over it; words and toasts pop above the mascot
-  or the path, never over the question or the answers.
+- GIVE FLOATING THINGS A PLACE: words and toasts pop above the mascot or the path, never over the
+  question or the answers. No floating points ("+10"): the score changes in place.
 - A background of the game's own (Monster: a sky gradient, `linear-gradient(#e0f2fe, #fef9c3)`) and
   a rounded font for the game area; the site frame (title band, menu, footer) keeps its own look.
 - NO TINY TEXT (CRITICAL): every piece of text is at least 9.6px at every screen size, including
@@ -287,7 +286,7 @@ Use the base file's own names, so the building model ties your changes to its co
     should follow the same pattern.
 - State and rendering:
   - There is one `state` object: `state.deck`, `state.question`, `state.choices`,
-    `state.learnedIds`, `state.score`, `state.streak`, `state.feedback`, `state.isWon`,
+    `state.learnedIds`, `state.score`, `state.feedback`, `state.isWon`,
     `state.practice`, `state.answerLog`, and more.
   - The screen is always drawn from state by `update()`. New elements should be drawn there too.
 - Flow:
@@ -301,16 +300,16 @@ Use the base file's own names, so the building model ties your changes to its co
     evenly over the four positions.
 - Screen:
   - The top row holds the question card, the PROGRESS BAR and the INDICATORS: `#ind-score`,
-    `#ind-streak`, `#ind-learned`, `#ind-mistakes` and `#ind-time`. KEEP ALL FIVE ELEMENTS
+    `#ind-learned`, `#ind-mistakes` and `#ind-time`. KEEP ALL FOUR ELEMENTS
     (CRITICAL): hide the ones you don't show with `display: none`, never delete them, so
     `update()` keeps working. A build deleted them: `update()` threw on its first line that writes
     an indicator, and the game froze on its first question.
   - Below the top row, the four answer buttons are in `#answers`.
 - Feedback:
-  - FEEDBACK classes (green for right, red for wrong), ANIMATIONS (POP, FLOATING POINTS,
-    `celebrateStreak()`), all checked against `REDUCED_MOTION`.
+  - FEEDBACK classes (green for right, red for wrong), ANIMATIONS (POP, SLIDE IN), checked
+    against `REDUCED_MOTION`. No streak: no bonus points, no streak sound or celebration.
   - Sounds are tables of notes: `SOUNDS = { name: [wave, [[freq, start, dur], ...], volume] }`,
-    played with `playSound(name, semitones)`, which checks `isMutedNow()`. Add a sound as one more
+    played with `playSound(name)`, which checks `isMutedNow()`. Add a sound as one more
     entry, e.g. `nom: ['triangle', [[523, 0, 0.06], [392, 0.08, 0.1]], 0.25]`.
   - Speech uses `CONFIG.TARGET_LANGUAGE` / `LANGUAGE_CODE`, with the iOS fixes of section 7 of
     the base build instructions.
@@ -389,7 +388,7 @@ Use the base file's own names, so the building model ties your changes to its co
   500px`, phones held sideways). Things that take room (pictures, mascots, paths) must be able to
   shrink: `flex: 1; min-height: 0`.
 - Floating or popping elements need a stated position, or they land on top of labels. For
-  example: "+10 rises from just right of the Points number".
+  example: "the sticker pops up above the path".
 - Overlays should be stated as opaque, or the game shows through.
 - When a feature of the base game doesn't fit, drop it explicitly, including its acceptance checks. When you
   drop the timer, say what replaces "Time" in the results line (monster: stars from the number of
