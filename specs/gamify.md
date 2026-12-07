@@ -192,8 +192,12 @@ heights, gaps), because the building model otherwise keeps the base layout. What
   never more (no `flex: 0 0 40%` or other fixed share for the picture, no `flex: 2`, no
   `min-width` on the card or its text that lets it grow), never less. Its question is the
   largest text on the screen; never a small line above or beside a picture. The question
-  ("7 x 8") still fits in half, also on a 360px phone, because its font size comes from the card
-  (`container-type: inline-size`, size in `cqw`). The mascot box is a
+  ("7 x 8") still fits in half, also on a 360px phone, because its font size comes from the card:
+  the card is the container (`container-type: size`) and the text is in a CHILD of the card (e.g.
+  `<span id="question-text">`) whose font size is in `cqw`/`cqh` (e.g. `min(22cqw, 50cqh)`).
+  NEVER put the `cqw` font size on the card itself: an element's own `cqw` and `cqh` measure the
+  nearest container ABOVE it (the game area), not the element, so the text came out twice too big
+  and ran off both sides of the card (a build did exactly this). The mascot box is a
   centered column with the mascot, as large as fits (`flex: 1; min-height: 0; width: 100%`), and
   the Points under it.
 - NAME THE MAIN PICTURE: the one element that shows the game's main picture (the mascot, the
