@@ -123,9 +123,11 @@ shows); the rest at the top is built by make.
   `serve-local`, which serves this folder at a local address. `PY` names the Python with the
   model packages (python3.10 here). `check-tools` runs first (programs, packages, Chromium, a key)
   until it passes once and writes build/tools-ok; when it fails, `install-tools` installs, with
-  no sudo and no agent, the packages in `requirements.txt` in a venv in
+  no agent, the packages in `requirements.txt` in a venv in
   ~/.local/share/multiply.by/venv (uv in ~/.local/bin if python3 has no venv module) and
-  Playwright's Chromium, then check-tools runs again. `tools.mk` (included by every Makefile) puts
+  Playwright's Chromium, then check-tools runs again. Its one sudo (since 2026-12-07; apt-get
+  Linux only, when Playwright's Node.js or Chromium does not start, as on Ubuntu's cloud images):
+  libatomic1 and `playwright install-deps chromium`. `tools.mk` (included by every Makefile) puts
   that venv first on PATH and sets PY (the venv, else python3.10, else python3; so nothing changes
   on this server). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
   and og-image.png rendered with Chromium (check-scripts.py, render-svg.py).
