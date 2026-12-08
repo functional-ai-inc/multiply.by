@@ -320,6 +320,10 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
      OpenRouter key: OpenRouter reaches every model the site was built with."
      "A full build uses about 1.2 million input and 1.1 million output tokens (thinking
      included). Set the budget for this API key accordingly."
+     "Trains, Planes, Planets and Evolution are built for this site in ChatGPT's web app, whose
+     image tool makes their pictures as photos. make builds them through the API, which has no
+     image tool, so their pictures come out as drawings. For the photos, paste the game's prompt
+     into ChatGPT."
      "After make, start a local web server in the multiply.by folder with the command below, then
      open http://localhost:8000/ in your browser:"
      The file names in the notes (~/.anthropic-key, ~/.google-key, ~/.kimi-key, ~/.openai-key,
