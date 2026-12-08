@@ -4,8 +4,11 @@
 # owner asks, after the clone test passed.
 #
 # It copies every file the VM's make generated (git-ignored) and each game's build.txt (tracked:
-# the notes of the page that is now live; commit them). The ChatGPT games are copied too. Nothing
-# is deleted. It refuses when the VM's build failed or was made from another commit than this
+# the notes of the page that is now live; commit them). Nothing is deleted. NOT copied: the games
+# whose model is gpt (their live pages are built in ChatGPT's web app, with photos; the API build
+# draws them), except their prompt pages, with their Build It screenshots and icons; and Build It
+# itself (built from the VM's notes of those games): rebuild it here, `make` in build-it/, when
+# the owner asks. It refuses when the VM's build failed or was made from another commit than this
 # folder's HEAD. The files it replaces are kept first in build/deploy-backup-TIME.tar.gz
 # (restore: tar xzf that file in the site folder).
 set -e
@@ -20,7 +23,16 @@ gcloud compute ssh "$VM" --tunnel-through-iap --command '
   git rev-parse HEAD > ~/deploy-commit
   { git ls-files --others --ignored --exclude-standard
     git diff --name-only | grep "/build\.txt$" || true
-  } | grep -v -e "^build/tools-ok$" -e "__pycache__/" -e "\.pyc$" > ~/deploy-files
+  } | grep -v -e "^build/tools-ok$" -e "__pycache__/" -e "\.pyc$" > ~/deploy-all
+  gpt=$(grep -lx gpt */model 2>/dev/null | sed "s#/model##" | tr "\n" "|" | sed "s/|$//")
+  if [ -n "$gpt" ]; then
+    grep -v -E -e "^($gpt)/" -e "^build-it/($gpt)(\.png|-icon\.webp)$" \
+      -e "^build-it/(index|page)\.html$" ~/deploy-all > ~/deploy-files
+    grep -E "^($gpt)/prompt/" ~/deploy-all >> ~/deploy-files || true
+    echo "deploy: not copied: the gpt games ($gpt; their prompt pages are) and Build It"
+  else
+    cp ~/deploy-all ~/deploy-files
+  fi
   tar czf ~/deploy.tar.gz -T ~/deploy-files
   echo "deploy: $(wc -l < ~/deploy-files) files, $(du -h ~/deploy.tar.gz | cut -f1)"'
 
