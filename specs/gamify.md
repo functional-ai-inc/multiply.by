@@ -178,7 +178,10 @@ The base screen is made for practice: a large question card, a progress bar, and
 indicators (Score, Learned, Mistakes, Time) on the right of the top row, above the four
 answer buttons. A gamified game needs room for its mascot or world, and most of the indicators mean
 little to a young player. Rearrange the screen, and state the new layout exactly (flex sizes,
-heights, gaps), because the building model otherwise keeps the base layout. What Monster does:
+heights, gaps), because the building model otherwise keeps the base layout. The Game details
+row (`#pause-row`) is NOT part of the layout you rearrange: it stays the last row of the game
+screen, directly under the answers, with its words and icon (PAUSE: PLACE, below). What Monster
+does:
 
 - DROP THE INDICATOR COLUMN. Show at most one number, such as the score as "Points", under the
   mascot. Keep the other indicator blocks in the page with `display: none`, so `update()` works
