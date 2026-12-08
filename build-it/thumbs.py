@@ -30,14 +30,17 @@ SEED = int(os.environ.get("THUMB_SEED", "1"))
 # Parts that float over the main picture but belong to it (kept when the floats are hidden).
 KEEP = {"dots": "#split-labels"}
 # Parts of the main picture to hide first (dark marks that "trim" would keep).
-HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer, #main-picture .pool, #main-picture .jar-slot"}
+HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer, #main-picture .pool, #main-picture .jar-slot,"
+                " #jar-wrap"}
 # The board's frame (dark, so "trim" would keep it), drawn without its outline.
 NO_STROKE = {"dots": "#main-picture > rect:first-child"}
 game, out = sys.argv[1], sys.argv[2]
 W, H = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (200, 160)
 if W > 200:
     # The big icon of Dot Array has the jar on the right of the dots (JAR: taken on its own).
-    JAR = {"dots": ".jar-slot .main-jar"}
+    # Each build names it its own way (the 2026-12-07 build: #jar-wrap beside the dots): the first
+    # the page has is taken.
+    JAR = {"dots": [".jar-slot .main-jar", "#jar-wrap svg"]}
     # The plane's photo alone, without its card; the base game's question card alone (it has no
     # other picture), without the indicator column.
     MAIN["planes"] = ("#main-picture img", "contain", 16)
@@ -125,11 +128,12 @@ with sync_playwright() as p:
     pg.wait_for_timeout(200)
     shot = Image.open(io.BytesIO(pg.locator(selector).first.screenshot())).convert("RGB")
     jar = None
-    if game in JAR:
+    jar_sel = next((s for s in JAR.get(game, []) if pg.locator(s).count()), None)
+    if jar_sel:
         # The jar alone, with its pink fill (the slot it sits in made visible again).
         pg.evaluate("s => { document.querySelectorAll(s).forEach(e => e.style.visibility = 'visible'); }",
-                    "#main-picture .jar-slot, " + JAR[game])
-        jar = Image.open(io.BytesIO(pg.locator(JAR[game]).first.screenshot())).convert("RGB")
+                    "#main-picture .jar-slot, #jar-wrap, " + jar_sel)
+        jar = Image.open(io.BytesIO(pg.locator(jar_sel).first.screenshot())).convert("RGB")
         # Only the jar: the page's light background around it (its box is taller, for the
         # hidden part of the fill) becomes white, and the picture is cut to what is left.
         bg = jar.getpixel((jar.width - 1, jar.height - 1))
