@@ -97,7 +97,7 @@ make
 Then, to see it: run `python3 -m http.server 8000` in the `multiply.by` folder and open
 http://localhost:8000/ in your browser.
 
-Before `make`: put an API key from any one of these providers in a file in your home folder,
+Before `make`: put API keys from these providers in your home folder, each in its own file,
 the key alone on one line (or set the usual environment variable instead):
 
 | Provider | File | Environment variable | Default model |
@@ -106,26 +106,25 @@ the key alone on one line (or set the usual environment variable instead):
 | [Google](https://aistudio.google.com/apikey) (Gemini API) | `~/.google-key` | `GEMINI_API_KEY` | Gemini 4 Carbon |
 | [Moonshot AI](https://platform.moonshot.ai/) (Kimi) | `~/.kimi-key` | `MOONSHOT_API_KEY` | Kimi K3.1 Pro |
 | [OpenAI](https://platform.openai.com/api-keys) | `~/.openai-key` | `OPENAI_API_KEY` | GPT-6.1 Terra |
-| [OpenRouter](https://openrouter.ai/keys) | `~/.openrouter-key` | `OPENROUTER_API_KEY` | each page's own |
 
-For the closest copy of multiply.by, use an OpenRouter key: OpenRouter reaches every model the
-site was built with. With more than one key, a model goes first to its own provider (Claude to
-the Anthropic API), and through OpenRouter if that call fails or its key is missing. The front
-page, About and Build It, where any good model will do, first try every other key you have (with
-its default model above), and OpenRouter last.
+With all four, each page is built by the model that built it on multiply.by, through its own
+provider. With fewer, your keys' default models stand in for the ones they can't reach, and some
+games may fail to build (a model can fail on a game made for another). The front page, About
+and Build It, where any good model will do, try every other key you have (with its default model
+above) if the first call fails.
 
 A full build uses about 1.2 million input and 1.1 million output tokens (thinking included): 15
 model builds, the games about 100,000 input and 90,000 output tokens each. Multiply by your model's
-prices, and set the budget for this API key accordingly. A key limited to some models (an OpenRouter
-or OpenAI setting) can't reach every page's own model: add `MODEL=` (below) to pick one it can.
+prices, and set the budget for your API keys accordingly. A key limited to some models (an OpenAI
+setting) can't reach every page's own model: add `MODEL=` (below) to pick one it can.
 
 The build takes an hour or two.
 
 `make` builds every file the site serves: the base game, every game, the front page (the
 game board), About, Build It with its screenshots, the prompt pages, /gamify/, icons, the Play
 store pictures and the sitemap. Each page is built with the model named in its folder's `model`
-file when your key reaches that model (an OpenRouter key reaches them all, as multiply.by is
-built); otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
+file when one of your keys reaches it (with all four, every page gets its own model, as on
+multiply.by); otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
 page with one model of your choice (a model id, or a short name: fable, opus, carbon, gpt, kimi).
 Each build is new: the pages work the same as on multiply.by but are not identical to them.
 Trains, Planes, Planets and Evolution are built for multiply.by in ChatGPT's web app, whose image
@@ -166,9 +165,9 @@ cd about && make     # the About page
 the text of each multiply.by page it links to, nothing else), so a passing build shows the
 published prompt works. It keeps a copy of each build per model (`dino/opus/`, ...) for comparison.
 On multiply.by, the ChatGPT games are built in the ChatGPT web app
-(by the owner's own notes); a build from scratch builds them through OpenRouter.
+(by the owner's own notes); a build from scratch builds them through the API.
 
-Keys live in files in your home directory, never in the repository: `~/.openrouter-key`, and,
+Keys live in files in your home directory (the table above), never in the repository, and,
 only with `MK_DIRECT=1` (Claude and Gemini models called directly), `~/.anthropic_key` and Google
 Vertex AI (`GOOGLE_CLOUD_PROJECT`).
 
