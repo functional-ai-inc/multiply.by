@@ -1,7 +1,8 @@
-The player feeds a friendly monster: every right answer flies into its mouth.
+The player feeds a friendly monster: every right answer transforms 
+into a numbered cookie and flies into the monster's mouth.
 At each level achieved, the monster evolves into something smarter.
-Instead of the usual sounds, for correct answer use a pleasant 
-gulp, slurp, crunch or mmm-mmm sound that corresponds to the evolution stage.
+For correct answer use a pleasant gulp, slurp, crunch or mmm-mmm 
+sound that corresponds to the evolution stage.
 Use detailed SVG for the monster images.
 
 Instead of the question format in the spec below, use this format: 2 x ? = 4.
