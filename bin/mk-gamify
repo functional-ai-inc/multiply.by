@@ -32,12 +32,13 @@ first), nothing is rebuilt (MK_FORCE=1, or touch prompt.txt, to force a build).
 Usage, from the game's folder:  ../bin/mk-gamify
 The model is named in the file "model" in the game's folder: one line, a short name (carbon,
 fable, opus, gpt, kimi) or a full model id (e.g. gemini-4-carbon, claude-fable-5-2, or an
-OpenRouter id such as openai/gpt-6.1-terra). There is no default.
+OpenRouter id such as openai/gpt-6.1-terra). There is no default. An optional second line
+"effort LEVEL" (low, medium, high, xhigh, max) sets the effort (default as for MK_EFFORT below).
 The cost shown for an OpenRouter call is the one OpenRouter reports.
 Environment: MK_MODEL=NAME builds with that model instead of the one in the "model" file;
 MK_TRY=1 is a trial: the build goes ONLY into the model's subfolder (e.g. blocks/gemini-4-neon/),
 the live index.html, build.txt and customization.txt are left as they are (to compare models
-without publishing). MK_EFFORT (default high; through OpenRouter max, the model's highest:
+without publishing). MK_EFFORT (over the model file's effort line; default high; through OpenRouter max, the model's highest:
 OpenRouter maps a level the model lacks to the nearest one it has), MK_FORCE=1 to rebuild even
 when index.html is newer than its inputs.
 ONE API KEY IS ENOUGH, from any of four providers, in a file in the home folder (or the usual
@@ -90,6 +91,27 @@ VIA = None  # how pick_call reaches MODEL: openrouter, anthropic, openai, google
 NAMED = None  # the model as named, before any switch to its OpenRouter id (see pick_call)
 EFFORT = os.environ.get("MK_EFFORT", "high")
 OPENROUTER_EFFORTS = ("max", "xhigh", "high", "medium", "low", "minimal", "none")
+
+
+FILE_EFFORTS = ("low", "medium", "high", "xhigh", "max")  # what a model file's effort line takes
+
+
+def model_file_words(path):
+    """The model file: its first line names the model (one word); an optional line
+    "effort LEVEL" (low, medium, high, xhigh or max) sets the effort for this folder's builds.
+    MK_MODEL replaces the model, MK_EFFORT the effort. Returns the model word; sets EFFORT."""
+    global EFFORT
+    lines = [l.split() for l in read(path).splitlines() if l.strip()]
+    words = os.environ.get("MK_MODEL", "").split() or (lines[0] if lines else [])
+    if len(words) != 1:
+        die(f'"{path}" must start with one model name, e.g. carbon or fable')
+    for extra in lines[1:]:
+        if len(extra) != 2 or extra[0].lower() != "effort" or extra[1] not in FILE_EFFORTS:
+            die(f'"{path}": after the model, only a line "effort LEVEL" is allowed '
+                f'(LEVEL one of {", ".join(FILE_EFFORTS)}), not "{" ".join(extra)}"')
+        if not os.environ.get("MK_EFFORT"):
+            os.environ["MK_EFFORT"] = EFFORT = extra[1]
+    return words[0]
 
 
 def effort():
@@ -569,12 +591,10 @@ def main():
     if not os.path.isfile(MODEL_FILE):
         die(f'no "{MODEL_FILE}" file in {cwd}: write the model in it, e.g. carbon or fable')
     global MODEL
-    words = (os.environ.get("MK_MODEL") or read(MODEL_FILE)).split()
-    if len(words) != 1:
-        die(f'"{MODEL_FILE}" must hold one model name, e.g. carbon or fable')
-    MODEL = SHORT_NAMES.get(words[0].lower(), words[0])
+    word = model_file_words(MODEL_FILE)
+    MODEL = SHORT_NAMES.get(word.lower(), word)
     if "/" not in MODEL and not MODEL.startswith(("gemini", "claude")):
-        die(f'unknown model "{words[0]}" in "{MODEL_FILE}": use {", ".join(SHORT_NAMES)}, a '
+        die(f'unknown model "{word}" in "{MODEL_FILE}": use {", ".join(SHORT_NAMES)}, a '
             "full gemini-... or claude-... model id, or an OpenRouter id (with a /)")
     print(f"GAMIFY: {name}")
 

@@ -4,7 +4,7 @@
 Usage: run-model [--any-model] [--fetch] SPEC OUT [MODELFILE]   (e.g. run-model prompt.txt build/index.html)
 
 The "model" file in the current folder holds one word: a short name (carbon, fable, opus, gpt, kimi)
-or a full model id, as for mk-gamify; MODELFILE names another such file (e.g. home-model). The model
+or a full model id, and optionally a second line "effort LEVEL", as for mk-gamify; MODELFILE names another such file (e.g. home-model). The model
 calls (any one API key: see mk-gamify, pick_call; MK_MODEL builds with that model instead), the
 continuation of a Gemini answer cut at 65,536 tokens and the cost report are mk-gamify's, imported
 from it. SPEC is sent as the prompt with one line asking for the page only; the answer's <!DOCTYPE
@@ -43,12 +43,10 @@ src, out = sys.argv[1:3]
 model_file = sys.argv[3] if len(sys.argv) == 4 else "model"
 if not os.path.isfile(model_file):
     mk.die(f'no "{model_file}" file in this folder: write the model in it, e.g. carbon or fable')
-words = (os.environ.get("MK_MODEL") or mk.read(model_file)).split()  # make MODEL=...
-if len(words) != 1:
-    mk.die(f'"{model_file}" must hold one model name, e.g. carbon or fable')
-mk.MODEL = mk.SHORT_NAMES.get(words[0].lower(), words[0])
+word = mk.model_file_words(model_file)  # make MODEL=... replaces it; an "effort" line sets the effort
+mk.MODEL = mk.SHORT_NAMES.get(word.lower(), word)
 if "/" not in mk.MODEL and not mk.MODEL.startswith(("gemini", "claude")):
-    mk.die(f'unknown model "{words[0]}" in "{model_file}"')
+    mk.die(f'unknown model "{word}" in "{model_file}"')
 
 spec_text = mk.read(src)
 if FETCH:
