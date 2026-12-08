@@ -1,5 +1,5 @@
 Model: gemini-4-neon (effort high)
-Built: 2026-12-01 15:55 +03
-Tokens: 142,199 in, 72,314 out (of which 25,638 thinking) in 2 round(s); cost $1.51
-Time: 10.5 minutes
-index.html: 130,236 bytes
+Built: 2026-12-08 10:57 +03
+Tokens: 144,901 in, 70,144 out (of which 21,320 thinking) in 2 round(s); cost $1.49
+Time: 7.2 minutes
+index.html: 127,952 bytes
