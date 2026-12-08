@@ -27,7 +27,10 @@ come from `gcloud config list`. SSH goes through IAP (`--tunnel-through-iap`).
 
 - The VM of the last run is still up (it serves test.multiply.by): delete it first,
   `gcloud compute instances delete multiply-test --quiet`, if `gcloud compute instances list`
-  shows it.
+  shows it. Before that, keep its HTTPS certificate on this server, for the new VM:
+  `gcloud compute ssh multiply-test --tunnel-through-iap --command 'sudo tar czf - -C /etc
+  letsencrypt' > ~/.local/share/multiply.by/test-letsencrypt.tgz` (not in git). Let's Encrypt
+  issues at most 5 certificates a week for one name: on 2026-12-07 a sixth VM got none.
 - The VM takes the reserved static address `multiply-test-ip` (in the zone's region), which the
   DNS record of test.multiply.by points to, so the record never changes between runs. If
   `gcloud compute addresses describe multiply-test-ip` finds none, reserve it
@@ -80,8 +83,13 @@ the system's Python. On the VM:
      ```
    Link it into `sites-enabled/`, remove `sites-enabled/default`, `sudo nginx -t`, `sudo systemctl
    reload nginx`.
-3. HTTPS: `sudo /snap/bin/certbot --nginx -d test.multiply.by --non-interactive --agree-tos
-   --register-unsafely-without-email --redirect` (needs the DNS record of step 1).
+3. HTTPS: if this server has `~/.local/share/multiply.by/test-letsencrypt.tgz` (step 1), put it
+   back first (`gcloud compute scp` it to the VM, `sudo tar xzf test-letsencrypt.tgz -C /etc`), so
+   certbot reuses that certificate instead of asking for a new one. Then `sudo /snap/bin/certbot
+   --nginx -d test.multiply.by --non-interactive --agree-tos --register-unsafely-without-email
+   --redirect` (needs the DNS record of step 1). If Let's Encrypt refuses (the weekly limit),
+   serve plain HTTP for now: change the sub_filter lines' `https://test.multiply.by/` to
+   `http://test.multiply.by/`, and run certbot again once the limit's date has passed.
 4. Check from this server: `curl -sI https://test.multiply.by/` answers (404 for now) with the
    X-Robots-Tag header, and `http://test.multiply.by/` redirects to https.
 
@@ -215,8 +223,10 @@ the address https://test.multiply.by in a few lines.
 
 When the owner, having looked at https://test.multiply.by, says to deploy it: `make deploy` in
 this folder (`bin/deploy-from-test`). It copies every file the VM's make generated and each
-game's `build.txt` over this folder, the live site, the ChatGPT games included, and deletes
-nothing. It refuses when the VM's build did not pass or was made from another commit than this
+game's `build.txt` over this folder, the live site, and deletes nothing. It leaves out the games
+whose model is gpt (their live pages are built in ChatGPT's web app, whose image tool makes
+photos; the API build draws their pictures), except their prompt pages, and Build It (rebuild it
+here, `make` in build-it/, when the owner asks). It refuses when the VM's build did not pass or was made from another commit than this
 folder's HEAD, and keeps the files it replaces in `build/deploy-backup-TIME.tar.gz` (to undo:
 `tar xzf` it here). Then, as after any rebuild, run `bin/page-check.py` (`--chatgpt` for the
 gpt games) and `bin/play-test.py` on the live front page and every game, and tell the owner the
