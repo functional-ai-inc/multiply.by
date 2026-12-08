@@ -1,5 +1,5 @@
-Model: google/gemini-4-hydrogen (effort high)
-Built: 2026-12-07 11:21 +03
-Tokens: 48,352 in, 44,483 out (of which 17,768 thinking) in 1 round(s); cost $0.41
-Time: 4.5 minutes
-index.html: 72,706 bytes
+Model: gemini-4-hydrogen (effort high)
+Built: 2026-12-08 03:55 +03
+Tokens: 48,595 in, 46,097 out (of which 17,836 thinking) in 1 round(s); cost $0.42
+Time: 2.8 minutes
+index.html: 73,476 bytes
