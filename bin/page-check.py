@@ -27,7 +27,9 @@ frame's code differs from layout.txt): checked by what it does, whatever its ids
 A GAME page (it has #answers) gets:
   layout     at 360x640, 640x360, 768x1024 and 1280x800: the page does not scroll either way; the
              question, the four answers and the footer are whole on screen, the question's text
-             inside its card
+             inside its card; the "Game details" button (#pause-btn) is the only one and is
+             not above the answers' last row: under them, or beside the last row in a corner
+             (planets put it at the top, 2026-12-08)
   requests   nothing is loaded from any host but multiply.by (data: and blob: are fine)
   offline    the file saved to disk and opened as file:// with the network cut: a question shows and
              a right answer moves on, no uncaught exceptions
@@ -43,8 +45,13 @@ A GAME page (it has #answers) gets:
   reload     score, learned facts and mistakes survive a reload                       [needs `state`]
   rules      RULES opens How to Play; after Close an answer takes the tap again;
              "Start this set again" (#reset-btn) restarts the set: score, learned, mistakes 0
-  details    (a page built before the button: a note) "Game details" opens "so far" with the results line on one line at 360px, and the
-             games grid as grid.md describes it (below)
+  details    (a page built before the button: a note) "Game details" opens the finish screen as
+             "so far" (in the game's own words: a visible Keep playing and no "You Won!"; owner,
+             2026-12-08) with the results line on one line at 360px, and the games grid as grid.md
+             describes it (below)
+A NUMBER PAD instead of the four answer buttons (Test: the digits 0-9 and an OK key): answers
+are typed digit by digit and sent with the OK key; answers and the 2 s wrong-answer feedback of
+timing are not checked (notes), nor the count of four answer buttons.
 A page whose `state` is not a global (a game that wraps its code) skips the [needs `state`]
 checks with a note.
 
@@ -101,6 +108,15 @@ STATE_JS = """() => {
   try { if (typeof state !== 'undefined') s = JSON.parse(JSON.stringify(state)); } catch (e) {}
   return {q: q ? q.innerText.trim() : '', a: b.map(ans), s};
 }"""
+
+
+# A NUMBER PAD (Test): the digits 0-9 and a key that sends the answer, instead of four answer
+# buttons; an answer is typed digit by digit, then sent (as play-test.py does)
+PAD_SEND = r"ok|enter|go|next|finish|done|submit|check|✓|✔"
+
+
+def is_pad(s):
+    return all(str(d) in s["a"] for d in range(10)) and any(re.fullmatch(PAD_SEND, t, re.I) for t in s["a"])
 
 
 def right_answer(q):
@@ -163,16 +179,27 @@ class Page:
                 return now
         raise AssertionError(f"the question did not move on after a tap ({before['q']!r})")
 
-    def tap_right(self):
+    def key_for(self, value):
+        """The index of the button that gives the answer value: its answer button; on a number pad,
+        value's digits are typed first and the index is the key that sends them."""
         s = self.st()
-        r = right_answer(s["q"])
-        if r not in s["a"]:
-            raise AssertionError(f"no right answer to {s['q']!r} among {s['a']}")
-        return self.tap(s["a"].index(r))
+        if not is_pad(s):
+            if value not in s["a"]:
+                raise AssertionError(f"no right answer to {s['q']!r} among {s['a']}")
+            return s["a"].index(value)
+        for d in value:
+            self.pg.locator("#answers button").nth(s["a"].index(d)).click(timeout=5000)
+        return next(i for i, t in enumerate(s["a"]) if re.fullmatch(PAD_SEND, t, re.I))
+
+    def tap_right(self):
+        return self.tap(self.key_for(right_answer(self.st()["q"])))
 
     def tap_wrong(self):
+        """The index of a wrong answer's button (on a pad: a wrong answer typed, then its send key)."""
         s = self.st()
         r = right_answer(s["q"])
+        if is_pad(s):
+            return self.key_for(str(int(r) + 1))
         return [i for i, a in enumerate(s["a"]) if a != r][0]
 
     def visible_click(self, pattern):
@@ -217,7 +244,8 @@ def boxes_inside(pg):
                    Math.round(t.height) + ' in ' + Math.round(c.width) + 'x' + Math.round(c.height) + ')');
       }
       const b = document.querySelectorAll('#answers button');
-      if (b.length !== 4) out.push(b.length + ' answer buttons, not 4');
+      const pad = [...'0123456789'].every(d => [...b].some(e => e.innerText.trim() === d));
+      if (b.length !== 4 && !pad) out.push(b.length + ' answer buttons, not 4');
       b.forEach((e, i) => whole(e, 'answer ' + (i + 1)));
       whole(document.querySelector('#footer, footer'), 'the footer');
       return out;
@@ -406,6 +434,26 @@ def frame_checks(browser, url, game, notes=None):
         p.close()
     return out
 
+# the Game details button: one, and below the answers (gamify.md, PAUSE: PLACE)
+PAUSE_PLACE_JS = """() => {
+  const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  const p = document.querySelector('#pause-btn');
+  if (!p || !vis(p)) return [];
+  const out = [];
+  const more = [...document.querySelectorAll('button, a')].filter(e => e !== p && vis(e) &&
+    /^\\s*(game details|score so far|pause)\\s*$/i.test(e.textContent));
+  if (more.length) out.push(`a second Game details button: "${more[0].textContent.trim()}"`);
+  const a = [...document.querySelectorAll('#answers button')].filter(vis);
+  if (a.length) {
+    // above the last row of answers fails; beside it (Test: in the corner by its number pad) is fine
+    const last = Math.max(...a.map(e => e.getBoundingClientRect().top));
+    const top = p.getBoundingClientRect().top;
+    if (top < last - 2)
+      out.push(`the Game details button (top ${Math.round(top)}px) is above the answers' last row (top ${Math.round(last)}px)`);
+  }
+  return out;
+}"""
+
 
 def check_game(browser, url):
     fails, notes = [], []
@@ -434,6 +482,7 @@ def check_game(browser, url):
         for w, h in SIZES:
             p = Page(browser, w, h).open(url)
             out += [f"{w}x{h}: {x}" for x in boxes_inside(p.pg)]
+            out += [f"{w}x{h}: {x}" for x in p.pg.evaluate(PAUSE_PLACE_JS)]
             p.tap_right()
             out += [f"{w}x{h} after an answer: {x}" for x in boxes_inside(p.pg)]
             out += [f"{w}x{h}: {e}" for e in p.errors]
@@ -465,6 +514,10 @@ def check_game(browser, url):
 
     def answers():
         p = Page(browser).open(q20)
+        if is_pad(p.st()):
+            p.close()
+            notes.append("answers: a number pad, no answer choices to check")
+            return None
         ranks, places, out, n = Counter(), Counter(), [], 0
         while n < 60:
             s = p.st()
@@ -500,8 +553,10 @@ def check_game(browser, url):
         out = []
         s = p.st()
         r = right_answer(s["q"])
+        pad = is_pad(s)
+        k = p.key_for(r)
         t = p.pg.evaluate("() => performance.now()")
-        p.pg.locator("#answers button").nth(s["a"].index(r)).click()
+        p.pg.locator("#answers button").nth(k).click()
         for _ in range(100):
             if (p.st()["q"], p.st()["a"]) != (s["q"], s["a"]):
                 break
@@ -512,7 +567,9 @@ def check_game(browser, url):
         s = p.st()
         p.pg.locator("#answers button").nth(p.tap_wrong()).click()
         p.pg.wait_for_timeout(1500)
-        if p.st()["q"] != s["q"]:
+        if pad:  # the game's prompt decides a pad's feedback (Test: none): it only has to move on
+            notes.append("timing: a number pad, the 2 s wrong-answer feedback not checked")
+        elif p.st()["q"] != s["q"]:
             out.append("a wrong answer's feedback was gone before 1.5 s (2 s)")
         p.pg.wait_for_timeout(2000)
         if (p.st()["q"], p.st()["a"]) == (s["q"], s["a"]):
@@ -642,8 +699,13 @@ def check_game(browser, url):
                 return None
             b.first.click()
             p.pg.wait_for_timeout(700)
-            if not re.search(r"so far", p.pg.inner_text("body"), re.I):
-                out.append(f"{w}x{h}: Game details did not open 'so far'")
+            # "so far" in the game's own words (Test: "Test in progress"): the finish screen with a
+            # visible Keep playing and no "You Won!" (owner, 2026-12-08)
+            keep = p.pg.locator("#keep-btn:visible").count() or p.pg.locator(
+                "button:visible, a:visible", has_text=re.compile(r"keep playing", re.I)).count()
+            if not keep or re.search(r"you won", p.pg.inner_text("body"), re.I):
+                out.append(f"{w}x{h}: Game details did not open the finish screen with Keep playing "
+                           "and no 'You Won!'")
             if w == 360:
                 lines = p.pg.evaluate("""() => { const e = document.getElementById('win-results'); if (!e) return 1;
                   return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || 20)); }""")
@@ -679,7 +741,8 @@ OWN_PICS_JS = """name => {
   if (!head) return '';
   let box = head.parentElement;
   while (box && box !== document.body && !box.querySelector('img, svg, canvas')) box = box.parentElement;
-  if (!box || box === document.body) return '';
+  // a block with no pictures of its own: the climb reached the games grid's (Test's "Why a Test?")
+  if (!box || box === document.body || box.querySelector('a.game-tile')) return '';
   const bw = box.getBoundingClientRect().width;
   const pics = [...box.querySelectorAll('img, svg, canvas')].filter(e => !e.parentElement.closest('svg'))
     .map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 24);

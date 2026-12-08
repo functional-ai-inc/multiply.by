@@ -30,7 +30,9 @@ page fails. Prints the move, question and answers where it stopped; a screenshot
 /tmp/play-test-<n>.png.
 PAUSE (game.txt PAUSE): after the third answer, the "Game details" button (#pause-btn; it read
 "Pause" before) must be on the game screen, outside #answers; a tap opens the finish screen as
-"Your score so far" (no "You Won!"), with a "Keep playing" button, and saves no best score; "Keep playing" brings back the same question;
+the finish screen with a visible "Keep playing" button and no "You Won!" (its heading in the
+game's own words: "Your score so far", "Test in progress", ...; owner, 2026-12-08), and saves no
+best score; "Keep playing" brings back the same question;
 after a second tap on it a reload opens the game on a question, not the finish screen; then the
 game is played on to the end. A page built before the spec had the button passes with a note.
 END SCREEN PICTURE: when a page reaches its end screen, a screenshot of it (the finish screen) is saved
@@ -272,6 +274,14 @@ VISIBLE_JS = """el => { if (!el) return false; const r = el.getBoundingClientRec
   return true; }"""
 
 
+# the visible "Keep playing" button of the paused finish screen (#keep-btn, or a button or link
+# with those words), or null
+KEEP_JS = """() => { const v = """ + VISIBLE_JS + """;
+  const k = document.querySelector('#keep-btn');
+  if (v(k)) return k;
+  return [...document.querySelectorAll('button, a')].find(e => /keep playing/i.test(e.innerText) && v(e)) || null; }"""
+
+
 def pause_check(pg):
     """The Pause button (game.txt PAUSE). Returns (problem, note)."""
     btn = pg.query_selector("#pause-btn")
@@ -286,29 +296,24 @@ def pause_check(pg):
     before = q()
     btn.click(timeout=5000)
     try:
-        pg.wait_for_function("() => /so far/i.test(document.body.innerText)", timeout=5000)
+        pg.wait_for_function(KEEP_JS, timeout=5000)
     except Exception:
-        return "after Pause no \"Your score so far\" screen", None
+        return "after Pause no finish screen with a visible \"Keep playing\" button", None
     pg.wait_for_timeout(600)
     if re.search(r"you won", pg.evaluate("() => document.body.innerText"), re.I):
-        return "Pause shows \"You Won!\" (it must be \"Your score so far\")", None
+        return "Pause shows \"You Won!\" (it must say how far the player got)", None
     if best():
         return f"Pause saved a best score ({best()[0]})", None
-    keep = pg.evaluate_handle("""() => { const v = """ + VISIBLE_JS + """;
-      const k = document.querySelector('#keep-btn');
-      if (v(k)) return k;
-      return [...document.querySelectorAll('button, a')].find(e => /keep playing/i.test(e.innerText) && v(e)) || null; }""")
-    if not keep.as_element():
-        return "no visible \"Keep playing\" after Pause", None
+    keep = pg.evaluate_handle(KEEP_JS)
     keep.as_element().click(timeout=5000)
     pg.wait_for_timeout(500)
-    if pg.evaluate("() => /so far/i.test(document.body.innerText)") or q() != before:
+    if pg.evaluate(KEEP_JS) or q() != before:
         return f"Keep playing did not bring back the question {before!r} (now {q()!r})", None
     pg.click("#pause-btn", timeout=5000)
     pg.wait_for_timeout(500)
     pg.reload(wait_until="networkidle")
     pg.wait_for_timeout(500)
-    if pg.evaluate("() => /so far|you won/i.test(document.body.innerText)") or not q():
+    if pg.evaluate(KEEP_JS) or pg.evaluate("() => /you won/i.test(document.body.innerText)") or not q():
         return "a reload after Pause did not open the game on a question", None
     return None, None
 
