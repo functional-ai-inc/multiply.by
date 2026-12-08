@@ -116,8 +116,10 @@ shows); the rest at the top is built by make.
   does not do it, as make may remake gamify/index.html first), unless the owner asked for games
   to be rebuilt: games are rebuilt only when the owner says "rebuild
   GAME", and the ChatGPT games never here. The one exception: `make deploy` (when the owner asks)
-  copies the clone test's whole build from its VM, the ChatGPT games included, over this folder
-  (docs/clone-test.md, step 6; `bin/deploy-from-test`). About and Build It are built ONLY
+  copies the clone test's build from its VM over this folder, except the ChatGPT games and Build
+  It (docs/clone-test.md, step 6; `bin/deploy-from-test`). A clone's `make` builds the ChatGPT
+  games through the API: their pictures come out as drawings, not the web app's photos (README
+  and Build It's Website Build card say so; since 2026-12-07). About and Build It are built ONLY
   WHEN MISSING (order-only prerequisites). Screenshots (shots.py, thumbs.py,
   store-assets.py) open `$SITE` (default the live site); the top-level make runs them under
   `serve-local`, which serves this folder at a local address. `PY` names the Python with the
@@ -146,7 +148,9 @@ shows); the rest at the top is built by make.
 - Gamified games from a short prompt (e.g. `trains/`): `../bin/mk-gamify` from the game's folder. The
   folder's prompt.txt is a few lines of prompt (not a CUSTOMIZATION section); the game's SOURCE opens
   it (as `prompt/`, which mk-gamify also makes). The folder's `model` file names the model (carbon, fable, opus, gpt, kimi or a full id; no
-  default). Since 2026-12-02 ANY ONE API KEY builds everything (`pick_call` in mk-gamify, also
+  default) and, on an optional second line `effort LEVEL` (low, medium, high, xhigh, max; since
+  2026-12-07), the effort; default high, MK_EFFORT overrides it. Dinosaurs has `effort medium`
+  (at high, Fable's thinking ran a build past its 128K output limit). Since 2026-12-02 ANY ONE API KEY builds everything (`pick_call` in mk-gamify, also
   used by run-model and about/run-claude.py): a model goes FIRST to its own provider when that
   key is there (~/.anthropic-key or ~/.anthropic_key, ~/.openai-key, ~/.google-key = Gemini API,
   ~/.kimi-key = Moonshot AI; on this server Claude goes to the Anthropic API), and if that call

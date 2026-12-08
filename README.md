@@ -46,8 +46,9 @@ Every game on the site has a **SOURCE** button that shows the exact prompt it wa
 | [Test](https://multiply.by/test/) | [test/prompt.txt](test/prompt.txt) | Claude Opus |
 | [Base Game](https://multiply.by/base/) | [game.txt](specs/game.txt) | Kimi |
 
-Each game folder has its `prompt.txt`, a `model` file naming the model, and `build.txt` with the
-model, tokens, cost and time of the build that is live.
+Each game folder has its `prompt.txt`, a `model` file naming the model (and, on an optional line
+`effort LEVEL`, the effort: low, medium, high, xhigh or max; default high), and `build.txt` with
+the model, tokens, cost and time of the build that is live.
 
 All games share one base game ([game.txt](specs/game.txt)): 120 multiplication facts (the 2 to 9 times
 tables, 11 x 11 and the 12 times table, then the 11 and 13 to 20 times tables), spaced repetition,
@@ -126,9 +127,12 @@ store pictures and the sitemap. Each page is built with the model named in its f
 file when your key reaches that model (an OpenRouter key reaches them all, as multiply.by is
 built); otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
 page with one model of your choice (a model id, or a short name: fable, opus, carbon, gpt, kimi).
-Each build is new: the pages work the same as on multiply.by but are not identical to them. If a
-build fails a check (scripts that don't parse, a changed site frame), `make` stops; run it again
-to carry on from there.
+Each build is new: the pages work the same as on multiply.by but are not identical to them.
+Trains, Planes, Planets and Evolution are built for multiply.by in ChatGPT's web app, whose image
+tool makes their pictures as photos; `make` builds them through the API, which has no image tool,
+so their pictures come out as SVG drawings (for the photos, paste the game's prompt into ChatGPT).
+If a build fails a check (scripts that don't parse, a changed site frame), `make` stops; run it
+again to carry on from there.
 
 Needs: GNU make, git, curl and Python 3, which Linux and macOS (with Xcode's command line tools)
 have (a minimal Linux may lack make: `sudo apt install make`). The first `make` installs everything
