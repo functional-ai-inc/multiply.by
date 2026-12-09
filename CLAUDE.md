@@ -272,7 +272,9 @@ shows); the rest at the top is built by make.
   A game whose `model` file is `gpt` (the ChatGPT games: chat-gpt-local.md, and the clone test,
   docs/clone-test.md, which builds them through the API) gets `bin/page-check.py --chatgpt`
   instead: only what ChatGPT builds pass now (since 2026-12-07 everything but the footer's exact
-  words and the finish block's exact name, which are notes); tighten it as they pass more.
+  words and the finish block's exact name, which are notes; since 2026-12-09 also this game's
+  tile's label and where Keep playing sits); tighten it as they pass more. page-check finds the
+  menu button, RULES's close button and Keep playing by what they do, not by their ids.
   Headless Chromium uses DejaVu Sans, about 15% wider than phone fonts.
 - Commit only when the user asks. Push every commit to GitHub straight after it (`git push origin
   main`; the owner is the only writer), and report a push that fails. A mistake in a pushed commit
