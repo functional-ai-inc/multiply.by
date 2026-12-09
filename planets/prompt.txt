@@ -3,8 +3,8 @@ Use photorealistic images of the planets and note their surface
 temperature and habitability.
 
 On the finish screen, at the bottom of the page, show a block 
-"Planet Explorer's Log": summaries of each planet with thumbnail, 
-composition, mass, distance from sun, surface temperature, 
+"Planet Explorer's Log": summaries of each planet with full size 
+image, planet composition, mass, distance from sun, surface temperature, 
 habitability, distinguishing characteristics. 
 
 Your deliverable is a complete, playable, standalone index.html file 
