@@ -180,9 +180,12 @@ class MainActivity : ComponentActivity() {
         (url.scheme == "https" || url.scheme == "http") && url.host == "multiply.by"
 
     /** What the gate shows for a link: its address, or the address of an email. */
+    /** What the parental gate says a link does, before its sum. */
     private fun describe(url: Uri): String =
-        if (url.scheme == "mailto") "Email to " + (url.schemeSpecificPart ?: "").substringBefore('?')
-        else url.toString()
+        if (url.scheme == "mailto")
+            "This opens your email app, to write to " +
+                (url.schemeSpecificPart ?: "").substringBefore('?') + "."
+        else "This link leaves the app and opens in your web browser:\n\n$url"
 
     private fun openOutside(url: Uri) {
         try {
@@ -208,7 +211,8 @@ class MainActivity : ComponentActivity() {
                 if (link.isBlank() || it.contains(link)) it else listOf(it, link).filter { s -> s.isNotBlank() }.joinToString("\n")
             }
             if (text.isBlank()) return@addWebMessageListener
-            ParentalGate.ask(this) {
+            val what = "This opens your phone's share menu, to send a link to Multiply.by."
+            ParentalGate.ask(this, what) {
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, text)
