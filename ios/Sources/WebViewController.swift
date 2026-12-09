@@ -108,7 +108,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         // Not bundled (other sites, mailto:, ...): Safari or the right app, after the gate.
         decisionHandler(.cancel)
         guard mainFrame else { return }
-        ParentalGate.ask(from: self) { UIApplication.shared.open(url) }
+        let target = url.scheme == "mailto"
+            ? "Email to " + (url.absoluteString.dropFirst(7).split(separator: "?").first.map(String.init) ?? "")
+            : url.absoluteString
+        ParentalGate.ask(from: self, target: target) { UIApplication.shared.open(url) }
     }
 
     /// target="_blank" and window.open: in this same view (through decidePolicyFor).
