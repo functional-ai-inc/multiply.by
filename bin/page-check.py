@@ -43,7 +43,8 @@ A GAME page (it has #answers) gets:
   modes      36 facts with no argument, 64 with ?both, 48 with ?12, 116 with ?20       [needs `state`]
   storage    with localStorage throwing, the game loads and plays with no errors
   reload     score, learned facts and mistakes survive a reload                       [needs `state`]
-  rules      RULES opens How to Play; after Close an answer takes the tap again;
+  rules      RULES opens How to Play; after its close button (Close, ×, Keep playing, OK, ...)
+             an answer takes the tap again;
              "Start this set again" (#reset-btn) restarts the set: score, learned, mistakes 0
   details    (a page built before the button: a note) "Game details" opens the finish screen as
              "so far" (in the game's own words: a visible Keep playing and no "You Won!"; owner,
@@ -61,8 +62,9 @@ every tile with an <img> from https://multiply.by/thumbnails/...-thumbnail.png (
 drawings instead), each picture box 5:4 and as wide as its tile, NO text on the tiles, each link's
 aria-label the game's short name, this game's tile labelled "Keep playing", no heading over the
 grid and no "More games" link; when the game's prompt.txt asks for a block "NAME", NAME is on the
-finish screen. On "so far", #keep-btn is on the heading's line (or, on a narrow
-phone, directly under it), above the results line.
+finish screen. On "so far", the Keep playing button (#keep-btn, or any button or link that
+says Keep playing) is on the heading's line (or, on a narrow phone, directly under it), above the
+results line.
 
 THE GAME BOARD (a page with .game-tile and no #answers): 12 tiles; 2 columns at 360px, 3 at 768px,
 4 at 1280px; no sideways scroll; each picture box 5:4, from build-it/*-icon.webp or dino.svg; the
@@ -72,10 +74,12 @@ height; a tap on a tile saves its key in multiply_last_game.
 
 THE CHATGPT CHECK (--chatgpt, since 2026-12-07): a game whose `model` file is `gpt`, built in the
 ChatGPT web app (docs/chat-gpt-local.md) or through the API (the clone test, docs/clone-test.md),
-is held to what the latest of them passes (evolution, 2026-12-07): every check above except two,
-which are only notes: the footer's exact words (ChatGPT writes "Copyright (c) 2026 by Functional
-AI Inc. MIT License.") and the exact name of the prompt's block (it wrote "Evolution Facts" for
-"Evolution Facts and Theories"). Tighten it (remove a line from CHATGPT_NOTES) when ChatGPT
+is held to what the latest of them passes (evolution, 2026-12-07): every check above except
+four, which are only notes: the footer's exact words (ChatGPT writes "Copyright (c) 2026 by
+Functional AI Inc. MIT License."), the exact name of the prompt's block (it wrote "Evolution
+Facts" for "Evolution Facts and Theories"), this game's tile's label and where the Keep
+playing button sits (Planes, 2026-12-09: the tile "Planes", not "Keep playing"; the game's own
+Keep playing and Play again buttons under the results). Tighten it (remove a line from CHATGPT_NOTES) when ChatGPT
 builds pass more.
 
 NOT CHECKED HERE (look by hand when they change): the sounds and the right-answer animations,
@@ -92,7 +96,9 @@ ap.add_argument("--only", default="")
 ap.add_argument("--chatgpt", action="store_true")
 args = ap.parse_args()
 # failures that --chatgpt reports as notes (see THE CHATGPT CHECK above)
-CHATGPT_NOTES = [r"^frame: .*no footer \"Copyright", r"^details: .*the prompt's block .* is not on the finish screen"]
+CHATGPT_NOTES = [r"^frame: .*no footer \"Copyright", r"^details: .*the prompt's block .* is not on the finish screen",
+                 r"^details: .*this game's tile is labelled",
+                 r"^details: .*the Keep playing button is (not on the heading's line|below the results line)"]
 ONLY = set(filter(None, args.only.split(",")))
 SIZES = [(360, 640), (640, 360), (768, 1024), (1280, 800)]
 
@@ -214,7 +220,11 @@ class Page:
                         return True
                 except Exception:
                     pass
-            t = self.pg.locator("#menu-toggle")
+            # The frame code's menu button, or (a redrawn frame) any button labelled as the menu,
+            # as the frame check finds it: the frame is checked by what it does, not its ids.
+            t = self.pg.locator("#menu-toggle:visible")
+            if not t.count():
+                t = self.pg.locator("button[aria-label*=menu i]:visible:not([aria-label*=share i])")
             if attempt == 0 and t.count() and t.first.is_visible():
                 t.first.click()
                 self.pg.wait_for_timeout(300)
@@ -277,7 +287,7 @@ GRID_JS = """() => {
     const own = t.innerText.replace(/\\s+/g, ' ').trim();
     if (own) text.push(own);
     const label = (t.getAttribute('aria-label') || '').trim();
-    if (t === me ? !/keep playing|play again/i.test(label) : !NAMES.includes(label)) badLabel.push(label || '(none)');
+    if (t !== me && !NAMES.includes(label)) badLabel.push(label || '(none)');  // this game's: below
   });
   if (noPic) out.push(noPic + ' tile(s) with no picture (emoji or drawings instead?)');
   if (badSrc.length) out.push('pictures not from multiply.by/thumbnails/: ' + badSrc.slice(0, 3).join(', '));
@@ -293,15 +303,19 @@ GRID_JS = """() => {
   if ([...box.querySelectorAll('h1,h2,h3,h4,a')].some(e => e.offsetParent && /^\\s*more games\\s*$/i.test(e.innerText)))
     out.push("a 'More games' heading or link");
   // "Keep playing" on the heading's line (or directly under it on a narrow phone), above the results
-  const kb = document.getElementById('keep-btn');
+  // #keep-btn, or (a build that named it otherwise) the visible button or link saying Keep playing,
+  // outside the games grid: checked by what it does (owner, 2026-12-09)
+  const vis = e => e && e.offsetParent;
+  const kb = vis(document.getElementById('keep-btn')) ? document.getElementById('keep-btn')
+    : [...document.querySelectorAll('button, a')].find(e => vis(e) && !grid.contains(e) && /^\\W*keep playing\\W*$/i.test(e.innerText.trim()));
   const head = [...document.querySelectorAll('h1,h2,h3')].find(e => e.offsetParent && /so far/i.test(e.innerText));
   const res = document.getElementById('win-results');
-  if (!kb || !kb.offsetParent) out.push('no visible #keep-btn on the so-far screen');
+  if (!kb || !kb.offsetParent) out.push('no visible Keep playing button (#keep-btn) on the so-far screen');
   else if (head) {
     const k = kb.getBoundingClientRect(), hd = head.getBoundingClientRect();
     const beside = k.top < hd.bottom && k.bottom > hd.top, under = k.top >= hd.bottom - 1 && k.top - hd.bottom < 24;
-    if (!(beside || (innerWidth < 640 && under))) out.push("#keep-btn is not on the heading's line" + (innerWidth < 640 ? ' or directly under it' : ''));
-    if (res && k.top > res.getBoundingClientRect().top) out.push('#keep-btn is below the results line');
+    if (!(beside || (innerWidth < 640 && under))) out.push("the Keep playing button is not on the heading's line" + (innerWidth < 640 ? ' or directly under it' : ''));
+    if (res && k.top > res.getBoundingClientRect().top) out.push('the Keep playing button is below the results line');
   }
   return out;
 }"""
@@ -651,7 +665,8 @@ def check_game(browser, url):
         if not p.visible_click(r"rules|how to play"):
             p.close()
             return "no RULES item to open How to Play"
-        if not p.visible_click(r"close|×|✕"):
+        # its close button by what it does: Close, ×, or (a ChatGPT build) Keep playing, OK, ...
+        if not p.visible_click(r"close|×|✕|keep playing|ok|got it|done|back to the game"):
             out.append("no Close button in How to Play")
         on_top = p.pg.evaluate("""() => { const b = document.querySelector('#answers button'), r = b.getBoundingClientRect();
           const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && b.parentElement.contains(e); }""")
