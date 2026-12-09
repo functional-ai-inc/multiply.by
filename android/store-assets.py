@@ -92,7 +92,7 @@ DESKTOP = [
     ("03-games", "/", 0),
     # Build It's first row of game cards, whole prompts included (the title band and the page
     # title cut off), drawn at 1600 so the row fits.
-    ("04-build-it", "/build-it/", 0, "#games-grid", None, "#games-grid > :first-child", 1600),
+    ("04-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 1600),
     # The three build cards, one above the other, right under the title band (the games and the
     # rest hidden), drawn at 1920 so all three fit.
     ("05-build-apps", "/build-it/", 0, None,
@@ -110,7 +110,7 @@ STATE = """() => {
   const b = [...document.querySelectorAll('#answers button')];
   const ans = x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim();
   return {q: q ? q.innerText.trim() : '', a: b.map(ans),
-          won: /you won|play again/i.test(document.body.innerText)};
+          won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
 }"""
 CHANGED = """old => { const q = document.querySelector('#question, #question-text');
   const a = [...document.querySelectorAll('#answers button')]
@@ -144,7 +144,7 @@ def answer(pg, rnd, wrong_share, wrong=None, tap=None):
         pg.wait_for_function(CHANGED, arg=s, timeout=10000)
     except Exception:   # the same question can come again by chance: answer it right
         t = pg.evaluate(STATE)
-        if right in t["a"]:
+        if not t["won"] and right in t["a"]:
             pg.locator("#answers button").nth(t["a"].index(right)).click()
             pg.wait_for_timeout(1500)
     return True
