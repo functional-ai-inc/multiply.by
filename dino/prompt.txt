@@ -1,15 +1,13 @@
-Game stages: Velociraptor,Pterodactyl,Brachiosaurus,
+Game stages: Allosaurus,Velociraptor,Brachiosaurus,
 Stegosaurus,Tyrannosaurus rex.
 Make images as lifelike as possible, using all available 
 resources to create high definition SVG. Then animate the 
-SVG image to show how the animal walked or flew.  
+SVG image to show how the animal walked.
 
 On the finish screen:
-1) Show animated images created in the previous step.
-
-2) At the bottom of the page show a block "Dinosaur Facts": 
-summaries of each dinosaur with nickname, era, diet, habitat,
-weight, distinguishing characteristics. 
+At the bottom of the page show a block "Dinosaur Facts": 
+Each dinosaur with full animated image, nickname, era, 
+diet, habitat, weight, distinguishing characteristics. 
 
 Your deliverable is a complete, playable, standalone index.html file 
 that I can download and open in my browser.
