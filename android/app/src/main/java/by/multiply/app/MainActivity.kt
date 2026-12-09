@@ -160,7 +160,7 @@ class MainActivity : ComponentActivity() {
             }
             if (!request.isForMainFrame) return true
             // Not bundled (other sites, mailto:, ...): the browser, after the gate.
-            ParentalGate.ask(this@MainActivity) { openOutside(url) }
+            ParentalGate.ask(this@MainActivity, describe(url)) { openOutside(url) }
             return true
         }
 
@@ -178,6 +178,11 @@ class MainActivity : ComponentActivity() {
 
     private fun isSite(url: Uri): Boolean =
         (url.scheme == "https" || url.scheme == "http") && url.host == "multiply.by"
+
+    /** What the gate shows for a link: its address, or the address of an email. */
+    private fun describe(url: Uri): String =
+        if (url.scheme == "mailto") "Email to " + (url.schemeSpecificPart ?: "").substringBefore('?')
+        else url.toString()
 
     private fun openOutside(url: Uri) {
         try {
