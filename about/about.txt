@@ -113,6 +113,15 @@ Each game is a single small file that loads quickly even on a slow connection an
 nothing to serve, so the number of players can grow without slowing the site down. The Android
 app works offline.
 
+<h2>A very small app</h2>
+The Android app is about 2 MB, and almost all of that is the games themselves. The app around them
+is a few hundred lines of code that show the games in the phone's built-in web view.
+
+Most apps are many times larger because of what they carry besides the app: ad libraries, sign-in
+and account services, in-app purchases, analytics and crash reporting, and their own drawing
+engines. Multiply.by has none of these. There are no ads, no accounts and nothing to buy, nothing
+about your child is collected, and each game draws its own pictures in one small file.
+
 RATE THE APP (only inside the Android app; directly above the site info)
 - Inside the app the user agent contains `MultiplyByApp`. The block is in the page's HTML with the
   `hidden` attribute; the page's script removes `hidden` only if `navigator.userAgent` contains
