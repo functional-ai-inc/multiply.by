@@ -67,6 +67,12 @@ Build the grid exactly as this file describes. The page that uses it says which 
 | Dot Array      | dots      | dots                 | https://multiply.by/dots/      | https://multiply.by/thumbnails/dots-thumbnail.png      | https://multiply.by/build-it/dots-icon.webp      |
 | Base Game      | base      | Multiply             | https://multiply.by/base/      | https://multiply.by/thumbnails/base-thumbnail.png      | https://multiply.by/build-it/base-icon.webp      |
 
+COPY THE ADDRESSES WHOLE (CRITICAL): every tile's link and picture are the Game address and
+the Thumbnail or Icon of its row, copied character for character. Never build an address from a
+name or a key you made up: the Trains game is `trains`, the Planes game `planes` (plural), and
+`/train/`, `/plane/` or any other spelling is a page that does not exist. If the script makes the
+tiles from a list, the list holds the full addresses from the table.
+
 Twelve games. The ICON is the thumbnail's picture, big: the game's main picture alone (the
 mascot, locomotive, plane, ...), with no question, no progress bar, no answers. The Dinosaurs icon
 is the game's own ANIMATED T. rex (an SVG file, 5:4 like the others); it goes in the same `<img>`

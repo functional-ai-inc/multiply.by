@@ -36,7 +36,7 @@ TITLE BAND (branding, the very top of the page, above the menu bar)
     or drops it.
   - THE HEADING IS A LINK TO THE HOME PAGE: tapping or clicking it opens https://multiply.by/ (the
     main game), in the same tab. CRITICAL: this holds on EVERY page and in every custom or gamified
-    game (e.g. /monster/, /train/): a game changes the heading's text, never its href. It looks exactly like plain text: the same blue #2563eb, no underline
+    game (e.g. /monster/, /trains/): a game changes the heading's text, never its href. It looks exactly like plain text: the same blue #2563eb, no underline
     (`text-decoration: none`), `color: inherit`, `cursor: pointer`; on hover (desktop) it turns dark
     blue #1e40af.
   - The band is `display: flex; align-items: center; gap: 6px; position: relative;`. The h1 is
@@ -204,7 +204,7 @@ on tablets and computers everything is in one row and there is no menu button.
   - BUILD IT opens "Build it yourself": each game with the prompt and model that built it. Two
     words, never broken across two lines.
   - SOURCE opens the page's own build instructions as a web page: the folder `prompt/` next to the
-    page (for example https://multiply.by/train/prompt/), which shows the page's prompt.txt, word
+    page (for example https://multiply.by/trains/prompt/), which shows the page's prompt.txt, word
     for word. The page gives the address; NO `download` attribute.
   - The menu button's icon: an inline SVG, 22px x 22px, viewBox "0 0 24 24", fill="none",
     stroke="currentColor", stroke-width="2.4", stroke-linecap="round", path
