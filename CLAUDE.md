@@ -217,7 +217,8 @@ shows); the rest at the top is built by make.
   upload key in ~/.multiply-play/, never in git). The Kotlin project, `gather-assets.py` and
   `store-assets.py` (the Play listing's pictures and video,
   into `android/assets/`) are in `android/`. The app's privacy policy, `docs/PRIVACY.md`, is rendered the
-  same way to /privacy/; the website's, `docs/PRIVACY-WEBSITE.md` (ads on non-game pages, server log),
+  same way to /privacy/mobile-app/ (until 2026-12-09 /privacy/, which is gone; Play Console points to
+  the new address); the website's, `docs/PRIVACY-WEBSITE.md` (ads, games included; server log),
   to /privacy/website/, linked from footer.txt. `.github/workflows/android-test.yml` (GitHub's
   emulators; none can run here) runs `android/app-test.py`: the app survives its page engine
   dying (`onRenderProcessGone`), every game plays to the end in the app, no crash or ANR

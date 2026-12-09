@@ -47,7 +47,7 @@ endif
 # WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
-all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html $(CHAT_GPT_LOCAL) privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
+all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
@@ -160,12 +160,12 @@ chat-gpt-local.html: docs/chat-gpt-local.md bin/md-html.py
 	python3 bin/md-html.py docs/chat-gpt-local.md > chat-gpt-local.html.tmp
 	mv chat-gpt-local.html.tmp chat-gpt-local.html
 
-# https://multiply.by/privacy/: the privacy policy (the app's Play listing links to it), PRIVACY.md
-# rendered as a page. No AI model.
-privacy/index.html: docs/PRIVACY.md bin/md-html.py
-	mkdir -p privacy
-	python3 bin/md-html.py docs/PRIVACY.md > privacy/index.html.tmp
-	mv privacy/index.html.tmp privacy/index.html
+# https://multiply.by/privacy/mobile-app/: the app's privacy policy (the Play listing links to it),
+# PRIVACY.md rendered as a page. No AI model.
+privacy/mobile-app/index.html: docs/PRIVACY.md bin/md-html.py
+	mkdir -p privacy/mobile-app
+	python3 bin/md-html.py docs/PRIVACY.md > privacy/mobile-app/index.html.tmp
+	mv privacy/mobile-app/index.html.tmp privacy/mobile-app/index.html
 
 # https://multiply.by/privacy/website/: the website's own privacy policy (footer link), PRIVACY-WEBSITE.md
 privacy/website/index.html: docs/PRIVACY-WEBSITE.md bin/md-html.py
