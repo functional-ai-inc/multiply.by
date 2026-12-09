@@ -12,6 +12,7 @@ The scripts `make` runs to build the site. Each finds the site folder as the one
   storage, the games grid, the game board), moved out of the specs on 2026-12-06; `--chatgpt`
   is the lighter check for games whose model is gpt.
 - `gamify-html.py`, `md-html.py`, `txt-html.py`: make the /gamify/, notes and prompt pages.
+- `video-script.py`: copies the promo video's script, a Google Sheet, into the appendix of docs/VIDEO.md.
 - `render-svg.py`, `extract-files.py`, `make-sitemap.py`: icons, the web app's files, the sitemap.
 - `deploy-from-test` (`make deploy`): copies the clone test's build from its VM over the live
   site (docs/clone-test.md, step 6).
