@@ -265,18 +265,29 @@ def engine_test(game):
 STATE = """() => {
   const q = document.querySelector('#question, #question-text');
   const b = [...document.querySelectorAll('#answers button')];
+  // The answer, leaving out the button's key number (1-4): on its own line above or below it,
+  // or in its own element (Planets' absolutely placed .key-hint, which innerText runs into the
+  // answer: "172" for 72).
   const ans = (x, i) => {
+    const key = [...x.querySelectorAll('*')].find(e => !e.children.length && e.textContent.trim() === String(i + 1));
+    if (key && x.textContent.replace(key.textContent, '').trim()) {
+      const c = x.cloneNode(true);
+      c.querySelectorAll('*')[[...x.querySelectorAll('*')].indexOf(key)].remove();
+      return c.textContent.trim();
+    }
     let l = x.innerText.trim().split(String.fromCharCode(10)).map(t => t.trim()).filter(Boolean);
     if (l.length > 1) { const k = l.lastIndexOf(String(i + 1)); if (k >= 0) l.splice(k, 1); }
     return (l.pop() || '').trim();
   };
   return {q: q ? q.innerText.trim() : '', a: b.map(ans),
-          won: /you won|play again/i.test(document.body.innerText)};
+          // The finish screen: "You Won!", or (gamified games since 2026-12-07) the games grid's
+          // replay tile, whose "Play again" is only its aria-label.
+          won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
 }"""
 CHANGED = """old => { const q = document.querySelector('#question, #question-text');
   const a = [...document.querySelectorAll('#answers button')].map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
   return (q ? q.innerText.trim() : '') !== old.q || a !== old.a.join('|')
-         || /you won|play again/i.test(document.body.innerText); }"""
+         || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label')))); }"""
 PAD_OK = re.compile(r"ok|enter|go|next|finish|done|submit|check|✓|✔", re.I)
 
 
