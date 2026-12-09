@@ -1,8 +1,8 @@
 # The multiply.by promo video
 
 Notes for making the promo video, in two versions: one for the website and one for YouTube. The
-script is the table under "The script" below, in this file: edit it here (on GitHub, the pencil
-on this file) and the next build uses it. This page is also at https://multiply.by/video/.
+script is a Google Sheet (under "The script" below): edit it there and the next build uses it.
+This page is also at https://multiply.by/video/.
 
 An AI agent follows these notes, like the Android notes, on any machine with Python, Playwright's
 Chromium and ffmpeg. It writes `bin/make-video.py` the first time and reruns it after that. If a
@@ -28,25 +28,25 @@ YouTube plays it.
 
 ## The script
 
-Each row is one scene, in order: the voice says the Script, and the screen shows the Image
-Source. A scene lasts as long as its voice plus 0.6 s, and at least 3 s; a time in brackets at the
-end of the Image Source, like `(5 s)`, sets the length instead. Words in **bold** at the start of
-a Script cell are shown on screen as a heading and not spoken. `make-video.py` reads the first
-table under this heading; a `|` inside a cell is written `\|`.
+The script is the Google Sheet
+[Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0),
+Sheet1: column A is the Script, column B the Image Source, row 1 their headings, one scene per row
+from row 2, in order. Anyone with the link can view it; the owner edits it like any sheet.
 
-| Script | Image Source |
-|---|---|
-| The multiplication table is taught in classrooms around the world, so there is a lot of demand for apps that help children learn it. | |
-| **multiply.by** Times tables, as twelve games. | `title:` the "x" logo and multiply.by on white (3 s) |
-| Pick a game: trains, dinosaurs, robots, planets and more. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
-| Every answer moves something along. | https://multiply.by/trains/ (played: 5 right answers, with the game's sounds) |
-| A wrong answer teaches the right one, and the question comes back later. | https://multiply.by/robot/ (played: 1 wrong answer, then 2 right) |
-| Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
-| Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
-| Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
-| The prompt is public. Paste it into any chatbot and build your own. | https://multiply.by/trains/prompt/ |
-| Free on the website, and on Google Play with no ads. | `android/assets/phone/phone-05-games.png` beside the Google Play badge, `google-play.png` |
-| **multiply.by** Play now. | `title:` the logo, https://multiply.by and the Google Play badge (4 s) |
+- **Reading it** needs no key: `make-video.py` downloads
+  `https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/export?format=csv&gid=0`
+  and keeps the copy it built from in `build/video/script.csv`.
+- **Writing to it** (Claude proposing rows or changing cells, when the owner asks): the Sheets API
+  as the service account `claude@functional-ai.iam.gserviceaccount.com`, an editor of this one
+  sheet, with the key in `~/.google-sheets-key.json` on the server (never printed, copied or
+  committed). Python's `google-auth` (`service_account.Credentials`, scope
+  `https://www.googleapis.com/auth/spreadsheets`, an `AuthorizedSession`) is enough: read with
+  `GET .../values/Sheet1!A1:B200`, add rows with `POST .../values/Sheet1!A1:B1:append`
+  (`valueInputOption=RAW`). Read the sheet just before a change: the owner may have edited it.
+
+A scene lasts as long as its voice plus 0.6 s, and at least 3 s; a time in brackets at the end of
+the Image Source, like `(5 s)`, sets the length instead. Words in **bold** at the start of a
+Script cell (`**...**`) are shown on screen as a heading and not spoken.
 
 What the Image Source column can hold:
 
@@ -57,6 +57,7 @@ What the Image Source column can hold:
 | A page address + `(scrolled ...)` | The page scrolling smoothly over the scene |
 | A picture: a file in the repo, a served file or a picture's address | The picture, slowly zooming in (2% over the scene) |
 | A video file | That clip, cut to the scene's length |
+| A description of a picture, e.g. "Photorealistic images of typical classrooms in ..." | Pictures made by an image model in stage 1, one per thing named, shown one after another over the scene with the slow zoom |
 | `title:` + words | A card in the site's colours: white, blue #2563eb text, the dark red #991b1b "x" |
 | Empty | Stage 1 fails the row: every scene needs an image |
 
