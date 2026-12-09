@@ -32,6 +32,8 @@ The script is the Google Sheet
 [Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0),
 Sheet1: column A is the Script, column B the Image Source, row 1 their headings, one scene per row
 from row 2, in order. Anyone with the link can view it; the owner edits it like any sheet.
+`make` copies it into the appendix at the end of this file (`bin/video-script.py`), so its
+rows can be read here and on GitHub; the copy is never edited.
 
 - **Reading it** needs no key: `make-video.py` downloads
   `https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/export?format=csv&gid=0`
@@ -138,3 +140,21 @@ The agent checks the files; the owner watches the video and does the publishing 
   `android/assets/multiply.mp4`.
 
 Remake the video after a game shown in it is rebuilt.
+
+## Appendix: the script
+
+Made by `make` (`bin/video-script.py`) from the Google Sheet [Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0), the script itself: edit the sheet, not this copy.
+
+| # | Script | Image Source |
+|---|---|---|
+| 1 | The multiplication table is taught in classrooms around the world. | Photorealistic images of typical classrooms in these countries: USA, China, Russia, Iran, |
+| 2 | **multiply.by** Times tables, as twelve games. | title: the "x" logo and multiply.by on white (3 s) |
+| 3 | Pick a game: trains, dinosaurs, robots, planets and more. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
+| 4 | Every answer moves something along. | https://multiply.by/trains/ (played: 5 right answers, with the game's sounds) |
+| 5 | A wrong answer teaches the right one, and the question comes back later. | https://multiply.by/robot/ (played: 1 wrong answer, then 2 right) |
+| 6 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
+| 7 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
+| 8 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
+| 9 | The prompt is public. Paste it into any chatbot and build your own. | https://multiply.by/trains/prompt/ |
+| 10 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
+| 11 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |
