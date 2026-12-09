@@ -9,8 +9,9 @@ Folders (since 2026-12-06): `specs/` holds the site-wide specs (game.txt, home.t
 footer.txt, head.txt, orders.txt, grid.md, gamify.md, and `model` and `home-model`, the base game's
 and front page's models; `#include layout.txt` lines still name the file alone), `bin/` the build
 tools (mk-gamify, run-model, assemble-spec, play-test.py, ...; each finds the site folder as the one
-above bin/), `docs/` the notes (ANDROID.md, IOS.md, PRIVACY*.md, clone-test.md; chat-gpt-local.md,
-not in git). Below, a tool or note named without a folder is in one of these. Served files and each
+above bin/), `docs/` the notes (ANDROID.md, IOS.md, PRIVACY*.md, clone-test.md, VIDEO.md: the
+promo video and its script table, which the owner edits on GitHub, rendered to /video/;
+chat-gpt-local.md, not in git). Below, a tool or note named without a folder is in one of these. Served files and each
 game's folder stay at the top. Top-level files in git: README.md, LICENSE (MIT), Makefile,
 requirements.txt (the build's Python packages), robots.txt and google-play.png (the badge footer.txt
 shows); the rest at the top is built by make.

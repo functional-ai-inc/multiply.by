@@ -47,7 +47,7 @@ endif
 # WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
-all: gamify/index.html android/index.html f-droid/index.html ios/index.html $(CHAT_GPT_LOCAL) privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
+all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html $(CHAT_GPT_LOCAL) privacy/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
@@ -121,6 +121,13 @@ ios/index.html: docs/IOS.md bin/md-html.py
 	mkdir -p ios
 	python3 bin/md-html.py docs/IOS.md > ios/index.html.tmp
 	mv ios/index.html.tmp ios/index.html
+
+# https://multiply.by/video/: the promo video's notes and script, VIDEO.md rendered as a page. No AI
+# model. The video itself is made by bin/make-video.py (docs/VIDEO.md), not by make.
+video/index.html: docs/VIDEO.md bin/md-html.py
+	mkdir -p video
+	python3 bin/md-html.py docs/VIDEO.md > video/index.html.tmp
+	mv video/index.html.tmp video/index.html
 
 # The iOS app icon (tracked in git): the Android app's icon.svg at 1024 x 1024 with no
 # transparency (App Store rule). `make ios-icon` after changing the icon's design.
