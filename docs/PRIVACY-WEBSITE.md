@@ -1,29 +1,31 @@
 # Website privacy policy
 
-For the website https://multiply.by. Effective 22 November 2026.
-The Android app has its own policy: https://multiply.by/privacy/.
+For the website https://multiply.by. Effective 9 December 2026.
+The Android app has its own policy: https://multiply.by/privacy/mobile-app/.
 
 Multiply.by is made by Functional AI Inc. for children learning the times tables. The site has no
 accounts and never asks for a name, email address, age or any other personal information.
 
 ## The games
 
-- **No ads in the games**: the game pages (/base/ and every game's own page) show no ads.
 - **Progress stays in your browser**: scores and learned facts are saved only in your browser's
   local storage, so a game can continue where it stopped. Clearing the browser's site data deletes
   them; we never receive them.
-- **No analytics, no tracking cookies**: the site uses no analytics or tracking code, and the
-  pages load nothing from other companies' servers (no outside fonts, scripts or pictures).
+- **No analytics**: the site uses no analytics code. The only code from another company is the
+  ad network's (see Ads below), which may use cookies; the pages load no outside fonts or pictures
+  of their own.
+- **Unintrusive ads**: the games may show small ads that do not cover or interrupt the game,
+  chosen as on the other pages for children (see Ads below). The Android app shows no ads.
 
-## Ads on other pages
+## Ads
 
-Pages other than the games may show ads, chosen by who each page is for:
+The site's pages may show ads, chosen by who each page is for:
 
-- **Pages for children and families** (for example About): the ads are contextual, chosen by the
-  page they are on, never personalized or based on a visitor's interests or other sites they
-  visited. We tell the ad network that these pages are directed to children, so it treats every
-  visitor as a child under its own rules (for Google: child-directed treatment under COPPA), with
-  no interest-based ads and no remarketing.
+- **Pages for children and families** (the games, the game board, About): the ads are
+  contextual, chosen by the page they are on, never personalized or based on a visitor's interests
+  or other sites they visited. We tell the ad network that these pages are directed to children,
+  so it treats every visitor as a child under its own rules (for Google: child-directed treatment
+  under COPPA), with no interest-based ads and no remarketing.
 - **Build It** (https://multiply.by/build-it/), a page for adults about building games with AI
   models: the ads may be personalized, based on the visitor's interests as the ad network knows
   them. In the EU, the UK and other places where the law requires it, personalized ads are shown

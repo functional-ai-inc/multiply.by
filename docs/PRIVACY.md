@@ -27,7 +27,7 @@ personal information from anyone, children included.
 
 ## Children
 
-The app is made for children and collect no personal information from them (or
+The app is made for children and collects no personal information from them (or
 from anyone). There is nothing to share with third parties, and nothing is sold.
 
 ## Changes and contact

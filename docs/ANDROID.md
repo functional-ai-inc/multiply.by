@@ -341,7 +341,7 @@ builds from.
   (Functional AI Inc.) skips that but needs a D-U-N-S number.
 - **Families policy** (an app for children): target-age declaration, content-rating
   questionnaire, data-safety form (the games collect nothing; progress stays on the phone), and a
-  **privacy policy URL**: https://multiply.by/privacy/ (`PRIVACY.md`, which `make` renders with
+  **privacy policy URL**: https://multiply.by/privacy/mobile-app/ (`PRIVACY.md`, which `make` renders with
   `md-html.py`, like this page). The answers to every Play Console form are in
   `android/assets/play-console.txt`.
 - **App name:** "Multiply.by – Times Tables" in the store (the listing title, set in the Play

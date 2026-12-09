@@ -260,7 +260,7 @@ Chromium).
 - **Kids category** (ages 6-8 and 9-11): no third-party ads or analytics (none), a parental
   gate before any link that leaves the app or any purchase (links and share), no data sent
   anywhere.
-- **Privacy:** privacy policy URL https://multiply.by/privacy/ (`PRIVACY.md` names the Android
+- **Privacy:** privacy policy URL https://multiply.by/privacy/mobile-app/ (`PRIVACY.md` names the Android
   app; it needs a line for the iOS app before submitting), App Privacy answers "Data Not
   Collected", age rating questionnaire (no objectionable content).
 - **Guideline 4.2, minimum functionality:** Apple rejects apps that are a website in a frame.
