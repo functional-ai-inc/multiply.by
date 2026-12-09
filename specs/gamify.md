@@ -16,7 +16,7 @@ The base game itself is fully described by its Base Build Instructions, which fo
    progress, the iOS sound fixes, the site frame). Also:
    - STANDALONE MEANS ONE FILE, NOT CUT OFF FROM THE SITE. Everything the game needs to PLAY is in
      the file (its pictures embedded), so it plays offline. Its links to multiply.by stay exactly
-     as the base file and the games grid give them, even though they need the internet: SOURCE
+     as this guide and the games grid give them, even though they need the internet: SOURCE
      `prompt/`, the menu's links, and the games grid's tiles with their full
      `https://multiply.by/thumbnails/...` pictures. Never remove them, replace them with something
      inside the page, or make the navigation "self-contained": a game page without them is a
