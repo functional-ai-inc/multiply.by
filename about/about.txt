@@ -119,8 +119,20 @@ is a few hundred lines of code that show the games in the phone's built-in web v
 
 Most apps are many times larger because of what they carry besides the app: ad libraries, sign-in
 and account services, in-app purchases, analytics and crash reporting, and their own drawing
-engines. Multiply.by has none of these. There are no ads, no accounts and nothing to buy, nothing
-about your child is collected, and each game draws its own pictures in one small file.
+engines. Multiply.by has none of these. There are no ads, no accounts and nothing to buy, and
+each game draws its own pictures in one small file.
+
+<h2>Privacy</h2>
+The Multiply.by mobile app has no trackers: no analytics, no ads, no tracking code. It collects
+nothing about your child.
+
+Progress (scores and the facts your child has learned) is saved only on the device, in the
+browser or in the mobile app, so a game can continue where it stopped; it never reaches us. Links
+that leave the mobile app first ask a grown-up a multiplication beyond the times tables, such as
+27 × 6.
+
+The details are in the privacy policies of the <a href="https://multiply.by/privacy/mobile-app/">Android
+app</a> and of the <a href="https://multiply.by/privacy/website/">website</a>.
 
 RATE THE APP (only inside the Android app; directly above the site info)
 - Inside the app the user agent contains `MultiplyByApp`. The block is in the page's HTML with the
