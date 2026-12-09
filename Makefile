@@ -124,6 +124,11 @@ ios/index.html: docs/IOS.md bin/md-html.py
 
 # https://multiply.by/video/: the promo video's notes and script, VIDEO.md rendered as a page. No AI
 # model. The video itself is made by bin/make-video.py (docs/VIDEO.md), not by make.
+# Its appendix is the script, copied from the Google Sheet on every make (bin/video-script.py
+# rewrites VIDEO.md only when the sheet changed; without the network the old copy is kept).
+docs/VIDEO.md: FORCE
+	python3 bin/video-script.py $@
+
 video/index.html: docs/VIDEO.md bin/md-html.py
 	mkdir -p video
 	python3 bin/md-html.py docs/VIDEO.md > video/index.html.tmp
@@ -263,3 +268,6 @@ sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html build-i
 deploy:
 	TEST_VM=$(or $(TEST_VM),multiply-test) bin/deploy-from-test
 .PHONY: deploy
+
+FORCE:
+.PHONY: FORCE

@@ -10,7 +10,8 @@ footer.txt, head.txt, orders.txt, grid.md, gamify.md, and `model` and `home-mode
 and front page's models; `#include layout.txt` lines still name the file alone), `bin/` the build
 tools (mk-gamify, run-model, assemble-spec, play-test.py, ...; each finds the site folder as the one
 above bin/), `docs/` the notes (ANDROID.md, IOS.md, PRIVACY*.md, clone-test.md, VIDEO.md: the
-promo video; its script is a Google Sheet (VIDEO.md says where), rendered to /video/;
+promo video; its script is a Google Sheet, which make copies into its appendix
+(bin/video-script.py), rendered to /video/;
 chat-gpt-local.md, not in git). Below, a tool or note named without a folder is in one of these.
 Served files and each game's folder stay at the top. Top-level files in git: README.md, LICENSE (MIT), Makefile,
 requirements.txt (the build's Python packages), robots.txt and google-play.png (the badge footer.txt
