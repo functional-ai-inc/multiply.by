@@ -14,6 +14,13 @@ The base game itself is fully described by its Base Build Instructions, which fo
    with the CUSTOMIZATION section applied. Where they conflict, the section wins; everything the
    section doesn't mention follows the base file exactly (the deck, the wrong-answer rules, saved
    progress, the iOS sound fixes, the site frame). Also:
+   - STANDALONE MEANS ONE FILE, NOT CUT OFF FROM THE SITE. Everything the game needs to PLAY is in
+     the file (its pictures embedded), so it plays offline. Its links to multiply.by stay exactly
+     as the base file and the games grid give them, even though they need the internet: SOURCE
+     `prompt/`, the menu's links, and the games grid's tiles with their full
+     `https://multiply.by/thumbnails/...` pictures. Never remove them, replace them with something
+     inside the page, or make the navigation "self-contained": a game page without them is a
+     broken page on the site.
    - Set `CONFIG.GAME` to the new game's short name (letters, digits, `-` and `_`), e.g.
      `monster`. The game saves the player's progress under this name. Without a name of its own,
      it would share, and overwrite, the original game's progress.
@@ -32,8 +39,10 @@ The base game itself is fully described by its Base Build Instructions, which fo
      site's message, the same on every page (SHARE THE SITE): keep it exactly. There is no
      "Share my results" button: don't add one.
    - DELIVER: send index.html as soon as it is written. Do not open, run or test it in a browser,
-     preview or sandbox: the site tests every page itself, and a test browser without internet
-     shows the games grid's pictures blank, which is expected and never a reason to change it.
+     preview or sandbox, and don't check whether multiply.by or other sites can be reached from
+     your sandbox: the site tests every page itself. A sandbox without internet shows the games
+     grid's pictures blank and can't open the links; that is expected and never a reason to
+     change them (see STANDALONE above).
 3. BUILD INSTRUCTIONS INSTEAD (only when the person asks for the build instructions, or the
    spec, rather than the game): one complete new `prompt.txt`, as a file named so.
    Copy the base file EXACTLY, word for word, with only these changes:
