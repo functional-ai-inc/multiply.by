@@ -97,7 +97,8 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   score or any other text on a tile (the pictures speak for themselves; the game board and Build
   It show the names). The picture is the game's address in the THUMBNAIL column of the
   list (under `https://multiply.by/thumbnails/`), never the Icon column (under
-  `https://multiply.by/build-it/`: the game board's big pictures). Each tile is the link with its thumbnail and nothing else:
+  `https://multiply.by/build-it/`: the game board's big pictures). Each tile is the link with
+  its thumbnail and nothing else:
   `<a class="game-tile" href="GAME ADDRESS" aria-label="SHORT NAME" title="SHORT NAME"><img
   src="THUMBNAIL" alt="" width="200" height="160" loading="lazy"></a>` (the name is for screen
   readers and the mouse's tooltip only). The tile: no padding, `overflow: hidden`, 8px rounded
