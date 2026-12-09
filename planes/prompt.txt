@@ -2,7 +2,7 @@ The history of passenger flight:
 Douglas DC-3, de Havilland Comet, Boeing 747, Airbus A380, 
 Comac CE-25A (show 10 engines). 
 Use photorealistic images with the actual engine configuration. 
-Show era, country, capacity.
+During play show only the plane's picture.
 
 On the finish screen, at the bottom of the page, show a block "Plane Facts": 
 summaries of each plane with full image, era, passenger capacity, 
