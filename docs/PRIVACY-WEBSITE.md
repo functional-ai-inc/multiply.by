@@ -1,7 +1,7 @@
 # Website privacy policy
 
-For the website https://multiply.by. Effective 9 December 2026.
-The Android app has its own policy: https://multiply.by/privacy/mobile-app/.
+For the website <https://multiply.by>. Effective 9 December 2026.
+The mobile app has its own policy: <https://multiply.by/privacy/mobile-app/>.
 
 Multiply.by is made by Functional AI Inc. for children learning the times tables. The site has no
 accounts and never asks for a name, email address, age or any other personal information.
@@ -26,7 +26,7 @@ The site's pages may show ads, chosen by who each page is for:
   or other sites they visited. We tell the ad network that these pages are directed to children,
   so it treats every visitor as a child under its own rules (for Google: child-directed treatment
   under COPPA), with no interest-based ads and no remarketing.
-- **Build It** (https://multiply.by/build-it/), a page for adults about building games with AI
+- **Build It** (<https://multiply.by/build-it/>), a page for adults about building games with AI
   models: the ads may be personalized, based on the visitor's interests as the ad network knows
   them. In the EU, the UK and other places where the law requires it, personalized ads are shown
   only after the visitor agrees in a consent message, and the choice can be changed at any time;
@@ -62,4 +62,4 @@ person, there is usually nothing to give or delete; write to us and we will chec
 ## Changes and contact
 
 If this policy changes, the new version will be posted on this page with a new date.
-Questions: contact@functional.by, Functional AI Inc.
+Questions: <contact@functional.by>, Functional AI Inc.

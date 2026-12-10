@@ -1,7 +1,7 @@
 # Mobile app privacy policy
 
 For the Multiply.by mobile app, on any phone or tablet.
-The website https://multiply.by has its own policy: https://multiply.by/privacy/website/.
+The website <https://multiply.by> has its own policy: <https://multiply.by/privacy/website/>.
 Effective 21 November 2026.
 
 Multiply.by is made by Functional AI Inc. for children learning the times tables. We collect no
@@ -33,4 +33,4 @@ from anyone). There is nothing to share with third parties, and nothing is sold.
 ## Changes and contact
 
 If this policy changes, the new version will be posted on this page with a new date.
-Questions: contact@functional.by, Functional AI Inc.
+Questions: <contact@functional.by>, Functional AI Inc.
