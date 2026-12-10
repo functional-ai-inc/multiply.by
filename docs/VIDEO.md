@@ -62,9 +62,9 @@ YouTube plays it.
 
 The script is the Google Sheet
 [Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0),
-Sheet1: column A numbers the scenes (a formula), column B is the Script, column C the Image Source,
-row 1 their headings, one scene per row from row 2, in order. The build finds the Script and
-Image Source columns by their headings. Anyone with the link can view it; the owner edits it like
+Sheet1: column A is the Script, column B the Image Source, row 1 their headings, one scene per
+row from row 2, in order. The build finds the two columns by their headings, so columns may be
+added or moved; the appendix below numbers the scenes. Anyone with the link can view it; the owner edits it like
 any sheet.
 
 - **Reading it** needs no key: `bin/video-script.py --fetch` downloads the CSV export of the
@@ -132,12 +132,22 @@ be remade alone.
    `generate_picture()` asks Gemini's image model (`~/.google-key`) for a picture from a
    description (it always asks for the picture alone: image models sometimes draw it as a post
    in an app, with made-up text, or with black bars, which are cut off). The model calls run side by side; the programs one at a time, so recordings are
-   smooth. A row whose Image Source has not changed keeps its image.
+   smooth. A row whose Image Source has not changed keeps its image; generated photos (like
+   row 1's classrooms) are never remade unless their row's Image Source changes or `--row`
+   names that row, not even by `--force`.
 3. **Run the answer as it is.** It is never sent back to the model to fix, as with the games. A
    row whose image fails is fixed by rewording its Image Source, then remade alone.
 4. **Keep the row's files** in `build/video/NN/`: the image, the game's sound if it was recorded,
    the model's answer, a `build.txt` (model, tokens, cost, time) and one frame from the middle
    for the contact sheet.
+
+**All the game plays record in one browser session.** Every recorded row uses the same browser
+storage (one Chrome profile, `build/video/browser/`), as one player going from game to game
+would. Each game saves its best score and progress there, so a row near the end shows the game
+board (https://multiply.by/) with every game's results on its tile (the score line under each
+picture: best scores of finished games, progress of games in progress). When any recorded row is
+made again, all of them are, in order, from an empty profile (their programs are kept, so no
+model calls), so the board's results always match the clips before it.
 
 ### Stage 2: narration and assembly
 
@@ -155,9 +165,9 @@ that are missing.
    longer clip is sped up to fit (at most 8x; if still too long its start is cut, so a clip that
    ends on a finish screen keeps it); a shorter one holds its last frame.
 3. **Put it together** with ffmpeg: 0.4 s cross-fades between scenes, the voice at full level,
-   the game's sounds 18 dB lower under the voice and at full level between lines. Music goes in
-   only if the owner adds `video/music.mp3`, a track they have the right to use, 20 dB under the
-   voice. Then the loudness goes to -14 LUFS.
+   the game's sounds raised so their loudest peaks at -1 dB, then 6 dB lower under the voice
+   (18 dB lower could not be heard) and at full level between lines. Music goes in only if the
+   owner adds `video/music.mp3`, a track they have the right to use, 20 dB under the voice. Then the loudness goes to -14 LUFS.
 4. **Encode** the two versions, the captions, the thumbnail and the poster, with the settings in
    the first table.
 
@@ -197,15 +207,18 @@ Made by `make` (`bin/video-script.py`) from `docs/video-script.csv`, the snapsho
 
 | # | Script | Image Source |
 |---|---|---|
-| 1 | Children around the world memorize different prayers, poems and anthems. But one thing every child has to learn is the same: the times table. And most children find it boring. | Photorealistic images of typical second grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia, Vietnam. The image shows the teacher and some students in their usual school clothes. A blackboard or smartboard shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran and Vietnam, a portrait of Khomeini or Ho Chi Minh. (The flags and portraits reflect what is actually found in those classrooms.) |
-| 2 | That's where multiply.by comes in. It puts the times table in a context that children love: games. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
-| 3 | Pick a game: trains, dinosaurs, robots, planets and more. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
-| 4 | Let's try the Robot Workshop first. Each right answer adds a part to the robot. | https://multiply.by/robot/ (played: 3 right answers, with the game's sounds) |
-| 5 | Every answer moves something along. | https://multiply.by/robot/ (played: 2 right answers, with the game's sounds) |
-| 6 | A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers on the robot game |
-| 7 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
-| 8 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
-| 9 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
-| 10 | The prompt is public. Paste it into any chatbot and build your own. | https://multiply.by/trains/prompt/ |
-| 11 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
-| 12 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |
+| 1 | Children around the world memorize different prayers, poems and anthems. But one thing every child has to learn is the same: the times table. And most children find it boring. | Photorealistic images of typical third grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia, Vietnam. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran and Vietnam, a portrait of Khomeini or Ho Chi Minh. (The flags and portraits reflect what is actually found in those classrooms.) |
+| 2 | That's where multiply.by comes in. It puts the times table in a context that children love: lots of different games. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
+| 3 | Let's try the Robot Workshop first. Each right answer adds a part to the robot. | https://multiply.by/robot/ (played: 3 right answers, with the game's sounds) |
+| 4 | Every answer moves something along. | https://multiply.by/robot/ (played: 2 right answers, with the game's sounds) |
+| 5 | A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers on the robot game |
+| 6 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
+| 7 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
+| 8 | Feed the monster a cookie for each right answer, or get a kind look for a wrong one. | https://multiply.by/monster Play 2 right answers and one wrong one. |
+| 9 | At the end of the game, you get more details about the game. | https://multiply.by/trains Play a right answer, then quickly |
+| 10 | You can get to the end screen right away by clicking "Game Details" at the bottom. | https://multiply.by/planes Click "Game Details" and then scroll slowly on the end screen. Hold for two seconds at the bottom. |
+| 11 | Back on the game board, every game shows how you did: best scores for the games you finished, and your progress in the ones you're still playing. | https://multiply.by/ (the game board after the plays above, in the same browser session: each game's results on its tile, best scores of finished games and progress of games in progress. Hold on the top tiles (Robot Workshop, Dot Array, Dinosaurs) for 3 seconds, then scroll slowly down only as far as the last game's tile; never to the footer) |
+| 12 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
+| 13 | The prompt is public. Paste it into a chatbot and build your own. | https://multiply.by/trains/prompt/ |
+| 14 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
+| 15 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |

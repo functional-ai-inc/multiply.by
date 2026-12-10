@@ -1,13 +1,16 @@
-#,Script,Image Source
-1,"Children around the world memorize different prayers, poems and anthems. But one thing every child has to learn is the same: the times table. And most children find it boring.","Photorealistic images of typical second grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia, Vietnam. The image shows the teacher and some students in their usual school clothes. A blackboard or smartboard shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran and Vietnam, a portrait of Khomeini or Ho Chi Minh. (The flags and portraits reflect what is actually found in those classrooms.)"
-2,That's where multiply.by comes in. It puts the times table in a context that children love: games.,"https://multiply.by/ (the game board, scrolled slowly from top to bottom)"
-3,"Pick a game: trains, dinosaurs, robots, planets and more.","https://multiply.by/ (the game board, scrolled slowly from top to bottom)"
-4,Let's try the Robot Workshop first. Each right answer adds a part to the robot.,"https://multiply.by/robot/ (played: 3 right answers, with the game's sounds)"
-6,Every answer moves something along.,"https://multiply.by/robot/ (played: 2 right answers, with the game's sounds)"
-6,"A wrong answer teaches the right one, and the question comes back later.",play a couple of wrong answers on the robot game
-7,Dot Array shows what multiplying means: rows times columns.,https://multiply.by/dots/ (played: 3 right answers)
-8,"Finish a set, and there's a reward.","https://multiply.by/dino/ (played to the finish screen, the rest fast)"
-9,Each game was built by an AI model from a short prompt.,https://multiply.by/build-it/ (scrolled to the first game's prompt)
-10,The prompt is public. Paste it into any chatbot and build your own.,https://multiply.by/trains/prompt/
-11,"Free on the website, and on Google Play with no ads.","android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png"
-12,**multiply.by** Play now.,"title: the logo, https://multiply.by and the Google Play badge (4 s)"
+Script,Image Source
+"Children around the world memorize different prayers, poems and anthems. But one thing every child has to learn is the same: the times table. And most children find it boring.","Photorealistic images of typical third grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia, Vietnam. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran and Vietnam, a portrait of Khomeini or Ho Chi Minh. (The flags and portraits reflect what is actually found in those classrooms.)"
+That's where multiply.by comes in. It puts the times table in a context that children love: lots of different games.,"https://multiply.by/ (the game board, scrolled slowly from top to bottom)"
+Let's try the Robot Workshop first. Each right answer adds a part to the robot.,"https://multiply.by/robot/ (played: 3 right answers, with the game's sounds)"
+Every answer moves something along.,"https://multiply.by/robot/ (played: 2 right answers, with the game's sounds)"
+"A wrong answer teaches the right one, and the question comes back later.",play a couple of wrong answers on the robot game
+Dot Array shows what multiplying means: rows times columns.,https://multiply.by/dots/ (played: 3 right answers)
+"Finish a set, and there's a reward.","https://multiply.by/dino/ (played to the finish screen, the rest fast)"
+"Feed the monster a cookie for each right answer, or get a kind look for a wrong one.",https://multiply.by/monster Play 2 right answers and one wrong one.
+"At the end of the game, you get more details about the game.","https://multiply.by/trains Play a right answer, then quickly"
+"You can get to the end screen right away by clicking ""Game Details"" at the bottom.","https://multiply.by/planes  Click ""Game Details"" and then scroll slowly on the end screen. Hold for two seconds at the bottom."
+"Back on the game board, every game shows how you did: best scores for the games you finished, and your progress in the ones you're still playing.","https://multiply.by/ (the game board after the plays above, in the same browser session: each game's results on its tile, best scores of finished games and progress of games in progress. Hold on the top tiles (Robot Workshop, Dot Array, Dinosaurs) for 3 seconds, then scroll slowly down only as far as the last game's tile; never to the footer)"
+Each game was built by an AI model from a short prompt.,https://multiply.by/build-it/ (scrolled to the first game's prompt)
+The prompt is public. Paste it into a chatbot and build your own.,https://multiply.by/trains/prompt/
+"Free on the website, and on Google Play with no ads.","android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png"
+**multiply.by** Play now.,"title: the logo, https://multiply.by and the Google Play badge (4 s)"
