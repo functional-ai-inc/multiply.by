@@ -54,15 +54,15 @@ Build the grid exactly as this file describes. The page that uses it says which 
 
 | Short name     | Key       | Storage name         | Game address                   | Thumbnail (200 x 160)                                  | Icon (412 x 330)                                 |
 |----------------|-----------|----------------------|--------------------------------|--------------------------------------------------------|--------------------------------------------------|
-| Monster        | monster   | monster              | https://multiply.by/monster/   | https://multiply.by/thumbnails/monster-thumbnail.png   | https://multiply.by/build-it/monster-icon.webp   |
+| Monster        | monster   | friendly-monster     | https://multiply.by/monster/   | https://multiply.by/thumbnails/monster-thumbnail.png   | https://multiply.by/build-it/monster-icon.webp   |
 | Trains         | trains    | multiply-express     | https://multiply.by/trains/    | https://multiply.by/thumbnails/trains-thumbnail.png    | https://multiply.by/build-it/trains-icon.webp    |
 | Dinosaurs      | dino      | dino                 | https://multiply.by/dino/      | https://multiply.by/thumbnails/dino-thumbnail.png      | https://multiply.by/build-it/dino.svg            |
 | Robot Workshop | robot     | robot                | https://multiply.by/robot/     | https://multiply.by/thumbnails/robot-thumbnail.png     | https://multiply.by/build-it/robot-icon.webp     |
-| Planes         | planes    | flight               | https://multiply.by/planes/    | https://multiply.by/thumbnails/planes-thumbnail.png    | https://multiply.by/build-it/planes-icon.webp    |
+| Planes         | planes    | flight-history       | https://multiply.by/planes/    | https://multiply.by/thumbnails/planes-thumbnail.png    | https://multiply.by/build-it/planes-icon.webp    |
 | Planets        | planets   | starhop              | https://multiply.by/planets/   | https://multiply.by/thumbnails/planets-thumbnail.png   | https://multiply.by/build-it/planets-icon.webp   |
 | Chinese        | chinese   | wall                 | https://multiply.by/chinese/   | https://multiply.by/thumbnails/chinese-thumbnail.png   | https://multiply.by/build-it/chinese-icon.webp   |
 | Block Craft    | blocks    | blockcraft           | https://multiply.by/blocks/    | https://multiply.by/thumbnails/blocks-thumbnail.png    | https://multiply.by/build-it/blocks-icon.webp    |
-| Evolution      | evolution | evolution            | https://multiply.by/evolution/ | https://multiply.by/thumbnails/evolution-thumbnail.png | https://multiply.by/build-it/evolution-icon.webp |
+| Evolution      | evolution | evolution-missing-factor | https://multiply.by/evolution/ | https://multiply.by/thumbnails/evolution-thumbnail.png | https://multiply.by/build-it/evolution-icon.webp |
 | Test           | test      | test                 | https://multiply.by/test/      | https://multiply.by/thumbnails/test-thumbnail.png      | https://multiply.by/build-it/test-icon.webp      |
 | Dot Array      | dots      | dots                 | https://multiply.by/dots/      | https://multiply.by/thumbnails/dots-thumbnail.png      | https://multiply.by/build-it/dots-icon.webp      |
 | Base Game      | base      | Multiply             | https://multiply.by/base/      | https://multiply.by/thumbnails/base-thumbnail.png      | https://multiply.by/build-it/base-icon.webp      |
