@@ -131,7 +131,7 @@ browser or in the mobile app, so a game can continue where it stopped; it never 
 that leave the mobile app first ask a grown-up a multiplication question beyond the times tables,
 such as 27 × 6.
 
-The details are in the privacy policies of the <a href="https://multiply.by/privacy/mobile-app/">Android
+The details are in the privacy policies of the <a href="https://multiply.by/privacy/mobile-app/">mobile
 app</a> and of the <a href="https://multiply.by/privacy/website/">website</a>.
 
 RATE THE APP (only inside the Android app; directly above the site info)
