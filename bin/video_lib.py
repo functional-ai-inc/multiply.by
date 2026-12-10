@@ -14,10 +14,17 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                     text, interface or border is asked for, whatever the prompt)
     record(url, out_mp4, steps)     a page of the site on a phone, recorded at 1080 x 1920 with
                                     the page's own sounds and a mouse pointer that taps the
-                                    answers. A fresh browser: no saved progress. steps, in order:
+                                    answers. ONE browser session for the whole video: every
+                                    record() shares the storage of the ones before it (as one
+                                    player going from game to game), so a game board recorded
+                                    after the game rows shows their results on its tiles; a
+                                    page is never cleared or reset by record(). steps, in order:
         ("wait", seconds)                   nothing happens for that long
         ("scroll", seconds)                 scroll smoothly from the top to the bottom
         ("scroll_to", css_selector, seconds)  scroll smoothly until that element is at the top
+        ("click", words_or_selector)        the pointer moves to a button or link (found by its
+                                            words, e.g. "Game details", else a CSS selector) and
+                                            taps it, then waits 1 s for what it opens
         ("answer", "right") / ("answer", "wrong")  the pointer moves to an answer and taps it,
                                             then waits for the next question
         ("play_to_finish", speed)           answer right until the finish screen; that part of
@@ -267,9 +274,14 @@ def record(url, out_mp4, steps):
     pos = [300.0, 600.0]
     rec = None
     with sync_playwright() as p:
-        b = _browser(p)
-        ctx = b.new_context(viewport={"width": 405, "height": 720}, device_scale_factor=8 / 3,
-                            has_touch=True, is_mobile=True)
+        phone = dict(viewport={"width": 405, "height": 720}, device_scale_factor=8 / 3,
+                     has_touch=True, is_mobile=True)
+        profile = os.environ.get("VIDEO_PROFILE")   # make-video.py's one session; else fresh
+        if profile:
+            b = ctx = p.chromium.launch_persistent_context(profile, channel="chromium", **phone)
+        else:
+            b = _browser(p)
+            ctx = b.new_context(**phone)
         ctx.add_init_script(AUDIO_TAP)
         ctx.add_init_script(POINTER)
         pg = ctx.new_page()
@@ -366,6 +378,16 @@ def record(url, out_mp4, steps):
                            "return e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop; })()"
                            if inner else "return e.getBoundingClientRect().top + scrollY; })()"))
                 scroll(target, float(st[2]))
+            elif kind == "click":   # a button or link by its words, else a CSS selector
+                el = pg.get_by_role("button", name=st[1]).or_(pg.get_by_role("link", name=st[1]))
+                if el.count() == 0:
+                    el = pg.get_by_text(st[1], exact=False)
+                if el.count() == 0:
+                    el = pg.locator(st[1])
+                el = el.first
+                el.scroll_into_view_if_needed()
+                tap(el)
+                pg.wait_for_timeout(1000)
             elif kind == "answer":
                 answer(st[1] == "wrong")
             elif kind == "play_to_finish":

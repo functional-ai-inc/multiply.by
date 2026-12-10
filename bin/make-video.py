@@ -6,7 +6,8 @@ Usage: make-video.py [--stage 1|2] [--row N ...] [--site URL] [--force]
 Stage 1: each row's Image Source becomes its image in build/video/NN/ (image.mp4, or
 image-01.png, image-02.png, ...): one model call per row (the model in video/model, default opus)
 writes a Python program using bin/video_lib.py, which is run as it is. A row whose image is there
-is kept unless its Image Source changed (or --force, or --row names it).
+is kept unless its Image Source changed (or --force, or --row names it). A row of generated
+photos (generate_picture) is never remade by --force: only a changed Image Source or --row.
 Stage 2: the voice of each Script line (Gemini's text-to-speech; video/voice/NN.mp3 replaces it),
 then the scenes put together and encoded into video/. Needs python3.10's packages here
 (anthropic, playwright, Pillow) and ffmpeg.
@@ -127,7 +128,9 @@ Answer with the program alone, in one ```python block."""
 def stage1_row(n, source, prev):
     d = row_dir(n)
     stamp = os.path.join(d, "source.txt")
-    if (images(n) and not args.force and n not in args.row and os.path.exists(stamp)
+    prog = os.path.join(d, "program.py")
+    photos = os.path.exists(prog) and "generate_picture(" in open(prog, encoding="utf-8").read()
+    if (images(n) and (photos or not args.force) and n not in args.row and os.path.exists(stamp)
             and open(stamp, encoding="utf-8").read() == source):
         return f"row {n}: kept"
     if not source:
@@ -209,7 +212,20 @@ def stage1(rows):
             except Exception as e:
                 failed.append(n)
                 print(f"FAILED {e}")
-    for n in sorted(called):   # the programs one at a time: recordings need a quiet machine
+    # ONE browser session for the whole video (docs/VIDEO.md): every recording shares the storage
+    # of the ones before it, so a game board recorded last shows each game's results. When any
+    # recording is made again, all of them are, in order, from an empty profile (their programs
+    # are kept: no model calls), so the results always match the clips.
+    progs = [(n, os.path.join(row_dir(n), "program.py")) for n in range(1, len(rows) + 1)]
+    recorders = [n for n, f in progs
+                 if os.path.exists(f) and "record(" in open(f, encoding="utf-8").read()]
+    profile = os.path.join(BUILD, "browser")
+    run_now = set(called)
+    if recorders and (run_now & set(recorders) or not os.path.isdir(profile)):
+        shutil.rmtree(profile, ignore_errors=True)
+        run_now |= set(recorders) - set(failed)
+    os.environ["VIDEO_PROFILE"] = profile
+    for n in sorted(run_now):   # the programs one at a time: recordings need a quiet machine
         try:
             stage1_run(n, rows[n - 1][1])
             print(f"row {n}: {', '.join(os.path.basename(p) for p in images(n))}")
@@ -292,19 +308,29 @@ html, body {{ margin: 0; background: transparent; }}
     im.save(path)
 
 
+def peak_db(path):
+    """The loudest sample of a file's sound, in dB (0 for silence: nothing to raise)."""
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", path, "-af", "volumedetect", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.search(r"max_volume: (-?[0-9.]+) dB", r.stderr)
+    v = float(m[1]) if m else 0.0
+    return -1.0 if v < -80 else v
+
+
 def scene(n, imgs, length, vstart, vend, heading, out):
     """One scene's clip: `length` s of picture and the page's own sound, at 1080 x 1920, 30 fps;
-    the page's sound 18 dB lower while the voice speaks."""
+    the page's sound raised so its loudest sound peaks at -1 dB, and 6 dB lower while the voice
+    speaks (at 18 dB lower it could not be heard)."""
     d = row_dir(n)
     mkv = out.replace(".mp4", ".mkv")
     # A scene made from the same pictures, length, voice timing and heading is kept.
     key = json.dumps([[p, os.path.getmtime(p)] for p in imgs] + [round(length, 3), round(vstart, 3),
-                     round(vend, 3), heading])
+                     round(vend, 3), heading, "sound -1 dB, duck 6 dB"])
     keyfile = os.path.join(d, "scene.key")
     if (os.path.exists(mkv) and os.path.exists(keyfile)
             and open(keyfile, encoding="utf-8").read() == key):
         return mkv
-    duck = f"volume='if(between(t,{vstart:.3f},{vend:.3f}),0.126,1)':eval=frame"
+    duck = f"volume='if(between(t,{vstart:.3f},{vend:.3f}),0.5,1)':eval=frame"
     if imgs[0].endswith(".mp4"):
         src = imgs[0]
         c = duration(src)
@@ -318,7 +344,8 @@ def scene(n, imgs, length, vstart, vend, heading, out):
         tempo.append(f"atempo={s:.4f}")
         vf = (f"[0:v]setpts=PTS/{speed:.4f},fps=30,scale={W}:{H},trim=start={cut:.3f},setpts=PTS-STARTPTS,"
               f"tpad=stop_mode=clone:stop_duration={length:.3f},trim=duration={length:.3f},setpts=PTS-STARTPTS[v]")
-        af = (f"[0:a]{','.join(tempo)},atrim=start={cut:.3f},asetpts=PTS-STARTPTS,apad,"
+        gain = -1.0 - peak_db(src)   # quiet clicks and chimes up to -1 dB at their loudest
+        af = (f"[0:a]volume={gain:.1f}dB,{','.join(tempo)},atrim=start={cut:.3f},asetpts=PTS-STARTPTS,apad,"
               f"atrim=duration={length:.3f},asetpts=PTS-STARTPTS,{duck}[a]")
         inputs = ["-i", src]
     else:
