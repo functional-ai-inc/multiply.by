@@ -5,8 +5,8 @@ script is a Google Sheet (under "The script" below): edit it there and the next 
 This page is also at https://multiply.by/video/.
 
 An AI agent follows these notes, like the Android notes, on any machine with Python, Playwright's
-Chromium and ffmpeg. It writes `bin/make-video.py` the first time and reruns it after that. If a
-step fails, say which stage, row and step, and show the error.
+Chromium and ffmpeg: `python3.10 bin/make-video.py` (the Python with the `anthropic` package).
+If a step fails, say which stage, row and step, and show the error.
 
 ## What it makes
 
@@ -32,8 +32,9 @@ YouTube plays it.
 
 The script is the Google Sheet
 [Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0),
-Sheet1: column A is the Script, column B the Image Source, row 1 their headings, one scene per row
-from row 2, in order. Anyone with the link can view it; the owner edits it like any sheet.
+Sheet1: column A numbers the scenes (a formula), column B is the Script, column C the Image Source,
+row 1 their headings, one scene per row from row 2, in order. The build finds the Script and
+Image Source columns by their headings. Anyone with the link can view it; the owner edits it like any sheet.
 `make` copies it into the appendix at the end of this file (`bin/video-script.py`), so its
 rows can be read here and on GitHub; the copy is never edited.
 
@@ -77,6 +78,9 @@ own model call. Stage 2 makes the narration from the Script column and combines 
 images. `python3 bin/make-video.py` runs both; `--stage 1` or `--stage 2` runs one, `--row NN`
 remakes one row's image, and `--site URL` records another copy of the site.
 
+Here stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows); stage 2
+takes about half an hour, most of it the slow zoom over still pictures. Run them in the background.
+
 ### Stage 1: the images
 
 Each row's Image Source becomes one image: `build/video/NN/image.png`, or `image.mp4` for a page
@@ -84,11 +88,16 @@ that is played or scrolled. The rows are separate tasks, so they can run side by
 be remade alone.
 
 1. **Check the row.** The address loads, or the picture or clip exists; if not, the row fails.
-2. **One model call for the row.** The model named in `video/model` (like a game's `model` file)
-   gets only that row's Image Source, the frame size (1080 x 1920 upright, 30 fps) and the layout rules
-   under "The script". It answers with what makes the image: an HTML page that Chromium renders
-   for a title card or a picture layout, or a Playwright script that records the page with the
-   screencast, mouse pointer and sound recorder of `android/store-assets.py`.
+2. **One model call for the row.** The model named in `video/model` (like a game's `model` file;
+   opus when there is none) gets that row's Image Source, the previous row's for context (a row
+   like "play a couple of wrong answers" goes on from it), the frame size (1080 x 1920 upright,
+   30 fps), the layout rules under "The script" and the documentation of `bin/video_lib.py`. It
+   answers with a short Python program that uses `video_lib`: `record()` plays a page on a phone
+   (Chrome's screencast, the mouse pointer and the in-page sound recorder of
+   `android/store-assets.py`), `render_html()` draws a title card or a picture layout, and
+   `generate_picture()` asks Gemini's image model (`~/.google-key`) for a picture from a
+   description. The model calls run side by side; the programs one at a time, so recordings are
+   smooth. A row whose Image Source has not changed keeps its image.
 3. **Run the answer as it is.** It is never sent back to the model to fix, as with the games. A
    row whose image fails is fixed by rewording its Image Source, then remade alone.
 4. **Keep the row's files** in `build/video/NN/`: the image, the game's sound if it was recorded,
@@ -101,13 +110,15 @@ Stage 2 calls no model for pictures. It starts only when every row has its image
 that are missing.
 
 1. **The voice.** Each Script line, without its bold heading, becomes
-   `build/video/NN/voice.mp3`. It goes first to OpenAI's text-to-speech with `~/.openai-key`,
-   then to Gemini's with `~/.google-key`: one calm, friendly voice for every line. A recording of
+   `build/video/NN/voice.wav`, by Gemini's text-to-speech (`~/.google-key`), one voice for every
+   line, the silence before and after trimmed. The model is sent the words alone: anything else
+   in the text ("say warmly: ...") is read out too. multiply.by is spoken "multiply by". A recording of
    the owner's own voice, `video/voice/NN.mp3`, replaces the generated one. With no key and no
    recording, the video has captions and no voice. Never print a key.
 2. **The scene lengths.** ffprobe gives each voice file's length; the scene lasts that plus
    0.6 s, at least 3 s, unless the row gives its own time. A still image gets the slow zoom. A
-   clip is cut to fit, or holds its last frame.
+   longer clip is sped up to fit (at most 8x; if still too long its start is cut, so a clip that
+   ends on a finish screen keeps it); a shorter one holds its last frame.
 3. **Put it together** with ffmpeg: 0.4 s cross-fades between scenes, the voice at full level,
    the game's sounds 18 dB lower under the voice and at full level between lines. Music goes in
    only if the owner adds `video/music.mp3`, a track they have the right to use, 20 dB under the
@@ -154,12 +165,13 @@ Made by `make` (`bin/video-script.py`) from the Google Sheet [Multiply.by Promo 
 | 1 | The multiplication table is taught in classrooms around the world. It's the most universal academic requirement for young children. But it amounts to memorizing a lot of numbers, and children often lack the motivation to learn it. | Photorealistic images of typical classrooms in these countries: USA, China, Russia, Iran, Ethiopia, Germany. The image should show the teacher and some students in their usual school clothes. The blackboard shows a multiplication problem, other things on the wall represent what a typical 2nd grade classroom would have in that country. |
 | 2 | That's where multiply.by comes in. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
 | 3 | Pick a game: trains, dinosaurs, robots, planets and more. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
-| 4 | Let's try the Robot Workshop first. | https://multiply.by/robot/ (played: 5 right answers, with the game's sounds) |
-| 5 | Every answer moves something along. | https://multiply.by/trains/ (played: 5 right answers, with the game's sounds) |
-| 6 | A wrong answer teaches the right one, and the question comes back later. | https://multiply.by/robot/ (played: 1 wrong answer, then 2 right) |
-| 7 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
-| 8 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
-| 9 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
-| 10 | The prompt is public. Paste it into any chatbot and build your own. | https://multiply.by/trains/prompt/ |
-| 11 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
-| 12 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |
+| 4 | Let's try the Robot Workshop first. Each right answer adds a part to the robot. | https://multiply.by/robot/ (played: 5 right answers, with the game's sounds) |
+| 5 | A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers. |
+| 6 | Every answer moves something along. | https://multiply.by/trains/ (played: 5 right answers, with the game's sounds) |
+| 7 | A wrong answer teaches the right one, and the question comes back later. | https://multiply.by/robot/ (played: 1 wrong answer, then 2 right) |
+| 8 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
+| 9 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
+| 10 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
+| 11 | The prompt is public. Paste it into any chatbot and build your own. | https://multiply.by/trains/prompt/ |
+| 12 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
+| 13 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |
