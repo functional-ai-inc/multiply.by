@@ -57,7 +57,7 @@ their own policies.
 
 Visitors in the EU, the UK and elsewhere may have the right to ask what data about them we hold, and
 to have it corrected or deleted. Since we hold nothing but server logs, which we cannot link to a
-person, there is usually nothing to give or delete; write to us and we will check.
+person, there is nothing to give or delete.
 
 ## Changes and contact
 
