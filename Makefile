@@ -124,9 +124,13 @@ ios/index.html: docs/IOS.md bin/md-html.py
 
 # https://multiply.by/video/: the promo video's notes and script, VIDEO.md rendered as a page. No AI
 # model. The video itself is made by bin/make-video.py (docs/VIDEO.md), not by make.
-# Its appendix is the script, copied from the Google Sheet on every make (bin/video-script.py
-# rewrites VIDEO.md only when the sheet changed; without the network the old copy is kept).
-docs/VIDEO.md: FORCE
+# The video's script: the Google Sheet, read on every make into docs/video-script.csv (rewritten
+# only when the sheet changed; without the network the old one is kept), and from that CSV the
+# appendix of VIDEO.md. bin/make-video.py reads the same CSV.
+docs/video-script.csv: FORCE
+	python3 bin/video-script.py --fetch $@
+
+docs/VIDEO.md: docs/video-script.csv bin/video-script.py
 	python3 bin/video-script.py $@
 
 video/index.html: docs/VIDEO.md bin/md-html.py

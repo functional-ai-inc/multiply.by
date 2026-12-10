@@ -10,8 +10,8 @@ footer.txt, head.txt, orders.txt, grid.md, gamify.md, and `model` and `home-mode
 and front page's models; `#include layout.txt` lines still name the file alone), `bin/` the build
 tools (mk-gamify, run-model, assemble-spec, play-test.py, ...; each finds the site folder as the one
 above bin/), `docs/` the notes (ANDROID.md, IOS.md, PRIVACY*.md, clone-test.md, VIDEO.md: the
-promo video; its script is a Google Sheet, which make copies into its appendix
-(bin/video-script.py), rendered to /video/;
+promo video; its script is a Google Sheet, which make keeps as docs/video-script.csv and shows
+in its appendix (bin/video-script.py), rendered to /video/;
 chat-gpt-local.md, not in git). Below, a tool or note named without a folder is in one of these.
 Served files and each game's folder stay at the top. Top-level files in git: README.md, LICENSE (MIT), Makefile,
 requirements.txt (the build's Python packages), robots.txt and google-play.png (the badge footer.txt
@@ -197,9 +197,10 @@ shows); the rest at the top is built by make.
   their files changed; `make` remakes it every time. Add a new game to the list in
   `bin/make-sitemap.py`. `robots.txt` (tracked) points to it.
 - nginx (`/etc/nginx/sites-enabled/multiply.by`, not in git; reapply on a new server): the main
-  server block has `charset utf-8;` and a `location ~ \.md$` block with
+  server block has `charset utf-8;` and a `location ~ \.(md|py)$` block with
   `default_type "text/plain; charset=utf-8";` and `try_files $uri =404;`. Without it nginx sends
-  .md files as application/octet-stream, which fetch tools (e.g. claude.ai) refuse to read.
+  .md files as application/octet-stream, which fetch tools (e.g. claude.ai) refuse to read; .py
+  since 2026-12-10, so docs/VIDEO.md's tools (bin/make-video.py, ...) download as text.
   A `location ~ (^|/)\.git { return 404; }` block (first of the regex blocks, since 2026-12-07)
   keeps the repo's .git folder, .gitmodules and .gitignore from being served.
   It also has a `location ~ ^/gamify(/.*)?$` block (before the .md one) with
