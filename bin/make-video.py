@@ -1,0 +1,482 @@
+#!/usr/bin/env python3
+"""Make the promo video from its script, as docs/VIDEO.md describes.
+
+Usage: make-video.py [--stage 1|2] [--row N ...] [--site URL] [--force]
+
+Stage 1: each row's Image Source becomes its image in build/video/NN/ (image.mp4, or
+image-01.png, image-02.png, ...): one model call per row (the model in video/model, default opus)
+writes a Python program using bin/video_lib.py, which is run as it is. A row whose image is there
+is kept unless its Image Source changed (or --force, or --row names it).
+Stage 2: the voice of each Script line (Gemini's text-to-speech; video/voice/NN.mp3 replaces it),
+then the scenes put together and encoded into video/. Needs python3.10's packages here
+(anthropic, playwright, Pillow) and ffmpeg.
+"""
+import argparse
+import concurrent.futures
+import csv
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+BUILD = os.path.join(REPO, "build", "video")
+OUT = os.path.join(REPO, "video")
+SHEET = "1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8"
+CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET}/export?format=csv&gid=0"
+MODELS = {"opus": "claude-opus-5-5", "fable": "claude-fable-5-2", "sonnet": "claude-sonnet-5-5"}
+PRICES = {"claude-opus-5-5": (4, 20), "claude-fable-5-2": (8, 40), "claude-sonnet-5-5": (2, 10)}
+TTS_MODEL = "gemini-3.8-flash-tts"
+VOICE = "Kore"
+FADE = 0.4         # cross-fade between scenes, s
+LEAD = 0.3         # the voice starts this long after its scene
+W, H = 1080, 1920
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--stage", choices=["1", "2"])
+ap.add_argument("--row", type=int, action="append", default=[])
+ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))
+ap.add_argument("--force", action="store_true")
+args = ap.parse_args()
+os.environ["SITE"] = args.site.rstrip("/")
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, check=True, **kw)
+
+
+def duration(path):
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                 "-of", "csv=p=0", path], capture_output=True, text=True,
+                                check=True).stdout.strip())
+
+
+def read_script():
+    try:
+        req = urllib.request.Request(CSV_URL, headers={"User-Agent": "multiply.by-build"})
+        text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8")
+    except Exception as e:
+        cached = os.path.join(BUILD, "script.csv")
+        if not os.path.exists(cached):
+            raise SystemExit(f"cannot read the script's sheet: {e}")
+        print(f"cannot read the sheet ({e}): using {cached}")
+        text = open(cached, encoding="utf-8").read()
+    os.makedirs(BUILD, exist_ok=True)
+    with open(os.path.join(BUILD, "script.csv"), "w", encoding="utf-8") as f:
+        f.write(text)
+    rows = list(csv.reader(io.StringIO(text)))
+    names = [c.strip().lower() for c in rows[0]] if rows else []
+    if "script" not in names or "image source" not in names:
+        raise SystemExit(f"the sheet's first row has no Script and Image Source headings: {rows[:1]}")
+    a, b = names.index("script"), names.index("image source")
+    rows = [((r[a] if a < len(r) else "").strip(), (r[b] if b < len(r) else "").strip())
+            for r in rows[1:]]
+    return [r for r in rows if r[0] or r[1]]
+
+
+def row_dir(n):
+    return os.path.join(BUILD, f"{n:02d}")
+
+
+def images(n):
+    d = row_dir(n)
+    if os.path.exists(os.path.join(d, "image.mp4")):
+        return [os.path.join(d, "image.mp4")]
+    return sorted(os.path.join(d, f) for f in os.listdir(d)
+                  if re.fullmatch(r"image-\d+\.png", f)) if os.path.isdir(d) else []
+
+
+# ---------------------------------------------------------------- stage 1: the images
+
+def model_name():
+    p = os.path.join(OUT, "model")
+    word = open(p).read().split()[0] if os.path.exists(p) else "opus"
+    return MODELS.get(word, word)
+
+
+PROMPT = """You write one short Python program that makes the picture or clip for one scene of a
+promo video for https://multiply.by, a website of times-tables games for children (each game a
+single web page; the game board at https://multiply.by/ shows all twelve). The video is upright,
+1080 x 1920, 30 fps. Make exactly what the scene's Image Source below asks for, nothing more.
+
+The program is run as `python3 program.py OUT`, with the module video_lib importable. It must
+write into the folder OUT (sys.argv[1]) EITHER one clip, OUT/image.mp4, made with
+video_lib.record(), OR one or more pictures, OUT/image-01.png, OUT/image-02.png, ..., made with
+video_lib.render_html() or video_lib.generate_picture(), shown one after another over the scene.
+Use only video_lib and Python's standard library. The scene's length is set later by its
+narration (usually 3 to 15 s): a clip is sped up or held on its last frame to fit, so keep a clip
+between about 4 and 20 s. In a recording, keep the first step a short ("wait", 1).
+
+Layout: a bold heading, if the scene has one, is laid over the top 240 px later; keep anything
+important out of the bottom 320 px (captions and YouTube's buttons go there).
+
+This is video_lib's documentation:
+
+{doc}
+
+{context}The scene's Image Source:
+
+{source}
+
+Answer with the program alone, in one ```python block."""
+
+
+def stage1_row(n, source, prev):
+    d = row_dir(n)
+    stamp = os.path.join(d, "source.txt")
+    if (images(n) and not args.force and n not in args.row and os.path.exists(stamp)
+            and open(stamp, encoding="utf-8").read() == source):
+        return f"row {n}: kept"
+    if not source:
+        raise RuntimeError(f"row {n}: the Image Source is empty: every scene needs an image")
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    import video_lib
+    context = ("For context only, the scene before this one shows: " + prev + "\n\n") if prev else ""
+    text = PROMPT.format(doc=video_lib.__doc__.strip(), context=context, source=source)
+    from anthropic import Anthropic
+    model = model_name()
+    key = open(os.path.expanduser("~/.anthropic_key")).read().strip()
+    t0 = time.time()
+    with Anthropic(api_key=key).beta.messages.stream(
+            model=model, max_tokens=32000, betas=["server-side-fallback-2026-07-01"],
+            extra_body={"fallbacks": "default", "output_config": {"effort": "high"}},
+            messages=[{"role": "user", "content": text}]) as stream:
+        msg = stream.get_final_message()
+    if msg.stop_reason in ("refusal", "max_tokens"):
+        raise RuntimeError(f"row {n}: the model stopped ({msg.stop_reason})")
+    answer = "".join(b.text for b in msg.content if b.type == "text")
+    with open(os.path.join(d, "answer.md"), "w", encoding="utf-8") as f:
+        f.write(answer)
+    m = re.search(r"```python\n(.*?)```", answer, re.S)
+    if not m:
+        raise RuntimeError(f"row {n}: no ```python block in the answer ({d}/answer.md)")
+    with open(os.path.join(d, "program.py"), "w", encoding="utf-8") as f:
+        f.write(m[1])
+    pin, pout = PRICES.get(msg.model, (8, 40))
+    cost = msg.usage.input_tokens / 1e6 * pin + msg.usage.output_tokens / 1e6 * pout
+    with open(os.path.join(d, "build.txt"), "w") as f:
+        f.write(f"model {msg.model}\ntokens {msg.usage.input_tokens} in, "
+                f"{msg.usage.output_tokens} out\ncost ${cost:.3f}\n"
+                f"model time {time.time() - t0:.0f} s\n")
+    return d, cost
+
+
+def stage1_run(n, source):
+    d = row_dir(n)
+    t0 = time.time()
+    env = dict(os.environ, PYTHONPATH=HERE)
+    r = subprocess.run([sys.executable, os.path.join(d, "program.py"), d], env=env,
+                       capture_output=True, text=True, timeout=900)
+    with open(os.path.join(d, "run.log"), "w") as f:
+        f.write(r.stdout + r.stderr)
+    if r.returncode != 0 or not images(n):
+        raise RuntimeError(f"row {n}: the program failed or made no image "
+                           f"(see {d}/run.log):\n{(r.stderr or r.stdout)[-1500:]}")
+    with open(os.path.join(d, "build.txt"), "a") as f:
+        f.write(f"run time {time.time() - t0:.0f} s\n")
+    with open(os.path.join(d, "source.txt"), "w", encoding="utf-8") as f:
+        f.write(source)
+    # one frame from the middle, for the contact sheet
+    img = images(n)
+    src = img[len(img) // 2]
+    mid = ["-ss", f"{duration(src) / 2:.2f}"] if src.endswith(".mp4") else []
+    run(["ffmpeg", "-loglevel", "error", "-y", *mid, "-i", src, "-frames:v", "1",
+         "-vf", "scale=270:480", os.path.join(d, "frame.png")])
+
+
+def stage1(rows):
+    failed, cost = [], 0.0
+    todo = [n for n in range(1, len(rows) + 1) if not args.row or n in args.row]
+    called = []
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:   # the model calls side by side
+        futs = {pool.submit(stage1_row, n, rows[n - 1][1], rows[n - 2][1] if n > 1 else ""): n
+                for n in todo}
+        for fu in concurrent.futures.as_completed(futs):
+            n = futs[fu]
+            try:
+                res = fu.result()
+                if isinstance(res, str):
+                    print(res)
+                else:
+                    cost += res[1]
+                    called.append(n)
+                    print(f"row {n}: program written")
+            except Exception as e:
+                failed.append(n)
+                print(f"FAILED {e}")
+    for n in sorted(called):   # the programs one at a time: recordings need a quiet machine
+        try:
+            stage1_run(n, rows[n - 1][1])
+            print(f"row {n}: {', '.join(os.path.basename(p) for p in images(n))}")
+        except Exception as e:
+            failed.append(n)
+            print(f"FAILED {e}")
+    print(f"stage 1: model calls ${cost:.2f}")
+    return sorted(failed)
+
+
+# ---------------------------------------------------------------- stage 2: voice and assembly
+
+def heading_and_words(script):
+    m = re.match(r"\s*\*\*(.+?)\*\*\s*(.*)", script, re.S)
+    return (m[1].strip(), m[2].strip()) if m else ("", script.strip())
+
+
+def voice(n, words):
+    own = os.path.join(OUT, "voice", f"{n:02d}.mp3")
+    out = os.path.join(row_dir(n), "voice.wav")
+    said = os.path.join(row_dir(n), "voice.txt")
+    if os.path.exists(own):
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", own, "-ar", "48000", "-ac", "1", out])
+        return out
+    if not words:
+        return None
+    spoken = re.sub(r"multiply\.by", "multiply by", words, flags=re.I)
+    if (os.path.exists(out) and os.path.exists(said)
+            and open(said, encoding="utf-8").read() == spoken):
+        return out
+    key = open(os.path.expanduser("~/.google-key")).read().strip()
+    body = {"contents": [{"parts": [{"text": spoken}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{TTS_MODEL}:generateContent",
+                data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            d = json.load(urllib.request.urlopen(req, timeout=180))
+            data = d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
+            break
+        except Exception as e:
+            if attempt == 2:
+                raise SystemExit(f"row {n}: no voice ({e})")
+            time.sleep(5)
+    import base64
+    raw = out + ".raw"
+    with open(raw, "wb") as f:
+        f.write(base64.b64decode(data))
+    fmt = [] if open(raw, "rb").read(4) == b"RIFF" else ["-f", "s16le", "-ar", "24000", "-ac", "1"]
+    # the silence before and after the words trimmed away
+    run(["ffmpeg", "-loglevel", "error", "-y", *fmt, "-i", raw, "-af",
+         "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
+         "silenceremove=start_periods=1:start_threshold=-50dB,areverse",
+         "-ar", "48000", "-ac", "1", out])
+    os.unlink(raw)
+    with open(said, "w", encoding="utf-8") as f:
+        f.write(spoken)
+    return out
+
+
+def heading_png(text, path):
+    import video_lib
+    video_lib.render_html(
+        f"""<!doctype html><html><head><meta charset="utf-8"><style>
+html, body {{ margin: 0; background: transparent; }}
+.band {{ height: 240px; background: rgba(255,255,255,.96); display: flex; align-items: center;
+  justify-content: center; font: 800 96px/1 system-ui, sans-serif; color: #2563eb;
+  border-bottom: 2px solid #e5e7eb; }}
+</style></head><body><div class="band">{text}</div></body></html>""", path)
+    from PIL import Image   # render_html draws on white: make everything under the band clear
+    im = Image.open(path).convert("RGBA")
+    px = im.load()
+    for y in range(242, H):
+        for x in range(W):
+            px[x, y] = (0, 0, 0, 0)
+    im.save(path)
+
+
+def scene(n, imgs, length, vstart, vend, heading, out):
+    """One scene's clip: `length` s of picture and the page's own sound, at 1080 x 1920, 30 fps;
+    the page's sound 18 dB lower while the voice speaks."""
+    d = row_dir(n)
+    duck = f"volume='if(between(t,{vstart:.3f},{vend:.3f}),0.126,1)':eval=frame"
+    if imgs[0].endswith(".mp4"):
+        src = imgs[0]
+        c = duration(src)
+        speed = min(c / length, 8.0) if c > length else 1.0
+        cut = max(0.0, c / speed - length)   # still too long: its start goes, its end stays
+        tempo = []
+        s = speed
+        while s > 2.0:
+            tempo.append("atempo=2.0")
+            s /= 2.0
+        tempo.append(f"atempo={s:.4f}")
+        vf = (f"[0:v]setpts=PTS/{speed:.4f},fps=30,scale={W}:{H},trim=start={cut:.3f},setpts=PTS-STARTPTS,"
+              f"tpad=stop_mode=clone:stop_duration={length:.3f},trim=duration={length:.3f},setpts=PTS-STARTPTS[v]")
+        af = (f"[0:a]{','.join(tempo)},atrim=start={cut:.3f},asetpts=PTS-STARTPTS,apad,"
+              f"atrim=duration={length:.3f},asetpts=PTS-STARTPTS,{duck}[a]")
+        inputs = ["-i", src]
+    else:
+        each = length / len(imgs)
+        frames = max(1, round(each * 30))
+        parts, inputs = [], []
+        for i, p in enumerate(imgs):
+            inputs += ["-loop", "1", "-framerate", "30", "-t", f"{each:.3f}", "-i", p]
+            parts.append(f"[{i}:v]scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,"
+                         f"crop={W * 2}:{H * 2},zoompan=z='1+0.03*on/{frames}':"
+                         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps=30,"
+                         f"trim=duration={each:.3f},setpts=PTS-STARTPTS[p{i}]")
+        vf = ";".join(parts) + ";" + "".join(f"[p{i}]" for i in range(len(imgs))) + \
+            f"concat=n={len(imgs)}:v=1:a=0,trim=duration={length:.3f},setpts=PTS-STARTPTS[v]"
+        inputs += ["-f", "lavfi", "-t", f"{length:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
+        af = f"[{len(imgs)}:a]anull[a]"
+    if heading:
+        hp = os.path.join(d, "heading.png")
+        heading_png(heading, hp)
+        k = len([x for x in inputs if x == "-i"])
+        inputs += ["-i", hp]
+        vf = vf.replace("[v]", "[v0]") + f";[v0][{k}:v]overlay=0:0[v]"
+    run(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", vf + ";" + af,
+         "-map", "[v]", "-map", "[a]", "-r", "30", "-c:v", "libx264", "-crf", "14",
+         "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000",
+         "-ac", "2", out.replace(".mp4", ".mkv")])
+    return out.replace(".mp4", ".mkv")
+
+
+def stamp(t):
+    h, r = divmod(t, 3600)
+    m, s = divmod(r, 60)
+    return f"{int(h):02d}:{int(m):02d}:{s:06.3f}"
+
+
+def captions(cues):
+    srt, vtt = [], ["WEBVTT", ""]
+    for i, (a, z, text) in enumerate(cues, 1):
+        srt += [str(i), f"{stamp(a).replace('.', ',')} --> {stamp(z).replace('.', ',')}", text, ""]
+        vtt += [f"{stamp(a)} --> {stamp(z)}", text, ""]
+    with open(os.path.join(OUT, "promo-youtube.srt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(srt))
+    with open(os.path.join(OUT, "promo.vtt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(vtt))
+
+
+def split_cues(words, a, z):
+    """A line's words as cues of whole sentences (long ones at commas), timed by their length."""
+    parts = []
+    for s in re.split(r"(?<=[.!?])\s+", words):
+        while len(s) > 90 and "," in s[20:-10]:
+            k = s.index(",", 20) + 1
+            parts.append(s[:k].strip())
+            s = s[k:].strip()
+        parts.append(s)
+    total = sum(len(p) for p in parts) or 1
+    out, t = [], a
+    for p in parts:
+        u = t + (z - a) * len(p) / total
+        out.append((t, u, p))
+        t = u
+    return out
+
+
+def stage2(rows):
+    missing = [n for n in range(1, len(rows) + 1) if not images(n)]
+    if missing:
+        raise SystemExit(f"stage 2: no image for row(s) {missing}: run stage 1 first")
+    os.makedirs(OUT, exist_ok=True)
+    plan, t = [], 0.0
+    for n, (script, source) in enumerate(rows, 1):
+        heading, words = heading_and_words(script)
+        v = voice(n, words)
+        vlen = duration(v) if v else 0.0
+        m = re.search(r"\((\d+(?:\.\d+)?)\s*s\)\s*$", source)
+        length = max(3.0, vlen + LEAD + 0.6)
+        if m:
+            length = max(float(m[1]), vlen + LEAD + 0.3)
+        plan.append(dict(n=n, words=words, heading=heading, voice=v, vlen=vlen, start=t,
+                         length=length))
+        t += length
+    total = t
+    clips = []
+    for i, p in enumerate(plan):
+        extra = FADE if i < len(plan) - 1 else 0.0
+        clips.append(scene(p["n"], images(p["n"]), p["length"] + extra, LEAD, LEAD + p["vlen"],
+                           p["heading"], os.path.join(row_dir(p["n"]), "scene.mp4")))
+        print(f"scene {p['n']}: {p['length']:.1f} s")
+    # the picture: scenes cross-faded; the sound: each scene's sound and voice at its start
+    ins, vf, af, prev = [], [], [], "[0:v]"
+    for c in clips:
+        ins += ["-i", c]
+    for i in range(1, len(clips)):
+        off = sum(p["length"] for p in plan[:i])
+        vf.append(f"{prev}[{i}:v]xfade=transition=fade:duration={FADE}:offset={off:.3f}[x{i}]")
+        prev = f"[x{i}]"
+    mix = []
+    for i, p in enumerate(plan):
+        ms = round(p["start"] * 1000)
+        fade_out = p["length"] + (FADE if i < len(plan) - 1 else 0) - FADE
+        af.append(f"[{i}:a]afade=t=in:d={FADE},afade=t=out:st={fade_out:.3f}:d={FADE},"
+                  f"adelay={ms}|{ms}[g{i}]")
+        mix.append(f"[g{i}]")
+    k = len(clips)
+    for p in plan:
+        if p["voice"]:
+            ins += ["-i", p["voice"]]
+            ms = round((p["start"] + LEAD) * 1000)
+            af.append(f"[{k}:a]aresample=48000,pan=stereo|c0=c0|c1=c0,adelay={ms}|{ms}[s{k}]")
+            mix.append(f"[s{k}]")
+            k += 1
+    af.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=longest,"
+              f"atrim=duration={total:.3f},loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]")
+    graph = ";".join(vf + af).replace(prev, "[v]") if vf else ";".join(af)
+    vmap = "[v]" if vf else "0:v"
+    master = os.path.join(BUILD, "master.mkv")
+    run(["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", graph, "-map", vmap,
+         "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "medium", "-pix_fmt",
+         "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000", master])
+    # captions: each line, from when its voice starts to when it ends
+    cues = []
+    for p in plan:
+        if p["words"] and p["vlen"]:
+            cues += split_cues(p["words"], p["start"] + LEAD, p["start"] + LEAD + p["vlen"])
+    captions(cues)
+    yt, web, webm = (os.path.join(OUT, f) for f in ("promo-youtube.mp4", "promo.mp4", "promo.webm"))
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, "-c:v", "libx264", "-profile:v",
+         "high", "-crf", "16", "-preset", "slow", "-g", "15", "-bf", "2", "-flags", "+cgop",
+         "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+         "-color_trc", "bt709", "-c:a", "aac", "-b:a", "384k", "-ar", "48000", "-ac", "2",
+         "-movflags", "+faststart", yt])
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, "-vf", "scale=720:1280:flags=lanczos",
+         "-c:v", "libx264", "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt",
+         "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", web])
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, "-vf", "scale=720:1280:flags=lanczos",
+         "-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus",
+         "-b:a", "96k", webm])
+    first = plan[0]["start"] + plan[0]["length"] / 2
+    run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master, "-frames:v",
+         "1", "-q:v", "3", os.path.join(OUT, "promo-thumb.jpg")])
+    run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master, "-frames:v",
+         "1", "-vf", "scale=720:1280", "-q:v", "3", os.path.join(OUT, "promo.jpg")])
+    # the contact sheet: the middle of every scene
+    sheet = os.path.join(BUILD, "contact.jpg")
+    cols = min(len(plan), 7)
+    rows_n = -(-len(plan) // cols)
+    sel = "+".join(f"eq(n\\,{round((p['start'] + p['length'] / 2) * 30)})" for p in plan)
+    run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, "-vf",
+         f"select='{sel}',scale=216:384,tile={cols}x{rows_n}", "-frames:v", "1", "-vsync", "0",
+         sheet])
+    print(f"stage 2: {total:.1f} s, {len(plan)} scenes")
+    for f in sorted(os.listdir(OUT)):
+        if f.startswith("promo"):
+            print(f"  {os.path.join(OUT, f)}  {os.path.getsize(os.path.join(OUT, f)) / 1e6:.1f} MB")
+    print(f"  contact sheet: {sheet}")
+
+
+rows = read_script()
+print(f"the script: {len(rows)} rows")
+failed = []
+if args.stage in (None, "1"):
+    failed = stage1(rows)
+    if failed:
+        raise SystemExit(f"stage 1 failed for row(s) {failed}: reword the Image Source, then "
+                         f"make-video.py --row N")
+if args.stage in (None, "2"):
+    stage2(rows)

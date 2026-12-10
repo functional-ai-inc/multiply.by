@@ -37,8 +37,11 @@ def cell(s):
     return " ".join(s.split()).replace("|", "\\|")
 
 
-rows = [r + [""] * (2 - len(r)) for r in rows]
-rows = [r[:2] for r in rows if any(c.strip() for c in r[:2])]
+# The columns by their headings (the sheet's own "#" column is left out: the table numbers its rows)
+names = [c.strip().lower() for c in rows[0]] if rows else []
+cols = [names.index(h) if h in names else i for i, h in enumerate(("script", "image source"))]
+rows = [[(r[k] if k < len(r) else "") for k in cols] for r in rows]
+rows = [r for r in rows if any(c.strip() for c in r)]
 head, body = (rows[0], rows[1:]) if rows else (["Script", "Image Source"], [])
 
 lines = [APPENDIX, "",

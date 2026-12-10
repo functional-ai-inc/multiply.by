@@ -1,0 +1,380 @@
+"""What a stage-1 program of the promo video (docs/VIDEO.md) uses to make one scene's image.
+
+A stage-1 program is run as `python3 PROGRAM OUT` with this folder (bin/) on sys.path. It writes
+into the folder OUT either ONE clip, OUT/image.mp4 (from record()), or one or more pictures,
+OUT/image-01.png, OUT/image-02.png, ... (from render_html() or generate_picture()), which stage 2
+shows one after another over the scene. Every picture and clip is upright, W x H = 1080 x 1920.
+
+    render_html(html, out_png)      a whole HTML document, drawn at 1080 x 1920 CSS pixels
+    file_url(path)                  a file of the site's repo (e.g. "google-play.png") as a
+                                    file:// address, for <img src> in render_html
+    generate_picture(prompt, out_png)  a picture made by an image model from a description,
+                                    upright 9:16, cropped to 1080 x 1920
+    record(url, out_mp4, steps)     a page of the site on a phone, recorded at 1080 x 1920 with
+                                    the page's own sounds and a mouse pointer that taps the
+                                    answers. A fresh browser: no saved progress. steps, in order:
+        ("wait", seconds)                   nothing happens for that long
+        ("scroll", seconds)                 scroll smoothly from the top to the bottom
+        ("scroll_to", css_selector, seconds)  scroll smoothly until that element is at the top
+        ("answer", "right") / ("answer", "wrong")  the pointer moves to an answer and taps it,
+                                            then waits for the next question
+        ("play_to_finish", speed)           answer right until the finish screen; that part of
+                                            the clip runs `speed` times faster, without sound
+    SITE                            the site's address (https://multiply.by, or --site)
+
+The site's colours: white background, blue #2563eb, dark blue #1e40af, the logo's dark red
+#991b1b "x" (two crossed round-ended strokes). LOGO_SVG is the logo as inline SVG.
+"""
+import base64
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import tempfile
+import time
+import urllib.request
+
+W, H = 1080, 1920
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.environ.get("SITE", "https://multiply.by").rstrip("/")
+IMAGE_MODEL = "gemini-3-pro-image"
+LOGO_SVG = ('<svg viewBox="0 0 24 24" width="240" height="240"><path d="M3.5 3.5 L20.5 20.5 '
+            'M20.5 3.5 L3.5 20.5" fill="none" stroke="#991b1b" stroke-width="3.4" '
+            'stroke-linecap="round"/></svg>')
+
+
+def file_url(path):
+    p = path if os.path.isabs(path) else os.path.join(REPO, path)
+    if not os.path.exists(p):
+        raise SystemExit(f"no such file: {path}")
+    return "file://" + os.path.abspath(p)
+
+
+def _browser(p):
+    return p.chromium.launch(channel="chromium")
+
+
+def render_html(html, out_png):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = _browser(p)
+        pg = b.new_page(viewport={"width": W, "height": H})
+        tmp = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
+        tmp.write(html)
+        tmp.close()
+        pg.goto("file://" + tmp.name, wait_until="networkidle")
+        pg.wait_for_timeout(500)
+        pg.screenshot(path=out_png)
+        b.close()
+        os.unlink(tmp.name)
+    print("picture", out_png)
+
+
+def _fit(src_png, out_png):
+    """Scale and crop a picture to fill 1080 x 1920 around its middle."""
+    from PIL import Image
+    im = Image.open(src_png).convert("RGB")
+    s = max(W / im.width, H / im.height)
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    x, y = (im.width - W) // 2, (im.height - H) // 2
+    im.crop((x, y, x + W, y + H)).save(out_png)
+
+
+def generate_picture(prompt, out_png):
+    key = open(os.path.expanduser("~/.google-key")).read().strip()
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["IMAGE"],
+                                 "imageConfig": {"aspectRatio": "9:16"}}}
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{IMAGE_MODEL}:generateContent"
+    last = None
+    for attempt in range(3):   # a network or overload error is sent again, word for word
+        try:
+            req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
+                "Content-Type": "application/json", "x-goog-api-key": key})
+            d = json.load(urllib.request.urlopen(req, timeout=300))
+            parts = d["candidates"][0]["content"]["parts"]
+            data = next(p["inlineData"]["data"] for p in parts if "inlineData" in p)
+            break
+        except Exception as e:
+            last = e
+            time.sleep(5 * (attempt + 1))
+    else:
+        raise SystemExit(f"the image model made no picture: {last}")
+    raw = out_png + ".raw"
+    with open(raw, "wb") as f:
+        f.write(base64.b64decode(data))
+    _fit(raw, out_png)
+    os.unlink(raw)
+    print("picture", out_png)
+
+
+# --- record(): the store video's way (android/store-assets.py): Chrome's own screencast at the
+# phone's full resolution, the page's Web Audio recorded inside the page, a drawn mouse pointer.
+
+STATE = """() => {
+  const q = document.querySelector('#question, #question-text');
+  const b = [...document.querySelectorAll('#answers button')];
+  const ans = x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim();
+  return {q: q ? q.innerText.trim() : '', a: b.map(ans),
+          won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
+}"""
+CHANGED = """old => { const q = document.querySelector('#question, #question-text');
+  const a = [...document.querySelectorAll('#answers button')]
+    .map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
+  return (q ? q.innerText.trim() : '') !== old.q || a !== old.a.join('|')
+         || /you won|play again/i.test(document.body.innerText); }"""
+AUDIO_TAP = """(() => {
+  if (!window.AudioNode || !window.MediaRecorder) return;
+  const rec = window.__storeAudio = { chunks: [], start: null, recorders: [] };
+  const connect = AudioNode.prototype.connect, taps = new WeakMap();
+  AudioNode.prototype.connect = function (dest, ...more) {
+    const out = connect.call(this, dest, ...more);
+    if (dest instanceof AudioDestinationNode) {
+      let tap = taps.get(dest.context);
+      if (!tap) {
+        tap = dest.context.createMediaStreamDestination();
+        taps.set(dest.context, tap);
+        if (!rec.recorders.length) {
+          const r = new MediaRecorder(tap.stream, { mimeType: 'audio/webm;codecs=opus' });
+          r.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
+          r.start(500);
+          rec.start = Date.now() / 1000;
+          rec.recorders.push(r);
+        }
+      }
+      connect.call(this, tap);
+    }
+    return out;
+  };
+})();"""
+AUDIO_STOP = """async () => {
+  const rec = window.__storeAudio;
+  if (!rec || !rec.recorders.length) return null;
+  const r = rec.recorders[0];
+  if (r.state === 'inactive') return null;
+  await new Promise(done => { r.onstop = done; r.stop(); });
+  const blob = new Blob(rec.chunks, { type: 'audio/webm' });
+  const url = await new Promise(done => {
+    const f = new FileReader(); f.onload = () => done(f.result); f.readAsDataURL(blob); });
+  return { start: rec.start, data: url.split(',')[1] };
+}"""
+POINTER = """(() => {
+  const add = () => {
+    const p = document.createElement('div');
+    p.id = '__pointer';
+    p.innerHTML = '<svg width="22" height="30" viewBox="0 0 22 30"><path d="M2 2 L2 24 L8 18.5 ' +
+      'L12.5 28 L16.5 26 L12 16.8 L20 16.8 Z" fill="#111827" stroke="#fff" stroke-width="2" ' +
+      'stroke-linejoin="round"/></svg>';
+    p.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;' +
+      'transform:translate(300px,600px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));display:none';
+    document.documentElement.appendChild(p);
+    const move = e => { p.style.display = ''; p.style.transform = `translate(${e.clientX - 2}px,${e.clientY - 2}px)`; };
+    addEventListener('mousemove', move, true);
+    addEventListener('mousedown', e => {
+      move(e);
+      const r = document.createElement('div');
+      r.style.cssText = `position:fixed;left:${e.clientX - 18}px;top:${e.clientY - 18}px;` +
+        'width:36px;height:36px;border-radius:50%;background:rgba(37,99,235,.35);' +
+        'z-index:2147483646;pointer-events:none;transition:transform .35s,opacity .35s';
+      document.documentElement.appendChild(r);
+      requestAnimationFrame(() => { r.style.transform = 'scale(1.8)'; r.style.opacity = '0'; });
+      setTimeout(() => r.remove(), 450);
+    }, true);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', add); else add();
+})();"""
+SCROLLER = """() => { const d = document.scrollingElement;
+  if (d.scrollHeight > innerHeight + 4) return null;
+  const s = [...document.querySelectorAll('*')].filter(e => { const c = getComputedStyle(e).overflowY;
+    return (c === 'auto' || c === 'scroll') && e.scrollHeight > e.clientHeight + 4; })
+    .sort((a, b) => b.clientHeight - a.clientHeight)[0];
+  if (s) s.setAttribute('data-video-scroller', ''); return s ? true : null; }"""
+
+
+def _right(q):
+    mf = (re.search(r"(\d+)\s*[x×]\s*(?:_+|\?)\s*=\s*(\d+)", q)
+          or re.search(r"(?:_+|\?)\s*[x×]\s*(\d+)\s*=\s*(\d+)", q))
+    m = re.search(r"(\d+)\s*([x×÷])\s*(\d+)", q)
+    if mf:
+        return str(int(mf[2]) // int(mf[1]))
+    if m:
+        a, op, c = int(m[1]), m[2], int(m[3])
+        return str(a // c if op == "÷" else a * c)
+    raise SystemExit(f"no question on the page: {q!r}")
+
+
+def record(url, out_mp4, steps):
+    from playwright.sync_api import sync_playwright
+    if url.startswith("/"):
+        url = SITE + url
+    url = url.replace("https://multiply.by", SITE, 1)
+    tmp = tempfile.mkdtemp()
+    frames = []          # (time in s, file)
+    speeds = []          # (from time, speed): the clip runs that much faster from then on
+    rnd = random.Random(7)
+    pos = [300.0, 600.0]
+    rec = None
+    with sync_playwright() as p:
+        b = _browser(p)
+        ctx = b.new_context(viewport={"width": 405, "height": 720}, device_scale_factor=8 / 3,
+                            has_touch=True, is_mobile=True)
+        ctx.add_init_script(AUDIO_TAP)
+        ctx.add_init_script(POINTER)
+        pg = ctx.new_page()
+        pg.goto(url, wait_until="networkidle")
+        pg.wait_for_timeout(800)
+        cdp = ctx.new_cdp_session(pg)
+
+        def frame(ev):
+            f = os.path.join(tmp, f"{len(frames):05d}.jpg")
+            with open(f, "wb") as out:
+                out.write(base64.b64decode(ev["data"]))
+            frames.append((ev["metadata"]["timestamp"], f))
+            cdp.send("Page.screencastFrameAck", {"sessionId": ev["sessionId"]})
+
+        cdp.on("Page.screencastFrame", frame)
+        cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92,
+                                          "maxWidth": W, "maxHeight": H})
+        pg.wait_for_timeout(300)
+
+        def glide(to, ms):
+            t0, total = time.time(), ms / 1000
+            while True:
+                f = min(1.0, (time.time() - t0) / total)
+                e = f * f * (3 - 2 * f)
+                pg.mouse.move(pos[0] + (to[0] - pos[0]) * e, pos[1] + (to[1] - pos[1]) * e)
+                if f >= 1:
+                    break
+                pg.wait_for_timeout(16)
+            pos[:] = to
+
+        def tap(button):
+            box = button.bounding_box()
+            glide((box["x"] + box["width"] * rnd.uniform(0.35, 0.65),
+                   box["y"] + box["height"] * rnd.uniform(0.4, 0.65)), rnd.randint(450, 700))
+            pg.wait_for_timeout(rnd.randint(120, 260))
+            pg.mouse.down()
+            pg.wait_for_timeout(90)
+            pg.mouse.up()
+
+        def answer(wrong, slow=True):
+            s = pg.evaluate(STATE)
+            if s["won"]:
+                return False
+            right = _right(s["q"])
+            k = next(i for i, t in enumerate(s["a"]) if t != right) if wrong else s["a"].index(right)
+            btn = pg.locator("#answers button").nth(k)
+            if slow:
+                pg.wait_for_timeout(rnd.randint(500, 900))
+                tap(btn)
+            else:
+                btn.click()
+            try:
+                pg.wait_for_function(CHANGED, arg=s, timeout=10000)
+            except Exception:   # the same question again: answer it right
+                t = pg.evaluate(STATE)
+                if not t["won"] and right in t["a"]:
+                    pg.locator("#answers button").nth(t["a"].index(right)).click()
+                    pg.wait_for_timeout(1500)
+            return True
+
+        def scroll(to_y, seconds):
+            inner = pg.evaluate(SCROLLER)
+            get = ("document.querySelector('[data-video-scroller]').scrollTop" if inner
+                   else "scrollY")
+            start = pg.evaluate(get)
+            t0 = time.time()
+            while True:
+                f = min(1.0, (time.time() - t0) / max(seconds, 0.1))
+                e = f * f * (3 - 2 * f)
+                y = start + (to_y(inner) - start) * e
+                pg.evaluate(f"document.querySelector('[data-video-scroller]').scrollTop = {y}"
+                            if inner else f"scrollTo(0, {y})")
+                if f >= 1:
+                    break
+                pg.wait_for_timeout(16)
+
+        for st in steps:
+            kind = st[0]
+            if kind == "wait":
+                pg.wait_for_timeout(int(float(st[1]) * 1000))
+            elif kind == "scroll":
+                def bottom(inner):
+                    return pg.evaluate(
+                        "(e => e.scrollHeight - e.clientHeight)(document.querySelector('[data-video-scroller]'))"
+                        if inner else "document.scrollingElement.scrollHeight - innerHeight")
+                scroll(bottom, float(st[1]))
+            elif kind == "scroll_to":
+                sel = json.dumps(st[1])
+
+                def target(inner, sel=sel):
+                    return pg.evaluate(
+                        f"(() => {{ const e = document.querySelector({sel}); if (!e) return 0;"
+                        + ("const s = document.querySelector('[data-video-scroller]');"
+                           "return e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop; })()"
+                           if inner else "return e.getBoundingClientRect().top + scrollY; })()"))
+                scroll(target, float(st[2]))
+            elif kind == "answer":
+                answer(st[1] == "wrong")
+            elif kind == "play_to_finish":
+                speed = float(st[1]) if len(st) > 1 else 6
+                pg.wait_for_timeout(600)
+                if rec is None:
+                    rec = pg.evaluate(AUDIO_STOP) or False
+                speeds.append((time.time(), speed))
+                pg.evaluate("document.getElementById('__pointer') && (document.getElementById('__pointer').style.visibility = 'hidden')")
+                n = 0
+                while n < 300 and answer(False, slow=False):
+                    n += 1
+                    pg.wait_for_timeout(700)
+                pg.wait_for_timeout(1500)
+                speeds.append((time.time(), 1.0))
+            else:
+                raise SystemExit(f"unknown step {st!r}")
+        pg.wait_for_timeout(500)
+        if rec is None:
+            rec = pg.evaluate(AUDIO_STOP) or False
+        cdp.send("Page.stopScreencast")
+        end = time.time()
+        b.close()
+    if len(frames) < 1:
+        raise SystemExit("the screencast sent no frames")
+
+    def speed_at(t):
+        s = 1.0
+        for t0, v in speeds:
+            if t >= t0:
+                s = v
+        return s
+
+    def span(a, z):   # a stretch of real time, as clip time
+        cuts = sorted({a, z} | {t for t, _ in speeds if a < t < z})
+        return sum((cuts[i + 1] - cuts[i]) / speed_at(cuts[i]) for i in range(len(cuts) - 1))
+
+    lst = os.path.join(tmp, "list.txt")
+    with open(lst, "w") as f:
+        f.write("ffconcat version 1.0\n")
+        for i, (t, fn) in enumerate(frames):
+            d = span(t, frames[i + 1][0] if i + 1 < len(frames) else end)
+            f.write(f"file '{fn}'\nduration {max(d, 0.001):.4f}\n")
+        f.write(f"file '{frames[-1][1]}'\n")
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst]
+    if rec:
+        audio = os.path.join(tmp, "sound.webm")
+        with open(audio, "wb") as f:
+            f.write(base64.b64decode(rec["data"]))
+        delay = max(0, round((rec["start"] - frames[0][0]) * 1000))
+        cmd += ["-i", audio, "-filter_complex",
+                f"[1:a]aresample=async=1:first_pts=0,adelay={delay}|{delay},apad[a]",
+                "-map", "0:v", "-map", "[a]", "-shortest"]
+    else:
+        cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a",
+                "-shortest"]
+    cmd += ["-vf", f"scale={W}:{H}:flags=lanczos,fps=30", "-c:v", "libx264", "-crf", "16",
+            "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+            "-ar", "48000", "-ac", "2", out_mp4]
+    subprocess.run(cmd, check=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+    print("clip", out_mp4, f"{len(frames)} frames")
