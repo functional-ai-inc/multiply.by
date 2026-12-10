@@ -1,4 +1,4 @@
-# Privacy policy
+# Mobile app privacy policy
 
 For the Multiply.by app for Android (`multiply.by.app`).
 The website https://multiply.by has its own policy: https://multiply.by/privacy/website/.
