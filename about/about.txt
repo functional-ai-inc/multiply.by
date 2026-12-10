@@ -98,8 +98,8 @@ Children learn it at least up to 9; in Britain they go <a href="https://multiply
 <a href="https://multiply.by/base/?20">up to 20</a>.
 
 <h2>How the site and the app were built</h2>
-Every page has a SOURCE button in the upper right corner. It opens the page's prompt: the plain
-text given to an AI model, which writes the single file <code>index.html</code> that your browser
+Every page has a SOURCE button in the upper right corner. On the pages built by AI, it opens the
+page's prompt: the plain text given to an AI model, which writes the single file <code>index.html</code> that your browser
 shows. (Despite its name, the games' <code>index.html</code> is mostly JavaScript and CSS: only about a tenth of it is HTML.)
 The Android and iOS apps are copies of the site, with everything they need to work offline.
 
