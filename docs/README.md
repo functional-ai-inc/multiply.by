@@ -5,6 +5,7 @@
 - `PRIVACY.md`, `PRIVACY-WEBSITE.md`: the app's and the website's privacy policies (https://multiply.by/privacy/mobile-app/ and
   https://multiply.by/privacy/website/).
 - `VIDEO.md`: the promo video for the website and YouTube; its script is a Google Sheet
-  (https://multiply.by/video/).
+  (https://multiply.by/video/). `video-script.csv`: the snapshot of that sheet the video is made
+  from (written by make).
 - `clone-test.md`: building the whole site from scratch on a fresh machine.
 - `MATCH-TO-FOUR.txt`: turning a matching game into a pick-one-of-four game.

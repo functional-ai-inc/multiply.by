@@ -4,9 +4,39 @@ Notes for making the promo video, in two versions: one for the website and one f
 script is a Google Sheet (under "The script" below): edit it there and the next build uses it.
 This page is also at https://multiply.by/video/.
 
-An AI agent follows these notes, like the Android notes, on any machine with Python, Playwright's
-Chromium and ffmpeg: `python3.10 bin/make-video.py` (the Python with the `anthropic` package).
-If a step fails, say which stage, row and step, and show the error.
+Give this file to an AI agent and ask it to make the video: it needs no copy of the site's code,
+only the three tools below, downloaded from the website. If a step fails, say which stage, row
+and step, and show the error.
+
+## What you need
+
+| Need | What for |
+|---|---|
+| Python 3.10 or newer with `anthropic`, `playwright` and `Pillow` (`pip install anthropic playwright pillow`) | The tools |
+| Playwright's Chromium (`playwright install chromium`; on Linux also `playwright install-deps chromium`) | Recording the games, drawing title cards |
+| ffmpeg, with libx264, libvpx-vp9, libopus and aac (any usual build: apt, Homebrew, ffmpeg.org) | Putting the video together |
+| An Anthropic API key, in `ANTHROPIC_API_KEY` | Stage 1: one model call per scene (about $0.20 for 12 scenes) |
+| A Google Gemini API key, in `GEMINI_API_KEY` | Pictures made from a description, and the voice |
+| The network: multiply.by, docs.google.com, api.anthropic.com, generativelanguage.googleapis.com | The games, the script, the two models |
+| About 1 GB of disk and an hour | Stage 1 about 15 minutes, stage 2 about half an hour |
+
+No git, no copy of the site and no key for the script: it is read from its sheet, which anyone
+with the link can view. On this server the keys are also read from `~/.anthropic_key` and
+`~/.google-key`.
+
+## Getting started
+
+In an empty folder:
+
+1. Save this file as `docs/VIDEO.md` (without it, the tools download it from
+   https://multiply.by/docs/VIDEO.md). The sheet linked under "The script" is the script used:
+   to make a video from another script, copy the sheet, share the copy as "anyone with the link
+   can view", and put its link there instead.
+2. Download the three tools into `bin/`:
+   `curl -O --output-dir bin https://multiply.by/bin/make-video.py`, and the same for
+   `video_lib.py` and `video-script.py` (or `mkdir bin` and download them any other way).
+3. Run `python3 bin/make-video.py` (in the background: it takes about an hour). It makes
+   `video/`, `build/video/` and `docs/video-script.csv` as it goes.
 
 ## What it makes
 
@@ -34,13 +64,16 @@ The script is the Google Sheet
 [Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0),
 Sheet1: column A numbers the scenes (a formula), column B is the Script, column C the Image Source,
 row 1 their headings, one scene per row from row 2, in order. The build finds the Script and
-Image Source columns by their headings. Anyone with the link can view it; the owner edits it like any sheet.
-`make` copies it into the appendix at the end of this file (`bin/video-script.py`), so its
-rows can be read here and on GitHub; the copy is never edited.
+Image Source columns by their headings. Anyone with the link can view it; the owner edits it like
+any sheet.
 
-- **Reading it** needs no key: `make-video.py` downloads
-  `https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/export?format=csv&gid=0`
-  and keeps the copy it built from in `build/video/script.csv`.
+- **Reading it** needs no key: `bin/video-script.py --fetch` downloads the CSV export of the
+  sheet linked above (the first Google Sheets link in this section; its `gid`, if any, names the
+  tab) into `docs/video-script.csv` (in git), rewriting it only when the sheet changed; without the
+  network the last one is kept. That CSV is the one snapshot of the script: the appendix at the
+  end of this file is made from it (`make`, or `bin/video-script.py`), and `make-video.py` brings
+  both up to date, then builds from the same CSV. Commit the CSV and this file with a video worth
+  keeping, so the script in git is the one the video was made from. Neither copy is edited.
 - **Writing to it** (Claude proposing rows or changing cells, when the owner asks): the Sheets API
   as the service account `claude@functional-ai.iam.gserviceaccount.com`, an editor of this one
   sheet, with the key in `~/.google-sheets-key.json` on the server (never printed, copied or
@@ -76,7 +109,8 @@ Keep anything important out of the bottom 320 px: YouTube's buttons and the capt
 The video is made in two stages. Stage 1 creates every row's image, each in its own task with its
 own model call. Stage 2 makes the narration from the Script column and combines it with the
 images. `python3 bin/make-video.py` runs both; `--stage 1` or `--stage 2` runs one, `--row NN`
-remakes one row's image, and `--site URL` records another copy of the site.
+remakes one row's image, `--youtube-only` makes only the YouTube files (to watch a draft
+before the website copies are made), and `--site URL` records another copy of the site.
 
 Here stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows); stage 2
 takes about half an hour, most of it the slow zoom over still pictures. Run them in the background.
@@ -96,7 +130,8 @@ be remade alone.
    (Chrome's screencast, the mouse pointer and the in-page sound recorder of
    `android/store-assets.py`), `render_html()` draws a title card or a picture layout, and
    `generate_picture()` asks Gemini's image model (`~/.google-key`) for a picture from a
-   description. The model calls run side by side; the programs one at a time, so recordings are
+   description (it always asks for the picture alone: image models sometimes draw it as a post
+   in an app, with made-up text, or with black bars, which are cut off). The model calls run side by side; the programs one at a time, so recordings are
    smooth. A row whose Image Source has not changed keeps its image.
 3. **Run the answer as it is.** It is never sent back to the model to fix, as with the games. A
    row whose image fails is fixed by rewording its Image Source, then remade alone.
@@ -158,20 +193,19 @@ Remake the video after a game shown in it is rebuilt.
 
 ## Appendix: the script
 
-Made by `make` (`bin/video-script.py`) from the Google Sheet [Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0), the script itself: edit the sheet, not this copy.
+Made by `make` (`bin/video-script.py`) from `docs/video-script.csv`, the snapshot of the Google Sheet [the script](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0) that the video is built from: edit the sheet, not this copy.
 
 | # | Script | Image Source |
 |---|---|---|
-| 1 | The multiplication table is taught in classrooms around the world. It's the most universal academic requirement for young children. But it amounts to memorizing a lot of numbers, and children often lack the motivation to learn it. | Photorealistic images of typical classrooms in these countries: USA, China, Russia, Iran, Ethiopia, Germany. The image should show the teacher and some students in their usual school clothes. The blackboard shows a multiplication problem, other things on the wall represent what a typical 2nd grade classroom would have in that country. |
-| 2 | That's where multiply.by comes in. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
+| 1 | Children around the world memorize different prayers, poems and anthems. But one thing every child has to learn is the same: the times table. And most children find it boring. | Photorealistic images of typical second grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia, Vietnam. The image shows the teacher and some students in their usual school clothes. A blackboard or smartboard shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran and Vietnam, a portrait of Khomeini or Ho Chi Minh. (The flags and portraits reflect what is actually found in those classrooms.) |
+| 2 | That's where multiply.by comes in. It puts the times table in a context that children love: games. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
 | 3 | Pick a game: trains, dinosaurs, robots, planets and more. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
-| 4 | Let's try the Robot Workshop first. Each right answer adds a part to the robot. | https://multiply.by/robot/ (played: 5 right answers, with the game's sounds) |
-| 5 | A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers. |
-| 6 | Every answer moves something along. | https://multiply.by/trains/ (played: 5 right answers, with the game's sounds) |
-| 7 | A wrong answer teaches the right one, and the question comes back later. | https://multiply.by/robot/ (played: 1 wrong answer, then 2 right) |
-| 8 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
-| 9 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
-| 10 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
-| 11 | The prompt is public. Paste it into any chatbot and build your own. | https://multiply.by/trains/prompt/ |
-| 12 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
-| 13 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |
+| 4 | Let's try the Robot Workshop first. Each right answer adds a part to the robot. | https://multiply.by/robot/ (played: 3 right answers, with the game's sounds) |
+| 5 | Every answer moves something along. | https://multiply.by/robot/ (played: 2 right answers, with the game's sounds) |
+| 6 | A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers on the robot game |
+| 7 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
+| 8 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
+| 9 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
+| 10 | The prompt is public. Paste it into any chatbot and build your own. | https://multiply.by/trains/prompt/ |
+| 11 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
+| 12 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |
