@@ -13,8 +13,6 @@ then the scenes put together and encoded into video/. Needs python3.10's package
 """
 import argparse
 import concurrent.futures
-import csv
-import io
 import json
 import os
 import re
@@ -29,8 +27,6 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 BUILD = os.path.join(REPO, "build", "video")
 OUT = os.path.join(REPO, "video")
-SHEET = "1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8"
-CSV_URL = f"https://docs.google.com/spreadsheets/d/{SHEET}/export?format=csv&gid=0"
 MODELS = {"opus": "claude-opus-5-5", "fable": "claude-fable-5-2", "sonnet": "claude-sonnet-5-5"}
 PRICES = {"claude-opus-5-5": (4, 20), "claude-fable-5-2": (8, 40), "claude-sonnet-5-5": (2, 10)}
 TTS_MODEL = "gemini-3.8-flash-tts"
@@ -44,6 +40,8 @@ ap.add_argument("--stage", choices=["1", "2"])
 ap.add_argument("--row", type=int, action="append", default=[])
 ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))
 ap.add_argument("--force", action="store_true")
+ap.add_argument("--youtube-only", action="store_true",
+                help="stage 2 makes only the YouTube files (no website video, WebM or poster)")
 args = ap.parse_args()
 os.environ["SITE"] = args.site.rstrip("/")
 
@@ -59,26 +57,24 @@ def duration(path):
 
 
 def read_script():
-    try:
-        req = urllib.request.Request(CSV_URL, headers={"User-Agent": "multiply.by-build"})
-        text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8")
-    except Exception as e:
-        cached = os.path.join(BUILD, "script.csv")
-        if not os.path.exists(cached):
-            raise SystemExit(f"cannot read the script's sheet: {e}")
-        print(f"cannot read the sheet ({e}): using {cached}")
-        text = open(cached, encoding="utf-8").read()
-    os.makedirs(BUILD, exist_ok=True)
-    with open(os.path.join(BUILD, "script.csv"), "w", encoding="utf-8") as f:
-        f.write(text)
-    rows = list(csv.reader(io.StringIO(text)))
-    names = [c.strip().lower() for c in rows[0]] if rows else []
-    if "script" not in names or "image source" not in names:
-        raise SystemExit(f"the sheet's first row has no Script and Image Source headings: {rows[:1]}")
-    a, b = names.index("script"), names.index("image source")
-    rows = [((r[a] if a < len(r) else "").strip(), (r[b] if b < len(r) else "").strip())
-            for r in rows[1:]]
-    return [r for r in rows if r[0] or r[1]]
+    """The script from docs/video-script.csv, after bringing it and VIDEO.md's appendix up to
+    date with the sheet (bin/video-script.py), so the video and the notes show one snapshot."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("video_script", os.path.join(HERE, "video-script.py"))
+    vs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(vs)
+    for d in (BUILD, OUT, os.path.dirname(vs.MD_PATH)):
+        os.makedirs(d, exist_ok=True)
+    if not os.path.exists(vs.MD_PATH):   # the notes, from the website, when not given
+        url = os.environ["SITE"] + "/docs/VIDEO.md"
+        with open(vs.MD_PATH, "w", encoding="utf-8") as f:
+            f.write(urllib.request.urlopen(url, timeout=30).read().decode("utf-8"))
+        print(f"{vs.MD_PATH}: from {url}")
+    vs.fetch()
+    if not os.path.exists(vs.CSV_PATH):
+        raise SystemExit(f"no {vs.CSV_PATH} and the sheet cannot be read")
+    vs.appendix(vs.MD_PATH)
+    return vs.rows()
 
 
 def row_dir(n):
@@ -143,7 +139,8 @@ def stage1_row(n, source, prev):
     text = PROMPT.format(doc=video_lib.__doc__.strip(), context=context, source=source)
     from anthropic import Anthropic
     model = model_name()
-    key = open(os.path.expanduser("~/.anthropic_key")).read().strip()
+    import video_lib
+    key = video_lib.api_key("anthropic")
     t0 = time.time()
     with Anthropic(api_key=key).beta.messages.stream(
             model=model, max_tokens=32000, betas=["server-side-fallback-2026-07-01"],
@@ -243,7 +240,8 @@ def voice(n, words):
     if (os.path.exists(out) and os.path.exists(said)
             and open(said, encoding="utf-8").read() == spoken):
         return out
-    key = open(os.path.expanduser("~/.google-key")).read().strip()
+    import video_lib
+    key = video_lib.api_key("google")
     body = {"contents": [{"parts": [{"text": spoken}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
@@ -298,6 +296,14 @@ def scene(n, imgs, length, vstart, vend, heading, out):
     """One scene's clip: `length` s of picture and the page's own sound, at 1080 x 1920, 30 fps;
     the page's sound 18 dB lower while the voice speaks."""
     d = row_dir(n)
+    mkv = out.replace(".mp4", ".mkv")
+    # A scene made from the same pictures, length, voice timing and heading is kept.
+    key = json.dumps([[p, os.path.getmtime(p)] for p in imgs] + [round(length, 3), round(vstart, 3),
+                     round(vend, 3), heading])
+    keyfile = os.path.join(d, "scene.key")
+    if (os.path.exists(mkv) and os.path.exists(keyfile)
+            and open(keyfile, encoding="utf-8").read() == key):
+        return mkv
     duck = f"volume='if(between(t,{vstart:.3f},{vend:.3f}),0.126,1)':eval=frame"
     if imgs[0].endswith(".mp4"):
         src = imgs[0]
@@ -338,8 +344,10 @@ def scene(n, imgs, length, vstart, vend, heading, out):
     run(["ffmpeg", "-loglevel", "error", "-y", *inputs, "-filter_complex", vf + ";" + af,
          "-map", "[v]", "-map", "[a]", "-r", "30", "-c:v", "libx264", "-crf", "14",
          "-preset", "fast", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000",
-         "-ac", "2", out.replace(".mp4", ".mkv")])
-    return out.replace(".mp4", ".mkv")
+         "-ac", "2", mkv])
+    with open(keyfile, "w", encoding="utf-8") as f:
+        f.write(key)
+    return mkv
 
 
 def stamp(t):
@@ -438,23 +446,27 @@ def stage2(rows):
         if p["words"] and p["vlen"]:
             cues += split_cues(p["words"], p["start"] + LEAD, p["start"] + LEAD + p["vlen"])
     captions(cues)
-    yt, web, webm = (os.path.join(OUT, f) for f in ("promo-youtube.mp4", "promo.mp4", "promo.webm"))
-    run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, "-c:v", "libx264", "-profile:v",
+    def encode(name, *opts):   # written beside, then moved in: the site never serves half a file
+        part = os.path.join(OUT, "part-" + name)
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, *opts, part])
+        os.replace(part, os.path.join(OUT, name))
+    encode("promo-youtube.mp4", "-c:v", "libx264", "-profile:v",
          "high", "-crf", "16", "-preset", "slow", "-g", "15", "-bf", "2", "-flags", "+cgop",
          "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
          "-color_trc", "bt709", "-c:a", "aac", "-b:a", "384k", "-ar", "48000", "-ac", "2",
-         "-movflags", "+faststart", yt])
-    run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, "-vf", "scale=720:1280:flags=lanczos",
-         "-c:v", "libx264", "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt",
-         "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", web])
-    run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, "-vf", "scale=720:1280:flags=lanczos",
-         "-c:v", "libvpx-vp9", "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus",
-         "-b:a", "96k", webm])
+         "-movflags", "+faststart")
+    if not args.youtube_only:
+        encode("promo.mp4", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264",
+               "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
+               "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart")
+        encode("promo.webm", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libvpx-vp9",
+               "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k")
     first = plan[0]["start"] + plan[0]["length"] / 2
     run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master, "-frames:v",
          "1", "-q:v", "3", os.path.join(OUT, "promo-thumb.jpg")])
-    run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master, "-frames:v",
-         "1", "-vf", "scale=720:1280", "-q:v", "3", os.path.join(OUT, "promo.jpg")])
+    if not args.youtube_only:
+        run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master,
+             "-frames:v", "1", "-vf", "scale=720:1280", "-q:v", "3", os.path.join(OUT, "promo.jpg")])
     # the contact sheet: the middle of every scene
     sheet = os.path.join(BUILD, "contact.jpg")
     cols = min(len(plan), 7)

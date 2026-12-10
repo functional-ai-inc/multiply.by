@@ -6,10 +6,12 @@ OUT/image-01.png, OUT/image-02.png, ... (from render_html() or generate_picture(
 shows one after another over the scene. Every picture and clip is upright, W x H = 1080 x 1920.
 
     render_html(html, out_png)      a whole HTML document, drawn at 1080 x 1920 CSS pixels
-    file_url(path)                  a file of the site's repo (e.g. "google-play.png") as a
-                                    file:// address, for <img src> in render_html
+    file_url(path)                  a file of the site (e.g. "google-play.png") as an address
+                                    for <img src> in render_html: the local copy, or the website's
+                                    when this folder lacks it
     generate_picture(prompt, out_png)  a picture made by an image model from a description,
-                                    upright 9:16, cropped to 1080 x 1920
+                                    upright 9:16, cropped to 1080 x 1920; the picture alone (no
+                                    text, interface or border is asked for, whatever the prompt)
     record(url, out_mp4, steps)     a page of the site on a phone, recorded at 1080 x 1920 with
                                     the page's own sounds and a mouse pointer that taps the
                                     answers. A fresh browser: no saved progress. steps, in order:
@@ -45,11 +47,33 @@ LOGO_SVG = ('<svg viewBox="0 0 24 24" width="240" height="240"><path d="M3.5 3.5
             'stroke-linecap="round"/></svg>')
 
 
+def api_key(provider):
+    """An API key: the usual environment variable, else this server's key file. Never printed."""
+    names = {"anthropic": (["ANTHROPIC_API_KEY"], ["~/.anthropic_key", "~/.anthropic-key"]),
+             "google": (["GEMINI_API_KEY", "GOOGLE_API_KEY"], ["~/.google-key"])}[provider]
+    for v in names[0]:
+        if os.environ.get(v):
+            return os.environ[v].strip()
+    for f in names[1]:
+        if os.path.exists(os.path.expanduser(f)):
+            return open(os.path.expanduser(f)).read().strip()
+    raise SystemExit(f"no {provider} API key: set {names[0][0]} (or put it in {names[1][0]})")
+
+
 def file_url(path):
+    """A file of the site: the local copy when this folder has it, else the website's (generated
+    files such as android/assets/ are not in git, so a fresh clone has only the website's)."""
     p = path if os.path.isabs(path) else os.path.join(REPO, path)
-    if not os.path.exists(p):
+    if os.path.exists(p):
+        return "file://" + os.path.abspath(p)
+    if os.path.isabs(path):
         raise SystemExit(f"no such file: {path}")
-    return "file://" + os.path.abspath(p)
+    url = SITE + "/" + path.lstrip("/")
+    try:
+        urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30)
+    except Exception as e:
+        raise SystemExit(f"{path}: not in this folder and not on the website ({e})")
+    return url
 
 
 def _browser(p):
@@ -72,10 +96,31 @@ def render_html(html, out_png):
     print("picture", out_png)
 
 
+def _trim_bars(im):
+    """Plain black (or near-black) bars along the edges, which image models sometimes draw into
+    a picture (letterboxing), cut off."""
+    from PIL import ImageStat
+    g = im.convert("L")
+
+    def dark(box):
+        st = ImageStat.Stat(g.crop(box))
+        return st.mean[0] < 12 and st.stddev[0] < 6
+    top, bottom, left, right = 0, im.height, 0, im.width
+    while bottom - top > im.height // 2 and dark((0, top, im.width, top + 4)):
+        top += 4
+    while bottom - top > im.height // 2 and dark((0, bottom - 4, im.width, bottom)):
+        bottom -= 4
+    while right - left > im.width // 2 and dark((left, top, left + 4, bottom)):
+        left += 4
+    while right - left > im.width // 2 and dark((right - 4, top, right, bottom)):
+        right -= 4
+    return im.crop((left, top, right, bottom))
+
+
 def _fit(src_png, out_png):
     """Scale and crop a picture to fill 1080 x 1920 around its middle."""
     from PIL import Image
-    im = Image.open(src_png).convert("RGB")
+    im = _trim_bars(Image.open(src_png).convert("RGB"))
     s = max(W / im.width, H / im.height)
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     x, y = (im.width - W) // 2, (im.height - H) // 2
@@ -83,7 +128,12 @@ def _fit(src_png, out_png):
 
 
 def generate_picture(prompt, out_png):
-    key = open(os.path.expanduser("~/.google-key")).read().strip()
+    key = api_key("google")
+    # Image models sometimes frame a picture as a screenshot of a post or an app, with made-up
+    # text: every request asks for the picture alone.
+    prompt = (prompt.rstrip() + "\n\nA single ordinary photograph of the scene. Add no text or "
+              "captions beyond what is in the scene itself (such as writing on a blackboard), and "
+              "no app, website or social-media interface, border, watermark or button.")
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["IMAGE"],
                                  "imageConfig": {"aspectRatio": "9:16"}}}
