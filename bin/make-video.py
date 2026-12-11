@@ -41,12 +41,9 @@ ap.add_argument("--stage", choices=["1", "2"])
 ap.add_argument("--row", type=int, action="append", default=[])
 ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))
 ap.add_argument("--force", action="store_true")
-ap.add_argument("--youtube-only", action="store_true",
-                help="stage 2 makes only the YouTube files (no website video, WebM or poster)")
-ap.add_argument("--no-webm", action="store_true",
-                help="no promo.webm (the slowest encode; the site's pages play promo.mp4)")
-ap.add_argument("--web-only", action="store_true",
-                help="stage 2 makes only the website files (promo.mp4, .webm, poster; no YouTube file)")
+ap.add_argument("--all", action="store_true",
+                help="stage 2 also makes the YouTube files (promo-youtube.mp4, its cover) and "
+                     "promo.webm; without it, only the website's promo.mp4, its poster and captions")
 args = ap.parse_args()
 os.environ["SITE"] = args.site.rstrip("/")
 
@@ -558,24 +555,23 @@ def stage2(rows):
         part = os.path.join(OUT, "part-" + name)
         run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, *opts, part])
         os.replace(part, os.path.join(OUT, name))
-    if not args.web_only:
+    if args.all:   # only when asked: the slow encodes
         encode("promo-youtube.mp4", "-c:v", "libx264", "-profile:v", "high", "-crf", "16",
                "-preset", "slow", "-g", "15", "-bf", "2", "-flags", "+cgop", "-pix_fmt", "yuv420p",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                "-c:a", "aac", "-b:a", "384k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart")
-    if not args.youtube_only:
-        encode("promo.mp4", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264",
-               "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
-               "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart")
-        if not args.no_webm:
-            encode("promo.webm", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libvpx-vp9",
-                   "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k")
+    encode("promo.mp4", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264",
+           "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart")
+    if args.all:
+        encode("promo.webm", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libvpx-vp9",
+               "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k")
     first = plan[0]["start"] + plan[0]["length"] / 2
-    run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master, "-frames:v",
-         "1", "-q:v", "3", os.path.join(OUT, "promo-thumb.jpg")])
-    if not args.youtube_only:
+    if args.all:
         run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master,
-             "-frames:v", "1", "-vf", "scale=720:1280", "-q:v", "3", os.path.join(OUT, "promo.jpg")])
+             "-frames:v", "1", "-q:v", "3", os.path.join(OUT, "promo-thumb.jpg")])
+    run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master,
+         "-frames:v", "1", "-vf", "scale=720:1280", "-q:v", "3", os.path.join(OUT, "promo.jpg")])
     # the contact sheet: the middle of every scene
     sheet = os.path.join(BUILD, "contact.jpg")
     cols = min(len(plan), 7)
@@ -587,7 +583,9 @@ def stage2(rows):
     print(f"stage 2: {total:.1f} s, {len(plan)} scenes")
     for f in sorted(os.listdir(OUT)):
         if f.startswith("promo"):
-            print(f"  {os.path.join(OUT, f)}  {os.path.getsize(os.path.join(OUT, f)) / 1e6:.1f} MB")
+            path = os.path.join(OUT, f)
+            old = "  (from an earlier build)" if os.path.getmtime(path) < os.path.getmtime(master) else ""
+            print(f"  {path}  {os.path.getsize(path) / 1e6:.1f} MB{old}")
     print(f"  contact sheet: {sheet}")
 
 
