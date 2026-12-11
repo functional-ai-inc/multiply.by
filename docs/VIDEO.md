@@ -1,12 +1,31 @@
 # The multiply.by promo video
 
+## Script
+
+| Script | Image Source |
+|---|---|
+| Nearly every child in the world has to learn the times table. And they all say the same thing: it's boring. | Photorealistic images of typical third grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini. (The flags and portraits reflect what is actually found in those classrooms.) |
+| That's where multiply.by comes in. It turns the times table into games: the antidote to boredom. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
+| Let's try Robot Workshop first. Each right answer adds a part, until the robot is built. | https://multiply.by/robot/ (played: 16 right answers, with no sound from the game, played quickly and sped up) |
+| A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers on the robot game, with sound. |
+| Dot Array uses a standard teaching tool, the dot array, to show what multiplying means: rows times columns. Watch each array split into easier facts, like five eights and two eights: two easy facts that add up to the hard one. | https://multiply.by/dots/ (played: 4 right answers, each after its array has split; hold for 2 seconds on one split before answering it) |
+| The dinosaur game has animation showing how each animal actually moved. Each stage brings a new dinosaur, all the way to the T. rex. | https://multiply.by/dino/ (played 2 answers at normal speed, then accelerate to the question and answer it). |
+| Feed the monster a cookie for each right answer, or get a surprised look for a wrong one. | https://multiply.by/monster Play 2 right answers and one wrong one. |
+| Every game ends with something to explore: you can find all the end screens on the Catalog page. | https://multiply.by/catalog Scroll. |
+| The Catalog also contains information for parents and educators. | https://multiply.by/catalog/#dots Scroll. |
+| The game board keeps score: best results, and games still in progress. | https://multiply.by/ (the game board after the plays above, in the same browser session: each game's results on its tile, best scores of finished games and progress of games in progress. Hold on the top tiles (Robot Workshop, Dot Array, Dinosaurs) for 3 seconds, then scroll slowly down only as far as the last game's tile; never to the footer) |
+| Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
+| The prompt is public. Paste it into a chatbot and build your own. | https://multiply.by/trains/prompt/ |
+| **multiply.by** Play now. | a screenshot of https://multiply.by/video/, the file this video is built from, showing its Script table: taken at a computer's width (1280 px wide), so the title and several rows of the table show, then fitted into the frame; a still picture, no scrolling (4 s) |
+
+## About these notes
+
 Notes for making the promo video, in two versions: one for the website and one for YouTube. The
-script is a Google Sheet (under "The script" below): edit it there and the next build uses it.
+script is a Google Sheet (under "The script" below; the Script table above is a copy): edit it
+there and the next build uses it.
 This page is also at https://multiply.by/video/.
 
-Give this file to an AI agent and ask it to make the video: it needs no copy of the site's code,
-only the three tools below, downloaded from the website. If a step fails, say which stage, row
-and step, and show the error.
+Give this file to an AI agent and ask it to make the video.
 
 ## What you need
 
@@ -64,14 +83,14 @@ The script is the Google Sheet
 [Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0),
 Sheet1: column A is the Script, column B the Image Source, row 1 their headings, one scene per
 row from row 2, in order. The build finds the two columns by their headings, so columns may be
-added or moved; the appendix below numbers the scenes. Anyone with the link can view it; the owner edits it like
+added or moved; the Script table at the top numbers the scenes. Anyone with the link can view it; the owner edits it like
 any sheet.
 
 - **Reading it** needs no key: `bin/video-script.py --fetch` downloads the CSV export of the
   sheet linked above (the first Google Sheets link in this section; its `gid`, if any, names the
   tab) into `docs/video-script.csv` (in git), rewriting it only when the sheet changed; without the
-  network the last one is kept. That CSV is the one snapshot of the script: the appendix at the
-  end of this file is made from it (`make`, or `bin/video-script.py`), and `make-video.py` brings
+  network the last one is kept. That CSV is the one snapshot of the script: the Script table at
+  the top of this file is made from it (`make`, or `bin/video-script.py`), and `make-video.py` brings
   both up to date, then builds from the same CSV. Commit the CSV and this file with a video worth
   keeping, so the script in git is the one the video was made from. Neither copy is edited.
 - **Writing to it** (Claude proposing rows or changing cells, when the owner asks): the Sheets API
@@ -163,7 +182,11 @@ that are missing.
 2. **The scene lengths.** ffprobe gives each voice file's length; the scene lasts that plus
    0.6 s, at least 3 s, unless the row gives its own time. A still image gets the slow zoom. A
    longer clip is sped up to fit (at most 8x; if still too long its start is cut, so a clip that
-   ends on a finish screen keeps it); a shorter one holds its last frame.
+   ends on a finish screen keeps it); a shorter one holds its last frame. **A hold is always
+   honored:** "hold for N seconds" in an Image Source becomes a `("hold", N)` step of
+   `record()`, and those N seconds play at normal speed while the rest of the clip is sped up;
+   when the holds leave too little time, the scene grows longer than its line (the game's sounds
+   carry on after the voice).
 3. **Put it together** with ffmpeg: 0.4 s cross-fades between scenes, the voice at full level,
    the game's sounds raised so their loudest peaks at -1 dB, then 6 dB lower under the voice
    (18 dB lower could not be heard) and at full level between lines. Music goes in only if the
@@ -201,24 +224,4 @@ The agent checks the files; the owner watches the video and does the publishing 
 
 Remake the video after a game shown in it is rebuilt.
 
-## Appendix: the script
-
-Made by `make` (`bin/video-script.py`) from `docs/video-script.csv`, the snapshot of the Google Sheet [the script](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0) that the video is built from: edit the sheet, not this copy.
-
-| # | Script | Image Source |
-|---|---|---|
-| 1 | Children around the world memorize different prayers, poems and anthems. But one thing every child has to learn is the same: the times table. And most children find it boring. | Photorealistic images of typical third grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia, Vietnam. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran and Vietnam, a portrait of Khomeini or Ho Chi Minh. (The flags and portraits reflect what is actually found in those classrooms.) |
-| 2 | That's where multiply.by comes in. It puts the times table in a context that children love: lots of different games. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
-| 3 | Let's try the Robot Workshop first. Each right answer adds a part to the robot. | https://multiply.by/robot/ (played: 3 right answers, with the game's sounds) |
-| 4 | Every answer moves something along. | https://multiply.by/robot/ (played: 2 right answers, with the game's sounds) |
-| 5 | A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers on the robot game |
-| 6 | Dot Array shows what multiplying means: rows times columns. | https://multiply.by/dots/ (played: 3 right answers) |
-| 7 | Finish a set, and there's a reward. | https://multiply.by/dino/ (played to the finish screen, the rest fast) |
-| 8 | Feed the monster a cookie for each right answer, or get a kind look for a wrong one. | https://multiply.by/monster Play 2 right answers and one wrong one. |
-| 9 | At the end of the game, you get more details about the game. | https://multiply.by/trains Play a right answer, then quickly |
-| 10 | You can get to the end screen right away by clicking "Game Details" at the bottom. | https://multiply.by/planes Click "Game Details" and then scroll slowly on the end screen. Hold for two seconds at the bottom. |
-| 11 | Back on the game board, every game shows how you did: best scores for the games you finished, and your progress in the ones you're still playing. | https://multiply.by/ (the game board after the plays above, in the same browser session: each game's results on its tile, best scores of finished games and progress of games in progress. Hold on the top tiles (Robot Workshop, Dot Array, Dinosaurs) for 3 seconds, then scroll slowly down only as far as the last game's tile; never to the footer) |
-| 12 | Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
-| 13 | The prompt is public. Paste it into a chatbot and build your own. | https://multiply.by/trains/prompt/ |
-| 14 | Free on the website, and on Google Play with no ads. | android/assets/phone/phone-05-games.png beside the Google Play badge, google-play.png |
-| 15 | **multiply.by** Play now. | title: the logo, https://multiply.by and the Google Play badge (4 s) |
+The Script table at the top is made by `make` (`bin/video-script.py`) from `docs/video-script.csv`, the snapshot of the Google Sheet [the script](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0) that the video is built from: edit the sheet, not this copy.
