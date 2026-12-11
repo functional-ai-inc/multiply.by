@@ -136,7 +136,7 @@ ios/index.html: docs/IOS.md bin/md-html.py
 # model. The video itself is made by bin/make-video.py (docs/VIDEO.md), not by make.
 # The video's script: the Google Sheet, read on every make into docs/video-script.csv (rewritten
 # only when the sheet changed; without the network the old one is kept), and from that CSV the
-# appendix of VIDEO.md. bin/make-video.py reads the same CSV.
+# Script table at the top of VIDEO.md. bin/make-video.py reads the same CSV.
 docs/video-script.csv: FORCE
 	python3 bin/video-script.py --fetch $@
 
