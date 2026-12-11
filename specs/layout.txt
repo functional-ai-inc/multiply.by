@@ -173,9 +173,9 @@ on tablets and computers everything is in one row and there is no menu button.
 
 - THE ITEMS, in this order:
   1. MUTE (game pages only): the speaker icon button, described by the game.
-  2. THE MENU PANEL items: GAME BOARD (the four squares and the words, phones only), ABOUT, then
-     the game's RULES (game pages only; the game's RESET is inside its RULES popup, not in the
-     menu).
+  2. THE MENU PANEL items: GAME BOARD (the four squares and the words, phones only), ABOUT,
+     CATALOG, then the game's RULES (game pages only; the game's RESET is inside its RULES popup,
+     not in the menu).
   2a. ABOUT IN THE BAR (`#about-link`, pages without MUTE only: the front page, Build it, About):
      on phones the bar has room for ABOUT at its left end, so there ABOUT is in the bar as well as
      in the panel. Pure CSS in SITE FRAME CODE: shown only when #menu-panel is the bar's first
@@ -201,6 +201,8 @@ on tablets and computers everything is in one row and there is no menu button.
     everywhere else (phones, and a game page on a smaller screen) it is the plain icon alone:
     `.games-word { display: none; }`.
   - ABOUT opens the About page.
+  - CATALOG opens the Catalog (https://multiply.by/catalog/): the end of every game in one place,
+    its facts and the prompt that made them.
   - BUILD IT opens "Build it yourself": each game with the prompt and model that built it. Two
     words, never broken across two lines.
   - SOURCE opens the page's own build instructions as a web page: the folder `prompt/` next to the
@@ -215,7 +217,7 @@ on tablets and computers everything is in one row and there is no menu button.
   `flex-shrink: 0`, so items can never squeeze into each other or overlap. GAMES has
   `margin-left: auto`, so GAMES, BUILD IT, SOURCE and the menu button sit
   together at the right end, and MUTE (where there is one) at the left end.
-- MENU ITEMS (ABOUT, RULES, GAMES and MUTE): plain text (or a plain icon), no
+- MENU ITEMS (ABOUT, CATALOG, RULES, GAMES and MUTE): plain text (or a plain icon), no
   button look: no border, background, box or shadow. One class, `menu-item`: 'display: flex;
   align-items: center; padding: 0 6px; margin: 0; border: none; background: none;
   text-decoration: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: bold;
@@ -229,7 +231,7 @@ on tablets and computers everything is in one row and there is no menu button.
   page): calm, so a child playing is not drawn away from the game. Hover and keyboard focus:
   background #eff6ff.
 - THE CURRENT PAGE (the games have none; GAMES on the front page (the game board), BUILD IT
-  on the Build it page, ABOUT on the About page): that item has `aria-current="page"`; a text item and the GAMES
+  on the Build it page, ABOUT on the About page, CATALOG on the Catalog page): that item has `aria-current="page"`; a text item and the GAMES
   icon are dark blue #1e40af, the BUILD IT button gets background #eff6ff. It still works as a
   link.
 
@@ -339,14 +341,14 @@ each marked by an HTML comment in UPPERCASE inside the HTML block:
   pages leave both slots empty.
 - SOURCE-ADDRESS: the href of SOURCE, the address the page's own spec gives.
 - THE CURRENT PAGE: the item for this page (GAMES `#games-link` on the front page, BUILD IT on the
-  Build it page, ABOUT on the About page: both ABOUT links; none on a game) gets
-  `aria-current="page"`.
+  Build it page, ABOUT on the About page: both ABOUT links; CATALOG `#catalog-link` on the Catalog
+  page; none on a game) gets `aria-current="page"`.
 The HTML comments may stay or go. Where the three blocks go:
 - HTML: the title band and the menu bar are the first two children of the page column, in this
   order; the footer is its last child.
 - CSS: inside the page's <style>, AFTER the page's own rules. The page's own CSS never names
   `#title-band`, `#logo`, `#tagline`, `#share-site`, `#share-menu`, `.share-item`, `#share-msg`,
-  `#menu-bar`, `#menu-panel`, `.menu-item`, `.panel-only`, `#about-link`, `#games-link`, `.games-word`,
+  `#menu-bar`, `#menu-panel`, `.menu-item`, `.panel-only`, `#about-link`, `#catalog-link`, `#games-link`, `.games-word`,
   `.menu-button`, `#build-it-link`, `#source-link`, `#menu-toggle` or `#footer` (a game's MUTE
   button may be styled by its own id, e.g. `#mute-btn`).
 - JavaScript: its own <script> at the very end of the <body>, after the page's other scripts. It
@@ -380,6 +382,7 @@ THE HTML:
       <div id="menu-panel">
         <a class="menu-item panel-only" href="https://multiply.by/"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#3b82f6"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>GAME BOARD</span></a>
         <a class="menu-item" href="https://multiply.by/about/">ABOUT</a>
+        <a class="menu-item" id="catalog-link" href="https://multiply.by/catalog/">CATALOG</a>
         <!-- RULES: a game's own <button type="button" class="menu-item" id="rules-btn">RULES</button> here; other pages: nothing -->
       </div>
       <a class="menu-item" id="about-link" href="https://multiply.by/about/">ABOUT</a>

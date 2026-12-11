@@ -1,4 +1,5 @@
-SITE INFO (a three-column block at the bottom of the page, directly above the copyright footer)
+SITE INFO (a block at the bottom of the page, directly above the copyright footer: the footer menu,
+then three columns)
 - The element <div id="site-info"> (exactly this id), the last thing in the page column before
   <div id="footer">, which stays exactly as SITE LAYOUT describes it: the copyright line is still
   the very last line of the page, and #footer holds nothing else. #site-info is not inside #footer.
@@ -7,6 +8,7 @@ SITE INFO (a three-column block at the bottom of the page, directly above the co
   #site-info directly on top of #footer with no gap between them.
 - Look: white background, a 1px #e5e7eb top border, the page column's full width, padding 20px 16px.
   Text 0.875rem, line-height 1.5, color #374151, left-aligned.
+- First, THE FOOTER MENU (below), then the three columns under it.
 - Three columns side by side, in the order LEFT, CENTER, RIGHT below (`display: grid;
   grid-template-columns: 1fr 1fr 1fr; gap: 24px;`) on screens 768px and wider; narrower than 768px
   one column, in the same order, 20px between them.
@@ -15,6 +17,22 @@ SITE INFO (a three-column block at the bottom of the page, directly above the co
   column's title is also an <h2>, but larger (see RIGHT). The three columns start at the same top
   edge.
 - No other lines, links, pictures or icons than those below.
+
+THE FOOTER MENU: the site's pages for grown-ups, on one line at the top of the block (these pages
+are read mostly on computers; the menu bar at the top stays as it is).
+- Exactly this HTML, in this order:
+  <nav id="footer-menu" aria-label="Site pages"><a href="https://multiply.by/">Game board</a><a href="https://multiply.by/catalog/">Catalog</a><a href="https://multiply.by/build-it/">Build it yourself</a><a href="https://multiply.by/about/">About</a><a href="https://github.com/functional-ai-inc/multiply.by" target="_blank" rel="noreferrer">Source code on GitHub</a><a class="footer-video" href="https://multiply.by/video/promo.mp4" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2563eb"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Video</a></nav>
+- VIDEO, the last item: the promo video (it opens in a new tab), a round blue play icon (the
+  inline SVG above, 20 x 20px) then the word "Video", in one line: `#footer-menu .footer-video {
+  display: inline-flex; align-items: center; gap: 6px; }`, the same link look as the others.
+- The page's current item (the same as in the menu bar: Game board on the front page, Catalog,
+  Build it yourself or About on those pages) gets `aria-current="page"` and is near-black
+  (#111827), not underlined; it stays a link.
+- Look: `display: flex; flex-wrap: wrap; gap: 6px 20px;` links 0.9375rem, bold, dark blue
+  #1e40af, no underline (underlined on hover and keyboard focus), each on one line (`white-space:
+  nowrap`); on a narrow phone the row wraps onto two or three lines, never sideways. Under it 16px
+  of space and a 1px #e5e7eb line (`padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px
+  solid #e5e7eb;`), then the three columns.
 
 LEFT: the Android app, nothing else. Title "Get the app". Text, one line, exactly:
 "The games on Android: free, no ads, no in-app purchases, and it works offline."
@@ -60,6 +78,9 @@ replace it with a text φ):
   prompts.", in the column's normal text style (as the other two columns' text), margin 0.
 
 CHECKS FOR SITE INFO
+- The footer menu is the block's first line: six links in the order above (the last the play
+  icon and "Video", opening https://multiply.by/video/promo.mp4 in a new tab), the current page's
+  one marked, wrapping at 360px with no sideways scroll.
 - On every screen size, #site-info sits directly above the copyright line, both at the bottom of
   the screen on a short page, with no sideways scroll; three columns at 768px and wider, one
   column at 360px; when side by side, the three columns start at the same top edge, the LEFT and

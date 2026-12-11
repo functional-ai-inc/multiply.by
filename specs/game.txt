@@ -732,9 +732,9 @@ page:
 
 - MENU on this page: the site's menu (MENU BAR in SITE LAYOUT) with this game's own items: MUTE
   (the speaker icon) at the left end of the bar, always visible; RULES (INFO) in the MENU PANEL
-  after GAMES and ABOUT; then the GAMES icon and the outlined BUILD IT and SOURCE buttons. On a
+  after GAMES, ABOUT and CATALOG; then the GAMES icon and the outlined BUILD IT and SOURCE buttons. On a
   phone the bar shows MUTE, GAMES, BUILD IT, SOURCE and the menu button; on wider screens one
-  row: MUTE, ABOUT, RULES, the GAME BOARD button, BUILD IT, SOURCE. No HOME, and RESET is NOT in
+  row: MUTE, ABOUT, CATALOG, RULES, the GAME BOARD button, BUILD IT, SOURCE. No HOME, and RESET is NOT in
   the menu: it is inside the How to Play panel (RESET below). No item is the current page. MUTE
   and RULES have the `menu-item` class. There is no DEMO item. The score is NOT in this bar; it is in
   the INDICATORS next to the question.

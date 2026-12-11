@@ -73,7 +73,7 @@ CHECKS
   all four sizes, nothing cut off (its scrollWidth is not more than its clientWidth). The tagline shows at
   768x1024 and 1280x800 and is hidden at 360x640 and 640x360.
 - The menu bar shows the GAMES icon (current), BUILD IT, SOURCE and the menu button on one line at
-  360px, nothing cut off; the menu panel holds GAMES (current) and ABOUT; the logo opens
+  360px, nothing cut off; the menu panel holds GAMES (current), ABOUT and CATALOG; the logo opens
   https://multiply.by/; SOURCE opens https://multiply.by/prompt/.
 
 #include footer.txt

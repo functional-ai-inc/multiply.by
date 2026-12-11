@@ -387,7 +387,7 @@ Use the base file's own names, so the building model ties your changes to its co
 - Menu:
   - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES icon,
     BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
-    GAME BOARD (icon and words), ABOUT and RULES (a popup, which holds the reset button,
+    GAME BOARD (icon and words), ABOUT, CATALOG and RULES (a popup, which holds the reset button,
     "Start this set again", which resets at ONE tap: never behind `confirm()`, which in the
     Android app always answers "cancel"; see RESET in the base file; RESET is not a menu item).
     CRITICAL: a gamified game keeps EXACTLY this menu, the same items in the same order, with the same ids and classes: it adds no item and
