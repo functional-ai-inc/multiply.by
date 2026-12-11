@@ -1,0 +1,193 @@
+Create a web page using a modern minimalist layout.
+Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no libraries, nothing
+loaded from any server except the games' finish screens below (one <iframe> each). All CSS in one
+<style> in the <head>, all code in one plain <script> at the end of the <body>.
+
+<title>Catalog – Multiply.by: What Each Game Tells</title>
+In the <head>, directly after the title, include exactly: <meta name="description" content="The end of every Multiply.by game in one place: robots, dinosaurs, trains, planes, planets, evolution, the Great Wall and more, each with its own facts and the prompt that made them.">
+In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
+In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
+
+The page has the site's frame, described in SITE LAYOUT below: the title band, the menu bar, this
+page's content (the games' finish screens), the site info (SITE INFO below) and the footer.
+- MENU: the site's menu (MENU BAR in SITE LAYOUT), with CATALOG as the current page
+  (`aria-current="page"` on `#catalog-link`). No MUTE or RULES. The logo, the title band and the GAMES icon
+  are the way back to the games: the page also opens inside the installed app, where iPhone shows
+  no back button.
+- SOURCE on this page: <a href="https://multiply.by/catalog/prompt/">
+- Page background light gray (#f3f4f6).
+- The page column is a flex column at least as tall as the screen (`min-height: 100vh`, and
+  `min-height: 100dvh` after it): title band, menu bar, the content, then the site info and the
+  footer pushed to the bottom of the screen (`margin-top: auto` on the site info). The page scrolls
+  normally. The page column keeps the layout's width (720px at most): the finish screens are made
+  for a phone-sized panel.
+
+<header>Catalog</header>
+<tagline>The end of every game in one place: its facts, and the prompt and model that made them.</tagline>
+The header and tagline sit above the content, 16px below the menu bar, with 12px of space at the
+sides (the same as the cards below). Header: bold, about 1.75rem, near-black (#111827). The tagline
+is directly under it (it may wrap on phones): normal weight, slightly smaller than body text, muted
+gray (#6b7280).
+
+WHAT IS SHOWN
+Each game ends on a finish screen: a row of pictures of the stages the game goes through (the
+trains, the robots, the planets, ...), the results, the games grid, and at the bottom the game's
+own block of facts ("Plane Facts", "Why Dots?", ...). This page shows, for every game, the game's
+own block, copied from the game itself after each build (a tool does this:
+the page only shows the copies). Each copy is a small web page in this folder, the game's KEY
+followed by ".html" (for example /catalog/trains.html), shown in an <iframe>.
+
+THE CONTENTS
+- Under the tagline, 12px below it, a row of links, one per game, in the order of ORDERS (below),
+  each the game's SHORT NAME linking to its card on this page (href="#KEY", e.g. href="#trains"):
+  small pill buttons (0.875rem, bold, #1e40af on white, 1px #e5e7eb border, 999px rounded
+  corners, padding 4px 12px, no underline; #eff6ff background on hover and keyboard focus) that
+  wrap onto more lines (`display: flex; flex-wrap: wrap; gap: 8px;`), with 12px of space at the
+  sides. It never scrolls sideways.
+
+THE CARDS
+- Under the contents, 16px below them, one CARD per game, in the order of ORDERS, one under the
+  other (one column at every screen size), 40px apart (so each game reads as its own card, never
+  blending into the next), with 12px of space at the sides.
+- CARD: a <section id="KEY"> (e.g. id="trains"), white, a clearly visible 1px #9ca3af border, 12px
+  rounded corners, a shadow (0 4px 14px rgba(0,0,0,0.12)), `overflow: hidden` (the corners clip the finish screen),
+  `scroll-margin-top: 12px`.
+- Inside each card, from top to bottom:
+  1. THE CARD'S HEAD, padding 12px 16px, background #f9fafb, a 1px #d1d5db line under it, a flex row
+     (`display: flex; align-items: center; gap: 12px;`):
+     - the game's ICON (the picture in GAMES below): <img src="ICON" alt="" width="60" height="48"
+       loading="lazy">, 60 x 48px, `object-fit: cover`, 8px rounded corners, a 1px #e5e7eb border,
+       `flex: none`;
+     - the game's SHORT NAME as an <h2> (bold, 1.25rem, #111827, margin 0, `flex: 1; min-width: 0`),
+       a link to the game (no underline, color inherited; dark blue #1e40af on hover);
+     - a link "Play →" to the game, at the right end of the row (bold, 0.875rem, dark blue #1e40af,
+       no underline, underlined on hover; `white-space: nowrap`).
+  2. THE FINISH SCREEN: exactly this, with KEY and SHORT NAME filled in:
+     <iframe class="finish" src="/catalog/KEY.html" title="SHORT NAME: facts" loading="lazy"></iframe>
+     `display: block; width: 100%; border: 0; height: 600px;` at first. The copy is as tall as its
+     content and says how tall it is: it sends the page a message
+     `{catalog: KEY, height: NUMBER}` (window.postMessage, the height in CSS pixels) when it loads
+     and whenever its height changes (a narrower screen makes it taller). The page listens
+     (`addEventListener('message', ...)`): a message whose `event.origin` is the page's own
+     `location.origin` and whose `data.catalog` is one of the games' KEYS sets that game's iframe
+     height to the number in px (`Math.ceil`); any other message is ignored. So the iframe never
+     scrolls inside itself: the whole finish screen shows and the page scrolls. If the iframe
+     fails to load, it simply stays as it is.
+  3. THE PROMPT: the game's prompt without the parts about the game itself (play, sounds,
+     rewards), so what is left is what made the card's facts, and the model that built
+     it, so a reader can build it again. At the END of the card, under the finish screen: padding 12px 16px 16px, a 1px
+     #d1d5db line above it, background #f9fafb (the box inside it white):
+     - A small label "Prompt extract" (0.75rem, uppercase, letter-spaced, bold, #6b7280), 6px
+       above the box. After it, on the same line, separated by " · ", a link "Full prompt" (same
+       size, not uppercase, dark blue #1e40af, no underline, underlined on hover) to the game's
+       PROMPT PAGE: the game address followed by "prompt/" (e.g. https://multiply.by/trains/prompt/).
+     - THE DATA, READ FROM THE SITE EACH TIME THE PAGE OPENS (never written into the page): at
+       start-up, for each card, `fetch('/catalog/KEY-prompt.json', { cache: 'no-cache' })` (all
+       cards at once, each on its own). It is JSON made by a tool after each build, e.g.
+         {"prompt": "Multiply express: steam, mallard, diesel, high speed, maglev.\nMake the train images photo-realistic.\n...",
+          "model": "GPT-6.1 Terra", "effort": "high", "chat": "ChatGPT"}
+       `prompt` is the text (lines as in the prompt file, paragraphs apart by a blank line),
+       `model` the model's name as it is to be shown, `effort` its
+       effort (may be ""), `chat` the chatbot whose web app built the game (may be "": built
+       through the model's API).
+     - The box shows `prompt` FLOWING, with its paragraphs kept: split into paragraphs at each
+       blank line (`/\n\s*\n/`); inside a paragraph every line break becomes a single space and
+       runs of spaces become one, EXCEPT before a line that starts with "- " or with a number and
+       ")" (a list item, e.g. "1)"), which keeps its line break; one empty line between
+       paragraphs; shown with `white-space: pre-line`. The words are shown exactly as they are.
+       Built from text nodes (`textContent`, `createTextNode`), never `innerHTML`. Each https://
+       address in it is a link (target="_blank" rel="noopener", dark blue #1e40af, bold, not
+       underlined).
+     - While it loads the box shows "Loading…" in #6b7280; if it fails (no answer, a status other
+       than 200, or not JSON), "The prompt could not be loaded:" and a link "open the prompt" to
+       the prompt page, in #6b7280, and no model line.
+     - The box: `white-space: pre-line; overflow-wrap: anywhere;` monospace at 0.8125rem,
+       line-height 1.45, #111827 on white, a 1px #e5e7eb border, 8px rounded corners, padding
+       10px 40px 10px 12px (room on the right for the copy button), margin 0, as tall as its text
+       - LIMITED HEIGHT: at most 8 lines of text show (`max-height: calc(8 * 1.45em + 20px)`:
+         eight lines plus the padding), with `overflow-y: auto`: a longer prompt scrolls inside
+         the box with its own scroll bar; a shorter one shows whole, as tall as its text, with no
+         scroll bar. So the copy button stays put while the text scrolls, the box and its button
+         sit in a wrapper <div class="prompt-wrap"> (`position: relative;`). When the box scrolls
+         (`scrollHeight > clientHeight`, checked after the text is put in and when the window is
+         resized), the button moves to `right: 18px` so it does not cover the scroll bar, and the
+         box gets the class `scrolling` with `padding-right: 56px`.
+     - COPY BUTTON: a small icon button in the top right corner of the wrapper (`position:
+       absolute; top: 4px; right: 4px;`): a <button type="button" aria-label="Copy prompt"
+       title="Copy prompt"> holding an inline SVG copy icon (two overlapping rounded squares,
+       16px, stroke currentColor, no fill), #6b7280, transparent background, no border, 32 x
+       32px, 6px rounded corners; #e5e7eb background and #111827 icon on hover and focus. It
+       copies `prompt` EXACTLY as it is in the JSON (not the flowing version shown), with
+       `navigator.clipboard.writeText`; where that is missing or fails, through a hidden
+       <textarea> and `document.execCommand('copy')`. After copying, the icon turns into a check
+       mark (green #15803d) and the title and aria-label say "Copied" for 1.5 seconds, then turn
+       back. While the data loads the button is disabled (40% opacity); if loading fails it is
+       hidden.
+     - THE MODEL LINE, under the box, 8px below it, 0.875rem, #374151: "Built with " then `model`
+       in bold, then, when `effort` is not "", " (EFFORT effort)" in normal weight (e.g. "(high
+       effort)"), then, when `chat` is not "", " in the CHAT web app" (e.g. " in the ChatGPT web app"),
+       then ".". Examples: "Built with **Claude Fable 5.2** (medium effort)." and "Built with
+       **GPT-6.1 Terra** (high effort) in the ChatGPT web app." When `model` is "", no model line.
+- THE ADDRESS: if the address ends in #KEY, scroll that card into view
+  (`scrollIntoView({block: 'start'})`) once the cards are in place and again on the window's load
+  event, unless the reader has scrolled, touched or pressed a key in the meantime (the copies above
+  it grow as they load, which moves the card down).
+
+GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
+after each "- " is the SHORT NAME, written into the page exactly as here; the Base Game has no
+facts of its own and is not on this page)
+- Robot Workshop
+  - Key: robot
+  - Game address: https://multiply.by/robot/
+  - Icon: /build-it/robot-icon.webp
+- Dot Array
+  - Key: dots
+  - Game address: https://multiply.by/dots/
+  - Icon: /build-it/dots-icon.webp
+- Dinosaurs
+  - Key: dino
+  - Game address: https://multiply.by/dino/
+  - Icon: /build-it/dino.svg
+- Monster
+  - Key: monster
+  - Game address: https://multiply.by/monster/
+  - Icon: /build-it/monster-icon.webp
+- Block Craft
+  - Key: blocks
+  - Game address: https://multiply.by/blocks/
+  - Icon: /build-it/blocks-icon.webp
+- Trains
+  - Key: trains
+  - Game address: https://multiply.by/trains/
+  - Icon: /build-it/trains-icon.webp
+- Planes
+  - Key: planes
+  - Game address: https://multiply.by/planes/
+  - Icon: /build-it/planes-icon.webp
+- Planets
+  - Key: planets
+  - Game address: https://multiply.by/planets/
+  - Icon: /build-it/planets-icon.webp
+- Evolution
+  - Key: evolution
+  - Game address: https://multiply.by/evolution/
+  - Icon: /build-it/evolution-icon.webp
+- Chinese
+  - Key: chinese
+  - Game address: https://multiply.by/chinese/
+  - Icon: /build-it/chinese-icon.webp
+- Test
+  - Key: test
+  - Game address: https://multiply.by/test/
+  - Icon: /build-it/test-icon.webp
+
+ORDERS: the SHORT NAME. The order is written into the page when it is built, never shuffled. The
+Base Game, in the list below, is left out.
+
+#include orders.txt
+
+SITE INFO: under the cards, at least 32px below the last one, the site info block (SITE INFO below).
+
+#include footer.txt
+
+#include layout.txt

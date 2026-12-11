@@ -1,0 +1,40 @@
+# What the Catalog's prompt box leaves out of each game's prompt: the parts about the game itself
+# (play, sounds, rewards), not about what its end page shows. Read by prompt-extract.py.
+#
+# Under each [GAME] (its folder), one line per cut: the exact first words of a paragraph, or of a
+# list item inside one (a line starting "2)" or "- "), as written in its prompt.txt (spaces and line
+# breaks need not match). That whole paragraph or item is left out. A line that matches nothing
+# stops the build, so a changed prompt is noticed.
+#
+# Always left out, in every game (prompt-extract.py): "Your deliverable is ... in my browser.",
+# the line that links to https://multiply.by/gamify, and "Instead of the question format in the
+# spec below, use this format: 2 x ? = 4."
+
+[robot]
+2) Take each robot apart
+3) Every right answer adds
+
+[dots]
+Dots: each question is shown
+To teach splitting
+After a right answer, the dots melt
+
+[monster]
+The player feeds a friendly monster
+
+[blocks]
+Block Craft: a blocky mining
+
+[chinese]
+Build the Great Wall
+For audio, use Xiao Jiu Jiu
+Misty layered mountains
+
+[test]
+Instead of the 4 blocks
+Instead of clicking on a correct answer
+Keep a record of each mistake
+After all questions are answered
+If 100% correct
+Otherwise (assuming 5 mistakes)
+Do not show a progress board
