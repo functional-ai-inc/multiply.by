@@ -12,9 +12,10 @@ shows one after another over the scene. Every picture and clip is upright, W x H
     generate_picture(prompt, out_png)  a picture made by an image model from a description,
                                     upright 9:16, cropped to 1080 x 1920; the picture alone (no
                                     text, interface or border is asked for, whatever the prompt)
-    record(url, out_mp4, steps)     a page of the site on a phone, recorded at 1080 x 1920 with
-                                    the page's own sounds and a mouse pointer that taps the
-                                    answers. ONE browser session for the whole video: every
+    record(url, out_mp4, steps, width=405)
+                                    a page of the site on a phone, recorded at 1080 x 1920 with
+                                    the page's own sounds and a mouse pointer, always on screen,
+                                    that taps the answers. ONE browser session for the whole video: every
                                     record() shares the storage of the ones before it (as one
                                     player going from game to game), so a game board recorded
                                     after the game rows shows their results on its tiles; a
@@ -22,16 +23,21 @@ shows one after another over the scene. Every picture and clip is upright, W x H
         ("wait", seconds)                   nothing happens for that long (stage 2 may speed it up
                                             with the rest of the clip, to fit the narration)
         ("hold", seconds)                   the screen held for that long, NEVER sped up: use it
-                                            for every "hold for N seconds" in the Image Source
+                                            for every "hold for N seconds" in the Video cell
         ("scroll", seconds)                 scroll smoothly from the top to the bottom
         ("scroll_to", css_selector, seconds)  scroll smoothly until that element is at the top
         ("click", words_or_selector)        the pointer moves to a button or link (found by its
                                             words, e.g. "Game details", else a CSS selector) and
-                                            taps it, then waits 1 s for what it opens
+                                            taps it, then waits 1 s for what it opens (a link
+                                            to another page opens it in the same tab)
         ("answer", "right") / ("answer", "wrong")  the pointer moves to an answer and taps it,
                                             then waits for the next question
         ("play_to_finish", speed)           answer right until the finish screen; that part of
                                             the clip runs `speed` times faster, without sound
+    width                           the screen's width in CSS pixels, 405 (a phone) unless the
+                                    Video cell asks for a wider screen: e.g. 640 shows the game
+                                    board three across (from 640 px), 1024 four across; the page
+                                    is shown smaller to fill the same 1080 x 1920 frame
     SITE                            the site's address (https://multiply.by, or --site)
 
 The site's colours: white background, blue #2563eb, dark blue #1e40af, the logo's dark red
@@ -228,7 +234,7 @@ POINTER = """(() => {
       'L12.5 28 L16.5 26 L12 16.8 L20 16.8 Z" fill="#111827" stroke="#fff" stroke-width="2" ' +
       'stroke-linejoin="round"/></svg>';
     p.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;' +
-      'transform:translate(300px,600px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));display:none';
+      'transform:translate(300px,600px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))';   // seen from the first frame
     document.documentElement.appendChild(p);
     const move = e => { p.style.display = ''; p.style.transform = `translate(${e.clientX - 2}px,${e.clientY - 2}px)`; };
     addEventListener('mousemove', move, true);
@@ -265,7 +271,7 @@ def _right(q):
     raise SystemExit(f"no question on the page: {q!r}")
 
 
-def record(url, out_mp4, steps):
+def record(url, out_mp4, steps, width=405):
     from playwright.sync_api import sync_playwright
     if url.startswith("/"):
         url = SITE + url
@@ -289,6 +295,9 @@ def record(url, out_mp4, steps):
         ctx.add_init_script(AUDIO_TAP)
         ctx.add_init_script(POINTER)
         pg = ctx.new_page()
+        if width != 405:   # a wider screen, shown smaller: the same 9:16 frame
+            pg.set_viewport_size({"width": width, "height": round(width * 16 / 9)})
+            pos[:] = [pos[0] * width / 405, pos[1] * width / 405]
         pg.goto(url, wait_until="networkidle")
         pg.wait_for_timeout(800)
         cdp = ctx.new_cdp_session(pg)
@@ -394,6 +403,8 @@ def record(url, out_mp4, steps):
                     el = pg.locator(st[1])
                 el = el.first
                 el.scroll_into_view_if_needed()
+                # a link that opens a new tab opens in this one: the recording follows one tab
+                el.evaluate("e => { const a = e.closest('a'); if (a) a.removeAttribute('target'); }")
                 tap(el)
                 pg.wait_for_timeout(1000)
             elif kind == "answer":
@@ -404,7 +415,6 @@ def record(url, out_mp4, steps):
                 if rec is None:
                     rec = pg.evaluate(AUDIO_STOP) or False
                 speeds.append((time.time(), speed))
-                pg.evaluate("document.getElementById('__pointer') && (document.getElementById('__pointer').style.visibility = 'hidden')")
                 n = 0
                 while n < 300 and answer(False, slow=False):
                     n += 1

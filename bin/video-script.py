@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""The promo video's script: the Google Sheet that docs/VIDEO.md links to, kept as
+"""The promo video's script: the Google Doc (until 2026-12-11 a Sheet) that docs/VIDEO.md links to, kept as
 docs/video-script.csv and shown as VIDEO.md's Script table, right under its title.
 
 Usage: video-script.py --fetch [docs/video-script.csv]   the sheet into the CSV
        video-script.py [docs/VIDEO.md]                     the CSV into VIDEO.md's Script table
 
---fetch reads the sheet (the first Google Sheets link in VIDEO.md's "The script" section)
-through its CSV export, which needs no key: anyone with the
-link can view it. The CSV is rewritten only when the sheet changed, so make sees a new date only
+--fetch reads the script (the first Google Docs or Sheets link in VIDEO.md's "The script" section)
+through its Markdown (a Doc) or CSV (a Sheet) export, which needs no key: anyone with the link
+can view it. The CSV is rewritten only when the sheet changed, so make sees a new date only
 then; without the network the old CSV is kept and a warning printed: the build goes on.
 
 Without --fetch, VIDEO.md's section TABLE (from its heading to the next "## " heading) is made
@@ -24,7 +24,7 @@ import sys
 import urllib.request
 
 TABLE = "## Script"
-NOTE_START = "The Script table at the top is made"
+OLD_NOTE = "The Script table at the top is made"
 OLD_APPENDIX = "## Appendix: the script"   # where the table was until 2026-12-11; removed
 DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
 CSV_PATH = os.path.join(DOCS, "video-script.csv")
@@ -32,18 +32,50 @@ MD_PATH = os.path.join(DOCS, "VIDEO.md")
 
 
 def sheet(md_path=MD_PATH):
-    """The script's sheet: the first Google Sheets link in VIDEO.md's "The script" section, as
-    (edit address, CSV export address). Point that link at another sheet to use another script."""
+    """The script's source: the first Google Docs or Google Sheets link in VIDEO.md's "The script"
+    section, as (edit address, export address, kind). A Doc (the script since 2026-12-11) is read
+    as Markdown, its first table with Video and Audio headings; a Sheet as CSV. Point that link
+    at another file to use another script."""
     text = open(md_path, encoding="utf-8").read()
     at = text.find("\n## The script")
     part = text[at:text.find("\n## ", at + 5)] if at >= 0 else text
-    m = re.search(r"https://docs\.google\.com/spreadsheets/d/([\w-]+)[^\s)]*", part)
+    m = re.search(r"https://docs\.google\.com/(document|spreadsheets)/d/([\w-]+)[^\s)]*", part)
     if not m:
-        raise SystemExit(f"{md_path}: no Google Sheets link in its \"The script\" section")
+        raise SystemExit(f"{md_path}: no Google Docs or Sheets link in its \"The script\" section")
+    if m[1] == "document":
+        return (f"https://docs.google.com/document/d/{m[2]}/edit",
+                f"https://docs.google.com/document/d/{m[2]}/export?format=md", "doc")
     g = re.search(r"[#?&]gid=(\d+)", m[0])
     gid = g[1] if g else "0"
-    return (f"https://docs.google.com/spreadsheets/d/{m[1]}/edit?gid={gid}#gid={gid}",
-            f"https://docs.google.com/spreadsheets/d/{m[1]}/export?format=csv&gid={gid}")
+    return (f"https://docs.google.com/spreadsheets/d/{m[2]}/edit?gid={gid}#gid={gid}",
+            f"https://docs.google.com/spreadsheets/d/{m[2]}/export?format=csv&gid={gid}", "sheet")
+
+
+def doc_table(md):
+    """The Doc's script table, from its Markdown export, as CSV text: the first table whose
+    header row has Video and Audio. Google escapes some characters (\\#, \\*, \\|); they are
+    unescaped, and **bold** is kept (an on-screen heading)."""
+    lines = md.splitlines()
+    def cells(line):
+        parts = re.split(r"(?<!\\)\|", line.strip())[1:-1]
+        return [re.sub(r"\\([^\w\s])", r"\1", c).strip() for c in parts]
+    for k, line in enumerate(lines):
+        if not line.lstrip().startswith("|"):
+            continue
+        head = [c.lower() for c in cells(line)]
+        if "video" in head and "audio" in head:
+            out = io.StringIO()
+            w = csv.writer(out, lineterminator="\n")
+            w.writerow(cells(line))
+            for row in lines[k + 1:]:
+                if not row.lstrip().startswith("|"):
+                    break
+                c = cells(row)
+                if c and all(re.fullmatch(r":?-+:?", x) for x in c):   # the |---| line
+                    continue
+                w.writerow(c)
+            return out.getvalue()
+    raise SystemExit("the script's Doc has no table with Video and Audio headings")
 
 
 def write_if_changed(path, text):
@@ -62,23 +94,29 @@ def fetch(path=CSV_PATH, md_path=MD_PATH):
         req = urllib.request.Request(sheet(md_path)[1], headers={"User-Agent": "multiply.by-build"})
         with urllib.request.urlopen(req, timeout=30) as r:
             text = r.read().decode("utf-8")
+        if sheet(md_path)[2] == "doc":
+            text = doc_table(text)
     except Exception as e:   # keep the old snapshot
-        print(f"video-script.py: could not read the sheet ({e}); {path} is unchanged",
+        print(f"video-script.py: could not read the script ({e}); {path} is unchanged",
               file=sys.stderr)
         return
     if not text.endswith("\n"):
         text += "\n"
     if write_if_changed(path, text):
-        print(f"video-script.py: {path} is the sheet as it is now")
+        print(f"video-script.py: {path} is the script as it is now")
 
 
 def rows(path=CSV_PATH):
     """The script's scenes, (Script, Image Source), from the CSV; empty rows left out."""
     table = list(csv.reader(open(path, encoding="utf-8", newline="")))
     names = [c.strip().lower() for c in table[0]] if table else []
-    if "script" not in names or "image source" not in names:
-        raise SystemExit(f"{path}: no Script and Image Source headings in the first row")
-    a, b = names.index("script"), names.index("image source")
+    # the standard AV script's headings, Video (what is seen) and Audio (what is heard); the old
+    # names, Image Source and Script, still read
+    vid = next((names.index(n) for n in ("video", "image source") if n in names), None)
+    aud = next((names.index(n) for n in ("audio", "script") if n in names), None)
+    if vid is None or aud is None:
+        raise SystemExit(f"{path}: no Video and Audio headings in the first row")
+    a, b = aud, vid
     out = [((r[a] if a < len(r) else "").strip(), (r[b] if b < len(r) else "").strip())
            for r in table[1:]]
     return [r for r in out if r[0] or r[1]]
@@ -88,9 +126,14 @@ def appendix(md_path):   # the old name, kept: make-video.py calls it
     """VIDEO.md's Script table, near the top, made from the CSV."""
     def cell(s):
         return " ".join(s.split()).replace("|", "\\|")
-    lines = [TABLE, "", "| Script | Image Source |", "|---|---|"]
-    lines += [f"| {cell(s)} | {cell(src)} |" for s, src in rows()]
-    block = "\n".join(lines) + "\n\n"
+    lines = [TABLE, "", "| Video | Audio |", "|---|---|"]
+    lines += [f"| {cell(src)} | {cell(s)} |" for s, src in rows()]
+    url, _, kind = sheet(md_path)
+    name = "Doc" if kind == "doc" else "Sheet"
+    note = (f"The Script table above is made from a [Google {name}]({url}), by `make`"
+            f" (`bin/video-script.py`) from a snapshot of the {name} at `docs/video-script.csv`: edit"
+            f" the {name}, not this copy.")
+    block = "\n".join(lines) + "\n\n" + note + "\n\n"
     text = open(md_path, encoding="utf-8").read()
     old = text.find("\n" + OLD_APPENDIX + "\n")
     if old >= 0:
@@ -102,11 +145,8 @@ def appendix(md_path):   # the old name, kept: make-video.py calls it
     title = text.find("\n") + 1 if text.startswith("# ") else 0
     rest = text[title:].lstrip("\n")
     new = text[:title] + ("\n" if title else "") + block + rest
-    # where the table comes from: the file's last paragraph, out of the way
-    new = "\n".join(l for l in new.rstrip("\n").split("\n") if not l.startswith(NOTE_START))
-    new = (new.rstrip("\n") + "\n\n" + NOTE_START + " by `make` (`bin/video-script.py`) from"
-           f" `docs/video-script.csv`, the snapshot of the Google Sheet [the script]({sheet(md_path)[0]})"
-           " that the video is built from: edit the sheet, not this copy.\n")
+    # the note's old place, the file's last paragraph
+    new = "\n".join(l for l in new.rstrip("\n").split("\n") if not l.startswith(OLD_NOTE)) + "\n"
     if write_if_changed(md_path, new):
         print(f"video-script.py: {md_path} has the script's {len(lines) - 4} rows")
     else:

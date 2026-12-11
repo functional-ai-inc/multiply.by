@@ -12,8 +12,8 @@ The scripts `make` runs to build the site. Each finds the site folder as the one
   storage, the games grid, the game board), moved out of the specs on 2026-12-06; `--chatgpt`
   is the lighter check for games whose model is gpt.
 - `gamify-html.py`, `md-html.py`, `txt-html.py`: make the /gamify/, notes and prompt pages.
-- `video-script.py`: the promo video's script, a Google Sheet, into docs/video-script.csv, and that
-  into the appendix of docs/VIDEO.md.
+- `video-script.py`: the promo video's script, a Google Doc's table, into docs/video-script.csv, and
+  that into the Script table at the top of docs/VIDEO.md.
 - `make-video.py`, `video_lib.py`: make the promo video (docs/VIDEO.md): stage 1, each scene's image
   from one model call; stage 2, the voice and the finished files in video/.
 - `render-svg.py`, `extract-files.py`, `make-sitemap.py`: icons, the web app's files, the sitemap.

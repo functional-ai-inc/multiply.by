@@ -37,6 +37,8 @@ th, td { border: 1px solid #e3e3e3; padding: 0.3em 0.6em; text-align: left; vert
 th { background: #f6f6f6; }
 th.n, td.n { white-space: nowrap; }
 td.n { text-align: right; }   /* a number alone never wraps */
+table.av { display: table; width: 100%; table-layout: fixed; }   /* a video script: equal columns */
+table.av td { overflow-wrap: anywhere; }
 .source { display: flex; justify-content: flex-end; }
 .menu-button { display: flex; align-items: center; height: 1.75rem; padding: 0 10px;
   border: 1.5px solid #2563eb; border-radius: 0.375rem; background: white; color: #1e40af;
@@ -71,6 +73,8 @@ SOURCE = (f'<nav class="source"><a class="menu-button" id="source-link" href="ht
           if tracked else "")
 body = MarkdownIt("commonmark", {"html": False}).enable("table").render(text)
 body = re.sub(r"<td>(\d+)</td>", r'<td class="n">\1</td>', body)   # a number
+body = re.sub(r"<table>(\s*<thead>\s*<tr>\s*<th>Video</th>\s*<th>Audio</th>\s*</tr>)",
+              r'<table class="av">\1', body)   # a Video | Audio script table
 body = re.sub(r"<th>(\w{1,6})</th>", r'<th class="n">\1</th>', body)   # a short heading (Time, #) too
 sys.stdout.write(
     '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'

@@ -3,12 +3,12 @@
 
 Usage: make-video.py [--stage 1|2] [--row N ...] [--site URL] [--force]
 
-Stage 1: each row's Image Source becomes its image in build/video/NN/ (image.mp4, or
+Stage 1: each row's Video cell becomes its image in build/video/NN/ (image.mp4, or
 image-01.png, image-02.png, ...): one model call per row (the model in video/model, default opus)
 writes a Python program using bin/video_lib.py, which is run as it is. A row whose image is there
-is kept unless its Image Source changed (or --force, or --row names it). A row of generated
-photos (generate_picture) is never remade by --force: only a changed Image Source or --row.
-Stage 2: the voice of each Script line (Gemini's text-to-speech; video/voice/NN.mp3 replaces it),
+is kept unless its Video cell changed (or --force, or --row names it). A row of generated
+photos (generate_picture) is never remade by --force: only a changed Video cell or --row.
+Stage 2: the voice of each Audio line (Gemini's text-to-speech; video/voice/NN.mp3 replaces it),
 then the scenes put together and encoded into video/. Needs python3.10's packages here
 (anthropic, playwright, Pillow) and ffmpeg.
 """
@@ -43,6 +43,8 @@ ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))
 ap.add_argument("--force", action="store_true")
 ap.add_argument("--youtube-only", action="store_true",
                 help="stage 2 makes only the YouTube files (no website video, WebM or poster)")
+ap.add_argument("--web-only", action="store_true",
+                help="stage 2 makes only the website files (promo.mp4, .webm, poster; no YouTube file)")
 args = ap.parse_args()
 os.environ["SITE"] = args.site.rstrip("/")
 
@@ -101,7 +103,7 @@ def model_name():
 PROMPT = """You write one short Python program that makes the picture or clip for one scene of a
 promo video for https://multiply.by, a website of times-tables games for children (each game a
 single web page; the game board at https://multiply.by/ shows all twelve). The video is upright,
-1080 x 1920, 30 fps. Make exactly what the scene's Image Source below asks for, nothing more.
+1080 x 1920, 30 fps. Make exactly what the scene's Video cell below asks for, nothing more.
 
 The program is run as `python3 program.py OUT`, with the module video_lib importable. It must
 write into the folder OUT (sys.argv[1]) EITHER one clip, OUT/image.mp4, made with
@@ -118,7 +120,7 @@ This is video_lib's documentation:
 
 {doc}
 
-{context}The scene's Image Source:
+{context}The scene's Video cell (what is seen):
 
 {source}
 
@@ -134,7 +136,7 @@ def stage1_row(n, source, prev):
             and open(stamp, encoding="utf-8").read() == source):
         return f"row {n}: kept"
     if not source:
-        raise RuntimeError(f"row {n}: the Image Source is empty: every scene needs an image")
+        raise RuntimeError(f"row {n}: the Video cell is empty: every scene needs an image")
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     import video_lib
@@ -252,7 +254,8 @@ def voice(n, words):
         return out
     if not words:
         return None
-    spoken = re.sub(r"multiply\.by", "multiply by", words, flags=re.I)
+    spoken = re.sub(r"multiply\.by", "multiply dot by", words, flags=re.I)   # the name, like "ibm dot com"
+    spoken = spoken.replace("/", " slash ")   # multiply.by/video: the captions keep the address
     if (os.path.exists(out) and os.path.exists(said)
             and open(said, encoding="utf-8").read() == spoken):
         return out
@@ -312,7 +315,7 @@ MAX_SPEED = 8.0     # a recorded clip runs at most this much faster to fit its n
 
 
 def holds_of(clip):
-    """The clip's holds ("hold for N seconds" in its Image Source), [[from, to], ...] in clip time:
+    """The clip's holds ("hold for N seconds" in its Video cell), [[from, to], ...] in clip time:
     stretches that are never sped up."""
     f = os.path.splitext(clip)[0] + ".holds.json"
     return json.load(open(f)) if os.path.exists(f) else []
@@ -521,11 +524,11 @@ def stage2(rows):
         part = os.path.join(OUT, "part-" + name)
         run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, *opts, part])
         os.replace(part, os.path.join(OUT, name))
-    encode("promo-youtube.mp4", "-c:v", "libx264", "-profile:v",
-         "high", "-crf", "16", "-preset", "slow", "-g", "15", "-bf", "2", "-flags", "+cgop",
-         "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
-         "-color_trc", "bt709", "-c:a", "aac", "-b:a", "384k", "-ar", "48000", "-ac", "2",
-         "-movflags", "+faststart")
+    if not args.web_only:
+        encode("promo-youtube.mp4", "-c:v", "libx264", "-profile:v", "high", "-crf", "16",
+               "-preset", "slow", "-g", "15", "-bf", "2", "-flags", "+cgop", "-pix_fmt", "yuv420p",
+               "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+               "-c:a", "aac", "-b:a", "384k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart")
     if not args.youtube_only:
         encode("promo.mp4", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264",
                "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
@@ -559,7 +562,7 @@ failed = []
 if args.stage in (None, "1"):
     failed = stage1(rows)
     if failed:
-        raise SystemExit(f"stage 1 failed for row(s) {failed}: reword the Image Source, then "
+        raise SystemExit(f"stage 1 failed for row(s) {failed}: reword the Video cell, then "
                          f"make-video.py --row N")
 if args.stage in (None, "2"):
     stage2(rows)

@@ -822,6 +822,13 @@ def board_video(pg, w):
         out.append("the player does not fit the screen")
     if not v["track"]:
         out.append("the player has no captions track (promo.vtt)")
+    made = pg.evaluate("""() => { const a = [...document.querySelectorAll('a')].find(e =>
+        /\\/video\\/?$/.test(e.getAttribute('href') || '') && e.getClientRects().length);
+      if (!a) return 'none'; const r = a.getBoundingClientRect();
+      return r.bottom <= innerHeight + 1 && r.top >= 0 ? 'ok' : 'cut'; }""")
+    if made != "ok":
+        out.append("no visible link to /video/ in the player" if made == "none"
+                   else "the link to /video/ is cut off")
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(500)
     if pg.evaluate("() => [...document.querySelectorAll('video')].some(v => v.getClientRects().length && !v.paused)"):
