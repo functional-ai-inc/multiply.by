@@ -88,6 +88,16 @@ about what your child loves, end with a link to multiply.by/gamify, and give it
 to ChatGPT, Claude or Gemini. No programming needed.</p>
 <p>See every game and its prompt on the <a href="https://multiply.by/build-it/">Build It</a> page.</p>
 
+<h2>A bonus at the end</h2>
+<p>Each themed game ends with a bonus for the child to reach: the whole collection of robots,
+dinosaurs, trains, planes or planets met along the way, each with its picture and facts, or a
+short story behind the game, such as how children in China chant the times table. It gives the
+child something to play for beyond the score.</p>
+<p>Some of it is written more for parents than for children, or for both: why counting dots
+helps young children, why a test without games has its place, why friendly monsters appear in so
+many children's stories.</p>
+<p>See every game's bonus in one place in the <a href="https://multiply.by/catalog/">Catalog</a>.</p>
+
 <h2>Learned everywhere</h2>
 What children are expected to memorize depends mostly on where they grow up. In different 
 countries, religions and cultures, a child may recite prayers, learn poems by national writers, 
