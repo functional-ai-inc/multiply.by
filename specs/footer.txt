@@ -96,7 +96,7 @@ CSS:
 #video-player::backdrop { background: rgba(0, 0, 0, 0.8); }
 #video-player .vp-box { position: relative; width: min(92vw, calc(80vh * 9 / 16)); aspect-ratio: 9 / 16; }
 #video-player video { display: block; width: 100%; height: 100%; border-radius: 12px; background: #000; }
-#video-player .vp-made { position: absolute; top: 0; left: 0; right: 0; padding: 14px 12px; border-radius: 12px 12px 0 0; background: rgba(0, 0, 0, 0.78); color: #fff; font: 600 16px/1.3 system-ui, sans-serif; text-align: center; text-decoration: underline; }
+#video-player .vp-made { position: absolute; top: 0; left: 0; right: 0; padding: 5px 10px; border-radius: 12px 12px 0 0; background: rgba(0, 0, 0, 0.78); color: #fff; font: 600 14px/1.3 system-ui, sans-serif; text-align: center; text-decoration: underline; }
 #video-player .vp-made[hidden] { display: none; }
 #video-player .vp-close { position: fixed; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; font: 28px/40px system-ui, sans-serif; cursor: pointer; }
 #video-player .vp-close:focus-visible, #video-player .vp-made:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
