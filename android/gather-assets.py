@@ -105,6 +105,11 @@ def main():
         if path in found:
             continue
         found[path] = data
+        # The Catalog builds each card's prompt address in its script ('/catalog/' + key +
+        # '-prompt.json'), where no link pattern sees it: bundle it beside the card's finish screen.
+        card = re.fullmatch(r"/catalog/([a-z0-9-]+)\.html", path)
+        if card and card[1] != "index":
+            queue.append(f"/catalog/{card[1]}-prompt.json")
         if not path.endswith(".html"):
             continue
         html = data.decode("utf-8")
