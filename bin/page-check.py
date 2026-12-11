@@ -807,13 +807,31 @@ def board_video(pg, w):
         out.append("the video is there or loaded before the button is tapped")
     if w not in (360, 1280):
         return out
-    pg.get_by_role("button", name=re.compile("watch the video", re.I)).first.click()
+    return out + player_checks(pg, lambda: pg.get_by_role(
+        "button", name=re.compile("watch the video", re.I)).first.click())
+
+
+LOADED_JS = """() => document.querySelectorAll('video').length > 0 ||
+  performance.getEntriesByType('resource').some(e => /promo\\.(mp4|webm|jpg|vtt)/.test(e.name))"""
+
+
+def player_checks(pg, open_it):
+    """THE VIDEO PLAYER (footer.txt): opened on this page, it plays /video/promo.mp4 with its
+    captions, fits the screen, offers "How this video was made" (/video/) only once the video
+    has ended, over the top of the frame, and Escape closes it."""
+    out = []
+    if pg.evaluate(LOADED_JS):
+        return ["the video is there or loaded before the player is opened"]
+    path = pg.evaluate("() => location.pathname")
+    open_it()
     try:
-        pg.wait_for_function("() => { const v = document.querySelector('dialog[open] video, video');"
+        pg.wait_for_function("() => { const v = document.querySelector('dialog[open] video');"
                              " return v && v.getClientRects().length && v.currentSrc; }", timeout=8000)
     except Exception:
-        return out + ["a tap on the button opens no player"]
-    v = pg.evaluate("""() => { const v = document.querySelector('video'), r = v.getBoundingClientRect();
+        return out + ["it opens no player on this page"]
+    if pg.evaluate("() => location.pathname") != path:
+        out.append("the player is not on the same page")
+    v = pg.evaluate("""() => { const v = document.querySelector('dialog[open] video'), r = v.getBoundingClientRect();
       return {src: v.currentSrc, fits: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1,
               track: !!v.querySelector('track[src*="promo.vtt"]')}; }""")
     if not v["src"].endswith("/video/promo.mp4"):
@@ -822,17 +840,48 @@ def board_video(pg, w):
         out.append("the player does not fit the screen")
     if not v["track"]:
         out.append("the player has no captions track (promo.vtt)")
-    made = pg.evaluate("""() => { const a = [...document.querySelectorAll('a')].find(e =>
-        /\\/video\\/?$/.test(e.getAttribute('href') || '') && e.getClientRects().length);
-      if (!a) return 'none'; const r = a.getBoundingClientRect();
-      return r.bottom <= innerHeight + 1 && r.top >= 0 ? 'ok' : 'cut'; }""")
-    if made != "ok":
-        out.append("no visible link to /video/ in the player" if made == "none"
-                   else "the link to /video/ is cut off")
+    made = """() => { const d = document.querySelector('dialog[open]'); if (!d) return 'none';
+      const a = [...d.querySelectorAll('a')].find(e => /\\/video\\/?$/.test(e.getAttribute('href') || '') && e.getClientRects().length);
+      if (!a) return 'none'; const r = a.getBoundingClientRect(), vr = d.querySelector('video').getBoundingClientRect();
+      return r.top >= vr.top - 1 && r.bottom <= vr.top + vr.height / 3 && r.left >= vr.left - 1 && r.right <= vr.right + 1 ? 'top' : 'elsewhere'; }"""
+    if pg.evaluate(made) != "none":
+        out.append("the link to /video/ shows before the video has ended")
+    pg.evaluate("() => { const v = document.querySelector('dialog[open] video'); v.pause(); v.dispatchEvent(new Event('ended')); }")
+    pg.wait_for_timeout(300)
+    m = pg.evaluate(made)
+    if m != "top":
+        out.append("no link to /video/ over the top of the video when it ends" if m == "none"
+                   else "the link to /video/ is not over the top of the video")
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(500)
-    if pg.evaluate("() => [...document.querySelectorAll('video')].some(v => v.getClientRects().length && !v.paused)"):
+    if pg.evaluate("() => !!document.querySelector('dialog[open]') || [...document.querySelectorAll('video')].some(v => v.getClientRects().length && !v.paused)"):
         out.append("Escape does not close the player")
+    return out
+
+
+def footer_video(browser, url):
+    """On a page with the site info: its footer Video link and the #video address open the player."""
+    out = []
+    for w, h in ((360, 640), (1280, 800)):
+        p = Page(browser, w, h).open(url)
+        link = p.pg.locator("#site-info a.footer-video, #site-info a:has-text('Video')").first
+        if not link.count():
+            p.close()
+            return ["no Video link in the footer menu"]
+        def open_it():
+            link.scroll_into_view_if_needed()
+            link.click()
+        out += [f"{w}x{h}: footer Video: {x}" for x in player_checks(p.pg, open_it)]
+        out += [f"{w}x{h}: {e}" for e in p.errors]
+        p.close()
+    base = url.split("#")[0]
+    p = Page(browser, 360, 640).open(base + "#video")
+    try:
+        p.pg.wait_for_function("() => { const v = document.querySelector('dialog[open] video');"
+                               " return v && v.currentSrc; }", timeout=8000)
+    except Exception:
+        out.append("the address with #video does not open the player")
+    p.close()
     return out
 
 
@@ -874,6 +923,8 @@ def check_board(browser, url):
             if not k:
                 fails.append("a tap on a tile saves nothing in multiply_last_game")
         p.close()
+    if not ONLY or "video" in ONLY:
+        fails += [f"video: {x}" for x in footer_video(browser, url)]
     if not ONLY or "frame" in ONLY:
         notes = []
         fails += [f"frame: {x}" for x in frame_checks(browser, url, False, notes)]
@@ -894,6 +945,11 @@ def main():
                 kind = "page"
                 notes = []
                 fails = [f"frame: {x}" for x in frame_checks(browser, url, False, notes)]
+                probe = Page(browser).open(url)
+                footer = probe.pg.locator("#site-info").count()
+                probe.close()
+                if footer:   # About, Build It, the Catalog: the footer's video player
+                    fails += [f"video: {x}" for x in footer_video(browser, url)]
             else:
                 fails, notes = (check_game if kind == "game" else check_board)(browser, url)
             if args.chatgpt:

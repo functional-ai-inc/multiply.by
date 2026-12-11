@@ -31,6 +31,12 @@ shows one after another over the scene. Every picture and clip is upright, W x H
         ("hold", seconds)                   the screen held for that long, NEVER sped up: use it
                                             for every "hold for N seconds" in the Video cell
         ("scroll", seconds)                 scroll smoothly from the top to the bottom
+        ("scroll_for", seconds)             scroll down slowly, at a reading pace, for that long
+                                            (not to the end of the page)
+        any scroll step + "slow", e.g. ("scroll", 8, "slow"): that scroll is NEVER sped up, so
+                                            it lasts those seconds on screen (the scene grows to
+                                            fit): use it for every "scroll slowly" in the Video
+                                            cell; without it a scroll is sped up with the rest
         ("scroll_to", css_selector, seconds)  scroll smoothly until that element is at the top
         ("scroll_until", css_selector, seconds)  scroll smoothly from the top until the end of
                                             that element (e.g. the last of the games, nothing
@@ -418,6 +424,10 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
             pg.wait_for_timeout(300)
         for st in steps:
             kind = st[0]
+            slow = kind.startswith("scroll") and st[-1] == "slow"   # never sped up, like a hold
+            if slow:
+                st = st[:-1]
+                t_slow = time.time()
             if kind == "wait":
                 pg.wait_for_timeout(int(float(st[1]) * 1000))
             elif kind == "hold":
@@ -430,6 +440,17 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
                         "(e => e.scrollHeight - e.clientHeight)(document.querySelector('[data-video-scroller]'))"
                         if inner else "document.scrollingElement.scrollHeight - innerHeight")
                 scroll(bottom, float(st[1]))
+            elif kind == "scroll_for":   # down at a reading pace, not to the end
+                start_y = None
+
+                def ahead(inner, secs=float(st[1])):
+                    nonlocal start_y
+                    get = ("document.querySelector('[data-video-scroller]').scrollTop" if inner
+                           else "scrollY")
+                    if start_y is None:
+                        start_y = pg.evaluate(get)
+                    return start_y + 60 * secs * width / 405   # 60 px a second on a phone
+                scroll(ahead, float(st[1]))
             elif kind == "scroll_to":
                 sel = json.dumps(st[1])
 
@@ -487,6 +508,8 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
                 speeds.append((time.time(), 1.0))
             else:
                 raise SystemExit(f"unknown step {st!r}")
+            if slow:
+                holds.append((t_slow, time.time()))
         pg.wait_for_timeout(500)
         if rec is None:
             rec = pg.evaluate(AUDIO_STOP) or False
