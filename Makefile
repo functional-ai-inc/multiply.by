@@ -145,7 +145,7 @@ docs/VIDEO.md: docs/video-script.csv bin/video-script.py
 
 video/index.html: docs/VIDEO.md bin/md-html.py
 	mkdir -p video
-	python3 bin/md-html.py docs/VIDEO.md > video/index.html.tmp
+	python3 bin/md-html.py --no-source docs/VIDEO.md > video/index.html.tmp
 	mv video/index.html.tmp video/index.html
 
 # The iOS app icon (tracked in git): the Android app's icon.svg at 1024 x 1024 with no
