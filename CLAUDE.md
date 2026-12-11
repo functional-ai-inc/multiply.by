@@ -53,11 +53,12 @@ shows); the rest at the top is built by make.
   current page marked; these pages are for parents, mostly on computers), then three columns
   (Get the app: the official Google Play badge; Feedback and the privacy policy link; Functional
   AI Inc.). On the front page, About, Build It and the Catalog, put in by an optional
-  `#include footer.txt` line. It also holds THE VIDEO PLAYER (finished code, since 2026-12-11):
-  the promo video in a pop-up on the page, opened by any link to https://multiply.by/#video (the footer's Video, Build It's "Watch the video"), by
-  the front page's video button (`window.openVideo`) and by an address ending in #video; "How this
-  video was made →" (/video/) shows over the top of the last frame once it ends. page-check's
-  `footer_video` tests it on every page with the footer. Not on games
+  `#include footer.txt` line. It also holds THE VIDEO PLAYER (finished code, since 2026-12-11): the
+  promo video in a pop-up on the page, opened by any link to https://multiply.by/#video (the
+  footer's Video, Build It's "Watch the video"), by the front page's video button
+  (`window.openVideo`) and by an address ending in #video; "How this video was made →" (/video/)
+  shows over the top of the last frame once it ends. page-check's `footer_video` tests it on every
+  page with the footer. Not on games
   (they have their own menu treatment; none yet).
 - Each page has its own spec with one `#include layout.txt` line; `assemble-spec PAGE.txt`
   expands it into that page's `prompt.txt` (generated, git-ignored, served: every page's SOURCE
