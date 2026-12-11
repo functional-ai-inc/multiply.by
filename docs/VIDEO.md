@@ -6,17 +6,17 @@ Give this page to an AI agent to make the Multiply.by promo video.
 
 | Video | Audio |
 |---|---|
-| Photorealistic images of typical third grade classrooms in these countries: China, Ethiopia, Iran, USA. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini (as in real classrooms). | Nearly every child in the world has to learn the times table... And they all say the same thing: it's boring. |
-| multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the robot game, hold for 2 seconds, then tap it. | That's where Multiply.by comes in. It turns the times table into games: the antidote to boredom. |
+| Photorealistic images of typical third grade classrooms in these countries: China, Ethiopia, Iran, USA. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini (as in real classrooms). | Nearly every child in the world has to learn the times table... And they all say the same thing: it's boring. That's where Multiply.by comes in. |
+| multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the robot game, hold for 2 seconds, then tap it. | It turns the times table into games: the antidote to boredom. |
 | multiply.by/robot/ (played slowly: 2 right answers with sound and pause; then 8 right answers, played quickly and sped up) | Let's try Robot Workshop. Each right answer adds a part to the robot. |
 | Play a couple of wrong answers slowly, with sound and pause. | A wrong answer teaches the right one, and the question comes back later. |
 | multiply.by/dots/ (first answered, unseen, until a question with both numbers 7 or more; then played: 1 right answer, after its array has split) | Dot Array helps a child see the math. |
 | multiply.by/dino/ (played 2 answers) | The dinosaur game has animations showing how each animal actually moved. |
 | multiply.by/monster Play 1 right answer and 1 wrong one. | Feed the monster a cookie for each right answer. |
-| multiply.by/catalog. Scroll slowly. | Every game ends with something to explore. Find it in the Catalog. |
+| multiply.by/catalog. Scroll very slowly (not to the end). | Every game ends with something to explore. Find it in the Catalog. |
 | multiply.by/catalog/#dots | The Catalog also has information for parents. |
 | multiply.by/build-it/#robot | Each game was built by an AI model from a short prompt. Paste it into a chatbot and build your own. |
-| scroll to the Video Build section, move the cursor to its multiply.by/video/ link, hold for 3 seconds, then click it. Show that page on a 640-pixel-wide screen, shown smaller, as the final frame. | Like everything on Multiply.by, you can build this video yourself. |
+| Scroll to the Video Build section, move the cursor to its multiply.by/video/ link, hold for 3 seconds, then click it. Show that page on a 640-pixel-wide screen, shown smaller, as the final frame. | Like everything on Multiply.by, you can build this video yourself. |
 
 The Script table above is made from a [Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8/edit), by `make` (`bin/video-script.py`) from a snapshot of the Doc at `docs/video-script.csv`: edit the Doc, not this copy.
 
@@ -191,7 +191,8 @@ that are missing.
    honored:** "hold for N seconds" in a Video cell becomes a `("hold", N)` step of
    `record()`, and those N seconds play at normal speed while the rest of the clip is sped up;
    when the holds leave too little time, the scene grows longer than its line (the game's sounds
-   carry on after the voice).
+   carry on after the voice). A slow scroll is honored the same way: "scroll slowly" becomes a
+   scroll step marked `"slow"` (e.g. `("scroll", 8, "slow")`), which is never sped up.
 3. **Put it together** with ffmpeg: 0.4 s cross-fades between scenes, the voice at full level,
    the game's sounds raised so their loudest peaks at -1 dB, then 6 dB lower under the voice
    (18 dB lower could not be heard) and at full level between lines. Music goes in only if the
