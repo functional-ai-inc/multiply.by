@@ -345,10 +345,10 @@ VIDEO BUILD (directly below the WEBSITE BUILD block, above the footer)
      photos (about $0.55) and the voice (about 1¢)."
   6. Under that, THE FINISHED VIDEO (body text, #374151, margin 0), exactly:
      "Watch the video it makes."
-     The words "Watch the video" are a link to the video file, opening in a new tab, with the
-     Google Play link's look (dark blue #1e40af, bold, not underlined; underlined on hover and
-     keyboard focus):
-       <a href="https://multiply.by/video/promo.mp4" target="_blank" rel="noreferrer">Watch the video</a>
+     The words "Watch the video" are a link that opens the video in THE VIDEO PLAYER (SITE INFO
+     below) on this page, with the Google Play link's look (dark blue #1e40af, bold, not
+     underlined; underlined on hover and keyboard focus), exactly:
+       <a href="https://multiply.by/#video">Watch the video</a>
      It is the card's last item.
 
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
@@ -488,8 +488,8 @@ CHECKS
   and look: the blue film camera icon and "Video Build" on one line, its text, a box with "Make
   the promo video using https://multiply.by/video/" (the address a bold link; its copy button
   puts exactly that line on the clipboard and shows the check mark), then the needs line, the
-  cost line in small text, and "Watch the video it makes." ("Watch the video" a bold link to
-  https://multiply.by/video/promo.mp4), the card's last item. At 360px it fits the screen, no
+  cost line in small text, and "Watch the video it makes." ("Watch the video" a bold link that
+  opens the video player on this page), the card's last item. At 360px it fits the screen, no
   sideways scroll.
 - Card names, exactly as GAMES gives them (Robot Workshop, not Robot). No name changes after the page opens.
 - Each web address in a prompt box (e.g. https://multiply.by/gamify) is a link to itself, shown
