@@ -64,11 +64,11 @@ and ignored by git.
 
 | File | What it is | Settings |
 |---|---|---|
-| `video/promo-youtube.mp4` | The upload for YouTube | 1080 x 1920, 30 fps, H.264 High, CRF 16, closed GOP of 15 frames, BT.709, AAC-LC 384 kbps 48 kHz stereo, `+faststart` |
+| `video/promo-youtube.mp4` | The upload for YouTube (`--all` only) | 1080 x 1920, 30 fps, H.264 High, CRF 16, closed GOP of 15 frames, BT.709, AAC-LC 384 kbps 48 kHz stereo, `+faststart` |
 | `video/promo-youtube.srt` | Captions to upload beside it | One caption per Script line, timed to the voice |
-| `video/promo-thumb.jpg` | The YouTube cover picture | 1080 x 1920, under 2 MB |
+| `video/promo-thumb.jpg` | The YouTube cover picture (`--all` only) | 1080 x 1920, under 2 MB |
 | `video/promo.mp4` | The website video | 720 x 1280, 30 fps, H.264 High, CRF 24, AAC 128 kbps, `+faststart`; aim for under 10 MB |
-| `video/promo.webm` | A smaller copy for browsers that play it | 720 x 1280, VP9 CRF 34, Opus 96 kbps |
+| `video/promo.webm` | A smaller copy for browsers that play it (`--all` only) | 720 x 1280, VP9 CRF 34, Opus 96 kbps |
 | `video/promo.vtt` | The website's captions | The same captions as the .srt |
 | `video/promo.jpg` | The website's poster, shown before play | 720 x 1280, the first scene's best frame |
 
@@ -128,10 +128,10 @@ Keep anything important out of the bottom 320 px: YouTube's buttons and the capt
 The video is made in two stages. Stage 1 creates every row's image, each in its own task with its
 own model call. Stage 2 makes the narration from the Audio column and combines it with the
 images. `python3 bin/make-video.py` runs both; `--stage 1` or `--stage 2` runs one, `--row NN`
-remakes one row's image, `--youtube-only` makes only the YouTube files (to watch a draft
-before the website copies are made), `--web-only` only the website's (the light version:
-promo.mp4, .webm and poster), `--no-webm` skips the WebM (the slowest encode; the site's
-pages play promo.mp4), and `--site URL` records another copy of the site.
+remakes one row's image, and `--site URL` records another copy of the site. By default stage 2
+makes only the website's video: `promo.mp4`, its poster and captions. `--all` also makes the
+YouTube files and `promo.webm` (the slowest encodes): use it only when they are asked for, for a
+release.
 
 Here stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows); stage 2
 takes about half an hour, most of it the slow zoom over still pictures. Run them in the background.
