@@ -247,7 +247,7 @@ IOS BUILD (directly below the ANDROID BUILD block, above the WEBSITE BUILD block
      used under license."
   No App Store line in this card (the app is not on the App Store yet).
 
-WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
+WEBSITE BUILD (directly below the IOS BUILD block, above the VIDEO BUILD block)
 - A block of its own, under the iOS card, with the same look and width as that card (the
   same card: white, 1px #e5e7eb border, 12px rounded corners, soft shadow, padding 16px, a flex
   column with 12px gaps, the grid's full width with the same 12px of space at the sides), 24px
@@ -300,6 +300,42 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the footer)
      this one line and nothing else:
        python3 -m http.server 8000
      Its copy button copies exactly that line. It is the card's last item: no open source line.
+
+VIDEO BUILD (directly below the WEBSITE BUILD block, above the footer)
+- A block of its own, under the Website card, with the same look and width as that card (the
+  same card: white, 1px #e5e7eb border, 12px rounded corners, soft shadow, padding 16px, a flex
+  column with 12px gaps, the grid's full width with the same 12px of space at the sides), 24px
+  below the Website card, with no separator line between the two cards. The card has
+  id="video-build"; if the address ends in #video-build, scroll it into view once the cards are
+  in place, as for #android-build.
+- Inside, from top to bottom:
+  1. An <h2> "Video Build", exactly like the Android one (bold, 1.25rem, #111827, no margin; not
+     a link; the same flex row and gap), with this inline SVG first, 32 x 32px,
+     `aria-hidden="true"` (a film camera, the site's blue #3b82f6):
+       <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="M16 10.5l6-3.5v10l-6-3.5"/></svg>
+  2. This text, exactly (body text, #374151): "Make the site's promo video yourself: feed this
+     prompt to an AI agent on your computer, like Claude Code or Gemini Antigravity."
+  3. A prompt box with a copy button, EXACTLY like the Android one (the cards' prompt box and
+     COPY BUTTON: same look, same behavior, same check mark), holding this prompt, written into
+     the page (not fetched):
+     "Make the promo video using https://multiply.by/video/"
+     Its web address is a link like the others (bold #1e40af, not underlined, new tab). The copy
+     button copies exactly that one line, and is enabled from the start. No "Prompt" label.
+  4. Under the box, a note on what the build needs, like the other cards' (0.8125rem, #374151),
+     one line, exactly:
+     "Requires an Anthropic and a Google Gemini API key, ffmpeg, about 1 GB of disk and an
+     hour."
+  5. Under that, THE COST, in SMALL TEXT like the Website card's notes (0.75rem, #374151,
+     line-height 1.5, margin 0), exactly:
+     "The Anthropic calls cost about $0.20 (one per scene); Gemini makes some of the pictures and
+     the voice."
+  6. Under that, THE FINISHED VIDEO (body text, #374151, margin 0), exactly:
+     "Watch the video it makes."
+     The words "Watch the video" are a link to the video file, opening in a new tab, with the
+     Google Play link's look (dark blue #1e40af, bold, not underlined; underlined on hover and
+     keyboard focus):
+       <a href="https://multiply.by/video/promo.mp4" target="_blank" rel="noreferrer">Watch the video</a>
+     It is the card's last item.
 
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
 after each "- " is the SHORT NAME, see NAME; the pictures are files in this folder; the
@@ -420,6 +456,13 @@ CHECKS
   item. No mention of an AI agent and no open source line in this
   card. At 360px it fits the screen, no sideways scroll; a long command
   wraps inside the box.
+- Directly under the Website card (24px, no line between), the VIDEO BUILD card, the same width
+  and look: the blue film camera icon and "Video Build" on one line, its text, a box with "Make
+  the promo video using https://multiply.by/video/" (the address a bold link; its copy button
+  puts exactly that line on the clipboard and shows the check mark), then the needs line, the
+  cost line in small text, and "Watch the video it makes." ("Watch the video" a bold link to
+  https://multiply.by/video/promo.mp4), the card's last item. At 360px it fits the screen, no
+  sideways scroll.
 - Card names, exactly as GAMES gives them (Robot Workshop, not Robot). No name changes after the page opens.
 - Each web address in a prompt box (e.g. https://multiply.by/gamify) is a link to itself, shown
   exactly as written, bold and not underlined; nothing else in the box is a link. Each game's copy button puts its prompt.txt text, with the
