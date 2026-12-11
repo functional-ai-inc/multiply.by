@@ -13,6 +13,12 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                     upright 9:16, cropped to 1080 x 1920; the picture alone (no
                                     text, interface or border is asked for, whatever the prompt)
     record(url, out_mp4, steps, width=405)
+                                    until_factors=N: before the recording starts, answer right
+                                    (quickly, not seen or heard in the clip) until the question's
+                                    two factors are both N or more, e.g. 7 for a Dot Array
+                                    question whose arrays are big enough to show
+                                    url None: carry on from the page the scene before ended
+                                    on (a Video cell with no address continues that scene)
                                     a page of the site on a phone, recorded at 1080 x 1920 with
                                     the page's own sounds and a mouse pointer, always on screen,
                                     that taps the answers. ONE browser session for the whole video: every
@@ -26,10 +32,16 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                             for every "hold for N seconds" in the Video cell
         ("scroll", seconds)                 scroll smoothly from the top to the bottom
         ("scroll_to", css_selector, seconds)  scroll smoothly until that element is at the top
+        ("scroll_until", css_selector, seconds)  scroll smoothly from the top until the end of
+                                            that element (e.g. the last of the games, nothing
+                                            below it) sits just above the captions' bottom 320 px
         ("click", words_or_selector)        the pointer moves to a button or link (found by its
                                             words, e.g. "Game details", else a CSS selector) and
                                             taps it, then waits 1 s for what it opens (a link
                                             to another page opens it in the same tab)
+        ("point", words_or_selector)        the pointer moves to it (found as for "click") and
+                                            rests there, no tap: e.g. point, then ("hold", 2),
+                                            then click, for "move the cursor to it, then tap"
         ("answer", "right") / ("answer", "wrong")  the pointer moves to an answer and taps it,
                                             then waits for the next question
         ("play_to_finish", speed)           answer right until the finish screen; that part of
@@ -203,6 +215,7 @@ AUDIO_TAP = """(() => {
         tap = dest.context.createMediaStreamDestination();
         taps.set(dest.context, tap);
         if (!rec.recorders.length) {
+          rec.stream = tap.stream;
           const r = new MediaRecorder(tap.stream, { mimeType: 'audio/webm;codecs=opus' });
           r.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
           r.start(500);
@@ -215,6 +228,19 @@ AUDIO_TAP = """(() => {
     return out;
   };
 })();"""
+AUDIO_RESTART = """() => {   // drop the sound so far: the recording starts now
+  const rec = window.__storeAudio;
+  if (!rec || !rec.recorders.length) return;
+  const old = rec.recorders[0];
+  old.ondataavailable = null;
+  if (old.state !== 'inactive') old.stop();
+  rec.chunks = [];
+  const r = new MediaRecorder(rec.stream, { mimeType: 'audio/webm;codecs=opus' });
+  r.ondataavailable = e => { if (e.data.size) rec.chunks.push(e.data); };
+  r.start(500);
+  rec.start = Date.now() / 1000;
+  rec.recorders = [r];
+}"""
 AUDIO_STOP = """async () => {
   const rec = window.__storeAudio;
   if (!rec || !rec.recorders.length) return null;
@@ -271,8 +297,14 @@ def _right(q):
     raise SystemExit(f"no question on the page: {q!r}")
 
 
-def record(url, out_mp4, steps, width=405):
+def record(url, out_mp4, steps, width=405, until_factors=None):
     from playwright.sync_api import sync_playwright
+    profile = os.environ.get("VIDEO_PROFILE")   # make-video.py's one session; else fresh
+    last = os.path.join(profile, "last-url.txt") if profile else None
+    if url is None:   # carry on where the scene before ended
+        if not (last and os.path.exists(last)):
+            raise SystemExit("record(None, ...): no scene before this one to carry on from")
+        url = open(last, encoding="utf-8").read().strip()
     if url.startswith("/"):
         url = SITE + url
     url = url.replace("https://multiply.by", SITE, 1)
@@ -286,7 +318,6 @@ def record(url, out_mp4, steps, width=405):
     with sync_playwright() as p:
         phone = dict(viewport={"width": 405, "height": 720}, device_scale_factor=8 / 3,
                      has_touch=True, is_mobile=True)
-        profile = os.environ.get("VIDEO_PROFILE")   # make-video.py's one session; else fresh
         if profile:
             b = ctx = p.chromium.launch_persistent_context(profile, channel="chromium", **phone)
         else:
@@ -371,6 +402,20 @@ def record(url, out_mp4, steps, width=405):
                     break
                 pg.wait_for_timeout(16)
 
+        if until_factors:   # answer right, unseen and unheard, until a question with big factors
+            for _ in range(300):
+                s = pg.evaluate(STATE)
+                m = re.search(r"(\d+)\s*[×xX*·]\s*(\d+)", s["q"])
+                if m and min(int(m[1]), int(m[2])) >= until_factors:
+                    break
+                if s["won"] or not answer(False, slow=False):
+                    raise SystemExit(f"until_factors={until_factors}: the set ended first")
+            else:
+                raise SystemExit(f"until_factors={until_factors}: no such question in 300")
+            pg.wait_for_timeout(800)
+            pg.evaluate(AUDIO_RESTART)
+            frames.clear()   # the clip starts here
+            pg.wait_for_timeout(300)
         for st in steps:
             kind = st[0]
             if kind == "wait":
@@ -395,14 +440,33 @@ def record(url, out_mp4, steps, width=405):
                            "return e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop; })()"
                            if inner else "return e.getBoundingClientRect().top + scrollY; })()"))
                 scroll(target, float(st[2]))
-            elif kind == "click":   # a button or link by its words, else a CSS selector
+            elif kind == "scroll_until":   # the element's bottom just above the captions
+                sel = json.dumps(st[1])
+
+                def target(inner, sel=sel):
+                    return max(0, pg.evaluate(
+                        f"(() => {{ const e = document.querySelector({sel}); if (!e) return 0;"
+                        + ("const s = document.querySelector('[data-video-scroller]');"
+                           "return e.getBoundingClientRect().bottom - s.getBoundingClientRect().top"
+                           " + s.scrollTop - s.clientHeight * 5 / 6; })()"
+                           if inner else
+                           "return e.getBoundingClientRect().bottom + scrollY - innerHeight * 5 / 6; })()")))
+                scroll(target, float(st[2]))
+            elif kind in ("click", "point"):   # a button or link by its words, else CSS
                 el = pg.get_by_role("button", name=st[1]).or_(pg.get_by_role("link", name=st[1]))
                 if el.count() == 0:
                     el = pg.get_by_text(st[1], exact=False)
+                if el.count() == 0 and re.search(r"\w\.\w+/|^/", st[1]):   # an address
+                    el = pg.locator(f"a[href*={json.dumps(st[1])}]")
                 if el.count() == 0:
                     el = pg.locator(st[1])
                 el = el.first
                 el.scroll_into_view_if_needed()
+                if kind == "point":   # the pointer rests on it: no tap
+                    box = el.bounding_box()
+                    glide((box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.55),
+                          rnd.randint(700, 1000))
+                    continue
                 # a link that opens a new tab opens in this one: the recording follows one tab
                 el.evaluate("e => { const a = e.closest('a'); if (a) a.removeAttribute('target'); }")
                 tap(el)
@@ -428,6 +492,9 @@ def record(url, out_mp4, steps, width=405):
             rec = pg.evaluate(AUDIO_STOP) or False
         cdp.send("Page.stopScreencast")
         end = time.time()
+        if last:
+            with open(last, "w", encoding="utf-8") as f:
+                f.write(pg.url)
         b.close()
     if len(frames) < 1:
         raise SystemExit("the screencast sent no frames")

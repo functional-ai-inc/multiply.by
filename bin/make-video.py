@@ -43,6 +43,8 @@ ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))
 ap.add_argument("--force", action="store_true")
 ap.add_argument("--youtube-only", action="store_true",
                 help="stage 2 makes only the YouTube files (no website video, WebM or poster)")
+ap.add_argument("--no-webm", action="store_true",
+                help="no promo.webm (the slowest encode; the site's pages play promo.mp4)")
 ap.add_argument("--web-only", action="store_true",
                 help="stage 2 makes only the website files (promo.mp4, .webm, poster; no YouTube file)")
 args = ap.parse_args()
@@ -127,6 +129,13 @@ This is video_lib's documentation:
 Answer with the program alone, in one ```python block."""
 
 
+def name(n):
+    """'row N (its Audio line's first words…)': a Doc's table shows no row numbers."""
+    words = (rows[n - 1][0] or rows[n - 1][1]).split()
+    short = " ".join(words[:5]) + ("…" if len(words) > 5 else "")
+    return f"row {n} ({short})"
+
+
 def stage1_row(n, source, prev):
     d = row_dir(n)
     stamp = os.path.join(d, "source.txt")
@@ -134,9 +143,9 @@ def stage1_row(n, source, prev):
     photos = os.path.exists(prog) and "generate_picture(" in open(prog, encoding="utf-8").read()
     if (images(n) and (photos or not args.force) and n not in args.row and os.path.exists(stamp)
             and open(stamp, encoding="utf-8").read() == source):
-        return f"row {n}: kept"
+        return f"{name(n)}: kept"
     if not source:
-        raise RuntimeError(f"row {n}: the Video cell is empty: every scene needs an image")
+        raise RuntimeError(f"{name(n)}: the Video cell is empty: every scene needs an image")
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     import video_lib
@@ -153,13 +162,13 @@ def stage1_row(n, source, prev):
             messages=[{"role": "user", "content": text}]) as stream:
         msg = stream.get_final_message()
     if msg.stop_reason in ("refusal", "max_tokens"):
-        raise RuntimeError(f"row {n}: the model stopped ({msg.stop_reason})")
+        raise RuntimeError(f"{name(n)}: the model stopped ({msg.stop_reason})")
     answer = "".join(b.text for b in msg.content if b.type == "text")
     with open(os.path.join(d, "answer.md"), "w", encoding="utf-8") as f:
         f.write(answer)
     m = re.search(r"```python\n(.*?)```", answer, re.S)
     if not m:
-        raise RuntimeError(f"row {n}: no ```python block in the answer ({d}/answer.md)")
+        raise RuntimeError(f"{name(n)}: no ```python block in the answer ({d}/answer.md)")
     with open(os.path.join(d, "program.py"), "w", encoding="utf-8") as f:
         f.write(m[1])
     pin, pout = PRICES.get(msg.model, (8, 40))
@@ -180,7 +189,7 @@ def stage1_run(n, source):
     with open(os.path.join(d, "run.log"), "w") as f:
         f.write(r.stdout + r.stderr)
     if r.returncode != 0 or not images(n):
-        raise RuntimeError(f"row {n}: the program failed or made no image "
+        raise RuntimeError(f"{name(n)}: the program failed or made no image "
                            f"(see {d}/run.log):\n{(r.stderr or r.stdout)[-1500:]}")
     with open(os.path.join(d, "build.txt"), "a") as f:
         f.write(f"run time {time.time() - t0:.0f} s\n")
@@ -210,29 +219,54 @@ def stage1(rows):
                 else:
                     cost += res[1]
                     called.append(n)
-                    print(f"row {n}: program written")
+                    print(f"{name(n)}: program written")
             except Exception as e:
                 failed.append(n)
                 print(f"FAILED {e}")
     # ONE browser session for the whole video (docs/VIDEO.md): every recording shares the storage
-    # of the ones before it, so a game board recorded last shows each game's results. When any
-    # recording is made again, all of them are, in order, from an empty profile (their programs
-    # are kept: no model calls), so the results always match the clips.
+    # of the ones before it, so a game board recorded last shows each game's results. Each
+    # recording leaves a copy of the session as it ended (NN/browser-after); when a recording is
+    # made again, it and every recording after it are, in order (their programs are kept: no
+    # model calls), starting from the copy the recording before it left, so the results always
+    # match the clips and a change near the end records only the end.
     progs = [(n, os.path.join(row_dir(n), "program.py")) for n in range(1, len(rows) + 1)]
     recorders = [n for n, f in progs
                  if os.path.exists(f) and "record(" in open(f, encoding="utf-8").read()]
     profile = os.path.join(BUILD, "browser")
+    listed = os.path.join(BUILD, "recorders.json")   # which rows recorded last time
+    before = json.load(open(listed)) if os.path.exists(listed) else None
+    after = lambda n: os.path.join(row_dir(n), "browser-after")
     run_now = set(called)
-    if recorders and (run_now & set(recorders) or not os.path.isdir(profile)):
+    changed = set(called) & set(recorders)
+    if before is not None:
+        changed |= set(before) ^ set(recorders)   # a row that started or stopped recording
+    if not os.path.isdir(profile) or before is None:
+        changed |= set(recorders[:1])
+    if recorders and changed:
+        start = min(changed)
+        prior = [n for n in recorders if n < start]
+        if prior and not os.path.isdir(after(prior[-1])):   # no copy to start from: all again
+            start, prior = recorders[0], []
         shutil.rmtree(profile, ignore_errors=True)
-        run_now |= set(recorders) - set(failed)
+        if prior:
+            shutil.copytree(after(prior[-1]), profile)
+        again = [n for n in recorders if n >= start]
+        run_now |= set(again) - set(failed)
+        print(f"recordings again from {name(start)}: {len(again)} of {len(recorders)}")
+    with open(listed, "w") as f:
+        json.dump(recorders, f)
     os.environ["VIDEO_PROFILE"] = profile
+    skip = shutil.ignore_patterns("Cache", "Code Cache", "GPUCache", "*Cache", "Singleton*")
     for n in sorted(run_now):   # the programs one at a time: recordings need a quiet machine
         try:
             stage1_run(n, rows[n - 1][1])
-            print(f"row {n}: {', '.join(os.path.basename(p) for p in images(n))}")
+            print(f"{name(n)}: {', '.join(os.path.basename(p) for p in images(n))}")
+            if n in recorders:
+                shutil.rmtree(after(n), ignore_errors=True)
+                shutil.copytree(profile, after(n), ignore=skip)
         except Exception as e:
             failed.append(n)
+            shutil.rmtree(after(n), ignore_errors=True)
             print(f"FAILED {e}")
     print(f"stage 1: model calls ${cost:.2f}")
     return sorted(failed)
@@ -275,7 +309,7 @@ def voice(n, words):
             break
         except Exception as e:
             if attempt == 2:
-                raise SystemExit(f"row {n}: no voice ({e})")
+                raise SystemExit(f"{name(n)}: no voice ({e})")
             time.sleep(5)
     import base64
     raw = out + ".raw"
@@ -533,8 +567,9 @@ def stage2(rows):
         encode("promo.mp4", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264",
                "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart")
-        encode("promo.webm", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libvpx-vp9",
-               "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k")
+        if not args.no_webm:
+            encode("promo.webm", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libvpx-vp9",
+                   "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k")
     first = plan[0]["start"] + plan[0]["length"] / 2
     run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master, "-frames:v",
          "1", "-q:v", "3", os.path.join(OUT, "promo-thumb.jpg")])

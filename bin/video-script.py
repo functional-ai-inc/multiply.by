@@ -58,6 +58,8 @@ def doc_table(md):
     lines = md.splitlines()
     def cells(line):
         parts = re.split(r"(?<!\\)\|", line.strip())[1:-1]
+        # a link Docs made of an address ([multiply.by/x](http://multiply.by/x)): its words only
+        parts = [re.sub(r"\[([^\]]*)\]\([^)\s]*\)", r"\1", c) for c in parts]
         return [re.sub(r"\\([^\w\s])", r"\1", c).strip() for c in parts]
     for k, line in enumerate(lines):
         if not line.lstrip().startswith("|"):
@@ -107,7 +109,7 @@ def fetch(path=CSV_PATH, md_path=MD_PATH):
 
 
 def rows(path=CSV_PATH):
-    """The script's scenes, (Script, Image Source), from the CSV; empty rows left out."""
+    """The script's scenes, (Audio, Video), from the CSV; empty rows left out."""
     table = list(csv.reader(open(path, encoding="utf-8", newline="")))
     names = [c.strip().lower() for c in table[0]] if table else []
     # the standard AV script's headings, Video (what is seen) and Audio (what is heard); the old

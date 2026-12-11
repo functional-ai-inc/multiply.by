@@ -4,18 +4,17 @@
 
 | Video | Audio |
 |---|---|
-| Photorealistic images of typical third grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini. (The flags and portraits reflect what is actually found in those classrooms.) | Nearly every child in the world has to learn the times table... And they all say the same thing: it's boring. |
-| multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller; scrolled slowly from top to bottom) | That's where Multiply.by comes in. It turns the times table into games: the antidote to boredom. |
-| multiply.by/robot/ (played: 16 right answers, with no sound from the game, played quickly and sped up) | Let's try Robot Workshop. Each right answer adds a part, until the robot is built. |
-| play a couple of wrong answers on the robot game, with sound. | A wrong answer teaches the right one, and the question comes back later. |
-| multiply.by/dots/ (played: 2 right answers, each after its array has split) | Dot Array uses arrays, a standard teaching tool, to help a child see the math. |
+| Photorealistic images of typical third grade classrooms in these countries: China, Ethiopia, Iran, USA. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini. (The flags and portraits reflect what is actually found in those classrooms.) | Nearly every child in the world has to learn the times table... And they all say the same thing: it's boring. |
+| multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the robot game, hold for 2 seconds, then tap it. | That's where Multiply.by comes in. It turns the times table into games: the antidote to boredom. |
+| multiply.by/robot/ (played slowly: 2 right answers with sound and pause; then 8 right answers, played quickly and sped up) | Let's try Robot Workshop. Each right answer adds a part to the robot. |
+| Play a couple of wrong answers slowly, with sound and pause. | A wrong answer teaches the right one, and the question comes back later. |
+| multiply.by/dots/ (first answered, unseen, until a question with both numbers 7 or more; then played: 1 right answer, after its array has split) | Dot Array helps a child see the math. |
 | multiply.by/dino/ (played 2 answers) | The dinosaur game has animations showing how each animal actually moved. |
-| multiply.by/monster Play 2 right answers and one wrong one. | Feed the monster a cookie for each right answer. |
-| multiply.by/catalog Scroll. | Every game ends with something to explore. Find it in the Catalog. |
-| multiply.by/catalog/#dots Scroll. | The Catalog also contains information for parents and educators. |
-| multiply.by/build-it/ (scrolled to the first game's prompt) | Each game was built by an AI model from a short prompt. |
-| multiply.by/trains/prompt/ | The prompt is public. Paste it into a chatbot and build your own. |
-| multiply.by/ (the front page): click BUILD IT, scroll quickly to the Video Build section, hold there for 1 second, then click its multiply.by/video/ link | Like everything on this site, you can build the video yourself. |
+| multiply.by/monster Play 1 right answer and 1 wrong one. | Feed the monster a cookie for each right answer. |
+| multiply.by/catalog. Scroll slowly. | Every game ends with something to explore. Find it in the Catalog. |
+| multiply.by/catalog/#dots | The Catalog also has information for parents. |
+| multiply.by/build-it/#robot | Each game was built by an AI model from a short prompt. Paste it into a chatbot and build your own. |
+| scroll to the Video Build section, move the cursor to its multiply.by/video/ link, hold for 3 seconds, then click it. Show that page on a 640-pixel-wide screen, shown smaller, as the final frame. | Like everything on Multiply.by, you can build this video yourself. |
 
 The Script table above is made from a [Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8/edit), by `make` (`bin/video-script.py`) from a snapshot of the Doc at `docs/video-script.csv`: edit the Doc, not this copy.
 
@@ -132,7 +131,8 @@ own model call. Stage 2 makes the narration from the Audio column and combines i
 images. `python3 bin/make-video.py` runs both; `--stage 1` or `--stage 2` runs one, `--row NN`
 remakes one row's image, `--youtube-only` makes only the YouTube files (to watch a draft
 before the website copies are made), `--web-only` only the website's (the light version:
-promo.mp4, .webm and poster), and `--site URL` records another copy of the site.
+promo.mp4, .webm and poster), `--no-webm` skips the WebM (the slowest encode; the site's
+pages play promo.mp4), and `--site URL` records another copy of the site.
 
 Here stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows); stage 2
 takes about half an hour, most of it the slow zoom over still pictures. Run them in the background.
@@ -165,11 +165,14 @@ be remade alone.
 
 **All the game plays record in one browser session.** Every recorded row uses the same browser
 storage (one Chrome profile, `build/video/browser/`), as one player going from game to game
-would. Each game saves its best score and progress there, so a row near the end shows the game
-board (https://multiply.by/) with every game's results on its tile (the score line under each
-picture: best scores of finished games, progress of games in progress). When any recorded row is
-made again, all of them are, in order, from an empty profile (their programs are kept, so no
-model calls), so the board's results always match the clips before it.
+would: each game saves its best score and progress there, and a game board recorded after the
+games shows them on its tiles. Each recording leaves a
+copy of the session as it ended (`build/video/NN/browser-after/`). When a recorded row is made
+again, it and every recorded row after it are, in order (their programs are kept, so no model
+calls), starting from the copy the recording before it left, so what each game remembers always
+matches the clips before it, and a change near the end records only the end. A recording is played at
+real speed, so this is most of a build's time (about 10 minutes for all of them).
+Without those copies (the first build), all of them are recorded, from an empty profile.
 
 ### Stage 2: narration and assembly
 
