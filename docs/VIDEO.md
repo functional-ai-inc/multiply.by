@@ -2,26 +2,27 @@
 
 ## Script
 
-| Script | Image Source |
+| Video | Audio |
 |---|---|
-| Nearly every child in the world has to learn the times table. And they all say the same thing: it's boring. | Photorealistic images of typical third grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini. (The flags and portraits reflect what is actually found in those classrooms.) |
-| That's where multiply.by comes in. It turns the times table into games: the antidote to boredom. | https://multiply.by/ (the game board, scrolled slowly from top to bottom) |
-| Let's try Robot Workshop first. Each right answer adds a part, until the robot is built. | https://multiply.by/robot/ (played: 16 right answers, with no sound from the game, played quickly and sped up) |
-| A wrong answer teaches the right one, and the question comes back later. | play a couple of wrong answers on the robot game, with sound. |
-| Dot Array uses a standard teaching tool, the dot array, to show what multiplying means: rows times columns. Watch each array split into easier facts, like five eights and two eights: two easy facts that add up to the hard one. | https://multiply.by/dots/ (played: 4 right answers, each after its array has split; hold for 2 seconds on one split before answering it) |
-| The dinosaur game has animation showing how each animal actually moved. Each stage brings a new dinosaur, all the way to the T. rex. | https://multiply.by/dino/ (played 2 answers at normal speed, then accelerate to the question and answer it). |
-| Feed the monster a cookie for each right answer, or get a surprised look for a wrong one. | https://multiply.by/monster Play 2 right answers and one wrong one. |
-| Every game ends with something to explore: you can find all the end screens on the Catalog page. | https://multiply.by/catalog Scroll. |
-| The Catalog also contains information for parents and educators. | https://multiply.by/catalog/#dots Scroll. |
-| The game board keeps score: best results, and games still in progress. | https://multiply.by/ (the game board after the plays above, in the same browser session: each game's results on its tile, best scores of finished games and progress of games in progress. Hold on the top tiles (Robot Workshop, Dot Array, Dinosaurs) for 3 seconds, then scroll slowly down only as far as the last game's tile; never to the footer) |
-| Each game was built by an AI model from a short prompt. | https://multiply.by/build-it/ (scrolled to the first game's prompt) |
-| The prompt is public. Paste it into a chatbot and build your own. | https://multiply.by/trains/prompt/ |
-| **multiply.by** Play now. | a screenshot of https://multiply.by/video/, the file this video is built from, showing its Script table: taken at a computer's width (1280 px wide), so the title and several rows of the table show, then fitted into the frame; a still picture, no scrolling (4 s) |
+| Photorealistic images of typical third grade classrooms in these countries: China, USA, Russia, Iran, Ethiopia. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini. (The flags and portraits reflect what is actually found in those classrooms.) | Nearly every child in the world has to learn the times table... And they all say the same thing: it's boring. |
+| multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller; scrolled slowly from top to bottom) | That's where Multiply.by comes in. It turns the times table into games: the antidote to boredom. |
+| multiply.by/robot/ (played: 16 right answers, with no sound from the game, played quickly and sped up) | Let's try Robot Workshop. Each right answer adds a part, until the robot is built. |
+| play a couple of wrong answers on the robot game, with sound. | A wrong answer teaches the right one, and the question comes back later. |
+| multiply.by/dots/ (played: 2 right answers, each after its array has split) | Dot Array uses arrays, a standard teaching tool, to help a child see the math. |
+| multiply.by/dino/ (played 2 answers) | The dinosaur game has animations showing how each animal actually moved. |
+| multiply.by/monster Play 2 right answers and one wrong one. | Feed the monster a cookie for each right answer. |
+| multiply.by/catalog Scroll. | Every game ends with something to explore. Find it in the Catalog. |
+| multiply.by/catalog/#dots Scroll. | The Catalog also contains information for parents and educators. |
+| multiply.by/build-it/ (scrolled to the first game's prompt) | Each game was built by an AI model from a short prompt. |
+| multiply.by/trains/prompt/ | The prompt is public. Paste it into a chatbot and build your own. |
+| multiply.by/ (the front page): click BUILD IT, scroll quickly to the Video Build section, hold there for 1 second, then click its multiply.by/video/ link | Like everything on this site, you can build the video yourself. |
+
+The Script table above is made from a [Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8/edit), by `make` (`bin/video-script.py`) from a snapshot of the Doc at `docs/video-script.csv`: edit the Doc, not this copy.
 
 ## About these notes
 
 Notes for making the promo video, in two versions: one for the website and one for YouTube. The
-script is a Google Sheet (under "The script" below; the Script table above is a copy): edit it
+script is a Google Doc (under "The script" below; the Script table above is a copy): edit it
 there and the next build uses it.
 This page is also at https://multiply.by/video/.
 
@@ -39,8 +40,8 @@ Give this file to an AI agent and ask it to make the video.
 | The network: multiply.by, docs.google.com, api.anthropic.com, generativelanguage.googleapis.com | The games, the script, the two models |
 | About 1 GB of disk and an hour | Stage 1 about 15 minutes, stage 2 about half an hour |
 
-No git, no copy of the site and no key for the script: it is read from its sheet, which anyone
-with the link can view. On this server the keys are also read from `~/.anthropic_key` and
+No git, no copy of the site and no key for the script: it is read from its Google Doc, which
+anyone with the link can view. On this server the keys are also read from `~/.anthropic_key` and
 `~/.google-key`.
 
 ## Getting started
@@ -48,9 +49,9 @@ with the link can view. On this server the keys are also read from `~/.anthropic
 In an empty folder:
 
 1. Save this file as `docs/VIDEO.md` (without it, the tools download it from
-   https://multiply.by/docs/VIDEO.md). The sheet linked under "The script" is the script used:
-   to make a video from another script, copy the sheet, share the copy as "anyone with the link
-   can view", and put its link there instead.
+   https://multiply.by/docs/VIDEO.md). The Google Doc linked under "The script" is the script
+   used: to make a video from another script, copy the Doc (File, Make a copy), share the copy
+   as "anyone with the link can view", and put its link there instead.
 2. Download the three tools into `bin/`:
    `curl -O --output-dir bin https://multiply.by/bin/make-video.py`, and the same for
    `video_lib.py` and `video-script.py` (or `mkdir bin` and download them any other way).
@@ -79,35 +80,36 @@ YouTube plays it.
 
 ## The script
 
-The script is the Google Sheet
-[Multiply.by Promo Video](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0),
-Sheet1: column A is the Script, column B the Image Source, row 1 their headings, one scene per
-row from row 2, in order. The build finds the two columns by their headings, so columns may be
-added or moved; the Script table at the top numbers the scenes. Anyone with the link can view it; the owner edits it like
-any sheet.
+The script is the Google Doc [Multiply.by Promo Video](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8/edit), a standard two-column AV
+script: a table whose first column, **Video**, is what is seen and whose second, **Audio**, is
+what is heard (the narration). Its first row holds the headings, then one scene per row, in
+order. The build reads the Doc's first table with Video and Audio headings (the old names, Image
+Source and Script, still work); text outside the table is for people. Anyone with the link can
+view it; the owner edits it like any document. (Until 2026-12-11 the script was a Google Sheet;
+a Sheet linked here still works.)
 
-- **Reading it** needs no key: `bin/video-script.py --fetch` downloads the CSV export of the
-  sheet linked above (the first Google Sheets link in this section; its `gid`, if any, names the
-  tab) into `docs/video-script.csv` (in git), rewriting it only when the sheet changed; without the
+- **Reading it** needs no key: `bin/video-script.py --fetch` downloads the Doc's Markdown export
+  (the first Google Docs or Sheets link in this section) and keeps its table as
+  `docs/video-script.csv` (in git), rewriting it only when the script changed; without the
   network the last one is kept. That CSV is the one snapshot of the script: the Script table at
   the top of this file is made from it (`make`, or `bin/video-script.py`), and `make-video.py` brings
   both up to date, then builds from the same CSV. Commit the CSV and this file with a video worth
   keeping, so the script in git is the one the video was made from. Neither copy is edited.
-- **Writing to it** (Claude proposing rows or changing cells, when the owner asks): the Sheets API
-  as the service account `claude@functional-ai.iam.gserviceaccount.com`, an editor of this one
-  sheet, with the key in `~/.google-sheets-key.json` on the server (never printed, copied or
-  committed). Python's `google-auth` (`service_account.Credentials`, scope
-  `https://www.googleapis.com/auth/spreadsheets`, an `AuthorizedSession`) is enough: read with
-  `GET .../values/Sheet1!A1:B200`, add rows with `POST .../values/Sheet1!A1:B1:append`
-  (`valueInputOption=RAW`). Read the sheet just before a change: the owner may have edited it.
+- **Writing to it** (Claude proposing scenes or changing cells, when the owner asks): the Google
+  Docs API as the service account `claude@functional-ai.iam.gserviceaccount.com`, an editor of
+  this one Doc, with the key in `~/.google-sheets-key.json` on the server (never printed, copied
+  or committed); Python's `google-auth` (`service_account.Credentials`, scope
+  `https://www.googleapis.com/auth/documents`, an `AuthorizedSession`). The Docs API must be
+  turned on in that key's Google Cloud project (on for functional-ai since 2026-12-11). Read the Doc just before a change and send
+  the change with its `revisionId`: the owner may be editing it.
 
 A scene lasts as long as its voice plus 0.6 s, and at least 3 s; a time in brackets at the end of
-the Image Source, like `(5 s)`, sets the length instead. Words in **bold** at the start of a
-Script cell (`**...**`) are shown on screen as a heading and not spoken.
+the Video cell, like `(5 s)`, sets the length instead. Words in **bold** at the start of an
+Audio cell (`**...**`) are shown on screen as a heading and not spoken.
 
-What the Image Source column can hold:
+What the Video column can hold:
 
-| Image Source | What the screen shows |
+| Video cell | What the screen shows |
 |---|---|
 | A page address, alone | The page on a phone, still, fresh (no saved progress) |
 | A page address + `(played: ...)` | The game played as `store-assets.py` plays it: real answers, a mouse pointer, the game's sounds under the voice |
@@ -126,23 +128,24 @@ Keep anything important out of the bottom 320 px: YouTube's buttons and the capt
 ## How to make it
 
 The video is made in two stages. Stage 1 creates every row's image, each in its own task with its
-own model call. Stage 2 makes the narration from the Script column and combines it with the
+own model call. Stage 2 makes the narration from the Audio column and combines it with the
 images. `python3 bin/make-video.py` runs both; `--stage 1` or `--stage 2` runs one, `--row NN`
 remakes one row's image, `--youtube-only` makes only the YouTube files (to watch a draft
-before the website copies are made), and `--site URL` records another copy of the site.
+before the website copies are made), `--web-only` only the website's (the light version:
+promo.mp4, .webm and poster), and `--site URL` records another copy of the site.
 
 Here stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows); stage 2
 takes about half an hour, most of it the slow zoom over still pictures. Run them in the background.
 
 ### Stage 1: the images
 
-Each row's Image Source becomes one image: `build/video/NN/image.png`, or `image.mp4` for a page
+Each row's Video cell becomes one image: `build/video/NN/image.png`, or `image.mp4` for a page
 that is played or scrolled. The rows are separate tasks, so they can run side by side and one can
 be remade alone.
 
 1. **Check the row.** The address loads, or the picture or clip exists; if not, the row fails.
 2. **One model call for the row.** The model named in `video/model` (like a game's `model` file;
-   opus when there is none) gets that row's Image Source, the previous row's for context (a row
+   opus when there is none) gets that row's Video cell, the previous row's for context (a row
    like "play a couple of wrong answers" goes on from it), the frame size (1080 x 1920 upright,
    30 fps), the layout rules under "The script" and the documentation of `bin/video_lib.py`. It
    answers with a short Python program that uses `video_lib`: `record()` plays a page on a phone
@@ -151,11 +154,11 @@ be remade alone.
    `generate_picture()` asks Gemini's image model (`~/.google-key`) for a picture from a
    description (it always asks for the picture alone: image models sometimes draw it as a post
    in an app, with made-up text, or with black bars, which are cut off). The model calls run side by side; the programs one at a time, so recordings are
-   smooth. A row whose Image Source has not changed keeps its image; generated photos (like
-   row 1's classrooms) are never remade unless their row's Image Source changes or `--row`
+   smooth. A row whose Video cell has not changed keeps its image; generated photos (like
+   row 1's classrooms) are never remade unless their row's Video cell changes or `--row`
    names that row, not even by `--force`.
 3. **Run the answer as it is.** It is never sent back to the model to fix, as with the games. A
-   row whose image fails is fixed by rewording its Image Source, then remade alone.
+   row whose image fails is fixed by rewording its Video cell, then remade alone.
 4. **Keep the row's files** in `build/video/NN/`: the image, the game's sound if it was recorded,
    the model's answer, a `build.txt` (model, tokens, cost, time) and one frame from the middle
    for the contact sheet.
@@ -173,17 +176,17 @@ model calls), so the board's results always match the clips before it.
 Stage 2 calls no model for pictures. It starts only when every row has its image, and lists any
 that are missing.
 
-1. **The voice.** Each Script line, without its bold heading, becomes
+1. **The voice.** Each Audio line, without its bold heading, becomes
    `build/video/NN/voice.wav`, by Gemini's text-to-speech (`~/.google-key`), one voice for every
    line, the silence before and after trimmed. The model is sent the words alone: anything else
-   in the text ("say warmly: ...") is read out too. multiply.by is spoken "multiply by". A recording of
+   in the text ("say warmly: ...") is read out too. Multiply.by is spoken "multiply dot by", like "ibm dot com", and "/" "slash" (multiply.by/video). A recording of
    the owner's own voice, `video/voice/NN.mp3`, replaces the generated one. With no key and no
    recording, the video has captions and no voice. Never print a key.
 2. **The scene lengths.** ffprobe gives each voice file's length; the scene lasts that plus
    0.6 s, at least 3 s, unless the row gives its own time. A still image gets the slow zoom. A
    longer clip is sped up to fit (at most 8x; if still too long its start is cut, so a clip that
    ends on a finish screen keeps it); a shorter one holds its last frame. **A hold is always
-   honored:** "hold for N seconds" in an Image Source becomes a `("hold", N)` step of
+   honored:** "hold for N seconds" in a Video cell becomes a `("hold", N)` step of
    `record()`, and those N seconds play at normal speed while the rest of the clip is sped up;
    when the holds leave too little time, the scene grows longer than its line (the game's sounds
    carry on after the voice).
@@ -194,7 +197,7 @@ that are missing.
 4. **Encode** the two versions, the captions, the thumbnail and the poster, with the settings in
    the first table.
 
-A change to a Script line remakes only its voice and stage 2; a change to an Image Source remakes
+A change to an Audio line remakes only its voice and stage 2; a change to a Video cell remakes
 only that row's image, then stage 2.
 
 End with the full path and size of every file made, the video's length, the cost of the model
@@ -223,5 +226,3 @@ The agent checks the files; the owner watches the video and does the publishing 
   `android/assets/multiply.mp4`.
 
 Remake the video after a game shown in it is rebuilt.
-
-The Script table at the top is made by `make` (`bin/video-script.py`) from `docs/video-script.csv`, the snapshot of the Google Sheet [the script](https://docs.google.com/spreadsheets/d/1zoAzJbrtwC07F2Gb0EB5oKMCucDmBHTBSEE5nVV1FO8/edit?gid=0#gid=0) that the video is built from: edit the sheet, not this copy.
