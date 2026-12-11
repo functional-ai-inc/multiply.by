@@ -1,7 +1,8 @@
 Create a web page using a modern minimalist layout.
 Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no libraries, nothing
-loaded from any server except the games' pictures (THE GRID below). All CSS in one <style> in
-the <head>, all code in one plain <script> at the end of the <body>.
+loaded from any server except the games' pictures (THE GRID below) and, only once its player is
+opened, the promo video (THE VIDEO below). All CSS in one <style> in the <head>, all code in one
+plain <script> at the end of the <body>.
 
 This is the FRONT PAGE of https://multiply.by/, the GAME BOARD: a child picks a times-tables
 game to play. It is for children of about 6 to 11: big pictures, few words, one tap to play.
@@ -29,8 +30,10 @@ page's content (the games), the site info (SITE INFO below) and the footer.
 <header>Play a game, or <a href="https://multiply.by/build-it/">build your own</a></header>
 <tagline>Each game was made by an AI model from a short prompt. Free and open source, no sign-up.</tagline>
 The header sits above the grid, left-aligned with it, 16px below the menu bar: bold,
-near-black (#111827), ALWAYS ONE LINE (`white-space: nowrap`), its size `min(1.75rem, 5vw)` so
-it fits a 360px phone (18px there) and is 1.75rem from 560px up. Its link "build your own"
+near-black (#111827), ALWAYS ONE LINE (`white-space: nowrap`), its size `min(1.75rem, 4.4vw)` so
+it fits a 360px phone beside the VIDEO BUTTON (about 16px there) and is 1.75rem from 640px up. The header's line ends with the
+VIDEO BUTTON (THE VIDEO below): header and button share one row (a flex row, the button at its
+right end, vertically centred), and both stay on that one line at 360px. Its link "build your own"
 opens the Build It page: the same size and weight as the rest of the header, dark blue #1e40af,
 no underline (underlined on hover and keyboard focus); not a button.
 The tagline is one short line directly under the header, as on About: normal weight, slightly
@@ -39,12 +42,30 @@ layout's wider-screen rule, `@media (min-width: 768px) and (min-height: 600px)`)
 held either way, it is hidden (`display: none`), so the tiles start higher. The grid follows the
 tagline (on phones, the header) 12px below it.
 
+THE VIDEO
+- VIDEO BUTTON: at the right end of the header's line, a <button> with
+  `aria-label="Watch the video"` and `title="Watch the video"`: a round play icon, a 32px circle
+  of the site's blue #2563eb with a white play triangle (inline SVG), and from 768px up the word
+  "Video" beside it (blue #2563eb, bold, the header's size); below 768px (phones, held either
+  way) the icon alone, so the header never runs into it. Hover and
+  keyboard focus: dark blue #1e40af and a visible focus ring. It is the page's only way to the
+  video.
+- VIDEO PLAYER: a tap on the button opens a <dialog> (`showModal()`) over the page: a dark
+  backdrop (rgba(0,0,0,0.8)), the video centred, as big as fits (it is upright 9:16: at most 92vw
+  wide and 86vh high, `aspect-ratio: 9/16`, rounded 12px corners), and a round close button
+  (white X on dark, 40px, `aria-label="Close"`) at the dialog's top right. The <video> element is
+  created only when the player opens (nothing is loaded before):
+  <video controls playsinline autoplay preload="auto" poster="https://multiply.by/video/promo.jpg" src="https://multiply.by/video/promo.mp4"><track kind="captions" srclang="en" label="English" src="https://multiply.by/video/promo.vtt"></video>
+  It plays with sound at once (the tap is the user's gesture); if the browser refuses to play,
+  the controls stay for a tap. The close button, Escape and a tap on the backdrop close it: the
+  video is paused and removed, and focus returns to the VIDEO BUTTON.
+
 THE GRID
 Use https://multiply.by/grid/prompt/
 Use https://multiply.by/specs/orders.txt
 The games grid, as that file describes it "On the games page": all twelve games with their
 big pictures, sitting under the header, in the page column. The page loads nothing from any
-server except those pictures.
+server except those pictures (and the promo video, only when its player is opened).
 
 CHECKS
 - The grid's checks for the games page (https://multiply.by/grid/prompt/).
