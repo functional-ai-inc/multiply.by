@@ -125,7 +125,7 @@ def rows(path=CSV_PATH):
 
 
 def appendix(md_path):   # the old name, kept: make-video.py calls it
-    """VIDEO.md's Script table, near the top, made from the CSV."""
+    """VIDEO.md's Script table, under the title and its subtitle, made from the CSV."""
     def cell(s):
         return " ".join(s.split()).replace("|", "\\|")
     lines = [TABLE, "", "| Video | Audio |", "|---|---|"]
@@ -145,8 +145,11 @@ def appendix(md_path):   # the old name, kept: make-video.py calls it
         end = text.find("\n## ", at + 1)
         text = text[:at + 1] + (text[end + 1:] if end >= 0 else "")
     title = text.find("\n") + 1 if text.startswith("# ") else 0
-    rest = text[title:].lstrip("\n")
-    new = text[:title] + ("\n" if title else "") + block + rest
+    # the paragraphs under the title before the first "## " heading (the subtitle) stay above it
+    first = text.find("\n## ", title - 1)
+    lead = text[title:first + 1 if first >= 0 else title].strip("\n")
+    rest = text[first + 1 if first >= 0 else title:].lstrip("\n")
+    new = text[:title] + ("\n" if title else "") + (lead + "\n\n" if lead else "") + block + rest
     # the note's old place, the file's last paragraph
     new = "\n".join(l for l in new.rstrip("\n").split("\n") if not l.startswith(OLD_NOTE)) + "\n"
     if write_if_changed(md_path, new):

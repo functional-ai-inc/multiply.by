@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Render a Markdown file as one plain, self-contained web page.
 
-Usage: md-html.py FILE.md > DIR/index.html
+Usage: md-html.py [--no-source] FILE.md > DIR/index.html
 
 Used for /android/ (from ANDROID.md). The Markdown is rendered by markdown-it (the Debian package
 python3-markdown-it), CommonMark plus tables; any HTML written in the file is shown as text, never
 used as markup. The page title is the file's first "# " heading. A file tracked in git gets a
 SOURCE button in the upper right corner (the site's outlined button, layout.txt) that opens the
-file on GitHub.
+file on GitHub, unless --no-source is given (/video/ has none).
 """
 import datetime
 import html
@@ -18,7 +18,9 @@ import sys
 
 from markdown_it import MarkdownIt
 
-text = open(sys.argv[1], encoding="utf-8").read()
+no_source = "--no-source" in sys.argv[1:]
+args = [a for a in sys.argv[1:] if a != "--no-source"]
+text = open(args[0], encoding="utf-8").read()
 m = re.search(r"^# (.+)$", text, flags=re.M)
 title = m.group(1).strip() if m else "multiply.by"
 
@@ -65,9 +67,9 @@ FOOTER = (f'<footer>Copyright (c) {datetime.date.today().year} by <a href="https
           'License</a>.</footer>\n')
 # SOURCE: the file on GitHub, when it is tracked in git (chat-gpt-local.md is not).
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-path = os.path.relpath(os.path.abspath(sys.argv[1]), REPO)
+path = os.path.relpath(os.path.abspath(args[0]), REPO)
 tracked = subprocess.run(["git", "-C", REPO, "ls-files", "--error-unmatch", path],
-                         capture_output=True).returncode == 0
+                         capture_output=True).returncode == 0 and not no_source
 SOURCE = (f'<nav class="source"><a class="menu-button" id="source-link" href="https://github.com/'
           f'functional-ai-inc/multiply.by/blob/main/{html.escape(path)}">SOURCE</a></nav>\n'
           if tracked else "")
