@@ -28,6 +28,8 @@ prompt of the base game. Save the answer as `index.html` and open it in a browse
 
 Every game on the site has a **SOURCE** button that shows the exact prompt it was built from, and
 [Build it yourself](https://multiply.by/build-it/) lists each game's prompt, model and build time.
+The [Catalog](https://multiply.by/catalog/) puts the end of every game in one place: its own facts,
+as its finish screen shows them, with the prompt and model that made them.
 
 ## The games
 
@@ -65,8 +67,9 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   for building a gamified game.
 - **Pages.** `/` is the front page ([home.txt](specs/home.txt)), the game board where a child picks a
   game, `/base/` ([game.txt](specs/game.txt)) the base game every other game is built from,
-  `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built, and
-  `/about/` ([about/about.txt](about/about.txt)) is About.
+  `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built,
+  `/catalog/` ([catalog/page.txt](catalog/page.txt)) every game's facts from its finish screen,
+  and `/about/` ([about/about.txt](about/about.txt)) is About.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
   [ANDROID.md](docs/ANDROID.md). Privacy policies: [PRIVACY.md](docs/PRIVACY.md) (app) and
   [PRIVACY-WEBSITE.md](docs/PRIVACY-WEBSITE.md) (website).
@@ -74,7 +77,7 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   - [specs/](specs/): the site-wide specs (base game, front page, shared frame, list of games).
   - [bin/](bin/): the build tools. [docs/](docs/): the notes (apps, privacy policies).
   - One folder per game ([dino/](dino/), [trains/](trains/), ...): its prompt, model and build
-    notes. [about/](about/) and [build-it/](build-it/): those two pages.
+    notes. [about/](about/), [build-it/](build-it/) and [catalog/](catalog/): those pages.
   - [android/](android/), [ios/](ios/): the apps. [thumbnails/](thumbnails/): the games' small
     pictures.
   - At the top: the [Makefile](Makefile), the Python packages the build needs
@@ -121,7 +124,7 @@ setting) can't reach every page's own model: add `MODEL=` (below) to pick one it
 The build takes an hour or two.
 
 `make` builds every file the site serves: the base game, every game, the front page (the
-game board), About, Build It with its screenshots, the prompt pages, /gamify/, icons, the Play
+game board), About, Build It with its screenshots, the Catalog, the prompt pages, /gamify/, icons, the Play
 store pictures and the sitemap. Each page is built with the model named in its folder's `model`
 file when one of your keys reaches it (with all four, every page gets its own model, as on
 multiply.by); otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
@@ -152,13 +155,15 @@ another Python for the model calls.
 On a built site, `make` rebuilds the base game, the front page and each game when what they are
 built from changes (a game: its prompt.txt, its model file or /gamify/, so an edit to gamify.md,
 grid.md, orders.txt or the base spec rebuilds every game; `make KEEP_GAMES=1` keeps the built
-games as they are). It never rebuilds About or Build It (it builds those only when they are missing):
+games as they are). It never rebuilds About, Build It or the Catalog page (it builds those only when
+they are missing; it does retake the Catalog's copy of each rebuilt game's finish screen):
 
 ```sh
 make                 # everything out of date: base game, front page, games, /gamify/, prompts, ...
 cd dino && ../bin/mk-gamify   # one gamified game from its prompt.txt and model file
 cd build-it && make  # retake the screenshots of rebuilt games, then the Build It page
 cd about && make     # the About page
+cd catalog && make   # retake the finish screens of rebuilt games, then the Catalog page (if missing)
 ```
 
 `mk-gamify` sends a game's prompt exactly as a chatbot user would (the prompt word for word plus

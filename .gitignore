@@ -47,6 +47,14 @@
 !/build-it/shots.py
 !/build-it/thumbs.py
 !/build-it/game-svg.py
+!/catalog/
+/catalog/*
+!/catalog/README.md
+!/catalog/page.txt
+!/catalog/Makefile
+!/catalog/extract.py
+!/catalog/prompt-extract.py
+!/catalog/cuts.txt
 !/thumbnails/
 !/google-play.png
 !/robots.txt

@@ -32,7 +32,7 @@ shows); the rest at the top is built by make.
   https://multiply.by/), share icon and desktop share menu, THE ONE MENU of every page, footer. The
   menu: always visible MUTE (games), the GAMES icon (four squares), BUILD IT and SOURCE (outlined
   buttons); on phones a menu button (three lines) opens a panel with GAME BOARD (icon and words),
-  ABOUT and, on games, RULES; on tablets and computers all in one row (GAME BOARD an outlined
+  ABOUT, CATALOG (since 2026-12-11; games get it when rebuilt) and, on games, RULES; on tablets and computers all in one row (GAME BOARD an outlined
   button). No HOME item (the logo and title band open /) and no RESET item (games reset with "Start
   this set again" in the RULES popup); play-test.py fails a page that has either.
   Pages only name their current item and SOURCE address.
@@ -48,10 +48,13 @@ shows); the rest at the top is built by make.
   share of the Build It link: share sheet or Copy link, the eight services only a note; MUTE,
   nothing cut off or overlapping, footer) whatever its code. The code
   block stays the recommended way to build the frame; change the frame by editing it.
-- `footer.txt`: the three-column site info block (Get the app: the official Google Play
-  badge; Feedback and the privacy policy link; Functional AI Inc.) above the copyright line, on the front page,
-  About and Build It, put in by an optional
-  `#include footer.txt` line.
+- `footer.txt`: the site info block above the copyright line: THE FOOTER MENU (since 2026-12-11:
+  Game board, Catalog, Build it yourself, About, Source code on GitHub, a play icon and Video (the
+  promo video, video/promo.mp4); the current page marked;
+  these pages are for parents, mostly on computers), then three columns (Get the app: the official
+  Google Play badge; Feedback and the privacy policy link; Functional AI Inc.). On the front page,
+  About, Build It and the Catalog, put in by an optional `#include footer.txt` line. Not on games
+  (they have their own menu treatment; none yet).
 - Each page has its own spec with one `#include layout.txt` line; `assemble-spec PAGE.txt`
   expands it into that page's `prompt.txt` (generated, git-ignored, served: every page's SOURCE
   button opens it as the prompt page, and it must stay one self-contained file a person can
@@ -110,6 +113,22 @@ shows); the rest at the top is built by make.
   installed apps differ: in the corner, or at the bottom center in the maskable one (a round
   Android launcher icon would crop a corner badge). The tab icon stays "2x2".
 - About: `make` in `about/` (Opus via `about/run-claude.py`: Anthropic API here, OpenRouter if that fails).
+- Catalog (`/catalog/`, since 2026-12-11; spec `catalog/page.txt`, menu item CATALOG, current there):
+  every game's own block from its finish screen ("Plane Facts", ...; no win line, stage pictures,
+  results, buttons or games grid), then a
+  prompt box with a copy button, 8 lines then scrolling, and the model line (`catalog/GAME-prompt.json`
+  by `catalog/prompt-extract.py`, no model: the whole prompt.txt less the deliverable line, the
+  /gamify link line, the "2 x ? = 4" format line and the placement words ("On the finish screen,",
+  "at the bottom of the page,"; a sentence's new first word gets a capital), and less the paragraphs or list items about
+  play, sounds and rewards named in `catalog/cuts.txt` (owner-editable; a cut that no longer
+  matches stops make); model, effort and ChatGPT-or-API from build.txt), one card per game in ORDERS (no Base Game), its finish screen an <iframe> of `catalog/GAME.html`. Those copies
+  are made by `catalog/extract.py` (no model): it opens the game at $SITE, taps Game details and
+  copies everything after the games grid, with the game's own <style>s, the chain of wrapper elements (same tags, ids,
+  classes, made plain boxes) and the SVG defs they use; the own block's CSS animations are forced to
+  run (Dinosaurs pauses its facts pictures until its script sees them); a <base> points to the game's folder; the
+  copy posts its height (`{catalog: GAME, height}`) to the page. Copies retaken when the game's
+  index.html is newer, the JSON when its prompt.txt, build.txt or cuts.txt is (top-level `catalog-copies`, under serve-local, even with KEEP_GAMES); the
+  page itself (Opus via about/run-claude.py) is built only when missing, like About.
 - FROM SCRATCH: `git clone` + `make` (with any one API key) builds every served file (README,
   "Build the whole site from scratch"). The games (build-it/Makefile's GAMES list; a new game
   goes there) are top-level targets rebuilt when missing or older than their prompt.txt, model
