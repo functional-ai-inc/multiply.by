@@ -35,6 +35,8 @@ pre code { background: none; padding: 0; font: inherit; }
 table { border-collapse: collapse; margin: 0.5em 0 1em; display: block; overflow-x: auto; }
 th, td { border: 1px solid #e3e3e3; padding: 0.3em 0.6em; text-align: left; vertical-align: top; }
 th { background: #f6f6f6; }
+th.n, td.n { white-space: nowrap; }
+td.n { text-align: right; }   /* a number alone never wraps */
 .source { display: flex; justify-content: flex-end; }
 .menu-button { display: flex; align-items: center; height: 1.75rem; padding: 0 10px;
   border: 1.5px solid #2563eb; border-radius: 0.375rem; background: white; color: #1e40af;
@@ -68,6 +70,8 @@ SOURCE = (f'<nav class="source"><a class="menu-button" id="source-link" href="ht
           f'functional-ai-inc/multiply.by/blob/main/{html.escape(path)}">SOURCE</a></nav>\n'
           if tracked else "")
 body = MarkdownIt("commonmark", {"html": False}).enable("table").render(text)
+body = re.sub(r"<td>(\d+)</td>", r'<td class="n">\1</td>', body)   # a number
+body = re.sub(r"<th>(\w{1,6})</th>", r'<th class="n">\1</th>', body)   # a short heading (Time, #) too
 sys.stdout.write(
     '<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
     '<meta name="viewport" content="width=device-width, initial-scale=1">\n'

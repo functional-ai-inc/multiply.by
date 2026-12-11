@@ -58,7 +58,7 @@ def duration(path):
 
 
 def read_script():
-    """The script from docs/video-script.csv, after bringing it and VIDEO.md's appendix up to
+    """The script from docs/video-script.csv, after bringing it and VIDEO.md's Script table up to
     date with the sheet (bin/video-script.py), so the video and the notes show one snapshot."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("video_script", os.path.join(HERE, "video-script.py"))
@@ -308,6 +308,16 @@ html, body {{ margin: 0; background: transparent; }}
     im.save(path)
 
 
+MAX_SPEED = 8.0     # a recorded clip runs at most this much faster to fit its narration
+
+
+def holds_of(clip):
+    """The clip's holds ("hold for N seconds" in its Image Source), [[from, to], ...] in clip time:
+    stretches that are never sped up."""
+    f = os.path.splitext(clip)[0] + ".holds.json"
+    return json.load(open(f)) if os.path.exists(f) else []
+
+
 def peak_db(path):
     """The loudest sample of a file's sound, in dB (0 for silence: nothing to raise)."""
     r = subprocess.run(["ffmpeg", "-nostats", "-i", path, "-af", "volumedetect", "-f", "null", "-"],
@@ -334,19 +344,48 @@ def scene(n, imgs, length, vstart, vend, heading, out):
     if imgs[0].endswith(".mp4"):
         src = imgs[0]
         c = duration(src)
-        speed = min(c / length, 8.0) if c > length else 1.0
+        speed = min(c / length, MAX_SPEED) if c > length else 1.0
         cut = max(0.0, c / speed - length)   # still too long: its start goes, its end stays
+        hl = holds_of(src)
+        if hl and c > length:   # the holds at normal speed, the rest faster (stage2 made room)
+            held = sum(z - a for a, z in hl)
+            speed = min(max((c - held) / max(length - held, 0.1), 1.0), MAX_SPEED)
+            cut = 0.0
         tempo = []
         s = speed
         while s > 2.0:
             tempo.append("atempo=2.0")
             s /= 2.0
         tempo.append(f"atempo={s:.4f}")
-        vf = (f"[0:v]setpts=PTS/{speed:.4f},fps=30,scale={W}:{H},trim=start={cut:.3f},setpts=PTS-STARTPTS,"
-              f"tpad=stop_mode=clone:stop_duration={length:.3f},trim=duration={length:.3f},setpts=PTS-STARTPTS[v]")
         gain = -1.0 - peak_db(src)   # quiet clicks and chimes up to -1 dB at their loudest
-        af = (f"[0:a]volume={gain:.1f}dB,{','.join(tempo)},atrim=start={cut:.3f},asetpts=PTS-STARTPTS,apad,"
-              f"atrim=duration={length:.3f},asetpts=PTS-STARTPTS,{duck}[a]")
+        if hl and speed > 1.0:
+            # pieces: sped up between the holds, normal speed in them, joined again
+            pieces, t0 = [], 0.0
+            for a, z in hl:
+                pieces += [(t0, a, speed), (a, z, 1.0)]
+                t0 = z
+            pieces.append((t0, c, speed))
+            pieces = [x for x in pieces if x[1] - x[0] > 0.02]
+            vs, aus = [], []
+            for i, (a, z, sp) in enumerate(pieces):
+                tp, r = [], sp
+                while r > 2.0:
+                    tp.append("atempo=2.0")
+                    r /= 2.0
+                tp.append(f"atempo={r:.4f}")
+                vs.append(f"[0:v]trim=start={a:.3f}:end={z:.3f},setpts=(PTS-STARTPTS)/{sp:.4f}[pv{i}]")
+                aus.append(f"[0:a]atrim=start={a:.3f}:end={z:.3f},asetpts=PTS-STARTPTS,{','.join(tp)}[pa{i}]")
+            k = len(pieces)
+            vf = (";".join(vs) + ";" + "".join(f"[pv{i}]" for i in range(k)) + f"concat=n={k}:v=1:a=0,"
+                  f"fps=30,scale={W}:{H},tpad=stop_mode=clone:stop_duration={length:.3f},"
+                  f"trim=duration={length:.3f},setpts=PTS-STARTPTS[v]")
+            af = (";".join(aus) + ";" + "".join(f"[pa{i}]" for i in range(k)) + f"concat=n={k}:v=0:a=1,"
+                  f"volume={gain:.1f}dB,apad,atrim=duration={length:.3f},asetpts=PTS-STARTPTS,{duck}[a]")
+        else:
+            vf = (f"[0:v]setpts=PTS/{speed:.4f},fps=30,scale={W}:{H},trim=start={cut:.3f},setpts=PTS-STARTPTS,"
+                  f"tpad=stop_mode=clone:stop_duration={length:.3f},trim=duration={length:.3f},setpts=PTS-STARTPTS[v]")
+            af = (f"[0:a]volume={gain:.1f}dB,{','.join(tempo)},atrim=start={cut:.3f},asetpts=PTS-STARTPTS,apad,"
+                  f"atrim=duration={length:.3f},asetpts=PTS-STARTPTS,{duck}[a]")
         inputs = ["-i", src]
     else:
         each = length / len(imgs)
@@ -426,6 +465,11 @@ def stage2(rows):
         length = max(3.0, vlen + LEAD + 0.6)
         if m:
             length = max(float(m[1]), vlen + LEAD + 0.3)
+        img = images(n)
+        if img and img[0].endswith(".mp4") and holds_of(img[0]):
+            # every hold kept whole: the scene grows when the rest at MAX_SPEED still does not fit
+            c, held = duration(img[0]), sum(z - a for a, z in holds_of(img[0]))
+            length = max(length, held + (c - held) / MAX_SPEED + 0.2)
         plan.append(dict(n=n, words=words, heading=heading, voice=v, vlen=vlen, start=t,
                          length=length))
         t += length

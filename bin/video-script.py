@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """The promo video's script: the Google Sheet that docs/VIDEO.md links to, kept as
-docs/video-script.csv and shown in VIDEO.md's appendix.
+docs/video-script.csv and shown as VIDEO.md's Script table, right under its title.
 
 Usage: video-script.py --fetch [docs/video-script.csv]   the sheet into the CSV
-       video-script.py [docs/VIDEO.md]                     the CSV into VIDEO.md's appendix
+       video-script.py [docs/VIDEO.md]                     the CSV into VIDEO.md's Script table
 
 --fetch reads the sheet (the first Google Sheets link in VIDEO.md's "The script" section)
 through its CSV export, which needs no key: anyone with the
 link can view it. The CSV is rewritten only when the sheet changed, so make sees a new date only
 then; without the network the old CSV is kept and a warning printed: the build goes on.
 
-Without --fetch, everything in VIDEO.md from the line APPENDIX on is replaced by the CSV's Script
-and Image Source columns (found by their headings) as a Markdown table. The CSV is the one
-snapshot of the script: the appendix and bin/make-video.py both read it.
+Without --fetch, VIDEO.md's section TABLE (from its heading to the next "## " heading) is made
+again from the CSV's Script and Image Source columns (found by their headings) as a Markdown table
+and put right under the page's title, first thing on the page; the text after it must start with
+a "## " heading. The CSV is
+the one snapshot of the script: the Script table and bin/make-video.py both read it.
 """
 import csv
 import io
@@ -21,7 +23,9 @@ import re
 import sys
 import urllib.request
 
-APPENDIX = "## Appendix: the script"
+TABLE = "## Script"
+NOTE_START = "The Script table at the top is made"
+OLD_APPENDIX = "## Appendix: the script"   # where the table was until 2026-12-11; removed
 DOCS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")
 CSV_PATH = os.path.join(DOCS, "video-script.csv")
 MD_PATH = os.path.join(DOCS, "VIDEO.md")
@@ -80,23 +84,33 @@ def rows(path=CSV_PATH):
     return [r for r in out if r[0] or r[1]]
 
 
-def appendix(md_path):
+def appendix(md_path):   # the old name, kept: make-video.py calls it
+    """VIDEO.md's Script table, near the top, made from the CSV."""
     def cell(s):
         return " ".join(s.split()).replace("|", "\\|")
-    lines = [APPENDIX, "",
-             f"Made by `make` (`bin/video-script.py`) from `docs/video-script.csv`, the snapshot of the"
-             f" Google Sheet [the script]({sheet(md_path)[0]}) that the video is built from:"
-             f" edit the sheet, not this copy.", "",
-             "| # | Script | Image Source |", "|---|---|---|"]
-    lines += [f"| {i} | {cell(s)} | {cell(src)} |" for i, (s, src) in enumerate(rows(), 1)]
+    lines = [TABLE, "", "| Script | Image Source |", "|---|---|"]
+    lines += [f"| {cell(s)} | {cell(src)} |" for s, src in rows()]
+    block = "\n".join(lines) + "\n\n"
     text = open(md_path, encoding="utf-8").read()
-    at = text.find("\n" + APPENDIX + "\n")
-    new = (text[:at + 1] if at >= 0 else text.rstrip("\n") + "\n\n") + "\n".join(lines) + "\n"
+    old = text.find("\n" + OLD_APPENDIX + "\n")
+    if old >= 0:
+        text = text[:old].rstrip("\n") + "\n"
+    at = text.find("\n" + TABLE + "\n")
+    if at >= 0:   # taken out, to go in again right under the title
+        end = text.find("\n## ", at + 1)
+        text = text[:at + 1] + (text[end + 1:] if end >= 0 else "")
+    title = text.find("\n") + 1 if text.startswith("# ") else 0
+    rest = text[title:].lstrip("\n")
+    new = text[:title] + ("\n" if title else "") + block + rest
+    # where the table comes from: the file's last paragraph, out of the way
+    new = "\n".join(l for l in new.rstrip("\n").split("\n") if not l.startswith(NOTE_START))
+    new = (new.rstrip("\n") + "\n\n" + NOTE_START + " by `make` (`bin/video-script.py`) from"
+           f" `docs/video-script.csv`, the snapshot of the Google Sheet [the script]({sheet(md_path)[0]})"
+           " that the video is built from: edit the sheet, not this copy.\n")
     if write_if_changed(md_path, new):
-        print(f"video-script.py: {md_path} has the script's {len(lines) - 6} rows")
+        print(f"video-script.py: {md_path} has the script's {len(lines) - 4} rows")
     else:
         os.utime(md_path)   # up to date with the CSV, for make
-
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--fetch"]:

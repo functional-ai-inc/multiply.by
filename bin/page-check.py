@@ -771,8 +771,62 @@ BOARD_SEED = """try {
   localStorage.setItem('openlang_Math_dots_best_score', '990');
   localStorage.setItem('openlang_Math_dots_progress', JSON.stringify({mistakes: 3, learnedIds: [1,2,3]}));
   localStorage.setItem('openlang_Math_robot_progress', JSON.stringify({mistakes: 2, learnedIds: [1,2,3,4,5,6,7,8]}));
-  localStorage.removeItem('openlang_Math_monster_best_score'); localStorage.removeItem('openlang_Math_monster_progress');
+  localStorage.removeItem('openlang_Math_friendly-monster_best_score'); localStorage.removeItem('openlang_Math_friendly-monster_progress');
 } catch (e) {}"""
+
+
+def board_video(pg, w):
+    """THE VIDEO in home.txt: a "Watch the video" button at the end of the header's line opens a
+    player of /video/promo.mp4 (nothing loaded before), which Escape closes."""
+    out = []
+    r = pg.evaluate("""() => {
+      const head = [...document.querySelectorAll('h1,h2,header,[role=heading]')]
+        .find(e => /^Play a game/.test(e.textContent.trim()) && e.getClientRects().length);
+      const b = [...document.querySelectorAll('button')].find(e => /watch the video/i.test(
+        (e.getAttribute('aria-label') || '') + ' ' + e.textContent) && e.getClientRects().length);
+      if (!head) return {err: 'no "Play a game" header'};
+      if (!b) return {err: 'no "Watch the video" button'};
+      const hr = head.getBoundingClientRect(), br = b.getBoundingClientRect();
+      // the header's text, not its box (a flex row's box may hold the button too)
+      const rg = document.createRange(); rg.selectNodeContents(head);
+      const tr = [...rg.getClientRects()];
+      return {lines: new Set(tr.map(x => Math.round(x.top))).size, cut: head.scrollWidth > head.clientWidth + 1,
+              rowOk: br.top < hr.bottom && br.bottom > hr.top, inside: br.right <= innerWidth && br.left >= 0,
+              size: Math.round(br.width), videos: document.querySelectorAll('video').length,
+              loaded: performance.getEntriesByType('resource').some(e => /promo\.(mp4|webm|jpg|vtt)/.test(e.name))};
+    }""")
+    if r.get("err"):
+        return [r["err"]]
+    if r["lines"] > 1 or r["cut"]:
+        out.append("the header is not one line beside the button")
+    if not r["rowOk"]:
+        out.append("the button is not on the header's line")
+    if not r["inside"]:
+        out.append("the button is cut off")
+    if r["videos"] or r["loaded"]:
+        out.append("the video is there or loaded before the button is tapped")
+    if w not in (360, 1280):
+        return out
+    pg.get_by_role("button", name=re.compile("watch the video", re.I)).first.click()
+    try:
+        pg.wait_for_function("() => { const v = document.querySelector('dialog[open] video, video');"
+                             " return v && v.getClientRects().length && v.currentSrc; }", timeout=8000)
+    except Exception:
+        return out + ["a tap on the button opens no player"]
+    v = pg.evaluate("""() => { const v = document.querySelector('video'), r = v.getBoundingClientRect();
+      return {src: v.currentSrc, fits: r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1,
+              track: !!v.querySelector('track[src*="promo.vtt"]')}; }""")
+    if not v["src"].endswith("/video/promo.mp4"):
+        out.append("the player does not play /video/promo.mp4: " + v["src"][:80])
+    if not v["fits"]:
+        out.append("the player does not fit the screen")
+    if not v["track"]:
+        out.append("the player has no captions track (promo.vtt)")
+    pg.keyboard.press("Escape")
+    pg.wait_for_timeout(500)
+    if pg.evaluate("() => [...document.querySelectorAll('video')].some(v => v.getClientRects().length && !v.paused)"):
+        out.append("Escape does not close the player")
+    return out
 
 
 def check_board(browser, url):
@@ -802,6 +856,7 @@ def check_board(browser, url):
           return {out, cols};
         }""")
         fails += [f"{w}x{h}: {x}" for x in r["out"]]
+        fails += [f"{w}x{h}: video: {x}" for x in board_video(p.pg, w)]
         if r["cols"] != cols:
             fails.append(f"{w}x{h}: {r['cols']} columns, not {cols}")
         fails += [f"{w}x{h}: {e}" for e in p.errors]

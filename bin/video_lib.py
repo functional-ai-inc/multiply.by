@@ -19,7 +19,10 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                     player going from game to game), so a game board recorded
                                     after the game rows shows their results on its tiles; a
                                     page is never cleared or reset by record(). steps, in order:
-        ("wait", seconds)                   nothing happens for that long
+        ("wait", seconds)                   nothing happens for that long (stage 2 may speed it up
+                                            with the rest of the clip, to fit the narration)
+        ("hold", seconds)                   the screen held for that long, NEVER sped up: use it
+                                            for every "hold for N seconds" in the Image Source
         ("scroll", seconds)                 scroll smoothly from the top to the bottom
         ("scroll_to", css_selector, seconds)  scroll smoothly until that element is at the top
         ("click", words_or_selector)        the pointer moves to a button or link (found by its
@@ -270,6 +273,7 @@ def record(url, out_mp4, steps):
     tmp = tempfile.mkdtemp()
     frames = []          # (time in s, file)
     speeds = []          # (from time, speed): the clip runs that much faster from then on
+    holds = []           # (from, to) in real time: stretches stage 2 never speeds up
     rnd = random.Random(7)
     pos = [300.0, 600.0]
     rec = None
@@ -362,6 +366,10 @@ def record(url, out_mp4, steps):
             kind = st[0]
             if kind == "wait":
                 pg.wait_for_timeout(int(float(st[1]) * 1000))
+            elif kind == "hold":
+                t0 = time.time()
+                pg.wait_for_timeout(int(float(st[1]) * 1000))
+                holds.append((t0, time.time()))
             elif kind == "scroll":
                 def bottom(inner):
                     return pg.evaluate(
@@ -448,5 +456,9 @@ def record(url, out_mp4, steps):
             "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
             "-ar", "48000", "-ac", "2", out_mp4]
     subprocess.run(cmd, check=True)
+    # the holds, in clip time, beside the clip: stage 2 keeps them at normal speed
+    with open(os.path.splitext(out_mp4)[0] + ".holds.json", "w") as f:
+        json.dump([[round(span(frames[0][0], a), 3), round(span(frames[0][0], z), 3)]
+                   for a, z in holds], f)
     shutil.rmtree(tmp, ignore_errors=True)
     print("clip", out_mp4, f"{len(frames)} frames")
