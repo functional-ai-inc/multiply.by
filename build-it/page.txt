@@ -29,13 +29,27 @@ The header and tagline sit above the grid, left-aligned with it, 16px below the 
 bold, about 1.75rem, near-black (#111827). The tagline is directly under it (it may wrap on phones):
 normal weight, slightly smaller than body text, muted gray (#6b7280).
 
+THE CONTENTS
+- Under the tagline, 12px below it, a row of links, one per card, in the order of the cards (ORDERS,
+  below), each the game's SHORT NAME linking to its card on this page (href="#KEY", e.g.
+  href="#trains"; the Base Game too, href="#base"): small pill buttons (0.875rem, bold, #1e40af on
+  white, 1px #e5e7eb border, 999px rounded corners, padding 4px 12px, no underline; #eff6ff
+  background on hover and keyboard focus) that wrap onto more lines (`display: flex; flex-wrap:
+  wrap; gap: 8px;`), with 12px of space at the sides. It never scrolls sideways.
+- THE ADDRESS: if the address ends in #KEY, scroll that card into view
+  (`scrollIntoView({block: 'start'})`) once the cards are in place, AND again once every card's
+  prompt and build.txt fetch has finished or failed, and again on the window's load event, unless
+  the reader has scrolled, touched or pressed a key in the meantime (the same as for
+  #android-build below: the cards grow as their prompts arrive).
+
 THE GRID
-- The games, in the order of ORDERS (below, after GAMES), each in its own CARD, in a CSS grid with 16px gaps and
-  12px of space at the sides:
+- Under the contents, 16px below them, the games, in the order of ORDERS (below, after GAMES),
+  each in its own CARD, in a CSS grid with 16px gaps and 12px of space at the sides:
   - Phones (narrower than 640px): one column.
   - Tablets and wider (640px and up): two columns (`grid-template-columns: repeat(2, 1fr)`), also
     on laptops and wide screens (never three: big pictures and more of each prompt).
-- CARD: white, a 1px #e5e7eb border, 12px rounded corners, a soft shadow (0 1px 3px
+- CARD: a <section id="KEY"> (KEY from GAMES below, e.g. id="trains"), `scroll-margin-top: 12px`,
+  white, a 1px #e5e7eb border, 12px rounded corners, a soft shadow (0 1px 3px
   rgba(0,0,0,0.1)), padding 16px, a flex column with 12px gaps. Cards in one row are equally tall
   (the grid stretches them); the prompt box (below) is only as tall as its text: the extra
   height is empty space under the box, and PLAY stays at the bottom of the card.
@@ -327,8 +341,8 @@ VIDEO BUILD (directly below the WEBSITE BUILD block, above the footer)
      hour."
   5. Under that, THE COST, in SMALL TEXT like the Website card's notes (0.75rem, #374151,
      line-height 1.5, margin 0), exactly:
-     "The Anthropic calls cost about $0.20 (one per scene); Gemini makes some of the pictures and
-     the voice."
+     "A full run costs about $0.75: Claude plans the scenes (about $0.20), Gemini makes four
+     photos (about $0.55) and the voice (about 1¢)."
   6. Under that, THE FINISHED VIDEO (body text, #374151, margin 0), exactly:
      "Watch the video it makes."
      The words "Watch the video" are a link to the video file, opening in a new tab, with the
@@ -340,63 +354,75 @@ VIDEO BUILD (directly below the WEBSITE BUILD block, above the footer)
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
 after each "- " is the SHORT NAME, see NAME; the pictures are files in this folder; the
 prompts are read from the prompt.txt addresses, see PROMPT; the model and build time from the
-build.txt addresses, see FACTS)
+build.txt addresses, see FACTS; the KEY is the card's id and its contents link's #KEY)
 - Dinosaurs
+  - Key: dino
   - Game address: https://multiply.by/dino/
   - Picture: /build-it/dino.svg (ANIMATED: the game's own walking T. rex)
   - build.txt address: https://multiply.by/dino/build.txt
   - prompt.txt address: https://multiply.by/dino/prompt.txt
 - Trains
+  - Key: trains
   - Game address: https://multiply.by/trains/
   - Picture: /build-it/trains-icon.webp
   - build.txt address: https://multiply.by/trains/build.txt
   - prompt.txt address: https://multiply.by/trains/prompt.txt
 - Robot Workshop
+  - Key: robot
   - Game address: https://multiply.by/robot/
   - Picture: /build-it/robot-icon.webp
   - build.txt address: https://multiply.by/robot/build.txt
   - prompt.txt address: https://multiply.by/robot/prompt.txt
 - Planets
+  - Key: planets
   - Game address: https://multiply.by/planets/
   - Picture: /build-it/planets-icon.webp
   - build.txt address: https://multiply.by/planets/build.txt
   - prompt.txt address: https://multiply.by/planets/prompt.txt
 - Evolution
+  - Key: evolution
   - Game address: https://multiply.by/evolution/
   - Picture: /build-it/evolution-icon.webp
   - build.txt address: https://multiply.by/evolution/build.txt
   - prompt.txt address: https://multiply.by/evolution/prompt.txt
 - Test
+  - Key: test
   - Game address: https://multiply.by/test/
   - Picture: /build-it/test-icon.webp
   - build.txt address: https://multiply.by/test/build.txt
   - prompt.txt address: https://multiply.by/test/prompt.txt
 - Planes
+  - Key: planes
   - Game address: https://multiply.by/planes/
   - Picture: /build-it/planes-icon.webp
   - build.txt address: https://multiply.by/planes/build.txt
   - prompt.txt address: https://multiply.by/planes/prompt.txt
 - Chinese
+  - Key: chinese
   - Game address: https://multiply.by/chinese/
   - Picture: /build-it/chinese-icon.webp
   - build.txt address: https://multiply.by/chinese/build.txt
   - prompt.txt address: https://multiply.by/chinese/prompt.txt
 - Monster
+  - Key: monster
   - Game address: https://multiply.by/monster/
   - Picture: /build-it/monster-icon.webp
   - build.txt address: https://multiply.by/monster/build.txt
   - prompt.txt address: https://multiply.by/monster/prompt.txt
 - Block Craft
+  - Key: blocks
   - Game address: https://multiply.by/blocks/
   - Picture: /build-it/blocks-icon.webp
   - build.txt address: https://multiply.by/blocks/build.txt
   - prompt.txt address: https://multiply.by/blocks/prompt.txt
 - Dot Array
+  - Key: dots
   - Game address: https://multiply.by/dots/
   - Picture: /build-it/dots-icon.webp
   - build.txt address: https://multiply.by/dots/build.txt
   - prompt.txt address: https://multiply.by/dots/prompt.txt
 - Base Game (THE BASE GAME)
+  - Key: base
   - Game address: https://multiply.by/base/
   - Picture: /build-it/base-icon.webp
   - build.txt address: https://multiply.by/build/build.txt
@@ -414,6 +440,8 @@ that is not in GAMES is skipped.
 CHECKS
 - Twelve cards in the order of ORDERS (Robot Workshop where ORDERS says Robot): one column at 360px, two at 768px and at 1280px (six full
   rows), with no sideways scroll at any width and nothing cut off.
+- Under the tagline, twelve pill links in the same order, wrapping at 360px; each opens its card
+  (id="KEY"), and the address /build-it/#KEY opens the page at that card.
 - Each card shows its name, picture, the model, effort and build time line (Dinosaurs:
   "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
   read from the site, flowing (no line breaks from the file inside a paragraph, the words
