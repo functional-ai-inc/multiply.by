@@ -1,4 +1,6 @@
-# The multiply.by promo video
+# Video Build Instructions
+
+Give this page to an AI agent to make the Multiply.by promo video.
 
 ## Script
 
@@ -21,11 +23,8 @@ The Script table above is made from a [Google Doc](https://docs.google.com/docum
 ## About these notes
 
 Notes for making the promo video, in two versions: one for the website and one for YouTube. The
-script is a Google Doc (under "The script" below; the Script table above is a copy): edit it
-there and the next build uses it.
-This page is also at https://multiply.by/video/.
-
-Give this file to an AI agent and ask it to make the video.
+script is a Google Doc (the Script table above is a copy): edit it there and the next build uses
+it. This page is also at https://multiply.by/video/.
 
 ## What you need
 
