@@ -21,10 +21,12 @@ then three columns)
 THE FOOTER MENU: the site's pages for grown-ups, on one line at the top of the block (these pages
 are read mostly on computers; the menu bar at the top stays as it is).
 - Exactly this HTML, in this order:
-  <nav id="footer-menu" aria-label="Site pages"><a href="https://multiply.by/">Game board</a><a href="https://multiply.by/catalog/">Catalog</a><a href="https://multiply.by/build-it/">Build it yourself</a><a href="https://multiply.by/about/">About</a><a href="https://github.com/functional-ai-inc/multiply.by" target="_blank" rel="noreferrer">Source code on GitHub</a><a class="footer-video" href="https://multiply.by/video/promo.mp4" target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2563eb"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Video</a></nav>
-- VIDEO, the last item: the promo video (it opens in a new tab), a round blue play icon (the
-  inline SVG above, 20 x 20px) then the word "Video", in one line: `#footer-menu .footer-video {
-  display: inline-flex; align-items: center; gap: 6px; }`, the same link look as the others.
+  <nav id="footer-menu" aria-label="Site pages"><a href="https://multiply.by/">Game board</a><a href="https://multiply.by/catalog/">Catalog</a><a href="https://multiply.by/build-it/">Build it yourself</a><a href="https://multiply.by/about/">About</a><a href="https://github.com/functional-ai-inc/multiply.by" target="_blank" rel="noreferrer">Source code on GitHub</a><a class="footer-video" href="https://multiply.by/#video"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2563eb"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Video</a></nav>
+- VIDEO, the last item: the promo video, played in THE VIDEO PLAYER (below) on this same page (the
+  player's script catches the tap; without the script the link opens the front page's player), a
+  round blue play icon (the inline SVG above, 20 x 20px) then the word "Video", in one line:
+  `#footer-menu .footer-video { display: inline-flex; align-items: center; gap: 6px; }`, the same
+  link look as the others.
 - The page's current item (the same as in the menu bar: Game board on the front page, Catalog,
   Build it yourself or About on those pages) gets `aria-current="page"` and is near-black
   (#111827), not underlined; it stays a link.
@@ -77,10 +79,67 @@ replace it with a text φ):
 - The text: one paragraph, exactly "Open-source learning games that you can build with simple
   prompts.", in the column's normal text style (as the other two columns' text), margin 0.
 
+THE VIDEO PLAYER: the promo video, in a pop-up over the page, on every page with this block. It is
+FINISHED CODE: paste the three parts below unchanged (the CSS into the page's <style>, the HTML as
+the last thing inside #site-info, the script into the page's script or its own <script> at the end
+of the <body>); do not restyle, rename or rewrite them.
+- Any link to https://multiply.by/#video on the page (the footer menu's VIDEO, and any other the
+  page's own spec names) opens it in place, and so does `window.openVideo(button)` (the front
+  page's video button); a page whose address ends in #video opens with it open.
+- Nothing of the video is loaded until it opens. It plays with sound at once (the tap is the
+  reader's gesture; when the browser refuses, the controls stay for a tap). When the video ends, a
+  bar over the top of its last frame offers "How this video was made →" (https://multiply.by/video/,
+  same tab); playing again hides it. The close button, Escape and a tap on the dark backdrop close
+  it: the video is stopped and removed, and focus goes back to what opened it.
+CSS:
+#video-player { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; overflow: visible; }
+#video-player::backdrop { background: rgba(0, 0, 0, 0.8); }
+#video-player .vp-box { position: relative; width: min(92vw, calc(80vh * 9 / 16)); aspect-ratio: 9 / 16; }
+#video-player video { display: block; width: 100%; height: 100%; border-radius: 12px; background: #000; }
+#video-player .vp-made { position: absolute; top: 0; left: 0; right: 0; padding: 14px 12px; border-radius: 12px 12px 0 0; background: rgba(0, 0, 0, 0.78); color: #fff; font: 600 16px/1.3 system-ui, sans-serif; text-align: center; text-decoration: underline; }
+#video-player .vp-made[hidden] { display: none; }
+#video-player .vp-close { position: fixed; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; font: 28px/40px system-ui, sans-serif; cursor: pointer; }
+#video-player .vp-close:focus-visible, #video-player .vp-made:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+HTML:
+<dialog id="video-player" aria-label="The Multiply.by video"><button type="button" class="vp-close" aria-label="Close">&times;</button><div class="vp-box"></div></dialog>
+SCRIPT:
+(() => {
+  const d = document.getElementById('video-player');
+  if (!d || !d.showModal) return;
+  const box = d.querySelector('.vp-box');
+  let opener = null;
+  window.openVideo = from => {
+    opener = from || null;
+    box.innerHTML = '<video controls playsinline autoplay preload="auto" poster="https://multiply.by/video/promo.jpg" src="https://multiply.by/video/promo.mp4"><track kind="captions" srclang="en" label="English" src="https://multiply.by/video/promo.vtt"></video><a class="vp-made" href="https://multiply.by/video/" hidden>How this video was made →</a>';
+    const v = box.querySelector('video'), made = box.querySelector('.vp-made');
+    v.addEventListener('ended', () => { made.hidden = false; });
+    v.addEventListener('play', () => { made.hidden = true; });
+    if (!d.open) d.showModal();
+    const p = v.play();
+    if (p && p.catch) p.catch(() => {});
+  };
+  d.addEventListener('close', () => {
+    const v = box.querySelector('video');
+    if (v) v.pause();
+    box.innerHTML = '';
+    if (location.hash === '#video') history.replaceState(null, '', location.pathname + location.search);
+    if (opener && opener.focus) opener.focus();
+  });
+  d.querySelector('.vp-close').addEventListener('click', () => d.close());
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.closest('#video-player') || !/^https:\/\/multiply\.by\/#video$/.test(a.href)) return;
+    e.preventDefault();
+    window.openVideo(a);
+  });
+  if (location.hash === '#video') window.openVideo(null);
+})();
+
 CHECKS FOR SITE INFO
 - The footer menu is the block's first line: six links in the order above (the last the play
-  icon and "Video", opening https://multiply.by/video/promo.mp4 in a new tab), the current page's
-  one marked, wrapping at 360px with no sideways scroll.
+  icon and "Video", which opens the video player on the same page), the current page's one
+  marked, wrapping at 360px with no sideways scroll.
 - On every screen size, #site-info sits directly above the copyright line, both at the bottom of
   the screen on a short page, with no sideways scroll; three columns at 768px and wider, one
   column at 360px; when side by side, the three columns start at the same top edge, the LEFT and

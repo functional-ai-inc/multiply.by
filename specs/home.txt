@@ -48,20 +48,11 @@ THE VIDEO
   of the site's blue #2563eb with a white play triangle (inline SVG), and from 768px up the word
   "Video" beside it (blue #2563eb, bold, the header's size); below 768px (phones, held either
   way) the icon alone, so the header never runs into it. Hover and
-  keyboard focus: dark blue #1e40af and a visible focus ring. It is the page's only way to the
-  video.
-- VIDEO PLAYER: a tap on the button opens a <dialog> (`showModal()`) over the page: a dark
-  backdrop (rgba(0,0,0,0.8)), the video centred, as big as fits (it is upright 9:16: at most 92vw
-  wide and 80vh high, `aspect-ratio: 9/16`, rounded 12px corners), under it, centred, the link
-  <a href="https://multiply.by/video/">How this video was made →</a> (white, 16px, underlined;
-  it opens in the same tab: this video was built from one file, and the page shows it), and a
-  round close button
-  (white X on dark, 40px, `aria-label="Close"`) at the dialog's top right. The <video> element is
-  created only when the player opens (nothing is loaded before):
-  <video controls playsinline autoplay preload="auto" poster="https://multiply.by/video/promo.jpg" src="https://multiply.by/video/promo.mp4"><track kind="captions" srclang="en" label="English" src="https://multiply.by/video/promo.vtt"></video>
-  It plays with sound at once (the tap is the user's gesture); if the browser refuses to play,
-  the controls stay for a tap. The close button, Escape and a tap on the backdrop close it: the
-  video is paused and removed, and focus returns to the VIDEO BUTTON.
+  keyboard focus: dark blue #1e40af and a visible focus ring. (The footer menu's Video link opens
+  the same player.)
+- VIDEO PLAYER: a tap on the button calls `window.openVideo(button)`: the site's video player in a
+  pop-up, THE VIDEO PLAYER in SITE INFO below (finished code, on this page with the site info);
+  nothing more is needed here.
 
 THE GRID
 Use https://multiply.by/grid/prompt/
