@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +32,7 @@ OUT = os.path.join(REPO, "video")
 MODELS = {"opus": "claude-opus-5-5", "fable": "claude-fable-5-2", "sonnet": "claude-sonnet-5-5"}
 PRICES = {"claude-opus-5-5": (4, 20), "claude-fable-5-2": (8, 40), "claude-sonnet-5-5": (2, 10)}
 TTS_MODEL = "gemini-3.8-flash-tts"
+STT_MODEL = "gemini-3.5-flash"   # hears each take that says the name
 VOICE = "Kore"
 FADE = 0.4         # cross-fade between scenes, s
 LEAD = 0.3         # the voice starts this long after its scene
@@ -275,26 +277,12 @@ def heading_and_words(script):
     return (m[1].strip(), m[2].strip()) if m else ("", script.strip())
 
 
-def voice(n, words):
-    own = os.path.join(OUT, "voice", f"{n:02d}.mp3")
-    out = os.path.join(row_dir(n), "voice.wav")
-    said = os.path.join(row_dir(n), "voice.txt")
-    if os.path.exists(own):
-        run(["ffmpeg", "-loglevel", "error", "-y", "-i", own, "-ar", "48000", "-ac", "1", out])
-        return out
-    if not words:
-        return None
-    spoken = re.sub(r"multiply\.by", "multiply dot by", words, flags=re.I)   # the name, like "ibm dot com"
-    spoken = spoken.replace("/", " slash ")   # multiply.by/video: the captions keep the address
-    if (os.path.exists(out) and os.path.exists(said)
-            and open(said, encoding="utf-8").read() == spoken):
-        return out
-    import video_lib
-    key = video_lib.api_key("google")
+def make_voice(n, spoken, key, out):
+    """One take of the Audio line by Gemini's text-to-speech, into out (silence trimmed)."""
     body = {"contents": [{"parts": [{"text": spoken}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
-    for attempt in range(3):
+    for attempt in range(6):   # the TTS model now and then refuses (400) what it takes a minute later
         try:
             req = urllib.request.Request(
                 f"https://generativelanguage.googleapis.com/v1beta/models/{TTS_MODEL}:generateContent",
@@ -304,9 +292,13 @@ def voice(n, words):
             data = d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
             break
         except Exception as e:
-            if attempt == 2:
-                raise SystemExit(f"{name(n)}: no voice ({e})")
-            time.sleep(5)
+            why = str(e)
+            if isinstance(e, urllib.error.HTTPError):
+                why += ": " + e.read().decode("utf-8", "replace")[:300].replace("\n", " ")
+            if attempt == 5:
+                raise SystemExit(f"{name(n)}: no voice ({why})")
+            print(f"{name(n)}: voice try {attempt + 1} failed ({why}); again", flush=True)
+            time.sleep(5 * (attempt + 1))
     import base64
     raw = out + ".raw"
     with open(raw, "wb") as f:
@@ -318,6 +310,59 @@ def voice(n, words):
          "silenceremove=start_periods=1:start_threshold=-50dB,areverse",
          "-ar", "48000", "-ac", "1", out])
     os.unlink(raw)
+
+
+def hear(wav, key):
+    """What a listener hears: the take transcribed by a Gemini text model (the name as spoken)."""
+    import base64
+    mp3 = subprocess.run(["ffmpeg", "-v", "error", "-i", wav, "-f", "mp3", "-"],
+                         capture_output=True, check=True).stdout
+    body = {"contents": [{"parts": [
+        {"text": "Transcribe this audio word for word. Write a website name exactly as it is "
+                 "pronounced, e.g. 'multiply dot com' or 'multiply dot by'."},
+        {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(mp3).decode()}}]}]}
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{STT_MODEL}:generateContent",
+                data=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            d = json.load(urllib.request.urlopen(req, timeout=120))
+            return d["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception:
+            time.sleep(5)
+    return "multiply dot by"   # no transcript: the take is kept
+
+
+def voice(n, words):
+    own = os.path.join(OUT, "voice", f"{n:02d}.mp3")
+    out = os.path.join(row_dir(n), "voice.wav")
+    said = os.path.join(row_dir(n), "voice.txt")
+    if os.path.exists(own):
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", own, "-ar", "48000", "-ac", "1", out])
+        return out
+    if not words:
+        return None
+    # the name, like "ibm dot com"; spelt "bye" (said the same): sent as "by", the voice model said
+    # "multiply dot com" in 2 of 5 takes, as "bye" in none of 5 (2026-12-12)
+    spoken = re.sub(r"multiply\.by", "multiply dot bye", words, flags=re.I)
+    spoken = spoken.replace("/", " slash ")   # multiply.by/video: the captions keep the address
+    if (os.path.exists(out) and os.path.exists(said)
+            and open(said, encoding="utf-8").read() == spoken):
+        return out
+    import video_lib
+    key = video_lib.api_key("google")
+    named = "multiply dot by" in spoken.lower()
+    for tries in range(1, 5):   # the voice model sometimes says "multiply dot com": heard, made again
+        make_voice(n, spoken, key, out)
+        if not named:
+            break
+        heard = hear(out, key).lower()
+        if "dot by" in heard and "dot com" not in heard:
+            break
+        print(f"{name(n)}: the voice said {heard!r}: made again ({tries})", flush=True)
+    else:
+        print(f"{name(n)}: WARNING: the name still not heard as \"multiply dot by\"", flush=True)
     with open(said, "w", encoding="utf-8") as f:
         f.write(spoken)
     return out

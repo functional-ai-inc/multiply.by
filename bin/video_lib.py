@@ -19,6 +19,10 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                     question whose arrays are big enough to show
                                     url None: carry on from the page the scene before ended
                                     on (a Video cell with no address continues that scene)
+                                    url with #id (e.g. /catalog#planes): pass it whole; the
+                                    clip STARTS with that element at the top of the screen, on
+                                    a settled page (never open the page's top and scroll to it
+                                    unless the Video cell asks for that scroll)
                                     a page of the site on a phone, recorded at 1080 x 1920 with
                                     the page's own sounds and a mouse pointer, always on screen,
                                     that taps the answers. ONE browser session for the whole video: every
@@ -29,7 +33,8 @@ shows one after another over the scene. Every picture and clip is upright, W x H
         ("wait", seconds)                   nothing happens for that long (stage 2 may speed it up
                                             with the rest of the clip, to fit the narration)
         ("hold", seconds)                   the screen held for that long, NEVER sped up: use it
-                                            for every "hold for N seconds" in the Video cell
+                                            for every "hold N s" or "pause N s" in the Video
+                                            cell (a "wait" there would be sped up to fit)
         ("scroll", seconds)                 scroll smoothly from the top to the bottom
         ("scroll_for", seconds)             scroll down slowly, at a reading pace, for that long
                                             (not to the end of the page)
@@ -41,6 +46,11 @@ shows one after another over the scene. Every picture and clip is upright, W x H
         ("scroll_until", css_selector, seconds)  scroll smoothly from the top until the end of
                                             that element (e.g. the last of the games, nothing
                                             below it) sits just above the captions' bottom 320 px
+        ("scroll_by", lines, seconds)       scroll smoothly from where the page is by that many
+                                            lines of the page's body text (negative: up), over
+                                            that many seconds: use it for "scroll N lines" (a
+                                            line is the body's line height, 24 px for 16 px text;
+                                            stops at the top or bottom of the page)
         ("click", words_or_selector)        the pointer moves to a button or link (found by its
                                             words, e.g. "Game details", else a CSS selector) and
                                             taps it, then waits 1 s for what it opens (a link
@@ -70,6 +80,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 W, H = 1080, 1920
@@ -303,6 +314,45 @@ def _right(q):
     raise SystemExit(f"no question on the page: {q!r}")
 
 
+def settle(pg, url):
+    """Before the first frame: everything lazy loads now, the page waits until its height stops
+    changing (embedded finish screens, as on the Catalog, post their heights as they load, which
+    made a scroll jump about), then an address's #id is put at the top of the screen at once."""
+    eager = ("document.querySelectorAll('iframe[loading=lazy], img[loading=lazy]')"
+             ".forEach(e => { e.loading = 'eager'; })")
+    for _ in range(2):   # the page's frames, then the frames those load (and their pictures)
+        for f in pg.frames:
+            try:
+                f.evaluate(eager)
+            except Exception:   # a frame from another site, or one still loading
+                pass
+        try:
+            pg.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+        pg.wait_for_timeout(500)
+    inner = pg.evaluate(SCROLLER)
+    height = ("document.querySelector('[data-video-scroller]').scrollHeight" if inner
+              else "document.scrollingElement.scrollHeight")
+    last, still, t0 = None, 0, time.time()
+    while still < 1.0 and time.time() - t0 < 12:   # 1 s with no change, at most 12 s
+        h = pg.evaluate(height)
+        still = still + 0.2 if h == last else 0
+        last = h
+        pg.wait_for_timeout(200)
+    frag = urllib.parse.urlsplit(url).fragment
+    if frag:
+        pg.evaluate(
+            "([id, inner]) => { const e = document.getElementById(decodeURIComponent(id));"
+            " if (!e) return;"
+            " const s = inner ? document.querySelector('[data-video-scroller]') : null;"
+            " const y = s ? e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop"
+            " : e.getBoundingClientRect().top + scrollY;"
+            " (s || window).scrollTo({top: y, behavior: 'instant'}); }",
+            [frag, bool(inner)])
+        pg.wait_for_timeout(300)
+
+
 def record(url, out_mp4, steps, width=405, until_factors=None):
     from playwright.sync_api import sync_playwright
     profile = os.environ.get("VIDEO_PROFILE")   # make-video.py's one session; else fresh
@@ -337,6 +387,7 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
             pos[:] = [pos[0] * width / 405, pos[1] * width / 405]
         pg.goto(url, wait_until="networkidle")
         pg.wait_for_timeout(800)
+        settle(pg, url)
         cdp = ctx.new_cdp_session(pg)
 
         def frame(ev):
@@ -473,6 +524,18 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
                            if inner else
                            "return e.getBoundingClientRect().bottom + scrollY - innerHeight * 5 / 6; })()")))
                 scroll(target, float(st[2]))
+            elif kind == "scroll_by":   # N lines of body text from here, up or down
+                inner = pg.evaluate(SCROLLER)
+                goal = pg.evaluate(
+                    "([n, inner]) => { const b = getComputedStyle(document.body);"
+                    " let h = parseFloat(b.lineHeight);"
+                    " if (!(h > 0)) h = (parseFloat(b.fontSize) || 16) * 1.5;"
+                    " const s = inner ? document.querySelector('[data-video-scroller]')"
+                    " : document.scrollingElement;"
+                    " const max = s.scrollHeight - s.clientHeight;"
+                    " return Math.max(0, Math.min(max, s.scrollTop + n * h)); }",
+                    [float(st[1]), bool(inner)])
+                scroll(lambda inner, goal=goal: goal, float(st[2]))
             elif kind in ("click", "point"):   # a button or link by its words, else CSS
                 el = pg.get_by_role("button", name=st[1]).or_(pg.get_by_role("link", name=st[1]))
                 if el.count() == 0:
