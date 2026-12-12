@@ -24,10 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 URL = "https://multiply.by"
 START = ["/"]
-# Never bundled: the service worker and the unfinished FAQ. About, Build It (with its prompts and
-# build notes), /gamify/ and /android/ ARE bundled, so the site's own pages open inside the app, not
-# behind the parental gate.
-EXCLUDE = ("/sw.js", "/FAQ", "/faq")
+# Never bundled: the service worker, the unfinished FAQ and the promo video's files (/video/promo.mp4,
+# 10 MB, its poster and captions: in the app, the footer's Video asks the parental gate and opens the
+# video in the phone's browser; MainActivity.kt's VIDEO_SCRIPT, the iOS app's pageScript). About,
+# Build It (with its prompts and build notes), /gamify/ and /android/ ARE bundled, so the site's own
+# pages open inside the app, not behind the parental gate.
+EXCLUDE = ("/sw.js", "/FAQ", "/faq", "/video/promo.")
 
 ABS = re.compile(r"https://multiply\.by(/[A-Za-z0-9._/-]*)")
 ROOT = re.compile(r"""["'](/[A-Za-z0-9_-][A-Za-z0-9._/-]*\.(?:png|svg|jpg|webp|js|txt|webmanifest|json|mp3|ogg|wav))["']""")

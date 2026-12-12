@@ -206,6 +206,11 @@ class MainActivity : ComponentActivity() {
         WebViewCompat.addWebMessageListener(web, "MultiplyApp", origins) { _, message, _, isMainFrame, _ ->
             if (!isMainFrame) return@addWebMessageListener
             val data = try { JSONObject(message.data ?: "") } catch (e: Exception) { return@addWebMessageListener }
+            if (data.optBoolean("video")) {          // VIDEO_SCRIPT: the browser, after the gate
+                val video = Uri.parse(VIDEO)
+                ParentalGate.ask(this, describe(video)) { openOutside(video) }
+                return@addWebMessageListener
+            }
             val link = data.optString("url")
             val text = data.optString("text").let {   // the games' text already ends with the link
                 if (link.isBlank() || it.contains(link)) it else listOf(it, link).filter { s -> s.isNotBlank() }.joinToString("\n")
@@ -224,6 +229,7 @@ class MainActivity : ComponentActivity() {
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(web, SHARE_SCRIPT, origins)
+            WebViewCompat.addDocumentStartJavaScript(web, VIDEO_SCRIPT, origins)
         }
     }
 
@@ -242,6 +248,8 @@ class MainActivity : ComponentActivity() {
         const val TAG = "MultiplyBy"   // app-test.py reads the engine deaths from the log
         const val ORIGIN = "https://multiply.by"
         const val HOME = "https://multiply.by/"
+        /** The promo video: not bundled; opened in the browser after the gate (VIDEO_SCRIPT). */
+        const val VIDEO = "https://multiply.by/#video"
         const val HIDE_DIVISION_SCRIPT = """
             (function () {
               function add() {
@@ -268,6 +276,30 @@ class MainActivity : ComponentActivity() {
                 return Promise.resolve();
               };
               navigator.canShare = function () { return true; };
+            })();
+        """
+        const val VIDEO_SCRIPT = """
+            (function () {
+              // The promo video is not in the app: Video (the footer's links to /#video, the front
+              // page's video button, an address ending in #video) asks the parental gate and opens
+              // it in the browser. window.openVideo is fixed before the footer's script sets it.
+              if (!window.MultiplyApp) return;
+              var last = 0;
+              function ask() {
+                if (Date.now() - last < 1000) return;
+                last = Date.now();
+                if (location.hash === '#video') history.replaceState(null, '', location.pathname + location.search);
+                MultiplyApp.postMessage(JSON.stringify({ video: true }));
+              }
+              Object.defineProperty(window, 'openVideo', { configurable: false,
+                get: function () { return ask; }, set: function () {} });
+              document.addEventListener('click', function (e) {
+                var a = e.target.closest && e.target.closest('a[href]');
+                if (!a || !/^[a-z]+:\/\/multiply\.by\/#video$/i.test(a.href)) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                ask();
+              }, true);
             })();
         """
     }
