@@ -59,8 +59,8 @@ def duration(path):
 
 
 def read_script():
-    """The script from docs/video-script.csv, after bringing it and VIDEO.md's Script table up to
-    date with the sheet (bin/video-script.py), so the video and the notes show one snapshot."""
+    """The script from docs/video-script.csv, after bringing it up to date with the Doc
+    (bin/video-script.py), the snapshot the /video/ page's Script table shows too."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("video_script", os.path.join(HERE, "video-script.py"))
     vs = importlib.util.module_from_spec(spec)
@@ -75,7 +75,6 @@ def read_script():
     vs.fetch()
     if not os.path.exists(vs.CSV_PATH):
         raise SystemExit(f"no {vs.CSV_PATH} and the sheet cannot be read")
-    vs.appendix(vs.MD_PATH)
     return vs.rows()
 
 
