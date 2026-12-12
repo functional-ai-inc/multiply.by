@@ -32,6 +32,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         let scripts = config.userContentController
         scripts.add(WeakHandler(self), name: "share")
         scripts.add(WeakHandler(self), name: "review")
+        scripts.add(WeakHandler(self), name: "video")
         scripts.addUserScript(WKUserScript(source: Self.pageScript, injectionTime: .atDocumentStart,
                                            forMainFrameOnly: false))
 
@@ -166,6 +167,12 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// navigator.share, replaced by pageScript: the text goes to the iOS share sheet after the
     /// parental gate, so the games take their phone path (layout.txt: SHARE THE SITE).
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "video", message.frameInfo.isMainFrame {
+            // The promo video is not bundled (pageScript, 5): Safari, after the gate.
+            let video = URL(string: "https://multiply.by/#video")!
+            ParentalGate.ask(from: self, target: video.absoluteString) { UIApplication.shared.open(video) }
+            return
+        }
         if message.name == "review", message.frameInfo.isMainFrame {
             // "Rate it on the App Store" (pageScript, 4): Apple's own rating sheet, in the app,
             // after the gate (a child's device). Apple decides whether it shows: at most three
@@ -213,6 +220,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// 2. navigator.share posts to the app (Share, above).
     /// 3. The division line of games built before 2026-11-23 is hidden (as HIDE_DIVISION_SCRIPT on
     ///    Android), and links and pictures get no long-press callout.
+    /// 4. No Google Play links (App Review guideline 2.3.10).
+    /// 5. Video (the promo video, not bundled) asks the parental gate and opens in Safari.
     static let pageScript = """
         (function () {
           var TO = '\(SiteFiles.origin)';
@@ -339,6 +348,29 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
           if (window === window.top) {
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', noPlay);
             else noPlay();
+          }
+
+          // 5. The promo video is not in the app (gather-assets.py leaves it out): Video (the
+          //    footer's links to /#video, the front page's video button, an address ending in
+          //    #video) asks the parental gate and opens it in Safari (the "video" message).
+          //    window.openVideo is fixed here, before the footer's script tries to set it.
+          if (window === window.top && window.webkit && window.webkit.messageHandlers.video) {
+            var lastVideo = 0;
+            var askVideo = function () {
+              if (Date.now() - lastVideo < 1000) return;
+              lastVideo = Date.now();
+              if (location.hash === '#video') history.replaceState(null, '', location.pathname + location.search);
+              window.webkit.messageHandlers.video.postMessage('');
+            };
+            Object.defineProperty(window, 'openVideo', { configurable: false,
+              get: function () { return askVideo; }, set: function () {} });
+            document.addEventListener('click', function (e) {
+              var a = e.target.closest && e.target.closest('a[href]');
+              if (!a || !/^[a-z]+:\\/\\/multiply\\.by\\/#video$/i.test(a.href)) return;
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              askVideo();
+            }, true);
           }
         })();
         """
