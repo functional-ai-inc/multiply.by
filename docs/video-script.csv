@@ -4,8 +4,8 @@ Video,Audio
 "multiply.by/robot/ (played slowly: 3 right answers with sound and pause; then 8 right answers, played quickly and sped up)",Let's try Robot Workshop. Each right answer adds a part to the robot.
 "Play a couple of wrong answers slowly, with sound and pause.","A wrong answer teaches the right one, and the question comes back later."
 Play right answers quickly (sped up) to the end. Immediately scroll\_by 24 lines; pause 2s; scroll\_by 16 lines; pause 1s; scroll\_by 24 lines; pause 2s.,Every game ends with your results and something to explore.
-"multiply.by/dots/ (first answered, unseen, until a question with both numbers 7 or more; 1s; then played: 1 right answer, after its array has split) 5s",Dot Array helps a child see the math.
-"multiply.by/monster Slowly play 2 right answers and 2 wrong answers, with pauses. 5s",Feed the monster a cookie for each right answer.
-multiply.by/catalog#planes. Scroll slowly 5s,Find all of the game details in the Catalog.
-multiply.by/build-it/#robot  Scroll\_by 2 lines; hold 5s.,Each game was built by an AI model from a short prompt. Paste it into a chatbot and build your own.
+"multiply.by/dots/ first answered, unseen, until a question with both numbers 7 or more; 1s; then played: 1 right answer, after its array has split (5s)",Dot Array helps a child see the math.
+"multiply.by/monster Slowly play 2 right answers and 2 wrong answers, with pauses. (5.5 s)",Feed the monster a cookie for each right answer.
+multiply.by/catalog#planes. Scroll slowly (5s),Find all of the game details in the Catalog.
+multiply.by/build-it/#robot  Scroll\_by 2 lines; hold (5s),Each game was built by an AI model from a short prompt. Paste it into a chatbot and build your own.
 "multiply.by/build-it/, cursor to the “Video Build” button, hold for 2s; click;  move the cursor to its multiply.by/video/ link, hold for 3 seconds, then click it. Show that page on a 640-pixel-wide screen, shown smaller, as the final frame.","Like everything on Multiply.by, you can build this video yourself and adapt it for your own needs."
