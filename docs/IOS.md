@@ -106,6 +106,9 @@ Everything is plain text, so nobody has to open Xcode:
   - Any other address (other sites, mailto:, ...): the parental gate, then Safari or the right
     app. Every web request (`http`, `https`, `ws`) is blocked by a content rule list, so no page
     can load outside code: the safety net of "No ads", as on Android.
+  - The promo video is not bundled (as on Android): Video, the video button and an address
+    ending in #video post the `video` message (`pageScript`, 5), and the app asks the parental
+    gate, then opens https://multiply.by/#video in Safari.
 - **No ads:** the web view's user agent ends in `MultiplyByApp/VERSION`
   (`applicationNameForUserAgent`), so the website's rule in every spec with ads applies unchanged
   (`CLAUDE.md`, ADS).

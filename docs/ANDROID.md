@@ -142,6 +142,13 @@ nothing, so the app needs no income:
     phone's browser (`Intent.ACTION_VIEW`);
   - a file that isn't bundled, or any request to another host: the in-app 404 response (the pages
     are self-contained, so nothing is fetched from the network).
+- **The promo video** (`/video/promo.mp4`, 10 MB, with its poster and captions) is not bundled
+  (`gather-assets.py`'s `EXCLUDE`). Its Video links (the footer's, Build It's "Watch the video"),
+  the front page's video button (`window.openVideo`) and an address ending in #video ask the
+  parental gate, then open https://multiply.by/#video in the phone's browser, like any link out:
+  `VIDEO_SCRIPT` takes over `window.openVideo` before the footer's script runs and posts
+  `{video: true}` to `MultiplyApp`. On a WebView too old for that bridge the footer's player opens
+  and finds no video.
 - **Service worker:** none. The website's installable web app (Build It's "install the web
   app") has `/sw.js`, which is not bundled and would get the 404; Build It's `pwa.js` sees
   `MultiplyByApp` in the user agent, removes that line and never registers it.
