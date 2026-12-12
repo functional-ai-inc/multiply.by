@@ -11,7 +11,8 @@ and front page's models; `#include layout.txt` lines still name the file alone),
 tools (mk-gamify, run-model, assemble-spec, play-test.py, ...; each finds the site folder as the one
 above bin/), `docs/` the notes (ANDROID.md, IOS.md, PRIVACY*.md, clone-test.md, VIDEO.md: the
 promo video; its script is a Google Doc (a Sheet until 2026-12-11), which make keeps as docs/video-script.csv and shows
-in its Script table at the top (bin/video-script.py), rendered to /video/;
+in the Script table at the top of /video/ (bin/video-script.py; since 2026-12-12 not in VIDEO.md itself),
+rendered to /video/ (and copied, without the table, to /video/VIDEO.txt, the download its "Make your own video" steps link);
 chat-gpt-local.md, not in git). Below, a tool or note named without a folder is in one of these.
 Served files and each game's folder stay at the top. Top-level files in git: README.md, LICENSE (MIT), Makefile,
 requirements.txt (the build's Python packages), robots.txt and google-play.png (the badge footer.txt

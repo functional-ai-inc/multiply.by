@@ -47,7 +47,7 @@ endif
 # WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
-all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
+all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html video/VIDEO.txt $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
@@ -134,19 +134,23 @@ ios/index.html: docs/IOS.md bin/md-html.py
 
 # https://multiply.by/video/: the promo video's notes and script, VIDEO.md rendered as a page. No AI
 # model. The video itself is made by bin/make-video.py (docs/VIDEO.md), not by make.
-# The video's script: the Google Sheet, read on every make into docs/video-script.csv (rewritten
-# only when the sheet changed; without the network the old one is kept), and from that CSV the
-# Script table at the top of VIDEO.md. bin/make-video.py reads the same CSV.
+# The video's script: the Google Doc, read on every make into docs/video-script.csv (rewritten
+# only when the Doc changed; without the network the old one is kept), and from that CSV the
+# Script table at the top of the page (not in VIDEO.md itself). bin/make-video.py reads the same CSV.
 docs/video-script.csv: FORCE
 	python3 bin/video-script.py --fetch $@
 
-docs/VIDEO.md: docs/video-script.csv bin/video-script.py
-	python3 bin/video-script.py $@
-
-video/index.html: docs/VIDEO.md bin/md-html.py
-	mkdir -p video
-	python3 bin/md-html.py --no-source docs/VIDEO.md > video/index.html.tmp
+video/index.html: docs/VIDEO.md docs/video-script.csv bin/video-script.py bin/md-html.py
+	mkdir -p video build
+	python3 bin/video-script.py --page docs/VIDEO.md build/video-page.md
+	python3 bin/md-html.py --no-source build/video-page.md > video/index.html.tmp
 	mv video/index.html.tmp video/index.html
+
+# The same notes as a .txt download, for a visitor to edit before giving it to an agent ("Make your
+# own video" in VIDEO.md): a downloaded .md opens in a reader that cannot edit it.
+video/VIDEO.txt: docs/VIDEO.md
+	mkdir -p video
+	cp docs/VIDEO.md $@
 
 # The iOS app icon (tracked in git): the Android app's icon.svg at 1024 x 1024 with no
 # transparency (App Store rule). `make ios-icon` after changing the icon's design.
