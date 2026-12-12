@@ -88,6 +88,15 @@ about what your child loves, end with a link to multiply.by/gamify, and give it
 to ChatGPT, Claude or Gemini. No programming needed.</p>
 <p>See every game and its prompt on the <a href="https://multiply.by/build-it/">Build It</a> page.</p>
 
+<h2>Learned everywhere</h2>
+What children are expected to memorize depends mostly on where they grow up. In different 
+countries, religions and cultures, a child may recite prayers, learn poems by national writers, 
+say a pledge of allegiance every morning, or sing the national anthem.
+
+But there is one memorization task that is the same everywhere: the multiplication table. 
+Children learn it at least up to 9; in Britain they go <a href="https://multiply.by/base/?12">up to 12</a>, and in India often
+<a href="https://multiply.by/base/?20">up to 20</a>.
+
 <h2>A bonus at the end</h2>
 <p>Each themed game ends with a bonus for the child to reach: the whole collection of robots,
 dinosaurs, trains, planes or planets met along the way, each with its picture and facts, or a
@@ -98,14 +107,23 @@ helps young children, why a test without games has its place, why friendly monst
 many children's stories.</p>
 <p>See every game's bonus in one place in the <a href="https://multiply.by/catalog/">Catalog</a>.</p>
 
-<h2>Learned everywhere</h2>
-What children are expected to memorize depends mostly on where they grow up. In different 
-countries, religions and cultures, a child may recite prayers, learn poems by national writers, 
-say a pledge of allegiance every morning, or sing the national anthem.
+<h2>Privacy</h2>
+The Multiply.by mobile app has no trackers: no analytics, no ads, no tracking code. It collects
+nothing about your child.
 
-But there is one memorization task that is the same everywhere: the multiplication table. 
-Children learn it at least up to 9; in Britain they go <a href="https://multiply.by/base/?12">up to 12</a>, and in India often
-<a href="https://multiply.by/base/?20">up to 20</a>.
+Progress (scores and the facts your child has learned) is saved only on the device, in the
+browser or in the mobile app, so a game can continue where it stopped; it never reaches us. Links
+that leave the mobile app first ask a grown-up a multiplication question beyond the times tables,
+such as 27 × 6.
+
+The details are in the privacy policies of the <a href="https://multiply.by/privacy/mobile-app/">mobile
+app</a> and of the <a href="https://multiply.by/privacy/website/">website</a>.
+
+<h2>Video guide</h2>
+<p>A short <a href="https://multiply.by/#video">video</a> shows the main points of the site.</p>
+<p>Like everything else on Multiply.by, it can be built and adapted from its
+<a href="https://multiply.by/video/">sources</a>: a script and build instructions.
+Copy the script, write your own scenes, and give the instructions to an AI agent.</p>
 
 <h2>How the site and the app were built</h2>
 Every page has a SOURCE button in the upper right corner. On the pages built by AI, it opens the
@@ -131,18 +149,6 @@ Most apps are many times larger because of what they carry besides the app: ad l
 and account services, in-app purchases, analytics and crash reporting, and their own drawing
 engines. Multiply.by has none of these. There are no ads, no accounts and nothing to buy, and
 each game draws its own pictures in one small file.
-
-<h2>Privacy</h2>
-The Multiply.by mobile app has no trackers: no analytics, no ads, no tracking code. It collects
-nothing about your child.
-
-Progress (scores and the facts your child has learned) is saved only on the device, in the
-browser or in the mobile app, so a game can continue where it stopped; it never reaches us. Links
-that leave the mobile app first ask a grown-up a multiplication question beyond the times tables,
-such as 27 × 6.
-
-The details are in the privacy policies of the <a href="https://multiply.by/privacy/mobile-app/">mobile
-app</a> and of the <a href="https://multiply.by/privacy/website/">website</a>.
 
 RATE THE APP (only inside the Android app; directly above the site info)
 - Inside the app the user agent contains `MultiplyByApp`. The block is in the page's HTML with the
