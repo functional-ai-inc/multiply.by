@@ -4,39 +4,35 @@ Give this page to an AI agent to make the Multiply.by promo video.
 
 ## Script
 
-| Video | Audio |
-|---|---|
-| Photorealistic images of typical third grade classrooms in these countries: China, Ethiopia, Iran, USA. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag, or in Iran a portrait of Khomeini (as in real classrooms). | Nearly every child in the world has to learn the times table... And they all say the same thing: it's boring. That's where Multiply.by comes in. |
-| multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the robot game, hold for 2 seconds, then tap it. | It turns the times table into games: the antidote to boredom. |
-| multiply.by/robot/ (played slowly: 2 right answers with sound and pause; then 8 right answers, played quickly and sped up) | Let's try Robot Workshop. Each right answer adds a part to the robot. |
-| Play a couple of wrong answers slowly, with sound and pause. | A wrong answer teaches the right one, and the question comes back later. |
-| multiply.by/dots/ (first answered, unseen, until a question with both numbers 7 or more; then played: 1 right answer, after its array has split) | Dot Array helps a child see the math. |
-| multiply.by/dino/ (played 2 answers) | The dinosaur game has animations showing how each animal actually moved. |
-| multiply.by/monster Play 1 right answer and 1 wrong one. | Feed the monster a cookie for each right answer. |
-| multiply.by/catalog. Scroll very slowly (not to the end). | Every game ends with something to explore. Find it in the Catalog. |
-| multiply.by/catalog/#dots | The Catalog also has information for parents. |
-| multiply.by/build-it/#robot | Each game was built by an AI model from a short prompt. Paste it into a chatbot and build your own. |
-| Scroll to the Video Build section, move the cursor to its multiply.by/video/ link, hold for 3 seconds, then click it. Show that page on a 640-pixel-wide screen, shown smaller, as the final frame. | Like everything on Multiply.by, you can build this video yourself. |
+The script: [Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8). Anyone with the link can view it.
 
-The Script table above is made from a [Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8/edit), by `make` (`bin/video-script.py`) from a snapshot of the Doc at `docs/video-script.csv`: edit the Doc, not this copy.
+## Make your own video using this method
 
-## About these notes
+[For the human reader of this file, not the AI who will implement it]
 
-Notes for making the promo video, in two versions: one for the website and one for YouTube. The
-script is a Google Doc (the Script table above is a copy): edit it there and the next build uses
-it. This page is also at https://multiply.by/video/.
+1. Make a copy of the [Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8),
+   write your own scenes in it, and share it so anyone with the link can view it.
+2. Download the original instructions as a text file:
+   [VIDEO.txt](https://multiply.by/video/VIDEO.txt).
+3. Replace the link to the Google Doc at the top of that file (under "Script") with your own link.
+4. Feed that file to an AI agent that can run programs on your computer, such as Claude Code or
+   Codex.
 
 ## What you need
 
-| Need | What for |
-|---|---|
-| Python 3.10 or newer with `anthropic`, `playwright` and `Pillow` (`pip install anthropic playwright pillow`) | The tools |
-| Playwright's Chromium (`playwright install chromium`; on Linux also `playwright install-deps chromium`) | Recording the games, drawing title cards |
-| ffmpeg, with libx264, libvpx-vp9, libopus and aac (any usual build: apt, Homebrew, ffmpeg.org) | Putting the video together |
-| An Anthropic API key, in `ANTHROPIC_API_KEY` | Stage 1: one model call per scene (about $0.20 for 12 scenes) |
-| A Google Gemini API key, in `GEMINI_API_KEY` | Pictures made from a description, and the voice |
-| The network: multiply.by, docs.google.com, api.anthropic.com, generativelanguage.googleapis.com | The games, the script, the two models |
-| About 1 GB of disk and an hour | Stage 1 about 15 minutes, stage 2 about half an hour |
+- Python 3.10 or newer with `anthropic`, `playwright` and `Pillow` (`pip install anthropic
+  playwright pillow`), for the tools.
+- Playwright's Chromium (`playwright install chromium`; on Linux also `playwright install-deps
+  chromium`), for recording the games and drawing title cards.
+- ffmpeg, with libx264, libvpx-vp9, libopus and aac (any usual build: apt, Homebrew, ffmpeg.org),
+  for putting the video together.
+- An Anthropic API key, in `ANTHROPIC_API_KEY`, for stage 1: one model call per scene (about $0.20
+  for 12 scenes).
+- A Google Gemini API key, in `GEMINI_API_KEY`, for pictures made from a description, and the
+  voice.
+- The network (multiply.by, docs.google.com, api.anthropic.com,
+  generativelanguage.googleapis.com), for the games, the script and the two models.
+- About 1 GB of disk and an hour: stage 1 takes about 15 minutes, stage 2 about half an hour.
 
 No git, no copy of the site and no key for the script: it is read from its Google Doc, which
 anyone with the link can view. On this server the keys are also read from `~/.anthropic_key` and
@@ -47,8 +43,8 @@ anyone with the link can view. On this server the keys are also read from `~/.an
 In an empty folder:
 
 1. Save this file as `docs/VIDEO.md` (without it, the tools download it from
-   https://multiply.by/docs/VIDEO.md). The Google Doc linked under "The script" is the script
-   used: to make a video from another script, copy the Doc (File, Make a copy), share the copy
+   https://multiply.by/docs/VIDEO.md). The Google Doc linked under "Script" at the top is the
+   script used: to make a video from another script, copy the Doc (File, Make a copy), share the copy
    as "anyone with the link can view", and put its link there instead.
 2. Download the three tools into `bin/`:
    `curl -O --output-dir bin https://multiply.by/bin/make-video.py`, and the same for
@@ -62,15 +58,18 @@ The video is portrait (upright, 9:16), 1080 x 1920, like a phone held upright: t
 screen as they do on a phone. Everything goes in `video/`, served at https://multiply.by/video/
 and ignored by git.
 
-| File | What it is | Settings |
-|---|---|---|
-| `video/promo-youtube.mp4` | The upload for YouTube (`--all` only) | 1080 x 1920, 30 fps, H.264 High, CRF 16, closed GOP of 15 frames, BT.709, AAC-LC 384 kbps 48 kHz stereo, `+faststart` |
-| `video/promo-youtube.srt` | Captions to upload beside it | One caption per Script line, timed to the voice |
-| `video/promo-thumb.jpg` | The YouTube cover picture (`--all` only) | 1080 x 1920, under 2 MB |
-| `video/promo.mp4` | The website video | 720 x 1280, 30 fps, H.264 High, CRF 24, AAC 128 kbps, `+faststart`; aim for under 10 MB |
-| `video/promo.webm` | A smaller copy for browsers that play it (`--all` only) | 720 x 1280, VP9 CRF 34, Opus 96 kbps |
-| `video/promo.vtt` | The website's captions | The same captions as the .srt |
-| `video/promo.jpg` | The website's poster, shown before play | 720 x 1280, the first scene's best frame |
+- `video/promo-youtube.mp4`: The upload for YouTube (`--all` only). 1080 x 1920, 30 fps, H.264 High,
+  CRF 16, closed GOP of 15 frames, BT.709, AAC-LC 384 kbps 48 kHz stereo, `+faststart`.
+- `video/promo-youtube.srt`: Captions to upload beside it. One caption per Script line, timed to the
+  voice.
+- `video/promo-thumb.jpg`: The YouTube cover picture (`--all` only). 1080 x 1920, under 2 MB.
+- `video/promo.mp4`: The website video. 720 x 1280, 30 fps, H.264 High, CRF 24, AAC 128 kbps,
+  `+faststart`; aim for under 10 MB.
+- `video/promo.webm`: A smaller copy for browsers that play it (`--all` only). 720 x 1280, VP9 CRF
+  34, Opus 96 kbps.
+- `video/promo.vtt`: The website's captions. The same captions as the .srt.
+- `video/promo.jpg`: The website's poster, shown before play. 720 x 1280, the first scene's best
+  frame.
 
 No captions are burned into the picture: YouTube and the website's `<track>` show them, so
 viewers can turn them off. The sound is normalised to -14 LUFS with true peaks under -1 dB, as
@@ -78,20 +77,22 @@ YouTube plays it.
 
 ## The script
 
-The script is the Google Doc [Multiply.by Promo Video](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8/edit), a standard two-column AV
+The script is the Google Doc linked under "Script" at the top of this file, a standard two-column AV
 script: a table whose first column, **Video**, is what is seen and whose second, **Audio**, is
 what is heard (the narration). Its first row holds the headings, then one scene per row, in
 order. The build reads the Doc's first table with Video and Audio headings (the old names, Image
 Source and Script, still work); text outside the table is for people. Anyone with the link can
 view it; the owner edits it like any document. (Until 2026-12-11 the script was a Google Sheet;
-a Sheet linked here still works.)
+a Sheet linked there still works.)
 
 - **Reading it** needs no key: `bin/video-script.py --fetch` downloads the Doc's Markdown export
-  (the first Google Docs or Sheets link in this section) and keeps its table as
+  (the first Google Docs or Sheets link under "Script" at the top) and keeps its table as
   `docs/video-script.csv` (in git), rewriting it only when the script changed; without the
-  network the last one is kept. That CSV is the one snapshot of the script: the Script table at
-  the top of this file is made from it (`make`, or `bin/video-script.py`), and `make-video.py` brings
-  both up to date, then builds from the same CSV. Commit the CSV and this file with a video worth
+  network the last one is kept. The tools read the Doc each time they run, so edit the Doc, not
+  a copy (to make your own video, see "Make your own video using this method" above). That CSV
+  is the one snapshot of the script: the Script table at the top of https://multiply.by/video/
+  is made from it (`make`), and `make-video.py` brings it up to date, then builds from it. This
+  file has no copy of the table. Commit the CSV and this file with a video worth
   keeping, so the script in git is the one the video was made from. Neither copy is edited.
 - **Writing to it** (Claude proposing scenes or changing cells, when the owner asks): the Google
   Docs API as the service account `claude@functional-ai.iam.gserviceaccount.com`, an editor of
@@ -105,18 +106,21 @@ A scene lasts as long as its voice plus 0.6 s, and at least 3 s; a time in brack
 the Video cell, like `(5 s)`, sets the length instead. Words in **bold** at the start of an
 Audio cell (`**...**`) are shown on screen as a heading and not spoken.
 
-What the Video column can hold:
+What a Video cell can hold, and what the screen shows:
 
-| Video cell | What the screen shows |
-|---|---|
-| A page address, alone | The page on a phone, still, fresh (no saved progress) |
-| A page address + `(played: ...)` | The game played as `store-assets.py` plays it: real answers, a mouse pointer, the game's sounds under the voice |
-| A page address + `(scrolled ...)` | The page scrolling smoothly over the scene |
-| A picture: a file in the repo, a served file or a picture's address | The picture, cropped to fill the upright frame around its middle, slowly zooming in (2% over the scene) |
-| A video file | That clip, cut to the scene's length |
-| A description of a picture, e.g. "Photorealistic images of typical classrooms in ..." | Pictures made by an image model in stage 1, one per thing named, shown one after another over the scene with the slow zoom |
-| `title:` + words | A card in the site's colours: white, blue #2563eb text, the dark red #991b1b "x" |
-| Empty | Stage 1 fails the row: every scene needs an image |
+- A page address alone shows the page on a phone, still, fresh (no saved progress).
+- A page address + `(played: ...)` shows the game played as `store-assets.py` plays it: real
+  answers, a mouse pointer, the game's sounds under the voice.
+- A page address + `(scrolled ...)` shows the page scrolling smoothly over the scene.
+- A picture (a file in the repo, a served file or a picture's address) is cropped to fill the
+  upright frame around its middle, slowly zooming in (2% over the scene).
+- A video file is cut to the scene's length.
+- A description of a picture, e.g. "Photorealistic images of typical classrooms in ...", becomes
+  pictures made by an image model in stage 1, one per thing named, shown one after another over
+  the scene with the slow zoom.
+- `title:` + words shows a card in the site's colours: white, blue #2563eb text, the dark red
+  #991b1b "x".
+- An empty cell fails the row in stage 1: every scene needs an image.
 
 Phone pages are recorded upright at 405 x 720 with 8/3 pixels per point, as for the store
 screenshots: exactly 1080 x 1920, so a page fills the whole frame. The bold heading, if any,
