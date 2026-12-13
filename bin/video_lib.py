@@ -319,12 +319,26 @@ def _right(q):
     raise SystemExit(f"no question on the page: {q!r}")
 
 
+# the height a fixed or sticky header covers at the top of the screen (0 when none)
+TOP_COVER_JS = """view => { let b = 0;
+  for (const e of document.querySelectorAll('body *')) {
+    const p = getComputedStyle(e).position;
+    if (p !== 'fixed' && p !== 'sticky') continue;
+    const r = e.getBoundingClientRect();
+    if (r.top <= 1 && r.bottom > 0 && r.bottom < view / 3 && r.width > innerWidth / 2)
+      b = Math.max(b, r.bottom);
+  }
+  return b; }"""
+
+# where scroll_to / scroll_until go: a CSS selector's element, else the block around the words
 FIND_Y = """([want, until, inner]) => {
+  const topCover = """ + TOP_COVER_JS + """;
   const s = inner ? document.querySelector('[data-video-scroller]') : document.scrollingElement;
   const top0 = inner ? s.getBoundingClientRect().top : 0;
   const view = s.clientHeight;
   const docY = r => r - top0 + s.scrollTop;
   const shown = e => e.getClientRects().length > 0;
+  const head = topCover(view);
   let found = null;
   try { found = [...document.querySelectorAll(want)].filter(shown)[0] || null; } catch (e) {}
   if (!found) {   // words: the smallest elements whose text has them, in page order
@@ -341,11 +355,17 @@ FIND_Y = """([want, until, inner]) => {
     }
     const below = s.scrollTop + view / 3;
     found = hits.find(e => docY(e.getBoundingClientRect().top) > below) || hits[0] || null;
+    // the whole block around the words (a fact card with its picture): the biggest ancestor
+    // that still fits on the screen below the header
+    const room = (view - head) * 0.95;
+    while (found && found.parentElement && found.parentElement !== document.body
+           && found.parentElement.getBoundingClientRect().height <= room)
+      found = found.parentElement;
   }
   if (!found) return null;
   const r = found.getBoundingClientRect();
   const max = s.scrollHeight - s.clientHeight;
-  const y = until ? docY(r.bottom) - view * 5 / 6 : docY(r.top);
+  const y = until ? docY(r.bottom) - view * 5 / 6 : docY(r.top) - head - 8;
   return Math.max(0, Math.min(max, y));
 }"""
 
@@ -384,7 +404,8 @@ def settle(pg, url):
             " const s = inner ? document.querySelector('[data-video-scroller]') : null;"
             " const y = s ? e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop"
             " : e.getBoundingClientRect().top + scrollY;"
-            " (s || window).scrollTo({top: y, behavior: 'instant'}); }",
+            " const head = (" + TOP_COVER_JS + ")((s || document.scrollingElement).clientHeight);"
+            " (s || window).scrollTo({top: Math.max(0, y - head), behavior: 'instant'}); }",
             [frag, bool(inner)])
         pg.wait_for_timeout(300)
 

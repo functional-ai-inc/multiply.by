@@ -111,9 +111,9 @@ What a Video cell can hold, and what the screen shows:
 - A page address alone shows the page on a phone, still, fresh (no saved progress).
 - A page address + `(played: ...)` shows the game played as `store-assets.py` plays it: real
   answers, a mouse pointer, the game's sounds under the voice.
-- A page address + `(scrolled ...)` shows the page scrolling smoothly over the scene: to the bottom,
-  to or until an element or words on the page ("scroll to Optimus"), or by a number of lines ("scroll 3 lines in 2s"; a line is the body
-  text's line height).
+- A page address + `(scrolled ...)` shows the page scrolling smoothly over the scene: to the
+  bottom, to or until an element or words on the page ("scroll to Optimus"), or by a number of
+  lines ("scroll 3 lines in 2s"; a line is the body text's line height).
 - A picture (a file in the repo, a served file or a picture's address) is cropped to fill the
   upright frame around its middle, slowly zooming in (2% over the scene).
 - A video file is cut to the scene's length.
