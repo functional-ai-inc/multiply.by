@@ -139,7 +139,11 @@ nothing, so the app needs no income:
   - a bundled page or file: served from the app;
   - a page that isn't bundled (another site such as the AI chat sites linked from
     Build It and the prompts, GitHub, mailto:, ...): the parental gate, then the
-    phone's browser (`Intent.ACTION_VIEW`);
+    phone's browser (`Intent.ACTION_VIEW`). The gate is asked ONCE PER ADDRESS (since
+    2026-12-13): once the sum is answered, the link's full address is kept in the app's own
+    storage (`ParentalGate.kt`, SharedPreferences `parental_gate`) and a later tap on the same
+    address opens with no question, also after a restart; another address on the same site asks
+    again; clearing the app's data forgets them. Share always asks;
   - a file that isn't bundled, or any request to another host: the in-app 404 response (the pages
     are self-contained, so nothing is fetched from the network).
 - **The promo video** (`/video/promo.mp4`, 10 MB, with its poster and captions) is not bundled

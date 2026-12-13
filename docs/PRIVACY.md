@@ -24,6 +24,9 @@ personal information from anyone, children included.
 - **Leaving the app**: links to the website, to other sites and to sharing first ask a grown-up to
   answer a multiplication question. A link then opens in the device's browser, and sharing opens
   the device's share menu; what happens after that is up to that browser or app and its own policy.
+  The question is asked once for each link: the app then remembers, in its own storage on the
+  device, the addresses a grown-up allowed. Sharing asks every time. Clearing the app's data
+  makes it ask again.
 
 ## Children
 

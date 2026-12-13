@@ -104,8 +104,12 @@ Everything is plain text, so nobody has to open Xcode:
     `decidePolicyFor` does the same for any navigation that still asks for
     `https://multiply.by/...`.
   - Any other address (other sites, mailto:, ...): the parental gate, then Safari or the right
-    app. Every web request (`http`, `https`, `ws`) is blocked by a content rule list, so no page
-    can load outside code: the safety net of "No ads", as on Android.
+    app. The gate is asked ONCE PER ADDRESS (since 2026-12-13, as on Android): once the sum
+    is answered, the link's full address is kept in `UserDefaults` (`parentalGateLinks`) and a
+    later tap on it opens with no question (another address on the same site asks again); share
+    and the rating sheet always ask. Every web request (`http`, `https`, `ws`) is blocked by a
+    content rule list, so no page can load outside code: the safety net of "No ads", as on
+    Android.
   - The promo video is not bundled (as on Android): Video, the video button and an address
     ending in #video post the `video` message (`pageScript`, 5), and the app asks the parental
     gate, then opens https://multiply.by/#video in Safari.
@@ -131,7 +135,7 @@ Everything is plain text, so nobody has to open Xcode:
 **To check on a phone with the first TestFlight build:** saved progress survives closing the
 app; the finish screen's grid and the game board show their pictures (none loads from the web:
 Safari's Web Inspector on a Mac, or a phone in airplane mode); share, SOURCE and its copy button;
-RESET's question; the parental gate on every link out.
+RESET's question; the parental gate on the first tap on each link (and on every share).
 
 ## The workflow (`.github/workflows/ios.yml`)
 
@@ -254,9 +258,9 @@ Four ways, from no account at all to the real thing:
 What to check, as for Android: play a game through to the finish screen with wrong answers (its
 games grid shows its pictures), saved progress after closing the app, share, SOURCE and its copy
 button, RESET's question, the sounds after the first tap, rotation on an iPad, and the parental
-gate on every link out. The pages themselves can be tested in WebKit on Linux before any app
-build: Playwright's `webkit` browser (`play-test.py`'s checks, in Safari's engine instead of
-Chromium).
+gate on the first tap on each link. The pages themselves can be tested in WebKit on Linux before
+any app build: Playwright's `webkit` browser (`play-test.py`'s checks, in Safari's engine instead
+of Chromium).
 
 ## App Store requirements
 
