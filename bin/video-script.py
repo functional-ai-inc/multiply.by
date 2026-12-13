@@ -57,7 +57,12 @@ def doc_table(md):
     """The Doc's script table, from its Markdown export, as CSV text: the first table whose
     header row has Video and Audio. Google escapes some characters (\\#, \\*, \\|); they are
     unescaped, and **bold** is kept (an on-screen heading)."""
-    lines = md.splitlines()
+    lines = []   # a cell with a line break (e.g. after a bold heading) runs on to the next line
+    for line in md.splitlines():
+        if lines and lines[-1].lstrip().startswith("|") and not re.search(r"(?<!\\)\|\s*$", lines[-1]):
+            lines[-1] = lines[-1].rstrip() + " " + line.strip()
+        else:
+            lines.append(line)
     def cells(line):
         parts = re.split(r"(?<!\\)\|", line.strip())[1:-1]
         # a link Docs made of an address ([multiply.by/x](http://multiply.by/x)): its words only
