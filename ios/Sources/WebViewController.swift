@@ -106,13 +106,16 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if ["about", "data", "blob"].contains(url.scheme ?? "") {
             return decisionHandler(.allow)
         }
-        // Not bundled (other sites, mailto:, ...): Safari or the right app, after the gate.
+        // Not bundled (other sites, mailto:, ...): Safari or the right app, after the gate (asked
+        // once per address).
         decisionHandler(.cancel)
         guard mainFrame else { return }
         let target = url.scheme == "mailto"
             ? "Email to " + (url.absoluteString.dropFirst(7).split(separator: "?").first.map(String.init) ?? "")
             : url.absoluteString
-        ParentalGate.ask(from: self, target: target) { UIApplication.shared.open(url) }
+        ParentalGate.ask(from: self, target: target, link: url.absoluteString) {
+            UIApplication.shared.open(url)
+        }
     }
 
     /// target="_blank" and window.open: in this same view (through decidePolicyFor).
@@ -170,7 +173,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if message.name == "video", message.frameInfo.isMainFrame {
             // The promo video is not bundled (pageScript, 5): Safari, after the gate.
             let video = URL(string: "https://multiply.by/#video")!
-            ParentalGate.ask(from: self, target: video.absoluteString) { UIApplication.shared.open(video) }
+            ParentalGate.ask(from: self, target: video.absoluteString, link: video.absoluteString) {
+                UIApplication.shared.open(video)
+            }
             return
         }
         if message.name == "review", message.frameInfo.isMainFrame {
