@@ -42,8 +42,13 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                             it lasts those seconds on screen (the scene grows to
                                             fit): use it for every "scroll slowly" in the Video
                                             cell; without it a scroll is sped up with the rest
-        ("scroll_to", css_selector, seconds)  scroll smoothly until that element is at the top
-        ("scroll_until", css_selector, seconds)  scroll smoothly from the top until the end of
+        ("scroll_to", css_selector_or_words, seconds)  scroll smoothly until that element is
+                                            at the top. Words (e.g. "Optimus", "Plane Facts")
+                                            find the first element showing them below the top
+                                            third of the screen: use the words the Video cell
+                                            names when you cannot know the page's selectors.
+                                            Nothing matching stops the recording with an error
+        ("scroll_until", css_selector_or_words, seconds)  scroll smoothly until the end of
                                             that element (e.g. the last of the games, nothing
                                             below it) sits just above the captions' bottom 320 px
         ("scroll_by", lines, seconds)       scroll smoothly from where the page is by that many
@@ -314,6 +319,37 @@ def _right(q):
     raise SystemExit(f"no question on the page: {q!r}")
 
 
+FIND_Y = """([want, until, inner]) => {
+  const s = inner ? document.querySelector('[data-video-scroller]') : document.scrollingElement;
+  const top0 = inner ? s.getBoundingClientRect().top : 0;
+  const view = s.clientHeight;
+  const docY = r => r - top0 + s.scrollTop;
+  const shown = e => e.getClientRects().length > 0;
+  let found = null;
+  try { found = [...document.querySelectorAll(want)].filter(shown)[0] || null; } catch (e) {}
+  if (!found) {   // words: the smallest elements whose text has them, in page order
+    const w = want.toLowerCase(), hits = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const t = walk.currentNode, e = t.parentElement;
+      if (e && shown(e) && t.textContent.toLowerCase().includes(w)) hits.push(e);
+    }
+    if (!hits.length) {   // words split over elements, e.g. <b>Name:</b> Optimus
+      for (const e of document.body.querySelectorAll('*'))
+        if (shown(e) && e.textContent.toLowerCase().includes(w)
+            && ![...e.children].some(c => c.textContent.toLowerCase().includes(w))) hits.push(e);
+    }
+    const below = s.scrollTop + view / 3;
+    found = hits.find(e => docY(e.getBoundingClientRect().top) > below) || hits[0] || null;
+  }
+  if (!found) return null;
+  const r = found.getBoundingClientRect();
+  const max = s.scrollHeight - s.clientHeight;
+  const y = until ? docY(r.bottom) - view * 5 / 6 : docY(r.top);
+  return Math.max(0, Math.min(max, y));
+}"""
+
+
 def settle(pg, url):
     """Before the first frame: everything lazy loads now, the page waits until its height stops
     changing (embedded finish screens, as on the Catalog, post their heights as they load, which
@@ -502,28 +538,16 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
                         start_y = pg.evaluate(get)
                     return start_y + 60 * secs * width / 405   # 60 px a second on a phone
                 scroll(ahead, float(st[1]))
-            elif kind == "scroll_to":
-                sel = json.dumps(st[1])
-
-                def target(inner, sel=sel):
-                    return pg.evaluate(
-                        f"(() => {{ const e = document.querySelector({sel}); if (!e) return 0;"
-                        + ("const s = document.querySelector('[data-video-scroller]');"
-                           "return e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop; })()"
-                           if inner else "return e.getBoundingClientRect().top + scrollY; })()"))
-                scroll(target, float(st[2]))
-            elif kind == "scroll_until":   # the element's bottom just above the captions
-                sel = json.dumps(st[1])
-
-                def target(inner, sel=sel):
-                    return max(0, pg.evaluate(
-                        f"(() => {{ const e = document.querySelector({sel}); if (!e) return 0;"
-                        + ("const s = document.querySelector('[data-video-scroller]');"
-                           "return e.getBoundingClientRect().bottom - s.getBoundingClientRect().top"
-                           " + s.scrollTop - s.clientHeight * 5 / 6; })()"
-                           if inner else
-                           "return e.getBoundingClientRect().bottom + scrollY - innerHeight * 5 / 6; })()")))
-                scroll(target, float(st[2]))
+            elif kind in ("scroll_to", "scroll_until"):
+                # a CSS selector, else words on the page (the first match below the top third
+                # of the screen, so a name already in view is passed over); found once, before
+                # the scroll; nothing found stops the recording rather than scroll nowhere
+                inner = pg.evaluate(SCROLLER)
+                goal = pg.evaluate(FIND_Y, [st[1], kind == "scroll_until", bool(inner)])
+                if goal is None:
+                    raise SystemExit(f"{kind} {st[1]!r}: nothing on the page matches it, as a "
+                                     "CSS selector or as words")
+                scroll(lambda inner, goal=goal: goal, float(st[2]))
             elif kind == "scroll_by":   # N lines of body text from here, up or down
                 inner = pg.evaluate(SCROLLER)
                 goal = pg.evaluate(
