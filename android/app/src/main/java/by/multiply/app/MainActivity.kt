@@ -159,8 +159,9 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (!request.isForMainFrame) return true
-            // Not bundled (other sites, mailto:, ...): the browser, after the gate.
-            ParentalGate.ask(this@MainActivity, describe(url)) { openOutside(url) }
+            // Not bundled (other sites, mailto:, ...): the browser, after the gate (asked once
+            // per address).
+            ParentalGate.ask(this@MainActivity, describe(url), url.toString()) { openOutside(url) }
             return true
         }
 
@@ -179,7 +180,6 @@ class MainActivity : ComponentActivity() {
     private fun isSite(url: Uri): Boolean =
         (url.scheme == "https" || url.scheme == "http") && url.host == "multiply.by"
 
-    /** What the gate shows for a link: its address, or the address of an email. */
     /** What the parental gate says a link does, before its sum. */
     private fun describe(url: Uri): String =
         if (url.scheme == "mailto")
@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
             val data = try { JSONObject(message.data ?: "") } catch (e: Exception) { return@addWebMessageListener }
             if (data.optBoolean("video")) {          // VIDEO_SCRIPT: the browser, after the gate
                 val video = Uri.parse(VIDEO)
-                ParentalGate.ask(this, describe(video)) { openOutside(video) }
+                ParentalGate.ask(this, describe(video), VIDEO) { openOutside(video) }
                 return@addWebMessageListener
             }
             val link = data.optString("url")

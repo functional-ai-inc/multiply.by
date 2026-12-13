@@ -2,6 +2,7 @@ package by.multiply.app
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.text.InputType
 import android.view.Gravity
 import android.view.WindowManager
@@ -16,11 +17,28 @@ import kotlin.random.Random
  * 29: outside every times table the games teach (up to 20 x 20), easy enough for an adult.
  * `what` says what passing the gate does (which app opens, and a link's address), so the grown-up
  * knows where it goes.
+ *
+ * `link`, when given (the address a link opens), is remembered once the sum is answered: a later
+ * tap on the same address opens with no question, also after the app restarts. Any other address,
+ * even on the same site, asks again. The share sheet passes no address and is asked every time.
+ * Clearing the app's storage forgets them.
  */
 object ParentalGate {
 
-    fun ask(activity: Activity, what: String, onPass: () -> Unit) {
+    private const val PREFS = "parental_gate"
+    private const val LINKS = "links"
+
+    private fun allowed(activity: Activity): Set<String> =
+        activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getStringSet(LINKS, null) ?: emptySet()
+
+    private fun remember(activity: Activity, link: String) {
+        val prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.edit().putStringSet(LINKS, allowed(activity) + link).apply()
+    }
+
+    fun ask(activity: Activity, what: String, link: String? = null, onPass: () -> Unit) {
         if (activity.isFinishing) return
+        if (link != null && link in allowed(activity)) { onPass(); return }
         val a = Random.nextInt(21, 30)
         val b = Random.nextInt(3, 10)
         val input = EditText(activity).apply {
@@ -39,8 +57,10 @@ object ParentalGate {
             .setMessage("$what\n\nWhat is $a × $b?")
             .setView(box)
             .setPositiveButton("OK") { _, _ ->
-                if (input.text.toString().trim() == (a * b).toString()) onPass()
-                else Toast.makeText(activity, "Not quite", Toast.LENGTH_SHORT).show()
+                if (input.text.toString().trim() == (a * b).toString()) {
+                    if (link != null) remember(activity, link)
+                    onPass()
+                } else Toast.makeText(activity, "Not quite", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancel", null)
             .create()
