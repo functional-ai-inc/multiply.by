@@ -4,7 +4,7 @@ loaded from any server except the games' finish screens below (one <iframe> each
 <style> in the <head>, all code in one plain <script> at the end of the <body>.
 
 <title>Catalog – Multiply.by: What Each Game Tells</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="The end of every Multiply.by game in one place: robots, dinosaurs, trains, planes, planets, evolution, the Great Wall and more, each with its own facts and the prompt that made them.">
+In the <head>, directly after the title, include exactly: <meta name="description" content="The end of every Multiply.by game in one place: robots, dinosaurs, trains, planes, evolution, the Great Wall and more, each with its own facts and the prompt that made them.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
@@ -31,7 +31,7 @@ gray (#6b7280).
 
 WHAT IS SHOWN
 Each game ends on a finish screen: a row of pictures of the stages the game goes through (the
-trains, the robots, the planets, ...), the results, the games grid, and at the bottom the game's
+trains, the robots, the dinosaurs, ...), the results, the games grid, and at the bottom the game's
 own block of facts ("Plane Facts", "Why Dots?", ...). This page shows, for every game, the game's
 own block, copied from the game itself after each build (a tool does this:
 the page only shows the copies). Each copy is a small web page in this folder, the game's KEY
@@ -164,10 +164,10 @@ facts of its own and is not on this page)
   - Key: planes
   - Game address: https://multiply.by/planes/
   - Icon: /build-it/planes-icon.webp
-- Planets
-  - Key: planets
-  - Game address: https://multiply.by/planets/
-  - Icon: /build-it/planets-icon.webp
+- Reward
+  - Key: reward
+  - Game address: https://multiply.by/reward/
+  - Icon: /build-it/reward-icon.webp
 - Evolution
   - Key: evolution
   - Game address: https://multiply.by/evolution/

@@ -4,7 +4,8 @@
 Usage: extract.py GAME OUT.html   (GAME is the folder, e.g. trains: https://multiply.by/trains/)
 
 Opens the game (at $SITE, default the live site; the top-level make runs this under serve-local),
-taps "Game details" (the finish screen in its "so far" form) and copies out, as they are on the
+taps "Game details" (at the end of How to Play, or on the game screen in a game built before
+2026-12-14; the finish screen in its "so far" form) and copies out, as they are on the
 screen, the parts the Catalog shows:
 THE GAME'S OWN BLOCK: everything after the games grid ("Plane Facts", "Why Dots?", ...).
 The win line, Keep playing, the row of stage pictures, the results line, Practice your mistakes and
@@ -16,6 +17,9 @@ copied as images, CSS animations in the game's own block always run
 (the walking dinosaurs), even where the game pauses them until its script sees them. A <base> tag points to the
 game's folder, so its relative addresses still work. A small script tells the page around it
 (the Catalog's <iframe>) its height: postMessage({catalog: GAME, height}).
+THE ITEMS: each picture card of the own block (one robot, one plane, ...) gets the id GAME-1,
+GAME-2, ... in page order; the Catalog's address ending in #GAME-N (e.g. /catalog/#robot-3) scrolls
+the page to that item, and the video's scroll_to finds them inside the Catalog's iframes.
 """
 import json, os, sys
 from playwright.sync_api import sync_playwright
@@ -24,7 +28,7 @@ game, out = sys.argv[1], sys.argv[2]
 site = os.environ.get("SITE", "https://multiply.by").rstrip("/")
 url = f"{site}/{game}/"
 
-EXTRACT = r"""() => {
+EXTRACT = r"""(GAME) => {
   const visible = e => e && e.getClientRects().length;
   const grid = [...document.querySelectorAll('.games-grid, #games-grid, #game-grid, .grid-games')].find(visible);
   if (!grid) return {error: 'no games grid on the finish screen'};
@@ -62,6 +66,34 @@ EXTRACT = r"""() => {
   inner.setAttribute('data-cat-panel', '');
   for (const o of own) { const c = copy(o); c.setAttribute('data-cat-own', ''); inner.appendChild(c); }
 
+  // THE ITEMS (one robot, one plane, one fact card): the shallowest row of 2 or more sibling
+  // elements of the same tag and class in the own block, each with a picture or a heading, get
+  // the ids GAME-1, GAME-2, ... in page order, so a link or the video can go straight to one.
+  const items = (() => {
+    let level = [...inner.children].filter(c => c.hasAttribute('data-cat-own')), parents = [inner];
+    while (parents.length) {
+      let best = [];
+      for (const par of parents) {
+        const groups = {};
+        for (const k of par.children) {
+          if (!k.querySelector('svg, img, canvas, h1, h2, h3, h4, h5, h6')) continue;
+          const key = k.tagName + '.' + (k.getAttribute('class') || '');
+          (groups[key] = groups[key] || []).push(k);
+        }
+        for (const g of Object.values(groups)) if (g.length >= 2 && g.length > best.length) best = g;
+      }
+      if (best.length) return best;
+      parents = parents.flatMap(e => [...e.children]);
+    }
+    return [];
+  })();
+  items.forEach((e, i) => {
+    const id = GAME + '-' + (i + 1);
+    if (!e.id) e.id = id;
+    else { const a = document.createElement('span'); a.id = id; e.prepend(a); }
+    e.setAttribute('data-cat-item', String(i + 1));
+  });
+
   // SVG definitions used from elsewhere in the page (<use href="#x">, fill="url(#x)")
   const styles = [...document.querySelectorAll('style, link[rel~="stylesheet"]')].map(s => s.outerHTML);
   const used = new Set(), html = root.outerHTML + styles.join('');
@@ -79,7 +111,7 @@ EXTRACT = r"""() => {
     .map(a => `${a.name}="${a.value.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`).join(' ');
   const panelBg = getComputedStyle(panel).backgroundColor;
   return {styles, defs, html: root.outerHTML, bodyAttrs, htmlAttrs: document.documentElement.getAttribute('lang') || 'en',
-          panelBg, title: document.title,
+          panelBg, title: document.title, items: items.length,
           parts: own.map(o => (o.id || o.getAttribute('class') || o.tagName) + ': ' + (o.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 60))};
 }"""
 
@@ -90,6 +122,9 @@ html, body { height: auto !important; min-height: 0 !important; max-height: none
   overflow: visible !important; position: static !important; }
 body { margin: 0 !important; padding: 0 !important; display: flow-root !important; }
 body::before, body::after { display: none !important; }
+/* A swipe over the copy scrolls the catalog page: the game's "touch-action: none" (game area) and
+   "overscroll-behavior: none" (html, body) would keep it in the frame, which does not scroll. */
+html, body, html body * { touch-action: auto !important; overscroll-behavior: auto !important; }
 [data-cat-shell] { position: static !important; display: block !important; inset: auto !important;
   transform: none !important; width: auto !important; height: auto !important; min-height: 0 !important;
   max-height: none !important; overflow: visible !important; opacity: 1 !important;
@@ -115,18 +150,47 @@ with sync_playwright() as p:
     pg.wait_for_timeout(800)
     btn = pg.locator("#pause-btn:visible")
     if not btn.count():
+        # since 2026-12-14 at the end of How to Play (RULES; on 768px wide it is in the bar)
+        rules = pg.locator("button:visible, a:visible", has_text="RULES")
+        if rules.count():
+            rules.first.click()
+            pg.wait_for_timeout(400)
+            btn = pg.locator("#pause-btn:visible")
+    if not btn.count():
         sys.exit(f"{game}: no 'Game details' button (#pause-btn)")
     btn.first.click()
     pg.wait_for_timeout(1500)  # pictures and animations settle
-    r = pg.evaluate(EXTRACT)
+    r = pg.evaluate(EXTRACT, game)
     browser.close()
 if "error" in r:
     sys.exit(f"{game}: {r['error']}")
 for part in r["parts"]:
     print(f"{game}: {part}")
+print(f"{game}: {r['items']} items, ids {game}-1 to {game}-{r['items']}" if r["items"] else f"{game}: no items")
 height = ("<script>(() => { const send = () => parent.postMessage({catalog: %s, height: "
           "Math.ceil(document.body.getBoundingClientRect().height)}, '*'); addEventListener('load', send); "
           "new ResizeObserver(send).observe(document.body); })();</script>" % json.dumps(game))
+# The Catalog's address ending in #GAME-N (e.g. #robot-3): scroll the page around the copy so that
+# item is at the top, when the copy has loaded and again whenever the page's height changes in the
+# next 10 seconds (the copies above it grow as they load), unless the reader has scrolled, touched
+# or pressed a key in the meantime. A copy far down is still lazy: the first copy to run loads it.
+jump = r"""<script>(() => { try {
+  const P = parent, f = frameElement; if (!f || P === window) return;
+  let id; try { id = decodeURIComponent(P.location.hash.slice(1)); } catch (e) { return; }
+  // another game's item: its copy may be far down, not loaded yet (loading="lazy"): load it now
+  const m = /^([\w-]+)-\d+$/.exec(id || '');
+  if (m) for (const o of P.document.querySelectorAll('iframe[loading="lazy"]'))
+    if (o.src.split('/').pop() === m[1] + '.html') o.loading = 'eager';
+  const el = id && document.getElementById(id); if (!el) return;
+  let moved = false; const stop = () => { moved = true; };
+  for (const t of ['wheel', 'touchstart', 'keydown']) P.addEventListener(t, stop, {once: true, passive: true});
+  const go = () => { if (moved) return;
+    P.scrollTo(0, P.scrollY + f.getBoundingClientRect().top + el.getBoundingClientRect().top - 8); };
+  if (document.readyState === 'complete') go(); else addEventListener('load', go);
+  // the copies above it load later (lazy) and grow: follow the page's height for 10 seconds
+  const ro = new P.ResizeObserver(go); ro.observe(P.document.body);
+  setTimeout(() => ro.disconnect(), 10000);
+} catch (e) {} })();</script>"""
 defs = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'
         + "".join(r["defs"]) + "</defs></svg>") if r["defs"] else ""
 page = f"""<!DOCTYPE html>
@@ -145,6 +209,7 @@ page = f"""<!DOCTYPE html>
 {defs}
 {r['html']}
 {height}
+{jump}
 </body>
 </html>
 """
