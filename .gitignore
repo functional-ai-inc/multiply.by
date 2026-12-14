@@ -119,6 +119,12 @@
 !/planets/prompt.txt
 !/planets/model
 !/planets/build.txt
+!/reward/
+/reward/*
+!/reward/README.md
+!/reward/prompt.txt
+!/reward/model
+!/reward/build.txt
 !/test/
 /test/*
 !/test/README.md

@@ -40,7 +40,7 @@ as its finish screen shows them, with the prompt and model that made them.
 | [Monster](https://multiply.by/monster/) | [monster/prompt.txt](monster/prompt.txt) | Claude Fable |
 | [Trains](https://multiply.by/trains/) | [trains/prompt.txt](trains/prompt.txt) | ChatGPT |
 | [Planes](https://multiply.by/planes/) | [planes/prompt.txt](planes/prompt.txt) | ChatGPT |
-| [Planets](https://multiply.by/planets/) | [planets/prompt.txt](planets/prompt.txt) | ChatGPT |
+| [Reward](https://multiply.by/reward/) | [reward/prompt.txt](reward/prompt.txt) | Claude Sonnet |
 | [Evolution](https://multiply.by/evolution/) | [evolution/prompt.txt](evolution/prompt.txt) | ChatGPT |
 | [Block Craft](https://multiply.by/blocks/) | [blocks/prompt.txt](blocks/prompt.txt) | Gemini |
 | [Chinese](https://multiply.by/chinese/) | [chinese/prompt.txt](chinese/prompt.txt) | Gemini |
@@ -130,7 +130,7 @@ file when one of your keys reaches it (with all four, every page gets its own mo
 multiply.by); otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
 page with one model of your choice (a model id, or a short name: fable, opus, carbon, gpt, kimi).
 Each build is new: the pages work the same as on multiply.by but are not identical to them.
-Trains, Planes, Planets and Evolution are built for multiply.by in ChatGPT's web app, whose image
+Trains, Planes and Evolution are built for multiply.by in ChatGPT's web app, whose image
 tool makes their pictures as photos; `make` builds them through the API, which has no image tool,
 so their pictures come out as SVG drawings (for the photos, paste the game's prompt into ChatGPT).
 If a build fails a check (scripts that don't parse, a changed site frame), `make` stops; run it

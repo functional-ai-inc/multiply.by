@@ -3,7 +3,9 @@
 A times-tables game site, served live by nginx straight from this folder (https://multiply.by).
 Every page is ONE self-contained HTML file built by an AI model from a plain-text spec. Never edit a
 generated file (index.html, prompt.txt, sw.js, ...) by hand: change the spec and
-rebuild. GitHub: functional-ai-inc/multiply.by (public).
+rebuild. GitHub: functional-ai-inc/multiply.by (public). These notes are public (in git; not
+served by the site); what is true only on the live server is in `CLAUDE.local.md` (git-ignored),
+which, where it is there, comes first.
 
 Folders (since 2026-12-06): `specs/` holds the site-wide specs (game.txt, home.txt, layout.txt,
 footer.txt, head.txt, orders.txt, grid.md, gamify.md, and `model` and `home-model`, the base game's
@@ -57,9 +59,9 @@ shows); the rest at the top is built by make.
   `#include footer.txt` line. It also holds THE VIDEO PLAYER (finished code, since 2026-12-11): the
   promo video in a pop-up on the page, opened by any link to https://multiply.by/#video (the
   footer's Video, Build It's "Watch the video"), by the front page's video button
-  (`window.openVideo`) and by an address ending in #video; "How this video was made →" (/video/)
-  shows over the top of the last frame once it ends. page-check's `footer_video` tests it on every
-  page with the footer. Not on games
+  (`window.openVideo`) and by an address ending in #video; nothing is laid over the video (the
+  end-screen link to /video/ was dropped on 2026-12-12). page-check's `footer_video` tests it on
+  every page with the footer. Not on games
   (they have their own menu treatment; none yet).
 - Each page has its own spec with one `#include layout.txt` line; `assemble-spec PAGE.txt`
   expands it into that page's `prompt.txt` (generated, git-ignored, served: every page's SOURCE
@@ -128,37 +130,38 @@ shows); the rest at the top is built by make.
   "at the bottom of the page,"; a sentence's new first word gets a capital), and less the paragraphs or list items about
   play, sounds and rewards named in `catalog/cuts.txt` (owner-editable; a cut that no longer
   matches stops make); model, effort and ChatGPT-or-API from build.txt), one card per game in ORDERS (no Base Game), its finish screen an <iframe> of `catalog/GAME.html`. Those copies
-  are made by `catalog/extract.py` (no model): it opens the game at $SITE, taps Game details and
+  are made by `catalog/extract.py` (no model): it opens the game at $SITE, taps Game details (since 2026-12-14 at the end of How to Play, under the rules; before, on the game screen) and
   copies everything after the games grid, with the game's own <style>s, the chain of wrapper elements (same tags, ids,
   classes, made plain boxes) and the SVG defs they use; the own block's CSS animations are forced to
   run (Dinosaurs pauses its facts pictures until its script sees them); a <base> points to the game's folder; the
-  copy posts its height (`{catalog: GAME, height}`) to the page. Copies retaken when the game's
+  copy posts its height (`{catalog: GAME, height}`) to the page. ITEMS (since 2026-12-13): each
+  picture card of the own block (the shallowest row of same-tag, same-class siblings with a picture
+  or heading) gets the id GAME-1, GAME-2, ... in page order; `/catalog/#robot-3` opens the page at
+  the third robot (the copy's own script scrolls the page; the page's #KEY code knows only cards),
+  and the video's `scroll_to` (bin/video_lib.py) finds `#robot-3` inside the iframes too. Copies retaken when the game's
   index.html is newer, the JSON when its prompt.txt, build.txt or cuts.txt is (top-level `catalog-copies`, under serve-local, even with KEEP_GAMES); the
   page itself (Opus via about/run-claude.py) is built only when missing, like About.
 - FROM SCRATCH: `git clone` + `make` (with any one API key) builds every served file (README,
   "Build the whole site from scratch"). The games (build-it/Makefile's GAMES list; a new game
   goes there) are top-level targets rebuilt when missing or older than their prompt.txt, model
-  file or gamify/index.html (since 2026-12-04; before, only when missing). ON THIS SERVER, RUN THE
-  TOP-LEVEL MAKE AS `make KEEP_GAMES=1` (built games kept as they are; touching their index.html
-  does not do it, as make may remake gamify/index.html first), unless the owner asked for games
-  to be rebuilt: games are rebuilt only when the owner says "rebuild
-  GAME", and the ChatGPT games never here. The one exception: `make deploy` (when the owner asks)
-  copies the clone test's build from its VM over this folder, except the ChatGPT games and Build
-  It (docs/clone-test.md, step 6; `bin/deploy-from-test`). A clone's `make` builds the ChatGPT
+  file or gamify/index.html (since 2026-12-04; before, only when missing). `make KEEP_GAMES=1`
+  keeps built games as they are (touching their index.html does not do it, as make may remake
+  gamify/index.html first). `make deploy` copies the clone test's build from its VM over this
+  folder, except the ChatGPT games and Build It (docs/clone-test.md, step 6;
+  `bin/deploy-from-test`). A clone's `make` builds the ChatGPT
   games through the API: their pictures come out as drawings, not the web app's photos (README
   and Build It's Website Build card say so; since 2026-12-07). About and Build It are built ONLY
   WHEN MISSING (order-only prerequisites). Screenshots (shots.py, thumbs.py,
   store-assets.py) open `$SITE` (default the live site); the top-level make runs them under
   `serve-local`, which serves this folder at a local address. `PY` names the Python with the
-  model packages (python3.10 here). `check-tools` runs first (programs, packages, Chromium, a key)
+  model packages. `check-tools` runs first (programs, packages, Chromium, a key)
   until it passes once and writes build/tools-ok; when it fails, `install-tools` installs, with
   no agent, the packages in `requirements.txt` in a venv in
   ~/.local/share/multiply.by/venv (uv in ~/.local/bin if python3 has no venv module) and
   Playwright's Chromium, then check-tools runs again. Its one sudo (since 2026-12-07; apt-get
   Linux only, when Playwright's Node.js or Chromium does not start, as on Ubuntu's cloud images):
   libatomic1 and `playwright install-deps chromium`. `tools.mk` (included by every Makefile) puts
-  that venv first on PATH and sets PY (the venv, else python3.10, else python3; so nothing changes
-  on this server). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
+  that venv first on PATH and sets PY (the venv, else python3.10, else python3). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
   and og-image.png rendered with Chromium (check-scripts.py, render-svg.py).
 - Custom games: `../bin/mk-custom` from the game's folder; it combines game.txt + layout.txt + the
   folder's `custom.txt` (put at the top), sets GAME to the folder name and SOURCE to the folder.
@@ -180,7 +183,7 @@ shows); the rest at the top is built by make.
   (at high, Fable's thinking ran a build past its 128K output limit). Since 2026-12-02 ANY ONE API KEY builds everything (`pick_call` in mk-gamify, also
   used by run-model and about/run-claude.py): a model goes FIRST to its own provider when that
   key is there (~/.anthropic-key or ~/.anthropic_key, ~/.openai-key, ~/.google-key = Gemini API,
-  ~/.kimi-key = Moonshot AI; on this server Claude goes to the Anthropic API), and if that call
+  ~/.kimi-key = Moonshot AI), and if that call
   fails (no credit, overload, network; noted in build.txt) the same request goes through
   OpenRouter (since 2026-12-04; from 2026-12-02 OpenRouter came first). The front page, About
   and Build It (`run-model --any-model`, about/run-claude.py; any good model will do) try every
@@ -188,8 +191,7 @@ shows); the rest at the top is built by make.
   base game keep their own model. A model without its own
   key goes through OpenRouter when there is an OpenRouter key (fable ->
   anthropic/claude-fable-5.2, carbon -> google/gemini-4-carbon, gpt = openai/gpt-6.1-terra, kimi =
-  moonshotai/kimi-k3.1-pro; on this server gpt and kimi; carbon since 2026-12-07 goes to
-  Google, ~/.google-key), else the key's DEFAULT_MODELS
+  moonshotai/kimi-k3.1-pro), else the key's DEFAULT_MODELS
   model replaces it (noted in build.txt). MK_MODEL (`make
   MODEL=...`) builds every page with one model. `MK_DIRECT=1` calls Claude (~/.anthropic_key)
   and Gemini (Vertex, GOOGLE_CLOUD_PROJECT) directly. An answer cut at the output limit is continued. A request the network or provider
@@ -227,7 +229,8 @@ shows); the rest at the top is built by make.
   .md files as application/octet-stream, which fetch tools (e.g. claude.ai) refuse to read; .py
   since 2026-12-10, so docs/VIDEO.md's tools (bin/make-video.py, ...) download as text.
   A `location ~ (^|/)\.git { return 404; }` block (first of the regex blocks, since 2026-12-07)
-  keeps the repo's .git folder, .gitmodules and .gitignore from being served.
+  keeps the repo's .git folder, .gitmodules and .gitignore from being served, and after it
+  `location ~ ^/CLAUDE(\.local)?\.md$ { return 404; }` (since 2026-12-14) these notes.
   It also has a `location ~ ^/gamify(/.*)?$` block (before the .md one) with
   `add_header Cache-Control "no-cache" always;` and `try_files $uri $uri/ =404;`, so caches,
   chatbots' fetch tools included, check back for the latest /gamify/ (it matches the /gamify
@@ -267,20 +270,17 @@ shows); the rest at the top is built by make.
   the complete index.html again", no correction messages), here or in a ChatGPT chat. The only
   exception is continuing an answer the model itself stopped (output limit, "Shall I continue?").
   A build that fails a check is a failed build: find the cause and fix the spec.
-- ChatGPT games (trains, planes, planets, building, evolution) are never built here: the
-  owner's desktop Claude Code with Claude in Chrome follows `docs/chat-gpt-local.md` (NOT in git since
-  2026-12-04, only on this server: keep a copy before moving servers; earlier versions are in git
-  history; `make` renders it to https://multiply.by/chat-gpt-local.html, git-ignored), ending with
-  `make` in build-it/.
+- ChatGPT games (trains, planes, planets, building, evolution; `model` file `gpt`; planets and
+  building are served but not in the games list: Reward took Planets' place on 2026-12-14): the live
+  site's are built in the ChatGPT web app (its photos), not with mk-gamify; a clone's `make`
+  builds them through the API.
 - BUILD ORDER: games (and the base game) first, then Build It and the front page. Both show
   screenshots of the live games (`build-it/*.png`, taken by `shots.py` from the live page).
-  Don't run `make` in `build-it/` after every game rebuild: only when the owner asks (it then
-  retakes the shot of every game whose index.html is newer and shows the new model and build
-  time). Never build Build It or the front page in parallel with the games they show.
+  `make` in `build-it/` retakes the shot of every game whose index.html is newer and shows the
+  new model and build time. Never build Build It or the front page in parallel with the games they show.
 
 ## Rules
-- Never print, echo or commit API keys. Don't change or commit anything in /var/www/openlang.ai
-  (e.g. run-vertex.py model changes): it is not part of this repo.
+- Never print, echo or commit API keys.
 - ADS (website only, never in the Android app; unintrusive ads may go into the website's games
   too, so installing the app is the way to no ads at all): when ads are added to any page's
   spec (`layout.txt`, `build-it/page.txt`, `about/about.txt`, ...), the spec must also say: "If
@@ -293,8 +293,9 @@ shows); the rest at the top is built by make.
   (game.txt's ACCEPTANCE CHECKS, layout.txt's CHECKS FOR THE SITE LAYOUT, grid.md's Checks; a
   check a spec change needs goes into page-check.py, not into the spec). It covers the four sizes
   (360x640, 640x360, 768x1024, 1280x800), no page scroll, nothing cut off, the wrong-answer
-  distractors (position, rank and parity), storage, reload, RULES and reset, the site frame by
-  what it does, the games grid, the game's own block and the game board. By hand: sounds and
+  distractors (position, rank and parity), a slow link (since 2026-12-14: the question and answers
+  within 3 s at 256 kbps; photos go after the game's script, gamify.md), storage, reload, RULES
+  and reset, the site frame by what it does, the games grid, the game's own block and the game board. By hand: sounds and
   animations. Then play every rebuilt game page through to the finish screen with `bin/play-test.py URL ...` (a
   quarter of the answers wrong; fails on any console error or a question that stops advancing): a
   fresh build can break on its second question, which a layout check misses (a kimi front page did).
@@ -305,9 +306,7 @@ shows); the rest at the top is built by make.
   tile's label and where Keep playing sits); tighten it as they pass more. page-check finds the
   menu button, RULES's close button and Keep playing by what they do, not by their ids.
   Headless Chromium uses DejaVu Sans, about 15% wider than phone fonts.
-- Commit only when the user asks. Push every commit to GitHub straight after it (`git push origin
-  main`; the owner is the only writer), and report a push that fails. A mistake in a pushed commit
-  is fixed by a new commit, never by rewriting history.
+- A mistake in a pushed commit is fixed by a new commit, never by rewriting history.
 - Commit messages: GitHub's front page shows, beside each folder, the message of the last commit
   that touched it. Start a message with what changed, in plain words, and where a change spans
   folders split it into one commit per folder when that is natural, each message about that
