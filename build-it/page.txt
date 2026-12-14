@@ -4,7 +4,7 @@ loaded from any server except the game pictures and the prompt.txt and build.txt
 in one <style> in the <head>, all code (if any) in one plain <script> at the end of the <body>.
 
 <title>Build It – Multiply.by: How Each Game Was Built</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Multiply.by and gamified versions of it, each built by an AI model: the base game from its build instructions, the others from a short prompt: trains, a monster to feed, dinosaurs, a journey through the planets, building the Great Wall, a robot workshop, the history of flight.">
+In the <head>, directly after the title, include exactly: <meta name="description" content="Multiply.by and gamified versions of it, each built by an AI model: the base game from its build instructions, the others from a short prompt: trains, a monster to feed, dinosaurs, building the Great Wall, a robot workshop, the history of flight, a certificate built square by square.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
@@ -36,6 +36,19 @@ THE CONTENTS
   white, 1px #e5e7eb border, 999px rounded corners, padding 4px 12px, no underline; #eff6ff
   background on hover and keyboard focus) that wrap onto more lines (`display: flex; flex-wrap:
   wrap; gap: 8px;`), with 12px of space at the sides. It never scrolls sideways.
+- After the game links, in the same row, four more, one per block below the grid, in their
+  order: "Android Build" (href="#android-build"), "iOS Build" (href="#ios-build"), "Website
+  Build" (href="#website-build") and "Video Build" (href="#video-build"). They are set apart from
+  the game links as their own group: 24px of space before the first of them (`margin-left: 16px`
+  on "Android Build", on top of the 8px gap; when the row wraps, nothing special), and a
+  different color: the same pill shape and size, but #0f766e (dark teal) text and a #99f6e4
+  border on white, #f0fdfa background on hover and keyboard focus.
+- THE TARGET LIGHTS UP: the card or block the address names (#KEY or one of the four block ids,
+  by a contents link or an address opened from elsewhere) gets a blue ring and a pale blue
+  flash, in CSS by `:target` (no script): `:target { scroll-margin-top: 12px; box-shadow: 0 0 0
+  3px #3b82f6; animation: target-flash 1.6s ease-out; }` with `@keyframes target-flash { from {
+  background-color: #dbeafe; } to { background-color: #fff; } }`. The ring stays until another
+  link is chosen; the flash plays once each time a block becomes the target.
 - THE ADDRESS: if the address ends in #KEY, scroll that card into view
   (`scrollIntoView({block: 'start'})`) once the cards are in place, AND again once every card's
   prompt and build.txt fetch has finished or failed, and again on the window's load event, unless
@@ -85,10 +98,10 @@ THE GRID
        maker's prefix up to a "/" removed (openai/gpt-6.1-terra and gpt-6.1-terra are the same id).
        Shown by its name: gemini-4-carbon "Gemini 4 Carbon", gemini-4-neon "Gemini 4 Neon",
        gemini-4-hydrogen "Gemini 4 Hydrogen", gemini-4-argon "Gemini 4 Argon", claude-fable-5-2
-       "Claude Fable 5.2", claude-opus-5-5 "Claude Opus 5.5", gpt-6.1-terra "GPT-6.1 Terra",
-       gpt-6.1-terra-pro "GPT-6.1 Terra Pro", gpt-6.2-astra "GPT-6.2 Astra", gpt-6.2-astra-pro
-       "GPT-6.2 Astra Pro", gpt-6.2-sol "GPT-6.2 Sol", gpt-6.2-sol-pro "GPT-6.2 Sol Pro",
-       kimi-k3.1-pro "Kimi K3.1 Pro"; any other id is shown as it is written (with its prefix).
+       "Claude Fable 5.2", claude-opus-5-5 "Claude Opus 5.5", claude-sonnet-5-5 "Claude Sonnet
+       5.5", gpt-6.1-terra "GPT-6.1 Terra", gpt-6.1-terra-pro "GPT-6.1 Terra Pro", gpt-6.2-astra
+       "GPT-6.2 Astra", gpt-6.2-astra-pro "GPT-6.2 Astra Pro", gpt-6.2-sol "GPT-6.2 Sol",
+       gpt-6.2-sol-pro "GPT-6.2 Sol Pro", kimi-k3.1-pro "Kimi K3.1 Pro"; any other id is shown as it is written (with its prefix).
      - EFFORT: the word after "effort " in the "Model:" line's value, lowercased: "high" in
        "Model: gemini-4-carbon (effort high)" and in "Model: claude-fable-5-2 (built in a Claude
        chat, effort high, from prompt.txt)", "max" in "(effort max)". Shown right after the model
@@ -297,7 +310,7 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the VIDEO BUILD block)
      build."
      "A full build uses about 1.2 million input and 1.1 million output tokens (thinking
      included). Set the budget for your API keys accordingly."
-     "Trains, Planes, Planets and Evolution are built for this site in ChatGPT's web app, whose
+     "Trains, Planes and Evolution are built for this site in ChatGPT's web app, whose
      image tool makes their pictures as photos. make builds them through the API, which has no
      image tool, so their pictures come out as drawings."
      "After make, start a local web server in the multiply.by folder with the command below, then
@@ -373,12 +386,12 @@ build.txt addresses, see FACTS; the KEY is the card's id and its contents link's
   - Picture: /build-it/robot-icon.webp
   - build.txt address: https://multiply.by/robot/build.txt
   - prompt.txt address: https://multiply.by/robot/prompt.txt
-- Planets
-  - Key: planets
-  - Game address: https://multiply.by/planets/
-  - Picture: /build-it/planets-icon.webp
-  - build.txt address: https://multiply.by/planets/build.txt
-  - prompt.txt address: https://multiply.by/planets/prompt.txt
+- Reward
+  - Key: reward
+  - Game address: https://multiply.by/reward/
+  - Picture: /build-it/reward-icon.webp
+  - build.txt address: https://multiply.by/reward/build.txt
+  - prompt.txt address: https://multiply.by/reward/prompt.txt
 - Evolution
   - Key: evolution
   - Game address: https://multiply.by/evolution/
@@ -440,8 +453,10 @@ that is not in GAMES is skipped.
 CHECKS
 - Twelve cards in the order of ORDERS (Robot Workshop where ORDERS says Robot): one column at 360px, two at 768px and at 1280px (six full
   rows), with no sideways scroll at any width and nothing cut off.
-- Under the tagline, twelve pill links in the same order, wrapping at 360px; each opens its card
-  (id="KEY"), and the address /build-it/#KEY opens the page at that card.
+- Under the tagline, twelve pill links in the same order, then Android Build, iOS Build, Website
+  Build and Video Build, wrapping at 360px; each opens its card or block (id="KEY",
+  id="android-build", ...), and the address /build-it/#KEY opens the page at that card. The card
+  or block opened this way has a blue ring.
 - Each card shows its name, picture, the model, effort and build time line (Dinosaurs:
   "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
   read from the site, flowing (no line breaks from the file inside a paragraph, the words

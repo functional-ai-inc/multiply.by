@@ -15,12 +15,17 @@ from playwright.sync_api import sync_playwright
 # of its top-left corner; "trim": only its dark marks, e.g. Dot Array's dots, on white); and how
 # many right answers come first. A game listed here uses its entry even if it has #main-picture.
 MAIN = {
-    "trains": ("#train-photo", "cover", 16),
-    "monster": ("#main-picture", "contain", 16),
+    # The photo alone (not its box, which leaves white above and below), at the last stage: the
+    # maglev (29 of the 36 facts learned; the game ends at 36).
+    "trains": ("#train-img", "cover", 30),
+    # Munch as the Professor, the last stage (27 of the 36 facts learned): the 2026-12-08 build
+    # draws the Reader's satchel strap (16 answers) as a red line across the face.
+    "monster": ("#main-picture", "contain", 30),
     "dino": ("#top-row svg", "cover", 16),
     "robot": ("#main-picture", "contain", 18),  # the robot whole: the 18th right answer finishes it
     "planes": ("#aircraft-photo", "contain", 16),
     "planets": ("#planet-image", "cover", 16),
+    "reward": ("#main-picture", "contain", 30),  # the certificate, 30 of its 36 squares
     "chinese": ("#wall-svg", "cover", 30),
     "blocks": ("#world-svg", "cover", 16),
     "base": ("#top-row", "contain", 16),  # the question box and the indicator column
@@ -164,6 +169,10 @@ if game == "planes" and W > 200:
         canvas.paste(shot, (0, top))
         shot = canvas
     fit = "cover"
+if game == "trains":
+    # The photo's rounded corners and the light line along its top and bottom edges cut off.
+    i = round(0.02 * shot.height)
+    shot = shot.crop((i, i, shot.width - i, shot.height - i))
 fill = None
 w, h = shot.size
 if game in ZOOM:
@@ -196,10 +205,14 @@ if fit == "contain":
     canvas = Image.new("RGB", (cw, ch), fill or shot.getpixel((2, 2)))
     canvas.paste(shot, ((cw - w) // 2, (ch - h) // 2))
     shot, w, h = canvas, cw, ch
-# Crop to 5:4 around the centre (cover), then size to W x H.
+# Crop to 5:4 around the centre (cover), then size to W x H. A game in LEFT is cropped from that
+# fraction of its width instead (Trains: the maglev photo is very wide, and the centre cuts off the
+# train's nose; from 8% it starts with the tower beside the nose).
+LEFT = {"trains": 0.08}
 if w / h > W / H:
     nw = round(h * W / H)
-    shot = shot.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    x = min(round(LEFT[game] * w), w - nw) if game in LEFT else (w - nw) // 2
+    shot = shot.crop((x, 0, x + nw, h))
 else:
     nh = round(w * H / W)
     shot = shot.crop((0, (h - nh) // 2, w, (h - nh) // 2 + nh))
