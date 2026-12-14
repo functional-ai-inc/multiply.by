@@ -1,7 +1,7 @@
 # Reward
 
-The Reward game, https://multiply.by/reward/: a formal certificate (here a sample, an entrance to a
-water park made out to Maya Rivera) built square by square, one of its 36 squares for every right
+The Reward game, https://multiply.by/reward/: a formal certificate (here a sample: admission to an
+adventure park, presented to "Ace Multiplier") built square by square, one of its 36 squares for every right
 answer. It took Planets' place in the games list on 2026-12-14.
 
 - `prompt.txt`: the game's whole prompt. It points to https://multiply.by/gamify (the base game and
