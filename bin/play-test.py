@@ -29,7 +29,8 @@ model, and a game can break on its second question (a kimi front page did). Exit
 page fails. Prints the move, question and answers where it stopped; a screenshot is saved as
 /tmp/play-test-<n>.png.
 PAUSE (game.txt PAUSE): after the third answer, the "Game details" button (#pause-btn; it read
-"Pause" before) must be on the game screen, outside #answers; a tap opens the finish screen as
+"Pause" before) must be at the end of How to Play (RULES; since 2026-12-14, a page built before
+has it on the game screen, outside #answers); a tap opens the finish screen as
 the finish screen with a visible "Keep playing" button and no "You Won!" (its heading in the
 game's own words: "Your score so far", "Test in progress", ...; owner, 2026-12-08), and saves no
 best score; "Keep playing" brings back the same question;
@@ -282,6 +283,28 @@ KEEP_JS = """() => { const v = """ + VISIBLE_JS + """;
   return [...document.querySelectorAll('button, a')].find(e => /keep playing/i.test(e.innerText) && v(e)) || null; }"""
 
 
+def tap_details(pg):
+    """Tap "Game details" (#pause-btn): on the game screen in a page built before 2026-12-14, else
+    at the end of How to Play (RULES, in the phone menu's panel). Returns a problem or None."""
+    btn = pg.query_selector("#pause-btn")
+    if btn.evaluate(VISIBLE_JS):
+        btn.click(timeout=5000)
+        return None
+    toggle = pg.locator("#menu-toggle:visible")
+    if toggle.count():
+        toggle.first.click(timeout=5000)
+        pg.wait_for_timeout(400)
+    rules = pg.locator("button:visible, a:visible", has_text=re.compile(r"^\s*rules\s*$", re.I))
+    if not rules.count():
+        return "no RULES item to reach the Game details button"
+    rules.first.click(timeout=5000)
+    pg.wait_for_timeout(400)
+    if not btn.evaluate(VISIBLE_JS):
+        return "no visible Game details button (#pause-btn) at the end of How to Play"
+    btn.click(timeout=5000)
+    return None
+
+
 def pause_check(pg):
     """The Pause button (game.txt PAUSE). Returns (problem, note)."""
     btn = pg.query_selector("#pause-btn")
@@ -289,12 +312,12 @@ def pause_check(pg):
         return None, "no Pause button (#pause-btn; built before the spec had it)"
     if pg.evaluate("() => !!document.querySelector('#answers #pause-btn')"):
         return "#pause-btn is inside #answers (it must be outside)", None
-    if not btn.evaluate(VISIBLE_JS):
-        return "the Pause button (#pause-btn) is not visible on the game screen", None
     q = lambda: pg.evaluate("() => (document.querySelector('#question, #question-text') || {}).innerText || ''").strip()
     best = lambda: pg.evaluate("() => Object.keys(localStorage).filter(k => /_best_score$/.test(k))")
     before = q()
-    btn.click(timeout=5000)
+    problem = tap_details(pg)
+    if problem:
+        return problem, None
     try:
         pg.wait_for_function(KEEP_JS, timeout=5000)
     except Exception:
@@ -309,7 +332,9 @@ def pause_check(pg):
     pg.wait_for_timeout(500)
     if pg.evaluate(KEEP_JS) or q() != before:
         return f"Keep playing did not bring back the question {before!r} (now {q()!r})", None
-    pg.click("#pause-btn", timeout=5000)
+    problem = tap_details(pg)
+    if problem:
+        return problem, None
     pg.wait_for_timeout(500)
     pg.reload(wait_until="networkidle")
     pg.wait_for_timeout(500)

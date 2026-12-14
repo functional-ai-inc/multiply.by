@@ -299,6 +299,26 @@ POINTER = """(() => {
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', add); else add();
 })();"""
+# scroll_to's element: in the page, else in one of its iframes (the Catalog's game copies, whose
+# items are #GAME-N); top() is its top in the page's viewport.
+# "#GAME-N" not found as an id (a game's own finish screen, where the items have no ids): the Nth
+# item of the block after the games grid, counted as catalog/extract.py counts them.
+ITEM = r"""const item = q => { const m = /^#[\w-]+?-(\d+)$/.exec(q); if (!m) return null;
+  const vis = e => e && e.getClientRects().length;
+  const grid = [...document.querySelectorAll('.games-grid, #games-grid, #game-grid, .grid-games')].find(vis);
+  if (!grid) return null;
+  const kids = [...grid.parentElement.children], own = kids.slice(kids.indexOf(grid) + 1);
+  let parents = [grid.parentElement];
+  while (parents.length) { let best = [];
+    for (const par of parents) { const g = {};
+      for (const k of par.children) { if (par === grid.parentElement && !own.includes(k)) continue;
+        if (!k.querySelector('svg, img, canvas, h1, h2, h3, h4, h5, h6')) continue;
+        const key = k.tagName + '.' + (k.getAttribute('class') || ''); (g[key] = g[key] || []).push(k); }
+      for (const x of Object.values(g)) if (x.length >= 2 && x.length > best.length) best = x; }
+    if (best.length) return best[+m[1] - 1] || null;
+    parents = parents.flatMap(e => [...e.children]).filter(e => !grid.contains(e) && e !== grid
+      && !kids.slice(0, kids.indexOf(grid)).some(k => k.contains(e))); }
+  return null; };"""
 SCROLLER = """() => { const d = document.scrollingElement;
   if (d.scrollHeight > innerHeight + 4) return null;
   const s = [...document.querySelectorAll('*')].filter(e => { const c = getComputedStyle(e).overflowY;
@@ -341,6 +361,19 @@ FIND_Y = """([want, until, inner]) => {
   const head = topCover(view);
   let found = null;
   try { found = [...document.querySelectorAll(want)].filter(shown)[0] || null; } catch (e) {}
+  // a selector inside the page's iframes (the Catalog's game copies), else "#GAME-N", the Nth
+  // item of a game's facts on its own finish screen (ITEM)
+  """ + ITEM + """
+  if (!found) try {
+    document.querySelectorAll('iframe[loading=lazy]').forEach(f => f.loading = 'eager');
+    found = [...document.querySelectorAll('iframe')].map(f => { try {
+      return f.contentDocument.querySelector(want); } catch (e) { return null; } }).find(Boolean)
+      || item(want);
+  } catch (e) {}
+  // its box in the page's viewport (an element in an iframe: moved by the iframe's place)
+  const box = e => { const r = e.getBoundingClientRect(); if (e.ownerDocument === document) return r;
+    const f = e.ownerDocument.defaultView.frameElement.getBoundingClientRect();
+    return { top: r.top + f.top, bottom: r.bottom + f.top }; };
   if (!found) {   // words: the smallest elements whose text has them, in page order
     const w = want.toLowerCase(), hits = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -363,7 +396,7 @@ FIND_Y = """([want, until, inner]) => {
       found = found.parentElement;
   }
   if (!found) return null;
-  const r = found.getBoundingClientRect();
+  const r = box(found);
   const max = s.scrollHeight - s.clientHeight;
   const y = until ? docY(r.bottom) - view * 5 / 6 : docY(r.top) - head - 8;
   return Math.max(0, Math.min(max, y));

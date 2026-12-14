@@ -15,7 +15,7 @@ PAGES = [
     ("dino/", "dino/index.html", "0.8"),
     ("robot/", "robot/index.html", "0.8"),
     ("planes/", "planes/index.html", "0.8"),
-    ("planets/", "planets/index.html", "0.8"),
+    ("reward/", "reward/index.html", "0.8"),
     ("chinese/", "chinese/index.html", "0.8"),
     ("blocks/", "blocks/index.html", "0.8"),
     ("evolution/", "evolution/index.html", "0.8"),

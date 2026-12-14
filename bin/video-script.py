@@ -11,8 +11,8 @@ can view it. The CSV is rewritten only when the sheet changed, so make sees a ne
 then; without the network the old CSV is kept and a warning printed: the build goes on.
 
 --page writes OUT.md: VIDEO.md with a Markdown table made from the CSV's Video and Audio columns
-(found by their headings) at the end of its TABLE section (the link to the script, near the top);
-make renders it as /video/. VIDEO.md itself has no table (since 2026-12-12; it read as a jumble
+(found by their headings) right under its TABLE heading, above the link to the script (near the
+top); make renders it as /video/. VIDEO.md itself has no table (since 2026-12-12; it read as a jumble
 in the .txt download). The CSV is the one
 snapshot of the script: the Script table and bin/make-video.py both read it.
 """
@@ -132,7 +132,7 @@ def rows(path=CSV_PATH):
 
 
 def page(md_path, out_path):
-    """VIDEO.md with the Script table at the end of its "Script" section, into out_path."""
+    """VIDEO.md with the Script table right under its "Script" heading, into out_path."""
     def cell(s):
         return " ".join(s.split()).replace("|", "\\|")
     lines = ["| Video | Audio |", "|---|---|"]
@@ -146,9 +146,8 @@ def page(md_path, out_path):
     at = text.find("\n" + TABLE + "\n")
     if at < 0:
         raise SystemExit(f"{md_path}: no {TABLE!r} section")
-    end = text.find("\n## ", at + 1)
-    end = len(text) if end < 0 else end + 1
-    new = text[:end].rstrip("\n") + "\n\n" + table + "\n" + text[end:]
+    head = text.find("\n", at + 1) + 1   # right under the heading, above the Doc's link
+    new = text[:head] + "\n" + table + "\n" + text[head:].lstrip("\n")
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     write_if_changed(out_path, new)
 

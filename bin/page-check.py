@@ -28,8 +28,8 @@ A GAME page (it has #answers) gets:
   layout     at 360x640, 640x360, 768x1024 and 1280x800: the page does not scroll either way; the
              question, the four answers and the footer are whole on screen, the question's text
              inside its card; the "Game details" button (#pause-btn) is the only one and is
-             not above the answers' last row: under them, or beside the last row in a corner
-             (planets put it at the top, 2026-12-08)
+             not on the game screen (since 2026-12-14 at the end of How to Play; a page built
+             before, with it on the game screen: a note)
   requests   nothing is loaded from any host but multiply.by (data: and blob: are fine)
   offline    the file saved to disk and opened as file:// with the network cut: a question shows and
              a right answer moves on, no uncaught exceptions
@@ -41,12 +41,17 @@ A GAME page (it has #answers) gets:
   wrong      a wrong answer: score -5 (below 0 too), mistakes +1, learned unchanged   [needs `state`]
   timer      no timer before the first touch                                          [needs `state`]
   modes      36 facts with no argument, 64 with ?both, 48 with ?12, 116 with ?20       [needs `state`]
+  slow       on a slow link (256 kbps, 600 ms; a phone on a slow VPN) the question and the four
+             answers show within 3 s of opening the page, before the photos have all arrived
+             (gamify.md; Evolution took 11 s with its photos before its script, 2026-12-14)
   storage    with localStorage throwing, the game loads and plays with no errors
   reload     score, learned facts and mistakes survive a reload                       [needs `state`]
-  rules      RULES opens How to Play; after its close button (Close, ×, Keep playing, OK, ...)
+  rules      RULES opens How to Play, with the Game details button (#pause-btn) at its end (a page
+             built before the move: skipped); after its close button (Close, ×, Keep playing, OK, ...)
              an answer takes the tap again;
              "Start this set again" (#reset-btn) restarts the set: score, learned, mistakes 0
-  details    (a page built before the button: a note) "Game details" opens the finish screen as
+  details    (a page built before the button: a note) "Game details" (in How to Play, or on the
+             game screen in a page built before 2026-12-14) opens the finish screen as
              "so far" (in the game's own words: a visible Keep playing and no "You Won!"; owner,
              2026-12-08) with the results line on one line at 360px, and the games grid as grid.md
              describes it (below)
@@ -79,7 +84,8 @@ four, which are only notes: the footer's exact words (ChatGPT writes "Copyright 
 Functional AI Inc. MIT License."), the exact name of the prompt's block (it wrote "Evolution
 Facts" for "Evolution Facts and Theories"), this game's tile's label and where the Keep
 playing button sits (Planes, 2026-12-09: the tile "Planes", not "Keep playing"; the game's own
-Keep playing and Play again buttons under the results). Tighten it (remove a line from CHATGPT_NOTES) when ChatGPT
+Keep playing and Play again buttons under the results). The slow check is a failure here too
+(2026-12-14): the ChatGPT games are the ones with photos, so it is there for them. Tighten it (remove a line from CHATGPT_NOTES) when ChatGPT
 builds pass more.
 
 NOT CHECKED HERE (look by hand when they change): the sounds and the right-answer animations,
@@ -100,6 +106,7 @@ CHATGPT_NOTES = [r"^frame: .*no footer \"Copyright", r"^details: .*the prompt's 
                  r"^details: .*this game's tile is labelled",
                  r"^details: .*the Keep playing button is (not on the heading's line|below the results line)"]
 ONLY = set(filter(None, args.only.split(",")))
+SLOW_KBPS, SLOW_RTT, SLOW_LIMIT = 256, 600, 3  # the slow check: a slow phone VPN (2026-12-14)
 SIZES = [(360, 640), (640, 360), (768, 1024), (1280, 800)]
 
 STATE_JS = """() => {
@@ -448,24 +455,16 @@ def frame_checks(browser, url, game, notes=None):
         p.close()
     return out
 
-# the Game details button: one, and below the answers (gamify.md, PAUSE: PLACE)
+# the Game details button: one, and not on the game screen (since 2026-12-14 at the end of How to
+# Play, game.txt PAUSE; a build from before has it under the answers). Returns [fails, on_screen].
 PAUSE_PLACE_JS = """() => {
   const vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
   const p = document.querySelector('#pause-btn');
-  if (!p || !vis(p)) return [];
   const out = [];
   const more = [...document.querySelectorAll('button, a')].filter(e => e !== p && vis(e) &&
     /^\\s*(game details|score so far|pause)\\s*$/i.test(e.textContent));
   if (more.length) out.push(`a second Game details button: "${more[0].textContent.trim()}"`);
-  const a = [...document.querySelectorAll('#answers button')].filter(vis);
-  if (a.length) {
-    // above the last row of answers fails; beside it (Test: in the corner by its number pad) is fine
-    const last = Math.max(...a.map(e => e.getBoundingClientRect().top));
-    const top = p.getBoundingClientRect().top;
-    if (top < last - 2)
-      out.push(`the Game details button (top ${Math.round(top)}px) is above the answers' last row (top ${Math.round(last)}px)`);
-  }
-  return out;
+  return [out, !!p && !!vis(p)];
 }"""
 
 
@@ -496,7 +495,11 @@ def check_game(browser, url):
         for w, h in SIZES:
             p = Page(browser, w, h).open(url)
             out += [f"{w}x{h}: {x}" for x in boxes_inside(p.pg)]
-            out += [f"{w}x{h}: {x}" for x in p.pg.evaluate(PAUSE_PLACE_JS)]
+            place, on_screen = p.pg.evaluate(PAUSE_PLACE_JS)
+            out += [f"{w}x{h}: {x}" for x in place]
+            if on_screen and w == 360:
+                notes.append("the Game details button is on the game screen (built before it moved "
+                             "to the end of How to Play, 2026-12-14)")
             p.tap_right()
             out += [f"{w}x{h} after an answer: {x}" for x in boxes_inside(p.pg)]
             out += [f"{w}x{h}: {e}" for e in p.errors]
@@ -591,6 +594,36 @@ def check_game(browser, url):
         p.close()
         return out
 
+    def slow():
+        """THE GAME STARTS BEFORE THE PHOTOS ARRIVE (gamify.md): on a slow link (SLOW_KBPS, SLOW_RTT
+        ms) the question and the answers show within SLOW_LIMIT s of opening the page."""
+        p = Page(browser)
+        cdp = p.ctx.new_cdp_session(p.pg)
+        cdp.send("Network.enable")
+        cdp.send("Network.setCacheDisabled", {"cacheDisabled": True})
+        cdp.send("Network.emulateNetworkConditions", {"offline": False, "latency": SLOW_RTT,
+                 "downloadThroughput": SLOW_KBPS * 125, "uploadThroughput": SLOW_KBPS * 125})
+        p.pg.goto(url, wait_until="commit", timeout=120000)
+        shown = None   # seconds from the start of the page's load (its performance.now())
+        for _ in range(600):
+            try:
+                if right_answer(p.st()["q"]) and p.pg.locator("#answers button:visible").count() >= 4:
+                    shown = p.pg.evaluate("() => performance.now()") / 1000
+                    break
+            except Exception:
+                pass
+            p.pg.wait_for_timeout(100)
+        if shown is None:
+            p.close()
+            return "no question and answers within 60 s on a slow link"
+        p.pg.wait_for_load_state("load", timeout=120000)
+        loaded = p.pg.evaluate("() => performance.timing.loadEventStart - performance.timing.navigationStart") / 1000
+        p.close()
+        if shown > SLOW_LIMIT:
+            return (f"at {SLOW_KBPS} kbps the question and answers showed after {shown:.1f} s "
+                    f"(page loaded {loaded:.1f} s; {SLOW_LIMIT} s): photo data before the game's script?")
+        notes.append(f"slow: question and answers at {shown:.1f} s, whole page {loaded:.1f} s at {SLOW_KBPS} kbps")
+
     def wrong():
         p = Page(browser).open(url)
         a = p.st()["s"]
@@ -662,9 +695,14 @@ def check_game(browser, url):
         p = Page(browser).open(url)
         out = []
         p.tap_right()
+        on_screen = p.pg.evaluate(PAUSE_PLACE_JS)[1]
         if not p.visible_click(r"rules|how to play"):
             p.close()
             return "no RULES item to open How to Play"
+        # the Game details button at the end of the rules (game.txt PAUSE, INFO), unless this
+        # build still has it on the game screen (a note in layout)
+        if not on_screen and not p.pg.locator("#pause-btn:visible").count():
+            out.append("no Game details button (#pause-btn) at the end of How to Play")
         # its close button by what it does: Close, ×, or (a ChatGPT build) Keep playing, OK, ...
         if not p.visible_click(r"close|×|✕|keep playing|ok|got it|done|back to the game"):
             out.append("no Close button in How to Play")
@@ -706,6 +744,9 @@ def check_game(browser, url):
             p.tap_right()
             # #pause-btn "Game details" since 2026-12-05; older builds: #finish-btn "End game", "Pause"
             b = p.pg.locator("#pause-btn:visible, #finish-btn:visible")
+            if not b.count() and p.visible_click(r"rules|how to play"):
+                # since 2026-12-14 at the end of How to Play
+                b = p.pg.locator("#pause-btn:visible")
             if not b.count():
                 b = p.pg.locator("button:visible", has_text=re.compile(r"^\s*(game details|end game|pause)\s*$", re.I))
             if not b.count():
@@ -740,7 +781,7 @@ def check_game(browser, url):
 
     run("frame", lambda: frame_checks(browser, url, True, notes))
     for name, fn in (("layout", layout), ("requests", requests), ("offline", offline),
-                     ("answers", answers), ("timing", timing), ("storage", storage),
+                     ("answers", answers), ("timing", timing), ("slow", slow), ("storage", storage),
                      ("rules", rules), ("details", details)):
         run(name, fn)
     if stateful:
@@ -817,8 +858,8 @@ LOADED_JS = """() => document.querySelectorAll('video').length > 0 ||
 
 def player_checks(pg, open_it):
     """THE VIDEO PLAYER (footer.txt): opened on this page, it plays /video/promo.mp4 with its
-    captions, fits the screen, offers "How this video was made" (/video/) only once the video
-    has ended, over the top of the frame, and Escape closes it."""
+    captions, fits the screen, lays nothing over the video (not at the end either), and Escape
+    closes it."""
     out = []
     if pg.evaluate(LOADED_JS):
         return ["the video is there or loaded before the player is opened"]
@@ -845,13 +886,11 @@ def player_checks(pg, open_it):
       if (!a) return 'none'; const r = a.getBoundingClientRect(), vr = d.querySelector('video').getBoundingClientRect();
       return r.top >= vr.top - 1 && r.bottom <= vr.top + vr.height / 3 && r.left >= vr.left - 1 && r.right <= vr.right + 1 ? 'top' : 'elsewhere'; }"""
     if pg.evaluate(made) != "none":
-        out.append("the link to /video/ shows before the video has ended")
+        out.append("a link to /video/ is laid over the video")
     pg.evaluate("() => { const v = document.querySelector('dialog[open] video'); v.pause(); v.dispatchEvent(new Event('ended')); }")
     pg.wait_for_timeout(300)
-    m = pg.evaluate(made)
-    if m != "top":
-        out.append("no link to /video/ over the top of the video when it ends" if m == "none"
-                   else "the link to /video/ is not over the top of the video")
+    if pg.evaluate(made) != "none":
+        out.append("a link to /video/ is laid over the video when it ends")
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(500)
     if pg.evaluate("() => !!document.querySelector('dialog[open]') || [...document.querySelectorAll('video')].some(v => v.getClientRects().length && !v.paused)"):

@@ -3,6 +3,9 @@
 
 Usage: make-video.py [--stage 1|2] [--row N ...] [--site URL] [--force]
 
+First, in the site's clone, `make video/index.html video/VIDEO.txt`: the Doc read into
+docs/video-script.csv and the /video/ page (its Script table) remade from it, so the page shows
+the script of the video being made. With the notes alone (no Makefile), only the Doc is read.
 Stage 1: each row's Video cell becomes its image in build/video/NN/ (image.mp4, or
 image-01.png, image-02.png, ...): one model call per row (the model in video/model, default opus)
 writes a Python program using bin/video_lib.py, which is run as it is. A row whose image is there
@@ -74,7 +77,13 @@ def read_script():
         with open(vs.MD_PATH, "w", encoding="utf-8") as f:
             f.write(urllib.request.urlopen(url, timeout=30).read().decode("utf-8"))
         print(f"{vs.MD_PATH}: from {url}")
-    vs.fetch()
+    if os.path.exists(os.path.join(REPO, "Makefile")) and shutil.which("make"):
+        # The site's clone: the first step of every build is make's /video/ page (and its .txt
+        # download), which reads the Doc into the CSV and remakes the page's Script table from it,
+        # so the page always shows the script this video is made from.
+        run(["make", "-C", REPO, "video/index.html", "video/VIDEO.txt"])
+    else:   # the notes alone (a visitor's own video): no page to make
+        vs.fetch()
     if not os.path.exists(vs.CSV_PATH):
         raise SystemExit(f"no {vs.CSV_PATH} and the sheet cannot be read")
     return vs.rows()
@@ -587,7 +596,7 @@ def stage2(rows):
     vmap = "[v]" if vf else "0:v"
     master = os.path.join(BUILD, "master.mkv")
     run(["ffmpeg", "-loglevel", "error", "-y", *ins, "-filter_complex", graph, "-map", vmap,
-         "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "medium", "-pix_fmt",
+         "-map", "[a]", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast", "-pix_fmt",
          "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000", master])
     # captions: each line, from when its voice starts to when it ends
     cues = []
