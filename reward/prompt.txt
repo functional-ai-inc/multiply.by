@@ -1,0 +1,22 @@
+Certificate of Achievement 
+Presented to: Ace Multiplier
+Has earned the award: Admission to Adventure Park
+
+Make it a formal certificate in black and white, with an 
+ornate border: no cartoons, no color.
+
+For the stages of the game, construct the certificate step by step: 
+divide it into 36 squares and add a square for every right answer.
+
+The finish screen is the certificate full size.
+
+On the finish screen, at the bottom of the page, 
+show a block "Make Your Own Certificate":
+1. Copy this game's prompt (a link to prompt/).
+2. Paste it into a chatbot and edit in child's name and the prize.
+3. Open the index.html file you get back.
+
+Your deliverable is a playable, standalone index.html file
+that I can download and open in my browser.
+
+Follow https://multiply.by/gamify

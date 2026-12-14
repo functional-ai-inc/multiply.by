@@ -1,0 +1,5 @@
+Model: claude-sonnet-5-5 (effort high)
+Built: 2026-12-14 17:13 +03
+Tokens: 67,257 in, 82,632 out; cost $3.84
+Time: 8.5 minutes
+index.html: 76,194 bytes
