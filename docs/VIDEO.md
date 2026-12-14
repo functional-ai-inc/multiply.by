@@ -4,7 +4,7 @@ Give this page to an AI agent to make the Multiply.by promo video.
 
 ## Script
 
-The script: [Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8). Anyone with the link can view it.
+[Google Doc](https://docs.google.com/document/d/1XueWchE58z6h-CWm4dTfk6W1VVeA-yfBtOpsTF5UHZ8)
 
 ## Make your own video using this method
 
@@ -91,7 +91,8 @@ a Sheet linked there still works.)
   network the last one is kept. The tools read the Doc each time they run, so edit the Doc, not
   a copy (to make your own video, see "Make your own video using this method" above). That CSV
   is the one snapshot of the script: the Script table at the top of https://multiply.by/video/
-  is made from it (`make`), and `make-video.py` brings it up to date, then builds from it. This
+  is made from it (`make`), and `make-video.py` first remakes that page (`make
+  video/index.html`, which brings the CSV up to date), then builds from the CSV. This
   file has no copy of the table. Commit the CSV and this file with a video worth
   keeping, so the script in git is the one the video was made from. Neither copy is edited.
 - **Writing to it** (Claude proposing scenes or changing cells, when the owner asks): the Google
@@ -114,6 +115,9 @@ What a Video cell can hold, and what the screen shows:
 - A page address + `(scrolled ...)` shows the page scrolling smoothly over the scene: to the
   bottom, to or until an element or words on the page ("scroll to Optimus"), or by a number of
   lines ("scroll 3 lines in 2s"; a line is the body text's line height).
+  A scroll can also go to one item of a game's facts by its number, on the game's finish screen or
+  on the Catalog: "scroll slowly to robot 3" ends with the third robot at the top (on the Catalog
+  its address is multiply.by/catalog/#robot-3). The items are numbered from 1 in page order.
 - A picture (a file in the repo, a served file or a picture's address) is cropped to fill the
   upright frame around its middle, slowly zooming in (2% over the scene).
 - A video file is cut to the scene's length.
