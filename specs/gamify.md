@@ -138,6 +138,42 @@ What may change is the right-answer chime, to fit the game's STAGES:
   the new stage's chime. Write the new `SOUNDS` entries out in full, as the base file does.
 - Not louder than the base sounds; a chime must not run into the next question's.
 
+### A picture built from 36 squares
+
+This section applies ONLY when the prompt asks for a picture divided into 36 squares (e.g.
+"divide the certificate into 36 squares and add a square for every right answer"). Every other
+game builds its pictures in its own way (bricks laid on a wall, a robot put together, blocks
+placed) and does not use this section. The picture is the reward: the finish screen shows it
+whole.
+- ONE SQUARE PER FACT: 36 squares (6 x 6) in 2 to 9, which has 36 facts, so the picture is
+  complete exactly when the game is won. A mode with more facts gets one square per fact (64,
+  8 x 8, in both ways; otherwise `Math.ceil(Math.sqrt(FACTS.length))` columns, the last row may
+  be short).
+- IT FOLLOWS THE PROGRESS BAR: the number of squares shown is the learned fraction F of the base
+  game's progress bar times the number of squares, rounded, so it grows by one square with each
+  right answer that learns a fact, stays put on a wrong answer, and drops back and refills
+  exactly as the bar does (START OVER, RESET, a practice, a change of mode). After a reload the
+  same squares show again, from the saved progress; nothing new is stored.
+- THE PICTURE IS ALWAYS WHOLE UNDERNEATH: draw the finished picture once (inline SVG, or one
+  photo when photo-realistic pictures are asked for) and cover it with a grid of blank tiles
+  (a light paper color with a thin dashed outline, so the player sees how many are left); a
+  square appears by removing its tile, with a short pop-in (under 400 ms; none under
+  `prefers-reduced-motion`). Never draw the squares as separate pictures. The squares appear in a
+  FIXED order, the same in every game (row by row, left to right), so the picture grows
+  in a way the player can follow.
+- WHERE IT GOES: the picture is the game's main picture (`#main-picture`), next to the
+  question; its own grid replaces the progress picture, so there is no separate path or bar
+  row. It keeps its aspect ratio and shrinks to fit at every screen size; at 360x640 a square
+  may be only a few pixels across, which is fine.
+- STAGES: the squares still form STAGES (at most 8, see "Sounds that match the stages"), by
+  default 4, one per quarter of the squares, each with a short name ("A quarter", "Half way",
+  "Almost there", "Complete!") and its own chime. THE JOURNEY on the finish screen shows the
+  picture as it was at the end of each stage (a quarter, half, three quarters and all of its
+  squares), made from the same picture and tiles, not new drawings.
+- A NAME ON IT: when the picture carries a person's name (a certificate), use the name the
+  prompt gives; a prompt that gives none gets a plain sample name, not a famous person's.
+  Show it in one line that fits (shrink the font for a long name, never wrap or cut it).
+
 ### Photo-realistic pictures
 
 This section applies ONLY when the prompt asks for photo-realistic (or "as real as possible")
@@ -152,6 +188,15 @@ photo-realistic pictures are made depends on the builder:
 - PHOTO SIZE: each photo at most 960px across and 80 KB (WebP, or JPEG), each embedded once (reuse
   it from JavaScript, never a second copy), all photos together at most 450 KB, the whole page at
   most 600 KB. Each `<img>` has `alt` text.
+- THE GAME STARTS BEFORE THE PHOTOS ARRIVE (CRITICAL): on a slow connection a page shows only
+  what has arrived, so photos placed before the game's script keep the screen an empty board
+  until every photo has downloaded (11 seconds at 256 kbps). So the photo data comes LAST: after
+  the game's own `<script>`, just before `</body>`, one small `<script>` per photo, in stage
+  order, each storing its data URI (e.g. `STAGES[2].image = "data:image/webp;base64,..."`) and,
+  if that stage is the one on screen, putting it into its `<img>`. Nothing before them holds
+  photo data, and the game's script never waits for a photo: it shows the question and the
+  answers at once, with the picture box empty until its photo arrives (the box keeps its size),
+  and it reads a stage's photo only when it shows it (the finish screen too).
 - A photo's frame fits the photo (CRITICAL): the box that holds it (e.g. `#main-picture`) has
   no background, border or shadow of its own and centers the photo (`display: flex;
   align-items: center; justify-content: center`); the `<img>` has `width: auto; height: auto;
@@ -187,10 +232,9 @@ The base screen is made for practice: a large question card, a progress bar, and
 indicators (Score, Learned, Mistakes, Time) on the right of the top row, above the four
 answer buttons. A gamified game needs room for its mascot or world, and most of the indicators mean
 little to a young player. Rearrange the screen, and state the new layout exactly (flex sizes,
-heights, gaps), because the building model otherwise keeps the base layout. The Game details
-row (`#pause-row`) is NOT part of the layout you rearrange: it stays the last row of the game
-screen, directly under the answers, with its words and icon (PAUSE: PLACE, below). What Monster
-does:
+heights, gaps), because the building model otherwise keeps the base layout. The answers stay the
+last row of the game screen: the Game details button is not on it, but at the end of How to Play
+(PAUSE: PLACE, below). What Monster does:
 
 - DROP THE INDICATOR COLUMN. Show at most one number, such as the score as "Points", under the
   mascot. Keep the other indicator blocks in the page with `display: none`, so `update()` works
@@ -358,18 +402,16 @@ Use the base file's own names, so the building model ties your changes to its co
   - PAUSE (CRITICAL): keep the base file's "Game details" button (`#pause-btn`, `pauseGame()`,
     `keepPlaying()`, `state.paused`) exactly as it works there, so a parent, reviewer or player can
     see the finish screen, with the game's details, at any point and pick another game or keep
-    playing. It stays VISIBLE ON THE GAME SCREEN during play (not inside a popup or the menu).
-    PLACE (CRITICAL): exactly where the base file puts it, in its own row (`#pause-row`) DIRECTLY
-    UNDER the answers, outside `#answers`, right-aligned: the last thing on the game screen,
-    below everything else. NEVER at the top, in a header or progress row, beside the question or
-    the picture, or anywhere above the answers, even when there is room there: a parent looks for
-    it under the game. It is a BUTTON, never a text link: the base file's look (white pill, thin
-    gray border), in the game's own colors, small and quiet, never mistaken for an answer, and at
-    least 9.6px text. It keeps
-    the base file's INFO ICON (an "i" in a circle) before the words "Game details", and "Keep
-    playing" keeps its PLAY ICON (a triangle), both inline SVG in the text color, never emoji.
-    How to Play is the same in every game: keep the base file's points word for word, the
-    "Game details:" point included. In the "Your
+    playing.
+    PLACE (CRITICAL): exactly where the base file puts it: at the END OF THE RULES, in its own row
+    (`#pause-row`) in the How to Play panel, under the list of points and above Close. NEVER on
+    the game screen (not under the answers, not in a header or progress row, not beside the
+    question or the picture), so the game screen holds only the game. It is a BUTTON, never a
+    text link: the base file's look (white pill, thin border), small and quiet, at least 9.6px
+    text. It keeps the base file's INFO ICON (an "i" in a circle) before the words "Game
+    details", and "Keep playing" keeps its PLAY ICON (a triangle), both inline SVG in the text
+    color, never emoji.
+    How to Play is the same in every game: keep the base file's points word for word. In the "Your
     score so far" form the game's win line is replaced by ONE short line in the game's own words
     that says how far the player got, not that the game is won (e.g. "Your journey so far",
     "Stations so far");

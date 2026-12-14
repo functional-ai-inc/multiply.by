@@ -363,10 +363,10 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   itself whenever it is not on screen, see TIMER):
   - The button reads "Game details". Its code keeps the names `#pause-btn`, `#pause-row`,
     `pauseGame()` and `state.paused` (from when it read "Pause"; tests look for them).
-  - The button "Game details" (`#pause-btn`, see the Pause row in LAYOUT) is on the game screen
-    during play, from the first question on (also before any answer). It is hidden (`hidden`)
-    during a practice (`state.practice`); while the finish screen is open, it is covered by it.
-  - Its `click` calls `pauseGame()`: cancel the pending feedback timeout, if any, and, if
+  - The button "Game details" (`#pause-btn`) is NOT on the game screen: it is the last thing in
+    the How to Play panel (RULES), in its row `#pause-row` right under the list of points, above
+    Close (see INFO). It is hidden (`hidden`) during a practice (`state.practice`).
+  - Its `click` calls `pauseGame()` (the click also closes the panel as usual): cancel the pending feedback timeout, if any, and, if
     `state.feedback` is not null, call `nextQuestion()` first (so the answer just given is settled)
     and, if that won the game (the last fact answered right: `state.isWon`), return. Then
     `pauseTimer()`, `state.timerActive = false`, `state.paused = true`, `state.isWon = true`,
@@ -493,18 +493,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     number is never taller than its button: on a short game area the buttons get shorter and
     their numbers smaller, but every number stays whole inside its button.
 
-  - Pause row: under the answers, a <div id="pause-row"> (`flex: 0 0 auto; display: flex;
-    justify-content: flex-end; margin-top: -0.5rem;`) holding the GAME DETAILS button, OUTSIDE
-    #answers:
-    <button type="button" id="pause-btn"><svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><circle cx="6" cy="6" r="5.25" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="5.35" y="5" width="1.3" height="4" rx="0.5" fill="currentColor"/><circle cx="6" cy="3.4" r="0.8" fill="currentColor"/></svg>Game details</button>
-    The INFO ICON (a small "i" in a circle, the usual sign for information) is this inline SVG in
-    the text color, never the ℹ️ emoji (it looks different on every phone, sometimes a colored
-    tile).
-    Look: small and quiet, not an answer: `font: inherit; font-size: 0.85rem; font-weight: 600;
-    color: #4b5563; background: white; border: 1px solid #d1d5db; border-radius: 999px;
-    padding: 0.2rem 0.9rem; margin: 0; cursor: pointer; touch-action: manipulation;
-    display: inline-flex; align-items: center; gap: 0.35rem;`. The answers shrink a little to make
-    room; on every screen size the whole game still fits without scrolling.
+  - The answers are the last row of the game screen: nothing under them (the Game details button
+    is in the How to Play panel, see INFO).
 
 - Question card and answer buttons share one look: white background, `border: 1px solid #e5e7eb`,
   `border-radius: 0.5rem`, `box-shadow: 0 1px 3px rgba(0,0,0,0.1)`, text color #111827, text
@@ -793,7 +783,7 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
 `update()`.
     - How to Play panel:
     - A heading "How to Play", then a bulleted list (<ul>/<li>). Keep it SHORT: the whole panel must
-      fit on a phone screen without scrolling. Start with exactly these five points, in this order,
+      fit on a phone screen without scrolling. Start with exactly these four points, in this order,
       each with its bold lead word, worded exactly (the SOURCE point below comes after them, as the
       last point):
         1. "<strong>Answer:</strong> tap the right answer to the question."
@@ -803,10 +793,9 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
         3. "<strong>Sound:</strong> the speaker button turns sound on and off."
         4. "<strong>Win:</strong> answer every question. A question you get wrong comes back at the
            end."
-        5. "<strong>Game details:</strong> shows more about this game."
       Do not add icons, examples or any other explanation to these points.
 
-    - After these five points, one more point, which is the MODE CHOICE, exactly:
+    - After these four points, one more point, which is the MODE CHOICE, exactly:
       <li class="mode-row"><strong>Tables:</strong> <span class="mode-choice" role="radiogroup" aria-label="Tables"><button type="button" role="radio" data-mode="9">2–9</button><button type="button" role="radio" data-mode="both">Both ways</button><button type="button" role="radio" data-mode="12">Up to 12</button><button type="button" role="radio" data-mode="20">Up to 20</button></span><span class="mode-note">2–9 puts the smaller number first (3 x 4). Both ways adds 4 x 3.</span></li>
       `update()` sets `aria-checked="true"` on the button whose data-mode equals String(MODE) and
       "false" on the other three. One `click` listener on .mode-choice (event delegation with
@@ -829,7 +818,18 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
 
     - Last point in the list, worded exactly: "Tap SOURCE to see how this game was
       built."
-    - Below the list, a "Close" button (full width, background #2563eb, white bold text, rounded),
+    - At the end of the rules, under the list, the GAME DETAILS button (PAUSE) in its own row,
+      0.75rem above Close: a <div id="pause-row"> (`display: flex; justify-content: center;
+      margin: 0 0 0.75rem;`) holding
+      <button type="button" id="pause-btn"><svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><circle cx="6" cy="6" r="5.25" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="5.35" y="5" width="1.3" height="4" rx="0.5" fill="currentColor"/><circle cx="6" cy="3.4" r="0.8" fill="currentColor"/></svg>Game details</button>
+      The INFO ICON (a small "i" in a circle, the usual sign for information) is this inline SVG
+      in the text color, never the ℹ️ emoji (it looks different on every phone, sometimes a
+      colored tile). Look: a quiet outlined pill, not a second Close: `font: inherit; font-size:
+      0.9rem; font-weight: 600; color: #2563eb; background: white; border: 1px solid #2563eb;
+      border-radius: 999px; padding: 0.3rem 1rem; margin: 0; cursor: pointer; touch-action:
+      manipulation; display: inline-flex; align-items: center; gap: 0.35rem;`. The whole panel,
+      with this row, still fits a 360 x 640 phone without scrolling.
+    - Below it, a "Close" button (full width, background #2563eb, white bold text, rounded),
       and under it, 0.75rem lower, the RESET button (RESET below).
 
     - Look: a dark see-through backdrop (`position: fixed; inset: 0;` background rgba(0,0,0,0.5),

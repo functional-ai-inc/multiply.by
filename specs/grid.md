@@ -59,7 +59,7 @@ Build the grid exactly as this file describes. The page that uses it says which 
 | Dinosaurs      | dino      | dino                 | https://multiply.by/dino/      | https://multiply.by/thumbnails/dino-thumbnail.png      | https://multiply.by/build-it/dino.svg            |
 | Robot Workshop | robot     | robot                | https://multiply.by/robot/     | https://multiply.by/thumbnails/robot-thumbnail.png     | https://multiply.by/build-it/robot-icon.webp     |
 | Planes         | planes    | flight-history       | https://multiply.by/planes/    | https://multiply.by/thumbnails/planes-thumbnail.png    | https://multiply.by/build-it/planes-icon.webp    |
-| Planets        | planets   | starhop              | https://multiply.by/planets/   | https://multiply.by/thumbnails/planets-thumbnail.png   | https://multiply.by/build-it/planets-icon.webp   |
+| Reward         | reward    | certificate          | https://multiply.by/reward/    | https://multiply.by/thumbnails/reward-thumbnail.png    | https://multiply.by/build-it/reward-icon.webp    |
 | Chinese        | chinese   | wall                 | https://multiply.by/chinese/   | https://multiply.by/thumbnails/chinese-thumbnail.png   | https://multiply.by/build-it/chinese-icon.webp   |
 | Block Craft    | blocks    | blockcraft           | https://multiply.by/blocks/    | https://multiply.by/thumbnails/blocks-thumbnail.png    | https://multiply.by/build-it/blocks-icon.webp    |
 | Evolution      | evolution | evolution-missing-factor | https://multiply.by/evolution/ | https://multiply.by/thumbnails/evolution-thumbnail.png | https://multiply.by/build-it/evolution-icon.webp |
@@ -110,8 +110,8 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   inline SVG (never an emoji or a text character). Its `aria-label` and `title` are "Play again",
   and a tap on it starts this game over with the game's own start-over code (START OVER in the
   base build instructions: the game has no separate Play Again button). On the "Your score so
-  far" screen (opened with the game's "Game details" button: PAUSE in the base build
-  instructions) they are "Keep playing" instead, with the same badge, and a tap continues the
+  far" screen (opened with the "Game details" button at the end of the game's How to Play:
+  PAUSE in the base build instructions) they are "Keep playing" instead, with the same badge, and a tap continues the
   game where it stopped (`keepPlaying()`), never starts it over. On a page that is none of them,
   such as a game built elsewhere, all twelve with no badge and no outline.
 - ORDER: the order of ORDERS (https://multiply.by/specs/orders.txt), never shuffled; this game's

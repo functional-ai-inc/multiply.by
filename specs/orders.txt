@@ -11,7 +11,7 @@ Monster
 Block Craft
 Trains
 Planes
-Planets
+Reward
 Evolution
 Chinese
 Base Game
