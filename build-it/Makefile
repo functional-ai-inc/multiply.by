@@ -25,8 +25,10 @@ THUMBS = $(GAMES:%=../thumbnails/%-thumbnail.png)
 # The big icons of the game board (grid.md) and Build It's cards: the strip's picture (thumbs.py,
 # the game's main picture only: no question, no progress bar) at 824 x 660, WebP (small: the
 # front page loads twelve), retaken when the game
-# is rebuilt. Dinosaurs has dino.svg (ANIMS) instead.
-ICONS = base-icon.webp $(filter-out dino-icon.webp,$(GAMES:%=%-icon.webp))
+# is rebuilt. Dinosaurs has dino.svg (ANIMS) instead. Test has no picture of its own (a plain test):
+# its icon is the hand-made clipboard of ../thumbnails/test-thumbnail.png, made only when missing
+# and never retaken from the game (since 2026-12-15: its rebuild has no #main-picture).
+ICONS = base-icon.webp test-icon.webp $(filter-out dino-icon.webp test-icon.webp,$(GAMES:%=%-icon.webp))
 
 all: $(SHOTS) $(ANIMS) $(THUMBS) $(ICONS) index.html
 
@@ -37,6 +39,10 @@ all: $(SHOTS) $(ANIMS) $(THUMBS) $(ICONS) index.html
 
 base-icon.webp: ../base/index.html thumbs.py
 	python3 thumbs.py base $@.tmp.webp 824 660
+	mv $@.tmp.webp $@
+
+test-icon.webp: | ../thumbnails/test-thumbnail.png
+	python3 -c "from PIL import Image; Image.open('../thumbnails/test-thumbnail.png').convert('RGB').resize((824, 660), Image.LANCZOS).save('$@.tmp.webp', 'WEBP', quality=90)"
 	mv $@.tmp.webp $@
 
 %-icon.webp: ../%/index.html thumbs.py

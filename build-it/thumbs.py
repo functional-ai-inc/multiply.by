@@ -22,7 +22,9 @@ MAIN = {
     # draws the Reader's satchel strap (16 answers) as a red line across the face.
     "monster": ("#main-picture", "contain", 30),
     "dino": ("#top-row svg", "cover", 16),
-    "robot": ("#main-picture", "contain", 18),  # the robot whole: the 18th right answer finishes it
+    # the robot whole: the 18th right answer finishes the third robot; the 2026-12-15 build shows
+    # the next robot's outline within 0.3 s, so the picture is taken at once (NO_WAIT)
+    "robot": ("#main-picture", "contain", 18),
     "planes": ("#aircraft-photo", "contain", 16),
     "planets": ("#planet-image", "cover", 16),
     "reward": ("#main-picture", "contain", 30),  # the certificate, 30 of its 36 squares
@@ -31,9 +33,11 @@ MAIN = {
     "base": ("#top-row", "contain", 16),  # the question box and the indicator column
     "dots": ("#main-picture", "trim", 1),  # the dots and both labels, the jar hidden
 }
+# Pictured straight after the last answer, without the usual pauses (the game moves on fast).
+NO_WAIT = {"robot"}
 SEED = int(os.environ.get("THUMB_SEED", "1"))
 # Parts that float over the main picture but belong to it (kept when the floats are hidden).
-KEEP = {"dots": "#split-labels"}
+KEEP = {"dots": "#split-labels, #block-labels"}  # the 2026-12-15 build: #block-labels
 # Parts of the main picture to hide first (dark marks that "trim" would keep).
 HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer, #main-picture .pool, #main-picture .jar-slot,"
                 " #jar-wrap"}
@@ -43,9 +47,9 @@ game, out = sys.argv[1], sys.argv[2]
 W, H = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (200, 160)
 if W > 200:
     # The big icon of Dot Array has the jar on the right of the dots (JAR: taken on its own).
-    # Each build names it its own way (the 2026-12-07 build: #jar-wrap beside the dots): the first
-    # the page has is taken.
-    JAR = {"dots": [".jar-slot .main-jar", "#jar-wrap svg"]}
+    # Each build names it its own way (the 2026-12-07 build: #jar-wrap beside the dots; the
+    # 2026-12-15 build: #jar in #jar-side): the first the page has is taken.
+    JAR = {"dots": [".jar-slot .main-jar", "#jar-wrap svg", "#jar .jar-svg"]}
     # The plane's photo alone, without its card; the base game's question card alone (it has no
     # other picture), without the indicator column.
     MAIN["planes"] = ("#main-picture img", "contain", 16)
@@ -103,8 +107,10 @@ with sync_playwright() as p:
                                  arg=q, timeout=5000)
         except Exception:
             pass
-        pg.wait_for_timeout(700)
-    pg.wait_for_timeout(3000 if game == "dots" else 1500)
+        if not (game in NO_WAIT and move == answers - 1):
+            pg.wait_for_timeout(700)
+    if game not in NO_WAIT:
+        pg.wait_for_timeout(3000 if game == "dots" else 1500)
     # A build made from the current gamify.md marks its main picture with id="main-picture".
     # A MAIN selector that the page no longer has (the game was rebuilt) gives way to it too.
     if (game not in MAIN or not pg.locator(selector).count()) and pg.locator("#main-picture").count():
@@ -137,7 +143,7 @@ with sync_playwright() as p:
     if jar_sel:
         # The jar alone, with its pink fill (the slot it sits in made visible again).
         pg.evaluate("s => { document.querySelectorAll(s).forEach(e => e.style.visibility = 'visible'); }",
-                    "#main-picture .jar-slot, #jar-wrap, " + jar_sel)
+                    "#main-picture .jar-slot, #jar-wrap, #jar-side, #jar, " + jar_sel)
         jar = Image.open(io.BytesIO(pg.locator(jar_sel).first.screenshot())).convert("RGB")
         # Only the jar: the page's light background around it (its box is taller, for the
         # hidden part of the fill) becomes white, and the picture is cut to what is left.
