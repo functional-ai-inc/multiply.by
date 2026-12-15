@@ -36,7 +36,9 @@ shows); the rest at the top is built by make.
   menu: always visible MUTE (games), the GAMES icon (four squares), BUILD IT and SOURCE (outlined
   buttons); on phones a menu button (three lines) opens a panel with GAME BOARD (icon and words),
   ABOUT, CATALOG (since 2026-12-11; games get it when rebuilt) and, on games, RULES; on tablets and computers all in one row (GAME BOARD an outlined
-  button). No HOME item (the logo and title band open /) and no RESET item (games reset with "Start
+  button) where the row fits the page column (since 2026-12-15 the frame's `fitMenu()` keeps the
+  menu button otherwise: with CATALOG the row stuck out of a game's 600px column at 1280x800;
+  page-check fails a menu item past the column's edge). No HOME item (the logo and title band open /) and no RESET item (games reset with "Start
   this set again" in the RULES popup); play-test.py fails a page that has either.
   Pages only name their current item and SOURCE address.
   Since 2026-11-30 the frame is FINISHED CODE (layout.txt, SITE FRAME CODE: HTML, CSS and a
@@ -95,9 +97,14 @@ shows); the rest at the top is built by make.
     picture big, `build-it/GAME-icon.webp` (`thumbs.py GAME OUT 824 660`; no question block, no
     progress bar; the robot finished, Dot Array with its jar on the right, a seeded Math.random
     so a remake gives the same picture), retaken by build-it/Makefile's ICONS when the game's
-    index.html is newer. Dinosaurs uses dino.svg (animated) instead.
+    index.html is newer. Dinosaurs uses dino.svg (animated) instead. Test has no picture of its
+    own: its icon is made from its hand-made thumbnail, only when missing (since 2026-12-15).
+    thumbs.py and game-svg.py find a game's parts by name, which each build chooses: after a
+    rebuild, look at the new pictures (the 2026-12-15 builds renamed Dot Array's labels and jar
+    and Dinosaurs' drawing function, and Robot moves on to the next robot within 0.3 s).
     ANIMATED PICTURE (build-it/Makefile's ANIMS, now only `dino.svg`): `game-svg.py` opens the game
-    and copies out its own animated SVG (dinoSvg, the T. rex) with the CSS that moves it and the
+    and copies out its own animated SVG (dinoSvg, pictureSvg or dinoScene: the T. rex) with the
+    CSS that moves it (every rule naming a class the picture uses, and their keyframes) and the
     colour definitions it uses, as one file that animates in a plain <img>; grid.md (so the game
     board) and Build It's Dinosaurs card show it. The still .png stays for the store pictures.
     Build It's grid is two cards across from 640px up.
