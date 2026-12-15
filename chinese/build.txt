@@ -1,5 +1,5 @@
 Model: gemini-4-carbon (effort high)
-Built: 2026-12-08 04:10 +03
-Tokens: 120,103 in, 104,815 out (of which 56,899 thinking) in 2 round(s); cost $2.58
-Time: 15.3 minutes
-index.html: 123,059 bytes
+Built: 2026-12-15 12:14 +03
+Tokens: 128,648 in, 90,519 out (of which 48,418 thinking) in 2 round(s); cost $2.32
+Time: 14.6 minutes
+index.html: 108,646 bytes
