@@ -1,5 +1,5 @@
 Model: claude-fable-5-2 (effort high)
-Built: 2026-12-01 16:45 +03
-Tokens: 66,217 in, 113,018 out; cost $5.05
-Time: 16.6 minutes
-index.html: 93,093 bytes
+Built: 2026-12-15 12:17 +03
+Tokens: 68,309 in, 115,969 out; cost $5.19
+Time: 17.4 minutes
+index.html: 98,814 bytes
