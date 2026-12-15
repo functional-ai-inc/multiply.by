@@ -449,7 +449,8 @@ Use the base file's own names, so the building model ties your changes to its co
   - The TITLE BAND is `<h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong>
     ...</a></h1>`, sized to fit by `fitTagline()`, with the share icon and share menu. A gamified
     game changes the tagline's text, never its link: it always opens the main game,
-    https://multiply.by/, not the gamified game itself.
+    https://multiply.by/, not the gamified game itself. The tagline's text is the game's own
+    name, one to three words (e.g. "Block Craft"), nothing more, so the title band fits on a phone.
   - Then the MENU BAR and the FOOTER.
 
 ## G5. Lessons learned

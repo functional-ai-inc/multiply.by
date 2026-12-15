@@ -279,9 +279,16 @@ included)
   they were).
 
 WIDER SCREENS (tablets and computers: `@media (min-width: 768px) and (min-height: 780px)`, where
-the column is 585px to 720px wide; the row needs about 575px. A shorter screen, e.g. a laptop
-whose browser shows 1366x654, has a narrower column (490px) and keeps the menu button)
-- Everything in one row, no menu button. In SITE FRAME CODE, inside the media query:
+the column is 585px to 720px wide. A shorter screen, e.g. a laptop whose browser shows 1366x654,
+has a narrower column (490px) and keeps the menu button)
+- THE ROW ONLY WHERE IT FITS: the row's length depends on the menu and the fonts (with CATALOG it
+  needs about 650px in wide fonts, more than the 600px column at 1280x800). `fitMenu()` (in SITE
+  FRAME CODE) lays the row out, and when any item of the bar ends past the bar's right edge it
+  puts the class `menu-tight` on <html>: the menu button and the phone's panel come back (the
+  bigger sizes stay). It runs at start-up, on every `resize` and once more when the fonts are
+  ready, like `fitTagline()`. The one-row rules below are written in SITE FRAME CODE as
+  `html:not(.menu-tight) ...`.
+- Everything in one row, no menu button, where it fits. In SITE FRAME CODE, inside the media query:
     #menu-toggle { display: none; }
     #menu-panel, #menu-panel.open { display: flex; position: static; flex-direction: row;
       background: none; border: none; border-radius: 0; box-shadow: none; padding: 0; margin: 0;
@@ -305,8 +312,8 @@ whose browser shows 1366x654, has a narrower column (490px) and keeps the menu b
   BUILD IT and SOURCE at the right end.
 - Sizes: bar height 3.25rem; menu items `padding: 0 8px`, text 15px; the GAMES icon and the speaker
   icon 24px x 24px; the outlined buttons height 2.25rem, `padding: 0 12px`, text 14px; the share
-  icon 28px x 28px (the logo as given under THE LOGO). The column is at least 585px on these
-  screens (600px at 1280x800): this row fits in it, never past the column's right edge.
+  icon 28px x 28px (the logo as given under THE LOGO). The row never goes past the column's right
+  edge: where it would, `fitMenu()` keeps the menu button instead.
 
 FOOTER (the very last line of the page)
 - The element <div id="footer"> (exactly this id), at the bottom of the page column: one line where
@@ -349,7 +356,7 @@ The HTML comments may stay or go. Where the three blocks go:
 - CSS: inside the page's <style>, AFTER the page's own rules. The page's own CSS never names
   `#title-band`, `#logo`, `#tagline`, `#share-site`, `#share-menu`, `.share-item`, `#share-msg`,
   `#menu-bar`, `#menu-panel`, `.menu-item`, `.panel-only`, `#about-link`, `#catalog-link`, `#games-link`, `.games-word`,
-  `.menu-button`, `#build-it-link`, `#source-link`, `#menu-toggle` or `#footer` (a game's MUTE
+  `.menu-button`, `#build-it-link`, `#source-link`, `#menu-toggle`, `.menu-tight` or `#footer` (a game's MUTE
   button may be styled by its own id, e.g. `#mute-btn`).
 - JavaScript: its own <script> at the very end of the <body>, after the page's other scripts. It
   keeps its own state inside one function and needs nothing from the page: the page never
@@ -468,22 +475,24 @@ THE CSS:
       #menu-bar { height: 3.25rem; }
       .menu-item { padding: 0 8px; font-size: 15px; }
       .menu-button { height: 2.25rem; padding: 0 12px; font-size: 14px; }
-      #menu-toggle { display: none; }
-      #menu-bar > #menu-panel + #about-link { display: none; }
-      #menu-panel, #menu-panel.open { display: flex; position: static; flex-direction: row;
-        background: none; border: none; border-radius: 0; box-shadow: none; padding: 0;
-        margin: 0; min-width: auto; flex-shrink: 0; }
-      #menu-panel .menu-item { height: auto; padding: 0 8px; font-size: 15px; width: auto; }
-      #menu-panel .menu-item:hover, #menu-panel .menu-item:focus-visible { background: none; }
-      #menu-panel .panel-only { display: none; }
-      .games-word { display: inline; margin-left: 8px; }
-      #games-link { align-self: center; height: 2.25rem; padding: 0 12px;
+      html:not(.menu-tight) #menu-toggle { display: none; }
+      html:not(.menu-tight) #menu-bar > #menu-panel + #about-link { display: none; }
+      html:not(.menu-tight) #menu-panel, html:not(.menu-tight) #menu-panel.open { display: flex;
+        position: static; flex-direction: row; background: none; border: none; border-radius: 0;
+        box-shadow: none; padding: 0; margin: 0; min-width: auto; flex-shrink: 0; }
+      html:not(.menu-tight) #menu-panel .menu-item { height: auto; padding: 0 8px; font-size: 15px;
+        width: auto; }
+      html:not(.menu-tight) #menu-panel .menu-item:hover,
+      html:not(.menu-tight) #menu-panel .menu-item:focus-visible { background: none; }
+      html:not(.menu-tight) #menu-panel .panel-only { display: none; }
+      html:not(.menu-tight) .games-word { display: inline; margin-left: 8px; }
+      html:not(.menu-tight) #games-link { align-self: center; height: 2.25rem; padding: 0 12px;
         border: 1.5px solid #2563eb; border-radius: 0.375rem; background: white; color: #1e40af;
         font-size: 14px; font-weight: bold; letter-spacing: 0.02em; text-decoration: none;
         white-space: nowrap; }
-      #games-link svg { width: 18px; height: 18px; }
-      #games-link:hover, #games-link:focus-visible, #games-link[aria-current="page"] {
-        background: #eff6ff; }
+      html:not(.menu-tight) #games-link svg { width: 18px; height: 18px; }
+      html:not(.menu-tight) #games-link:hover, html:not(.menu-tight) #games-link:focus-visible,
+      html:not(.menu-tight) #games-link[aria-current="page"] { background: #eff6ff; }
     }
     /* END OF SITE FRAME CSS */
 
@@ -522,6 +531,21 @@ THE JAVASCRIPT:
           const size = Math.max(10, Math.min(cap, Math.floor(100 * avail / width * 10) / 10));
           tagline.style.fontSize = size + 'px';
           h1.style.fontSize = size + 'px';
+        } catch (e) {}
+      }
+
+      /* The one-row menu only where it fits: on a wider screen whose column is too narrow for
+         the row (a short window, a longer menu, wider fonts), the menu button stays. */
+      function fitMenu() {
+        try {
+          const root = document.documentElement;
+          root.classList.remove('menu-tight');
+          if (!matchMedia('(min-width: 768px) and (min-height: 780px)').matches) return;
+          const bar = document.getElementById('menu-bar');
+          const edge = bar.getBoundingClientRect().right;
+          const over = [...bar.querySelectorAll('a, button')].some(e =>
+            e.offsetParent && e.getBoundingClientRect().right > edge + 0.5);
+          if (over || bar.scrollWidth > bar.clientWidth + 1) root.classList.add('menu-tight');
         } catch (e) {}
       }
 
@@ -640,10 +664,13 @@ THE JAVASCRIPT:
       }, { capture: true });
 
       window.addEventListener('resize', fitTagline);
+      window.addEventListener('resize', fitMenu);
       document.getElementById('year').textContent = String(new Date().getFullYear());
       fitTagline();
+      fitMenu();
       try {
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTagline).catch(() => {});
+        if (document.fonts && document.fonts.ready)
+          document.fonts.ready.then(() => { fitTagline(); fitMenu(); }).catch(() => {});
       } catch (e) {}
     })();
     /* END OF SITE FRAME SCRIPT */
