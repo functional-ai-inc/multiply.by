@@ -1,6 +1,6 @@
 Certificate of Achievement 
 Presented to: Ace Multiplier
-Has earned the award: Admission to Adventure Park
+Has earned the award: Extra 15 minutes screen time
 
 Make it a formal certificate in black and white, with an 
 ornate border: no cartoons, no color.
@@ -8,10 +8,9 @@ ornate border: no cartoons, no color.
 For the stages of the game, construct the certificate step by step: 
 divide it into 36 squares and add a square for every right answer.
 
-The finish screen is the certificate full size.
-
-On the finish screen, at the bottom of the page, 
-show a block "Make Your Own Certificate":
+On the finish screen, at the bottom of the page, show:
+The certificate full size.
+A block "Make Your Own Certificate" with this text:
 1. Copy this game's prompt (a link to prompt/).
 2. Paste it into a chatbot and edit in child's name and the prize.
 3. Open the index.html file you get back.
