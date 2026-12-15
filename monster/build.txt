@@ -1,5 +1,7 @@
 Model: gemini-4-carbon (effort high)
-Built: 2026-12-08 12:28 +03
-Tokens: 129,090 in, 81,768 out (of which 39,056 thinking) in 2 round(s); cost $2.15
-Time: 11.0 minutes
-index.html: 117,964 bytes
+Built: 2026-12-15 13:13 +03
+Note: gemini-4-carbon on the google API broke off (ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}); the same request again in 30 seconds
+Note: gemini-4-carbon on the google API broke off (ServerError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}); the same request again in 90 seconds
+Tokens: 121,644 in, 99,428 out (of which 55,366 thinking) in 2 round(s); cost $2.48
+Time: 27.2 minutes
+index.html: 113,947 bytes
