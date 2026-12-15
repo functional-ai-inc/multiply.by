@@ -16,7 +16,7 @@ THE SITE FRAME (every page; since 2026-12-07 the gate, while frame-check.py only
 frame's code differs from layout.txt): checked by what it does, whatever its ids or colours:
   frame      two links to https://multiply.by/ (logo/title, GAME BOARD), BUILD IT to /build-it/,
              SOURCE to the page's prompt/; at the four sizes nothing in the title band or menu
-             bar cut off or overlapping, the title not cut; the footer "Copyright (c) YEAR by
+             bar cut off, past the page column's edge or overlapping, the title not cut; the footer "Copyright (c) YEAR by
              Functional AI Inc. Published under the MIT License."; on a phone the menu button
              shows ABOUT (and RULES on a game) and Escape closes it; MUTE changes on a tap; the
              share button gives a working way to share https://multiply.by/build-it/, on a
@@ -281,7 +281,7 @@ GRID_JS = """() => {
   if (gr.width > grid.parentElement.getBoundingClientRect().width + 1) out.push('the grid is wider than its panel');
   if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');
   const NAMES = ['Monster', 'Trains', 'Dinosaurs', 'Robot Workshop', 'Planes', 'Planets', 'Chinese',
-                 'Block Craft', 'Evolution', 'Test', 'Dot Array', 'Base Game'];
+                 'Block Craft', 'Evolution', 'Test', 'Dot Array', 'Base Game', 'Reward'];
   const me = tiles.find(t => { try { return new URL(t.href, location.href).pathname === location.pathname; } catch (e) { return false; } });
   let noPic = 0, badSrc = [], badBox = [], text = [], badLabel = [];
   tiles.forEach(t => {
@@ -350,6 +350,14 @@ FRAME_JS = r"""top => {
     if (r.left < -1 || r.right > W + 1) out.push('cut off at the screen edge: ' + JSON.stringify((e.innerText || e.getAttribute('aria-label') || e.id).trim().slice(0, 30))); }
   const h1 = bar.find(e => e.tagName === 'H1');
   if (h1 && h1.scrollWidth > h1.clientWidth + 1) out.push('the title is cut off');
+  // ... nor past the page column's edges (a game's column is narrower than a computer's screen:
+  // the one-row menu stuck out of a 600px column at 1280x800, 2026-12-15). The column: the
+  // title's outermost box below <body>.
+  let col = h1;
+  while (col && col.parentElement && col.parentElement !== document.body) col = col.parentElement;
+  if (col) { const c = col.getBoundingClientRect();
+    for (const e of bar) { const r = e.getBoundingClientRect();
+      if (r.left < c.left - 1 || r.right > c.right + 1) out.push('past the page column\'s edge: ' + JSON.stringify((e.innerText || e.getAttribute('aria-label') || e.id).trim().slice(0, 30))); } }
   const items = bar.filter(e => e.tagName !== 'H1');
   for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
     const a = items[i], b = items[j]; if (a.contains(b) || b.contains(a)) continue;
