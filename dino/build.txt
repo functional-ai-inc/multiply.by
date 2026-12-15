@@ -1,6 +1,5 @@
 Model: claude-fable-5-2 (effort medium)
-Built: 2026-12-08 19:57 +03
-Note: claude-fable-5-2 on the anthropic API broke off (RemoteProtocolError: peer closed connection without sending complete message body (incomplete chunked read)); the same request again in 30 seconds
-Tokens: 65,301 in, 101,967 out; cost $4.60
-Time: 18.9 minutes
-index.html: 99,513 bytes
+Built: 2026-12-15 12:15 +03
+Tokens: 67,994 in, 99,971 out; cost $4.54
+Time: 15.7 minutes
+index.html: 99,500 bytes
