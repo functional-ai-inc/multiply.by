@@ -4,8 +4,8 @@
 Usage: extract.py GAME OUT.html   (GAME is the folder, e.g. trains: https://multiply.by/trains/)
 
 Opens the game (at $SITE, default the live site; the top-level make runs this under serve-local),
-taps "Game details" (at the end of How to Play, or on the game screen in a game built before
-2026-12-14; the finish screen in its "so far" form) and copies out, as they are on the
+taps "Game details" (#pause-btn, or the button saying so: ChatGPT's #details-btn; at the end of
+How to Play, or on the game screen in a game built before 2026-12-14; the finish screen in its "so far" form) and copies out, as they are on the
 screen, the parts the Catalog shows:
 THE GAME'S OWN BLOCK: everything after the games grid ("Plane Facts", "Why Dots?", ...).
 The win line, Keep playing, the row of stage pictures, the results line, Practice your mistakes and
@@ -21,7 +21,7 @@ THE ITEMS: each picture card of the own block (one robot, one plane, ...) gets t
 GAME-2, ... in page order; the Catalog's address ending in #GAME-N (e.g. /catalog/#robot-3) scrolls
 the page to that item, and the video's scroll_to finds them inside the Catalog's iframes.
 """
-import json, os, sys
+import json, os, re, sys
 from playwright.sync_api import sync_playwright
 
 game, out = sys.argv[1], sys.argv[2]
@@ -148,16 +148,26 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(url, wait_until="networkidle")
     pg.wait_for_timeout(800)
-    btn = pg.locator("#pause-btn:visible")
+    # #pause-btn, or (a build that named it otherwise, e.g. ChatGPT's #details-btn) the visible
+    # button saying Game details: found by what it says, as page-check.py does
+    details = lambda: pg.locator("#pause-btn:visible").or_(pg.locator(
+        "button:visible", has_text=re.compile(r"^\s*game details\s*$", re.I)))
+    btn = details()
     if not btn.count():
         # since 2026-12-14 at the end of How to Play (RULES; on 768px wide it is in the bar)
         rules = pg.locator("button:visible, a:visible", has_text="RULES")
+        if not rules.count():  # RULES in the menu panel (a build that keeps the menu button)
+            menu = pg.locator("#menu-toggle:visible, button[aria-label='Menu' i]:visible")
+            if menu.count():
+                menu.first.click()
+                pg.wait_for_timeout(300)
+                rules = pg.locator("button:visible, a:visible", has_text="RULES")
         if rules.count():
             rules.first.click()
             pg.wait_for_timeout(400)
-            btn = pg.locator("#pause-btn:visible")
+            btn = details()
     if not btn.count():
-        sys.exit(f"{game}: no 'Game details' button (#pause-btn)")
+        sys.exit(f"{game}: no 'Game details' button")
     btn.first.click()
     pg.wait_for_timeout(1500)  # pictures and animations settle
     r = pg.evaluate(EXTRACT, game)
