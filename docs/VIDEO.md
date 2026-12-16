@@ -165,7 +165,9 @@ be remade alone.
    in an app, with made-up text, or with black bars, which are cut off). The model calls run side by side; the programs one at a time, so recordings are
    smooth. A row whose Video cell has not changed keeps its image; generated photos (like
    row 1's classrooms) are never remade unless their row's Video cell changes or `--row`
-   names that row, not even by `--force`.
+   names that row, not even by `--force`. **The last row is always made again** (its program
+   kept, so no model call), at every build: its last frame stays on screen after the video ends,
+   so it must show the site as it is at the build, not as it was when the row was first made.
 3. **Run the answer as it is.** It is never sent back to the model to fix, as with the games. A
    row whose image fails is fixed by rewording its Video cell, then remade alone.
 4. **Keep the row's files** in `build/video/NN/`: the image, the game's sound if it was recorded,
