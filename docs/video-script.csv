@@ -1,11 +1,12 @@
 Video,Audio
-"Photorealistic images of typical third grade classrooms in these countries: Ethiopia, Iran, USA. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag (US),  a portrait of Khomeini (Iran), or maps (Ethiopia).  (6s)",Children around the world have to memorize the multiplication table…. And they all agree: it's boring...
-"multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the robot game, hold for 2 seconds, then tap it.",That's where Multiply.by comes in. It turns the times table into games: the antidote to boredom.
+"Photorealistic images of typical third grade classrooms in these countries: Ethiopia, Iran, USA. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag (US),  a portrait of Khomeini (Iran), or maps (Ethiopia).  (6s)",Children around the world have to memorize the multiplication table…...
+"multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the robot game, hold for 1.5 seconds, then tap it.",Multiply.by turns it into games.
 "multiply.by/robot/ (played slowly: 3 right answers with sound and pause; then 8 right answers, played quickly)",Let's try Robot Workshop. Each right answer adds a part to the robot.
 "Play a couple of wrong answers slowly, with sound and pause.","A wrong answer teaches the right one, and the question comes back later."
-"multiply.by/dots/ first answered, unseen, until a question with both numbers 7 or more; 1s; then played: 2 right answers, after its array has split (6s)",Dot Array helps a child see the math.
-multiply.by/catalog#evolution. Scroll slowly 5s,Find details of all of the games in the Catalog.
-multiply.by/build-it Scroll slowly 5s,The Build It page shows you how everything was made.
-multiply.by/build-it#reward hold 2s; click the Reward card's text copy button; hold 1.5s;,"The reward game is designed to be personalized. Copy the prompt to a chatbot, add your child’s name and a prize."
-multiply.by/reward Play to the end with 2 mistakes. Scroll to the bottom. Hold 2s. (6s),and get back a game made just for you.
-"multiply.by/build-it/, cursor to the “Video Build” button, hold for 1s; click;  move the cursor to its multiply.by/video/ link, hold for 3 seconds, then click it.  Render that page (multiply.by/video) on a 650-pixel-wide screen, then reduce to show as the final screen.","Like everything on Multiply.by, you can build this video yourself and adapt it for your own needs."
+"multiply.by/dots/ first answered, unseen, until a question with both numbers 7 or more; 1s; then played: 2 right answers, after its array has split (6s)","Dot Array splits a hard fact into easy pieces, so a child sees the math."
+multiply.by/catalog#robot Scroll slowly 16 lines in 4s,Find details of all of the games in the Catalog.
+multiply.by/build-it,The Build It page is the cookbook for the entire project.
+multiply.by/build-it/#robot  Scroll 1s; hold 2s.,Here's the recipe for the robot game: a few lines of plain English.
+multiply.by/build-it#reward hold 2s; click the Reward card's text copy button; hold 1.5s.,"The reward game is designed to be personalized. Copy the prompt, paste it into a chatbot, add your child's name and a reward …"
+multiply.by/reward Play 12 moves; play to the end. Scroll to the bottom. Hold 2s.,and get back a game made just for you.
+"multiply.by/build-it/, cursor to the “Video Build” button, hold for 1s; click;  move the cursor to its multiply.by/video/ link, hold for 4 seconds, then click it.  Render that page (multiply.by/video) on a 650-pixel-wide screen, then reduce to show as the final screen.","Like everything on Multiply.by, you can build this video yourself, and adapt the same method for your own project."
