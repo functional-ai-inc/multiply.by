@@ -22,7 +22,8 @@ must be a dropdown under the bar, and the bar's GAMES, BUILD IT, SOURCE and menu
 and title band open the front page; RESET is the "Start this set again" button in the Rules popup), and the
 page has that button outside the menu bar. SOURCE (gamify.md): a tap on #source-link (or the link worded SOURCE; href prompt/ or
 .../prompt/) must leave the game for the prompt page, not open a popup in it. After every tap the page must move on (the
-question or the answers change) within 10 s. The page passes when it reaches its end screen (the
+question or the answers change) within 10 s; a solved sum shown for a moment after an answer
+("6 x 9 = 54") is not taken for the next question (the test waits up to 10 s for that). The page passes when it reaches its end screen (the
 page shows "You Won!" or "Play Again") with no console errors and no uncaught exceptions during the
 WHOLE game. A layout check after a rebuild is not enough: each build is a fresh page written by the
 model, and a game can break on its second question (a kimi front page did). Exit status 1 if any
@@ -157,6 +158,23 @@ def right_answer(q):
         return None
     a, op, c = int(m[1]), m[2], int(m[3])
     return str(a // c if op == "÷" else a * c)
+
+
+# A solved sum ("6 x 9 = 54"): some games show it for a moment after an answer (Evolution since
+# its 2026-12 rebuild). It is not the next question: wait for that.
+SOLVED_GONE = """() => { const q = document.querySelector('#question, #question-text');
+  return !/\\d+\\s*[x×÷]\\s*\\d+\\s*=\\s*\\d+/.test(q ? q.innerText : '')
+    || /you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))); }"""
+
+
+def settle(pg):
+    """Waits (up to 10 s) while the question shows a solved sum; returns the problem or None."""
+    try:
+        pg.wait_for_function(SOLVED_GONE, timeout=10000)
+        return None
+    except Exception:
+        q = pg.evaluate("() => (document.querySelector('#question, #question-text') || {}).innerText || ''").strip()
+        return f"the solved sum {q!r} stayed on screen for 10 s (no next question)"
 
 
 def menu_check(pg):
@@ -364,6 +382,9 @@ def play(browser, url, n):
     move = 0
     note = None
     for move in range(1, (0 if problem else args.max) + 1):
+        problem = settle(pg)
+        if problem:
+            break
         if move == 4:
             try:
                 problem, note = pause_check(pg)
