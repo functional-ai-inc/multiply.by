@@ -103,7 +103,7 @@ gamify/index.html: specs/gamify.md specs/grid.md specs/orders.txt $(SPEC) bin/ga
 	python3 bin/gamify-html.py specs/gamify.md specs/grid.md specs/orders.txt $(SPEC) > gamify/index.html.tmp
 	mv gamify/index.html.tmp gamify/index.html
 
-# The prompt pages: the prompt.txt text, exactly, in a box with a copy button (bin/txt-html.py). No AI model.
+# The prompt pages: the prompt.txt text (a game's short prompt flowing, as on Build It and the Catalog), in a box with a copy button (bin/txt-html.py). No AI model.
 prompt/index.html: prompt.txt bin/txt-html.py
 	mkdir -p prompt
 	python3 bin/txt-html.py prompt.txt > prompt/index.html.tmp

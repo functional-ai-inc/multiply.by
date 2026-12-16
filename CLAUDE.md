@@ -27,8 +27,10 @@ shows); the rest at the top is built by make.
   to /); `/base/` is the base game (spec `game.txt`); each gamified game is in its own folder (`/trains/`, ...);
   `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model, effort and build time;
   `/about/`. Every page's SOURCE opens its prompt page, `prompt/` beside it (the front page's
-  is `/prompt/`, the base game's `/base/prompt/`): the folder's prompt.txt word for word in a
-  box with a copy button, under the site's title band and a "Back to the game" button (to `../`),
+  is `/prompt/`, the base game's `/base/prompt/`): the folder's prompt.txt in a box with a copy
+  button (copies it exactly; since 2026-12-16 a game's short prompt is shown FLOWING, by the same
+  rule as Build It's cards and the Catalog, so the three look like one file; the full specs, which
+  hold the frame's code, are shown as written), under the site's title band and a "Back to the game" button (to `../`),
   made by `make` with `txt-html.py` (generated, git-ignored; `make prompt-pages` makes only these). Pages built before this
   change still link to prompt.txt until they are rebuilt.
 - `layout.txt` is the frame shared by every page: title band with the "x" logo (both link to
