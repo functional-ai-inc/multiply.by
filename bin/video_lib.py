@@ -57,7 +57,10 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                             line is the body's line height, 24 px for 16 px text;
                                             stops at the top or bottom of the page)
         ("click", words_or_selector)        the pointer moves to a button or link (found by its
-                                            words, e.g. "Game details", else a CSS selector) and
+                                            words, e.g. "Game details", else a CSS selector;
+                                            on a page opened at #id, inside that element
+                                            first: build-it#reward + "Copy prompt" taps the
+                                            Reward card's own button) and
                                             taps it, then waits 1 s for what it opens (a link
                                             to another page opens it in the same tab)
         ("point", words_or_selector)        the pointer moves to it (found as for "click") and
@@ -622,13 +625,27 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
                     [float(st[1]), bool(inner)])
                 scroll(lambda inner, goal=goal: goal, float(st[2]))
             elif kind in ("click", "point"):   # a button or link by its words, else CSS
-                el = pg.get_by_role("button", name=st[1]).or_(pg.get_by_role("link", name=st[1]))
-                if el.count() == 0:
-                    el = pg.get_by_text(st[1], exact=False)
-                if el.count() == 0 and re.search(r"\w\.\w+/|^/", st[1]):   # an address
-                    el = pg.locator(f"a[href*={json.dumps(st[1])}]")
-                if el.count() == 0:
-                    el = pg.locator(st[1])
+                def find(root):
+                    el = root.get_by_role("button", name=st[1]).or_(
+                        root.get_by_role("link", name=st[1]))
+                    if el.count() == 0:
+                        el = root.get_by_text(st[1], exact=False)
+                    if el.count() == 0 and re.search(r"\w\.\w+/|^/", st[1]):   # an address
+                        el = root.locator(f"a[href*={json.dumps(st[1])}]")
+                    if el.count() == 0:
+                        el = root.locator(st[1])
+                    return el
+                # a page opened at #id (build-it#reward): the element inside it comes first
+                frag = urllib.parse.unquote(urllib.parse.urlsplit(pg.url).fragment)
+                el = None
+                if frag:
+                    try:
+                        el = find(pg.locator(f"[id={json.dumps(frag)}]"))
+                        if el.count() == 0:
+                            el = None
+                    except Exception:   # words that are no CSS selector: the whole page
+                        el = None
+                el = el if el is not None else find(pg)
                 el = el.first
                 el.scroll_into_view_if_needed()
                 if kind == "point":   # the pointer rests on it: no tap
