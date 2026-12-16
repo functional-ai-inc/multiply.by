@@ -65,8 +65,14 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                             then click, for "move the cursor to it, then tap"
         ("answer", "right") / ("answer", "wrong")  the pointer moves to an answer and taps it,
                                             then waits for the next question
+        an answer step + "slow", e.g. ("answer", "wrong", "slow"): that answer (the pointer's
+                                            move, the tap, the game's response) is NEVER sped
+                                            up: use it for the answers the Video cell says to
+                                            play "at normal speed"; the rest of the clip is
+                                            still sped up to fit
         ("play_to_finish", speed)           answer right until the finish screen; that part of
-                                            the clip runs `speed` times faster, without sound
+                                            the clip runs `speed` times faster, its sound too
+                                            (pitch kept), then the finish at normal speed
     width                           the screen's width in CSS pixels, 405 (a phone) unless the
                                     Video cell asks for a wider screen: e.g. 640 shows the game
                                     board three across (from 640 px), 1024 four across; the page
@@ -565,7 +571,8 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
             pg.wait_for_timeout(300)
         for st in steps:
             kind = st[0]
-            slow = kind.startswith("scroll") and st[-1] == "slow"   # never sped up, like a hold
+            slow = ((kind.startswith("scroll") or kind == "answer") and len(st) > 2
+                    and st[-1] == "slow")   # never sped up, like a hold
             if slow:
                 st = st[:-1]
                 t_slow = time.time()
@@ -638,8 +645,6 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
             elif kind == "play_to_finish":
                 speed = float(st[1]) if len(st) > 1 else 6
                 pg.wait_for_timeout(600)
-                if rec is None:
-                    rec = pg.evaluate(AUDIO_STOP) or False
                 speeds.append((time.time(), speed))
                 n = 0
                 while n < 300 and answer(False, slow=False):
@@ -686,9 +691,31 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
         audio = os.path.join(tmp, "sound.webm")
         with open(audio, "wb") as f:
             f.write(base64.b64decode(rec["data"]))
-        delay = max(0, round((rec["start"] - frames[0][0]) * 1000))
-        cmd += ["-i", audio, "-filter_complex",
-                f"[1:a]aresample=async=1:first_pts=0,adelay={delay}|{delay},apad[a]",
+        # the sound follows the picture: a sped-up stretch (play_to_finish) plays its sound
+        # that much faster, the pitch kept (atempo), and the rest at normal speed
+        r0 = rec["start"]
+        delay = max(0, round(span(frames[0][0], r0) * 1000)) if r0 > frames[0][0] else 0
+        cuts = [r0] + sorted(t for t, _ in speeds if t > r0) + [end]
+        parts, labels = [], []
+        for i in range(len(cuts) - 1):
+            a, z, v = cuts[i] - r0, cuts[i + 1] - r0, speed_at(cuts[i])
+            if z <= a:
+                continue
+            tempo, left = [], v
+            while left > 2.0 + 1e-9:
+                tempo.append("atempo=2.0")
+                left /= 2.0
+            if abs(left - 1.0) > 1e-6:
+                tempo.append(f"atempo={left:.6f}")
+            parts.append(f"[s{i}]atrim=start={a:.4f}:end={z:.4f},asetpts=PTS-STARTPTS"
+                         + "".join("," + t for t in tempo) + f"[p{i}]")
+            labels.append((f"s{i}", f"p{i}"))
+        graph = (f"[1:a]aresample=async=1:first_pts=0,apad=pad_dur={end - r0 + 1:.3f},"
+                 f"asplit={len(labels)}" + "".join(f"[{s}]" for s, _ in labels) + ";"
+                 + ";".join(parts) + ";"
+                 + "".join(f"[{p}]" for _, p in labels)
+                 + f"concat=n={len(labels)}:v=0:a=1,adelay={delay}|{delay},apad[a]")
+        cmd += ["-i", audio, "-filter_complex", graph,
                 "-map", "0:v", "-map", "[a]", "-shortest"]
     else:
         cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-map", "0:v", "-map", "1:a",
