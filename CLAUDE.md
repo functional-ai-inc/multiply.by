@@ -259,7 +259,8 @@ shows); the rest at the top is built by make.
   the new address); the website's, `docs/PRIVACY-WEBSITE.md` (ads, games included; server log),
   to /privacy/website/, linked from footer.txt. `.github/workflows/android-test.yml` (GitHub's
   emulators; none can run here) runs `android/app-test.py`: the app survives its page engine
-  dying (`onRenderProcessGone`), every game plays to the end in the app, no crash or ANR
+  dying (`onRenderProcessGone`), every game opens and plays in the app with no console error
+(how a game plays is only a note there: play-test.py's job; since 2026-12-16), no crash or ANR
   (ANDROID.md, "Emulator test"); release step 0 checks it passed. F-Droid (ANDROID.md, "F-Droid"; not submitted yet): each release's
   pages go to the separate public repo functional-ai-inc/multiply.by-app-pages, a submodule at
   `android/pages` (the build copies it in when assets/site is empty; `-Punsigned` for F-Droid).
