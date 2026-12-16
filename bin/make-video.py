@@ -9,8 +9,10 @@ the script of the video being made. With the notes alone (no Makefile), only the
 Stage 1: each row's Video cell becomes its image in build/video/NN/ (image.mp4, or
 image-01.png, image-02.png, ...): one model call per row (the model in video/model, default opus)
 writes a Python program using bin/video_lib.py, which is run as it is. A row whose image is there
-is kept unless its Video cell changed (or --force, or --row names it). A row of generated
-photos (generate_picture) is never remade by --force: only a changed Video cell or --row.
+is kept unless its Video cell changed (or --force, or --row names it), except the last row,
+whose kept program is run again at every build (its last frame stays after the video ends). A
+row of generated photos (generate_picture) is never remade by --force: only a changed Video cell
+or --row.
 Stage 2: the voice of each Audio line (Gemini's text-to-speech; video/voice/NN.mp3 replaces it),
 then the scenes put together and encoded into video/. Needs the build's Python packages
 (requirements.txt: make's venv, ~/.local/share/multiply.by/venv) and ffmpeg.
@@ -249,6 +251,13 @@ def stage1(rows):
         changed |= set(before) ^ set(recorders)   # a row that started or stopped recording
     if not os.path.isdir(profile) or before is None:
         changed |= set(recorders[:1])
+    # The last row is made again at every build (its program kept: no model call): its last
+    # frame stays on screen after the video ends, so it shows the site as it is now (docs/VIDEO.md).
+    last = len(rows)
+    if last not in failed and os.path.exists(progs[-1][1]):
+        run_now.add(last)
+        if last in recorders:
+            changed.add(last)
     if recorders and changed:
         start = min(changed)
         prior = [n for n in recorders if n < start]
