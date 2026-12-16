@@ -76,10 +76,16 @@ shows one after another over the scene. Every picture and clip is upright, W x H
         ("play_to_finish", speed)           answer right until the finish screen; that part of
                                             the clip runs `speed` times faster, its sound too
                                             (pitch kept), then the finish at normal speed
+        ("cut", seconds)                    the last `seconds` recorded so far are left out of
+                                            the clip (picture and sound): for "cut the last N
+                                            s" of something, put it right after that step
     width                           the screen's width in CSS pixels, 405 (a phone) unless the
                                     Video cell asks for a wider screen: e.g. 640 shows the game
                                     board three across (from 640 px), 1024 four across; the page
                                     is shown smaller to fill the same 1080 x 1920 frame
+    speed                           the whole clip that many times faster (1.0: real
+                                    time), holds and slow steps too, the sound with it
+                                    (pitch kept): for "speed up to 1.2x" in the Video cell
     SITE                            the site's address (https://multiply.by, or --site)
 
 The site's colours: white background, blue #2563eb, dark blue #1e40af, the logo's dark red
@@ -98,6 +104,7 @@ import urllib.parse
 import urllib.request
 
 W, H = 1080, 1920
+CUT = float("inf")   # a speed: that stretch of the recording is left out
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.environ.get("SITE", "https://multiply.by").rstrip("/")
 IMAGE_MODEL = "gemini-3-pro-image"
@@ -452,7 +459,7 @@ def settle(pg, url):
         pg.wait_for_timeout(300)
 
 
-def record(url, out_mp4, steps, width=405, until_factors=None):
+def record(url, out_mp4, steps, width=405, until_factors=None, speed=1.0):
     from playwright.sync_api import sync_playwright
     profile = os.environ.get("VIDEO_PROFILE")   # make-video.py's one session; else fresh
     last = os.path.join(profile, "last-url.txt") if profile else None
@@ -465,7 +472,8 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
     url = url.replace("https://multiply.by", SITE, 1)
     tmp = tempfile.mkdtemp()
     frames = []          # (time in s, file)
-    speeds = []          # (from time, speed): the clip runs that much faster from then on
+    speeds = [(0, float(speed))]   # (from time, speed): the clip runs that much faster from
+    #                      then on; CUT: that stretch is left out
     holds = []           # (from, to) in real time: stretches stage 2 never speeds up
     rnd = random.Random(7)
     pos = [300.0, 600.0]
@@ -660,15 +668,19 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
             elif kind == "answer":
                 answer(st[1] == "wrong")
             elif kind == "play_to_finish":
-                speed = float(st[1]) if len(st) > 1 else 6
+                fast = float(st[1]) if len(st) > 1 else 6
                 pg.wait_for_timeout(600)
-                speeds.append((time.time(), speed))
+                speeds.append((time.time(), fast * float(speed)))
                 n = 0
                 while n < 300 and answer(False, slow=False):
                     n += 1
                     pg.wait_for_timeout(700)
                 pg.wait_for_timeout(1500)
-                speeds.append((time.time(), 1.0))
+                speeds.append((time.time(), float(speed)))
+            elif kind == "cut":   # the last N seconds recorded so far are left out
+                now = time.time()
+                speeds.append((now - float(st[1]), CUT))
+                speeds.append((now, float(speed)))
             else:
                 raise SystemExit(f"unknown step {st!r}")
             if slow:
@@ -684,6 +696,8 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
         b.close()
     if len(frames) < 1:
         raise SystemExit("the screencast sent no frames")
+
+    speeds.sort(key=lambda x: x[0])
 
     def speed_at(t):
         s = 1.0
@@ -716,7 +730,7 @@ def record(url, out_mp4, steps, width=405, until_factors=None):
         parts, labels = [], []
         for i in range(len(cuts) - 1):
             a, z, v = cuts[i] - r0, cuts[i + 1] - r0, speed_at(cuts[i])
-            if z <= a:
+            if z <= a or v == CUT:
                 continue
             tempo, left = [], v
             while left > 2.0 + 1e-9:
