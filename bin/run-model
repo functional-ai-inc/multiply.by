@@ -1,4 +1,4 @@
-#!/usr/bin/env python3.10
+#!/usr/bin/env python3
 """Build a page from its complete build instructions with the model named in ./model.
 
 Usage: run-model [--any-model] [--fetch] SPEC OUT [MODELFILE]   (e.g. run-model prompt.txt build/index.html)

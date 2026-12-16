@@ -63,11 +63,11 @@ if [ -f model ]; then
 	# The folder names its model (carbon, kimi, gemini-4-neon, ...), as for the base game.
 	"$ROOT/bin/run-model" prompt.txt index.html.tmp || exit 1
 elif [ -n "$CLAUDE_MODEL" ]; then
-	ANTHROPIC_API_KEY="$(cat "$HOME/.anthropic_key")" python3.10 "$ROOT/about/run-claude.py" \
+	ANTHROPIC_API_KEY="$(cat "$HOME/.anthropic_key")" python3 "$ROOT/about/run-claude.py" \
 		--model "$CLAUDE_MODEL" --effort "${MK_EFFORT:-high}" \
 		prompt.txt index.html.tmp || exit 1
 else
-	python3.10 /var/www/openlang.ai/SCRIPTS/run-vertex.py prompt.txt index.html.tmp || exit 1
+	python3 /var/www/openlang.ai/SCRIPTS/run-vertex.py prompt.txt index.html.tmp || exit 1
 fi
 date
 

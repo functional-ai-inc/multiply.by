@@ -12,8 +12,8 @@ writes a Python program using bin/video_lib.py, which is run as it is. A row who
 is kept unless its Video cell changed (or --force, or --row names it). A row of generated
 photos (generate_picture) is never remade by --force: only a changed Video cell or --row.
 Stage 2: the voice of each Audio line (Gemini's text-to-speech; video/voice/NN.mp3 replaces it),
-then the scenes put together and encoded into video/. Needs python3.10's packages here
-(anthropic, playwright, Pillow) and ffmpeg.
+then the scenes put together and encoded into video/. Needs the build's Python packages
+(requirements.txt: make's venv, ~/.local/share/multiply.by/venv) and ffmpeg.
 """
 import argparse
 import concurrent.futures
