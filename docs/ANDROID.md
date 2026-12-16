@@ -229,8 +229,10 @@ when Dino began (its graphics layer, not the app or Android; a phone doesn't sha
    after a second kill within a minute it shows the front page; after a third it closes.
 2. **Every game played to the end inside the app** (base and build-it/Makefile's GAMES, a
    quarter of the answers wrong, as `play-test.py` does on the website), through the debug
-   build's WebView DevTools socket. Fails on a console error, an exception or a question that
-   stops advancing. The page engine's memory after each game is listed, so a heavy game stands
+   build's WebView DevTools socket. Fails only on what the app can cause: a game that does not
+   open, a console error or an exception, the app closing. How a game plays (a question that
+   stops advancing, an answer the test can't find, no end screen) is only a NOTE: `play-test.py`
+   tests that on the website, and no game has failed on Android alone (since 2026-12-16). The page engine's memory after each game is listed, so a heavy game stands
    out. A game during which the engine was killed is reported as ENGINE DIED, a warning (it
    depends on the emulator's memory that minute; the app must stay open).
 3. **No crash and no ANR** for the app in the device's log.
