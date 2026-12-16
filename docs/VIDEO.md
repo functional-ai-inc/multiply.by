@@ -204,7 +204,9 @@ that are missing.
    `record()`, and those N seconds play at normal speed while the rest of the clip is sped up;
    when the holds leave too little time, the scene grows longer than its line (the game's sounds
    carry on after the voice). A slow scroll is honored the same way: "scroll slowly" becomes a
-   scroll step marked `"slow"` (e.g. `("scroll", 8, "slow")`), which is never sped up.
+   scroll step marked `"slow"` (e.g. `("scroll", 8, "slow")`), which is never sped up. So are
+   answers played "at normal speed": an answer step marked `"slow"` (`("answer", "wrong",
+   "slow")`).
 3. **Put it together** with ffmpeg: 0.4 s cross-fades between scenes, the voice at full level,
    the game's sounds raised so their loudest peaks at -1 dB, then 6 dB lower under the voice
    (18 dB lower could not be heard) and at full level between lines. Music goes in only if the

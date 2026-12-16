@@ -1,12 +1,12 @@
 Video,Audio
 "Photorealistic images of typical third grade classrooms in these countries: Ethiopia, Iran, USA. The image shows the teacher and some students in their usual school clothes. A smartboard (or chalkboard in Ethiopia) shows a multiplication problem with single digit factors, on the wall is a national flag (US),  a portrait of Khomeini (Iran), or maps (Ethiopia).",Children around the world have to memorize the multiplication table. And it's usually not high on their list of things to do.
-"multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the robot game, hold for 1.5 seconds, then tap it.",Multiply.by turns the times tables into games.
-"multiply.by/robot/ (played slowly: 3 right answers with sound and pause; then 8 right answers, played quickly)",Let's try Robot Workshop. Each right answer adds a part to the robot.
-"Play a couple of wrong answers, with sound and pause.","A wrong answer teaches the right one, and the question comes back later."
+"multiply.by/ (the game board three across: recorded on a 640-pixel-wide screen and shown smaller). Move the cursor to the Dot Array game, hold for 1.5 seconds, then tap it.",Multiply.by turns the times tables into games.
 "multiply.by/dots/ first answered, unseen, until a question with both numbers 7 or more; 1s; played until a question with both numbers 7 or more; played:  2 right answers, after its array has split (6s)","Dot Array splits a hard fact into easy pieces, so a child sees the math."
-multiply.by/catalog#robot Scroll slowly 24 lines in 4s,Find details of all of the games in the Catalog.
-multiply.by/build-it,The Build It page is the cookbook for the entire project.
-Click the Robot button. Scroll 2s; hold 2s.,Here's the recipe for the robot game: a few lines of plain English.
+"multiply.by/robot/ (played slowly: 3 right answers with sound and pause; then 8 right answers, played quickly)","In Robot Workshop, a child builds real robots, one part for each right answer."
+"Play 2 wrong answers at normal speed, with sound and pause.","A wrong answer teaches the right one, and the question comes back later."
+multiply.by/build-it Pause 2s; click Robot button.,The Build It page is the cookbook for the entire project.
+Scroll 4 lines in 2s; hold 3s.,Here's the recipe for the robot game: a few lines of plain English.
+multiply.by/catalog#robot Scroll slowly 24 lines in 3s; pause 1s;  scroll 24 lines in 2s; pause 1s,Find details of all of the games in the Catalog.
 "multiply.by/build-it#reward hold 2s; click the Reward card's Copy prompt button (#reward button[aria-label=""Copy prompt""]); hold 1.5s.","The reward game is designed to be personalized. Copy the prompt, paste it into a chatbot, and enter your child's name  …"
 multiply.by/reward Play 12 moves; play to the end. Scroll to the bottom. Hold 2s.,and get back a game made just for you.
 "multiply.by/build-it/, cursor to the “Video Build” button, hold for 1s; click;  move the cursor to its multiply.by/video/ link, hold for 4 seconds, then click it.  Render that page (multiply.by/video) on a 650-pixel-wide screen, then reduce to show as the final screen.","Like everything on Multiply.by, you can build this video yourself, and adapt the same method for your own project."
