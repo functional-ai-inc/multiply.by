@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Show a prompt.txt as a web page: the site's title band, then the text, exactly as written, in a
-box with a copy button (the look of the prompts on Build It).
+"""Show a prompt.txt as a web page: the site's title band, then the text in a box with a copy
+button (the look of the prompts on Build It and the Catalog).
 
 Usage: txt-html.py FOLDER/prompt.txt > FOLDER/prompt/index.html
 
 Makes https://multiply.by/FOLDER/prompt/ for every page's prompt.txt (the root's prompt.txt gives
 /prompt/). The text is HTML-escaped, so any HTML in the prompt is shown as text, never used as
-markup; only https:// addresses become links. The copy button copies the text exactly as in
-prompt.txt (line breaks kept). Long lines wrap to the screen (no sideways scroll on a phone). The
+markup; only https:// addresses become links. A game's short prompt is shown FLOWING, as Build It's
+cards and the Catalog show it (flow() below), so the three look like one file; a full build spec (the
+base game, the front page, About, Build It, the Catalog: it holds the site frame's finished code,
+which flowing would run together) is shown exactly as written. The copy button copies the text
+exactly as in prompt.txt (line breaks kept), whichever is shown. Long lines wrap to the screen (no
+sideways scroll on a phone). The
 title names the folder, for example "train/prompt.txt"; the prompt.txt file itself stays as it is.
 Beside the breadcrumb, a "Back to the game" button returns to the page the prompt builds (../;
 "Back to the game board" on /prompt/, "Back to About", "Back to Build it").
 No AI model: this page is made by this script alone.
 """
 import html
+import json
 import os
 import re
 import sys
@@ -26,6 +31,25 @@ title = "prompt.txt" if at_root else f"{folder}/prompt.txt"
 crumb = "multiply.by" if at_root else folder
 back = ("Back to the game board" if at_root else
         {"about": "Back to About", "build-it": "Back to Build it"}.get(folder, "Back to the game"))
+
+def flow(s):
+    """Build It's and the Catalog's rule: paragraphs at blank lines, one empty line between them;
+    inside a paragraph a line break becomes a space and runs of spaces one, except before a list
+    item (a line starting with "- " or with a number and ")"), which keeps its line break."""
+    paras = []
+    for p in re.split(r"\n\s*\n", s.strip()):
+        lines = [" ".join(l.split()) for l in p.strip().split("\n")]
+        out = []
+        for l in lines:
+            if out and not re.match(r"(- |\d+\))", l):
+                out[-1] += " " + l
+            else:
+                out.append(l)
+        paras.append("\n".join(out))
+    return "\n\n".join(paras)
+
+
+shown = text if "SITE FRAME CODE" in text else flow(text)
 
 URL = re.compile(r"https://[^\s<>\"']+")
 
@@ -173,7 +197,7 @@ SCRIPT = r"""
     }
     if (await copyText(SITE_LINK)) say('Link copied: ' + SITE_LINK);
   });
-  var btn = document.getElementById('copy'), text = document.getElementById('text').textContent;
+  var btn = document.getElementById('copy'), text = JSON.parse(document.getElementById('exact').textContent);
   var timer = null;
   btn.addEventListener('click', async function () {
     if (!(await copyText(text))) return;
@@ -212,11 +236,12 @@ sys.stdout.write(f"""<!doctype html>
 <a class="back" href="../">{CHEVRON}{html.escape(back)}</a></div>
 <div class="box">
 <button type="button" class="copy-btn" id="copy" aria-label="Copy prompt" title="Copy prompt">{COPY}{CHECK}</button>
-<pre id="text">{linked(text)}</pre>
+<pre id="text">{linked(shown)}</pre>
 </div>
 </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
+<script type="application/json" id="exact">{json.dumps(text.strip()).replace("</", "<\\/")}</script>
 <script>{SCRIPT}</script>
 </body>
 </html>
