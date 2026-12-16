@@ -170,7 +170,7 @@ shows); the rest at the top is built by make.
   Playwright's Chromium, then check-tools runs again. Its one sudo (since 2026-12-07; apt-get
   Linux only, when Playwright's Node.js or Chromium does not start, as on Ubuntu's cloud images):
   libatomic1 and `playwright install-deps chromium`. `tools.mk` (included by every Makefile) puts
-  that venv first on PATH and sets PY (the venv, else python3.10, else python3). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
+  that venv first on PATH and sets PY (python3: the venv's when there is one; since 2026-12-16 no python3.10). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
   and og-image.png rendered with Chromium (check-scripts.py, render-svg.py).
 - Custom games: `../bin/mk-custom` from the game's folder; it combines game.txt + layout.txt + the
   folder's `custom.txt` (put at the top), sets GAME to the folder name and SOURCE to the folder.
