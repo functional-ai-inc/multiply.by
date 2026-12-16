@@ -55,13 +55,14 @@ PHONE = [
     # Then "Make your own game" and "Learned everywhere", the next two on the page (the card ends
     # after them).
     ("02-about-more", "/about/", 0, ".more",
-     "#how-the-site-and-the-app-were-built, #how-the-site-and-the-app-were-built ~ * { display: none !important; }", "main"),
-    # From "Build it yourself", drawn smaller so the first game's whole prompt fits.
-    ("03-build-it", "/build-it/", 0, "main h2", None, None, 540),
-    # The rest of the About card: How the site and the app were built, Portability and Scalability (the site
-    # info and footer below the card are left out: the Google Play badge, and contact details).
+     "#a-bonus-at-the-end, #a-bonus-at-the-end ~ * { display: none !important; }", "main"),
+    # Build It's first game card, drawn smaller so its whole prompt fits.
+    ("03-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 560),
+    # Later in the About card: How the site and the app were built, Portability and Scalability (what
+    # follows them is left out).
     # Drawn a little wider (420) so the card's end fits.
-    ("04-about-rest", "/about/", 0, "#how-the-site-and-the-app-were-built", None, "main", 420),
+    ("04-about-rest", "/about/", 0, "#how-the-site-and-the-app-were-built",
+     "#a-very-small-app, #a-very-small-app ~ * { display: none !important; }", "main", 420),
     ("05-games", "/", 0),
     # Games mid-game (a few questions answered right first). With these the folder holds more
     # than Play's 8: the owner picks which to upload.
@@ -71,7 +72,7 @@ PHONE = [
     ("09-planes", "/planes/", 5),
     # The three build cards at the bottom of Build It (Android, iOS, Website), drawn wider so all
     # three fit in one picture.
-    ("10-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 680),
+    ("10-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 710),
 ]
 # Tablet screenshots (optional on Play, needed to be featured on tablets): the app is held
 # upright, so these are portrait too, and 9:16 like the phone's: Play's tablet slots take only
@@ -87,16 +88,15 @@ TABLET_PAGES = PHONE
 DESKTOP = [
     # About's three lists alone, as on the phone (PHONE's first entry).
     PHONE[0][:3] + ("main", PHONE[0][4], "main"),
-    # The rest of About's card (Make your own game to Scalability), drawn at 1600 so it all fits.
-    ("02-about-more", "/about/", 0, ".more", None, "main", 1600),
+    # More of About's card (Make your own game to Privacy), drawn at 1640 so it all fits.
+    ("02-about-more", "/about/", 0, ".more",
+     "#video-guide, #video-guide ~ * { display: none !important; }", "main", 1640),
     ("03-games", "/", 0),
     # Build It's first row of game cards, whole prompts included (the title band and the page
-    # title cut off), drawn at 1600 so the row fits.
-    ("04-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 1600),
-    # The three build cards, one above the other, right under the title band (the games and the
-    # rest hidden), drawn at 1920 so all three fit.
-    ("05-build-apps", "/build-it/", 0, None,
-     "main > :not(.build-card), main ~ * { display: none !important; }", None, 1920),
+    # title cut off), drawn at 1760 so the row fits.
+    ("04-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 1760),
+    # The three build cards, one above the other, drawn at 1920 so all three fit.
+    ("05-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 1920),
 ]
 VIDEO_PAGE = "/robot/"
 VIDEO_SLOW = [False, False, True, False, False, True, False, False, True, False]  # True: wrong
