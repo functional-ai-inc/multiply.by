@@ -618,7 +618,9 @@ def stage2(rows):
         run(["ffmpeg", "-loglevel", "error", "-y", "-i", master, *opts, part])
         os.replace(part, os.path.join(OUT, name))
     if args.all:   # only when asked: the slow encodes
-        encode("promo-youtube.mp4", "-c:v", "libx264", "-profile:v", "high", "-crf", "16",
+        # YouTube goes back to the cover when a video ends: hold the last frame 5 s, in silence
+        encode("promo-youtube.mp4", "-vf", "tpad=stop_mode=clone:stop_duration=5",
+               "-af", "apad=pad_dur=5", "-c:v", "libx264", "-profile:v", "high", "-crf", "16",
                "-preset", "slow", "-g", "15", "-bf", "2", "-flags", "+cgop", "-pix_fmt", "yuv420p",
                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                "-c:a", "aac", "-b:a", "384k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart")
