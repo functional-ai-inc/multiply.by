@@ -59,7 +59,8 @@ screen as they do on a phone. Everything goes in `video/`, served at https://mul
 and ignored by git.
 
 - `video/promo-youtube.mp4`: The upload for YouTube (`--all` only). 1080 x 1920, 30 fps, H.264 High,
-  CRF 16, closed GOP of 15 frames, BT.709, AAC-LC 384 kbps 48 kHz stereo, `+faststart`.
+  CRF 16, closed GOP of 15 frames, BT.709, AAC-LC 384 kbps 48 kHz stereo, `+faststart`. It ends
+  with its last frame held 5 s longer than in `promo.mp4` (Stage 2, step 4).
 - `video/promo-youtube.srt`: Captions to upload beside it. One caption per Script line, timed to the
   voice.
 - `video/promo-thumb.jpg`: The YouTube cover picture (`--all` only). 1080 x 1920, under 2 MB.
@@ -212,7 +213,11 @@ that are missing.
    (18 dB lower could not be heard) and at full level between lines. Music goes in only if the
    owner adds `video/music.mp3`, a track they have the right to use, 20 dB under the voice. Then the loudness goes to -14 LUFS.
 4. **Encode** the two versions, the captions, the thumbnail and the poster, with the settings in
-   the first table.
+   the first table. **Only the YouTube version gets an end hold:** its last frame stays on screen
+   5 s longer, in silence (ffmpeg's `tpad=stop_mode=clone:stop_duration=5` and `apad=pad_dur=5`),
+   because YouTube goes back to the cover picture when a video ends, while the website's player
+   stays on the last frame. 5 s is also the shortest end screen YouTube allows. `promo.mp4`,
+   `promo.webm` and the captions are unchanged: the last caption ends where it did.
 
 A change to an Audio line remakes only its voice and stage 2; a change to a Video cell remakes
 only that row's image, then stage 2.
