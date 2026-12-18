@@ -1,8 +1,9 @@
 # multiply.by on F-Droid
 
 Notes for putting the multiply.by Android app on F-Droid (https://f-droid.org), the app store of
-free and open-source Android apps. Status on 2026-12-18: prepared, not submitted yet; the store
-listing is in the repo.
+free and open-source Android apps. Status on 2026-12-18: submitted, waiting for F-Droid's review:
+[merge request 62913](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62913), all its
+checks passed (`fdroid build` included).
 
 The app itself, its build and its Google Play release are in
 [the Android app notes](https://multiply.by/android/) (`docs/ANDROID.md`); this page is only
@@ -107,16 +108,18 @@ tracked here because F-Droid reads them from the repo. F-Droid shows the listing
 builds, so a change reaches it with the next release. Each release adds
 `changelogs/{versionCode}.txt`: what changed for the user, plain text, at most 500 characters.
 
-## Submitting (once)
+## Submitting (once; done 2026-12-18)
 
 1. **A release built the new way:** done; `v1.0-12` to `v1.0-17` were all made with steps 6 and
    7, and `v1.0-17` builds the F-Droid way (checked on 2026-12-18).
-2. **The store listing** (above): committed after `v1.0-17`, so the first tag that has it is the
-   next release's. Submit after that release, with its numbers in the draft below.
+2. **The store listing** (above): committed after `v1.0-17`, so the first tag that has it is
+   `v1.0-18`, the one submitted.
 3. **The metadata file:** a merge request to https://gitlab.com/fdroid/fdroiddata adding
    `metadata/multiply.by.app.yml` (needs a GitLab account: the owner's). Or a request at
    https://gitlab.com/fdroid/rfp ("Request For Packaging") for F-Droid's volunteers to do it.
-   A first draft:
+   Submitted on 2026-12-18 from the owner's fork (`john.roseman/fdroiddata`, branch
+   `multiply.by.app`) as
+   [merge request 62913](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62913), with:
 
    ```yaml
    Categories:
@@ -135,8 +138,8 @@ builds, so a change reaches it with the next release. Each release adds
 
    Builds:
      - versionName: '1.0'
-       versionCode: 17
-       commit: 1432035c33279f7fc8a784423834be2056f0f978
+       versionCode: 18
+       commit: 30f4a73443df739189e381157ad894e64755d37d
        subdir: android/app
        submodules: true
        gradle:
@@ -147,7 +150,7 @@ builds, so a change reaches it with the next release. Each release adds
    AutoUpdateMode: Version
    UpdateCheckMode: Tags
    CurrentVersion: '1.0'
-   CurrentVersionCode: 17
+   CurrentVersionCode: 18
    ```
 
    The categories must be names from F-Droid's list, `config/categories.yml` in fdroiddata
@@ -160,7 +163,12 @@ builds, so a change reaches it with the next release. Each release adds
    - The links to the website open in the browser behind a parental gate; some website pages
      carry ads, the app has none and collects nothing.
 
-A reviewer test-builds the app and may ask questions; expect a few weeks.
+A reviewer test-builds the app and may ask questions; expect a few weeks. GitLab emails the
+owner each comment; answers go on the merge request page. After the merge F-Droid builds and
+signs the app, and it shows at https://f-droid.org/packages/multiply.by.app/ within a few days
+(nothing tells the owner: check the page). Then a short post in the F-Droid forum's app
+announcements (https://forum.f-droid.org) helps people find it: what the app does, no ads or
+tracking, and the F-Droid link.
 
 ## Not chosen, and why
 
