@@ -38,8 +38,8 @@ BUILD STEPS
    soft shadow on a peach gradient (the Android app's icon until 2026-12-18; the apps now have a
    green x in angle brackets on black, android/icon.svg, and this one stays) with a crimson "PWA"
    badge. Two versions, both rendered by render-svg.py (Chromium: ImageMagick drops the
-   gradients, shadow and text): pwa-icon.svg, the badge in the bottom-right corner (desktop, iPhone; inside the corner
-   iPhone rounds off), as pwa-icon-192.png and pwa-icon-512.png; and pwa-icon-maskable.svg, the
+   gradients, shadow and text): pwa-icon.svg, the badge in the bottom-right corner (desktop,
+   iPhone; inside the corner iPhone rounds off), as pwa-icon-192.png and pwa-icon-512.png; and pwa-icon-maskable.svg, the
    badge smaller at the bottom center, inside the central circle of 80% of the width that Android
    never crops (a corner badge would be cut off by a round launcher icon), as
    pwa-icon-maskable-512.png, the manifest's "maskable" icon.
