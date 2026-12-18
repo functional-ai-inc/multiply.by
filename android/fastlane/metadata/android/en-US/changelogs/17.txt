@@ -1,0 +1,4 @@
+- New game: Reward. Build a certificate of achievement, one square for every right answer. It takes the place of Planets.
+- Most games rebuilt, and Evolution has new stages.
+- The promo video is no longer inside the app: it opens in the browser, after the question for grown-ups.
+- That question is asked once per link, then remembered.
