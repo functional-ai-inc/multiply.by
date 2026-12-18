@@ -330,7 +330,10 @@ top).
    commit ("Pages snapshot for versionCode N") and `git push origin HEAD:main`.
 7. **Commit the version:** commit `app/build.gradle.kts` and the `pages` submodule pointer
    (`git add app/build.gradle.kts pages`; message "Android: versionCode N"), so the repo always
-   holds the last number built and the pages it was built with. Then tag it
+   holds the last number built and the pages it was built with. Add to the same commit the
+   F-Droid listing's `fastlane/metadata/android/en-US/changelogs/N.txt` (what changed for the user,
+   at most 500 characters), and its texts and pictures if they changed in step 5
+   ([F-Droid](https://multiply.by/f-droid/), "Store listing"). Then tag it
    `v{versionName}-{versionCode}` (e.g. `v1.0-12`) and push the commit and the tag
    (`git push origin main v1.0-12`): F-Droid builds each new tag.
 
