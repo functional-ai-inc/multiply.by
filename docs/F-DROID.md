@@ -1,7 +1,8 @@
 # multiply.by on F-Droid
 
 Notes for putting the multiply.by Android app on F-Droid (https://f-droid.org), the app store of
-free and open-source Android apps. Status on 2026-12-07: prepared, not submitted yet.
+free and open-source Android apps. Status on 2026-12-18: prepared, not submitted yet; the store
+listing is in the repo.
 
 The app itself, its build and its Google Play release are in
 [the Android app notes](https://multiply.by/android/) (`docs/ANDROID.md`); this page is only
@@ -78,7 +79,9 @@ same build of the same pages:
    committed ("Pages snapshot for versionCode N") and pushed.
 7. **Version and tag:** `app/build.gradle.kts` and the submodule pointer are committed together
    ("Android: versionCode N"), the commit is tagged `v{versionName}-{versionCode}` (e.g.
-   `v1.0-12`), and both are pushed.
+   `v1.0-12`), and both are pushed. The commit also carries the F-Droid listing's
+   `changelogs/N.txt` (see "Store listing"), and the listing's texts and pictures when they
+   changed.
 
 F-Droid then builds the tag within a few days. A new or rebuilt game reaches F-Droid users only
 with a new release, as with Play.
@@ -95,15 +98,21 @@ storage, so it is lost on uninstalling.
 F-Droid reads the listing from the repo, in the fastlane layout:
 `android/fastlane/metadata/android/en-US/` with `title.txt`, `short_description.txt`,
 `full_description.txt`, `changelogs/{versionCode}.txt`, `images/icon.png` (512 x 512) and
-`images/phoneScreenshots/` (F-Droid looks for a `fastlane/` folder anywhere in the repo). Not
-made yet: it comes from the Play listing, `android/assets/listing.txt`, `android/assets/icon-512.png`
-and the phone screenshots in `android/assets/phone/` (made by `store-assets.py`).
+`images/phoneScreenshots/` (F-Droid looks for a `fastlane/` folder anywhere in the repo), plus
+`images/featureGraphic.png`. Made on 2026-12-18 from the Play listing: the texts are
+`android/assets/listing.txt`'s app name, short and full description, word for word (limits 50,
+80 and 4000 characters; a change to one is made to the other); the pictures are copies of
+`android/assets/icon-512.png`, `feature-graphic.png` and `phone/` (made by `store-assets.py`),
+tracked here because F-Droid reads them from the repo. F-Droid shows the listing of the tag it
+builds, so a change reaches it with the next release. Each release adds
+`changelogs/{versionCode}.txt`: what changed for the user, plain text, at most 500 characters.
 
 ## Submitting (once)
 
-1. **A release built the new way:** the next Play release with steps 6 and 7 makes the first
-   tag F-Droid can build.
-2. **The store listing** (above), committed.
+1. **A release built the new way:** done; `v1.0-12` to `v1.0-17` were all made with steps 6 and
+   7, and `v1.0-17` builds the F-Droid way (checked on 2026-12-18).
+2. **The store listing** (above): committed after `v1.0-17`, so the first tag that has it is the
+   next release's. Submit after that release, with its numbers in the draft below.
 3. **The metadata file:** a merge request to https://gitlab.com/fdroid/fdroiddata adding
    `metadata/multiply.by.app.yml` (needs a GitLab account: the owner's). Or a request at
    https://gitlab.com/fdroid/rfp ("Request For Packaging") for F-Droid's volunteers to do it.
@@ -111,8 +120,8 @@ and the phone screenshots in `android/assets/phone/` (made by `store-assets.py`)
 
    ```yaml
    Categories:
-     - Education
-     - Games
+     - Educational Game
+     - Science & Education
    License: MIT
    AuthorName: Functional AI Inc.
    WebSite: https://multiply.by/
@@ -126,8 +135,8 @@ and the phone screenshots in `android/assets/phone/` (made by `store-assets.py`)
 
    Builds:
      - versionName: '1.0'
-       versionCode: 12
-       commit: v1.0-12
+       versionCode: 17
+       commit: 1432035c33279f7fc8a784423834be2056f0f978
        subdir: android/app
        submodules: true
        gradle:
@@ -138,8 +147,12 @@ and the phone screenshots in `android/assets/phone/` (made by `store-assets.py`)
    AutoUpdateMode: Version
    UpdateCheckMode: Tags
    CurrentVersion: '1.0'
-   CurrentVersionCode: 12
+   CurrentVersionCode: 17
    ```
+
+   The categories must be names from F-Droid's list, `config/categories.yml` in fdroiddata
+   ("Education" and "Games" are not; checked 2026-12-18). `commit` is the tag's full commit hash,
+   which reviewers ask for instead of the tag name; F-Droid's bot fills in later ones itself.
 
 4. **Say in the merge request:**
    - The pages in the submodule are the app's code: readable HTML and JavaScript, MIT, generated
