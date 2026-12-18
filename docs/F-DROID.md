@@ -1,9 +1,11 @@
 # multiply.by on F-Droid
 
 Notes for putting the multiply.by Android app on F-Droid (https://f-droid.org), the app store of
-free and open-source Android apps. Status on 2026-12-18: submitted, waiting for F-Droid's review:
-[merge request 62913](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62913), all its
-checks passed (`fdroid build` included).
+free and open-source Android apps. Status on 2026-12-18: submitted and closed the same day
+([merge request 62913](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62913); all its
+checks, `fdroid build` included, had passed). F-Droid takes an app only after **6 months of
+public development**, and the repo went public on 2026-11-12: resubmit from **2027-05-12**, with
+F-Droid's merge request template (see "Submitting").
 
 The app itself, its build and its Google Play release are in
 [the Android app notes](https://multiply.by/android/) (`docs/ANDROID.md`); this page is only
@@ -108,18 +110,25 @@ tracked here because F-Droid reads them from the repo. F-Droid shows the listing
 builds, so a change reaches it with the next release. Each release adds
 `changelogs/{versionCode}.txt`: what changed for the user, plain text, at most 500 characters.
 
-## Submitting (once; done 2026-12-18)
+## Submitting (once)
 
 1. **A release built the new way:** done; `v1.0-12` to `v1.0-17` were all made with steps 6 and
    7, and `v1.0-17` builds the F-Droid way (checked on 2026-12-18).
 2. **The store listing** (above): committed after `v1.0-17`, so the first tag that has it is
    `v1.0-18`, the one submitted.
-3. **The metadata file:** a merge request to https://gitlab.com/fdroid/fdroiddata adding
+3. **Six months in public:** F-Droid's
+   [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) wants an app developed in public
+   for at least 6 months, unless it has proven users, its author already maintains apps on
+   F-Droid, or it is made for one event. The repo went public on 2026-11-12, so from 2027-05-12
+   (or sooner once the Play release has users, said in the merge request with the numbers).
+4. **The metadata file:** a merge request to https://gitlab.com/fdroid/fdroiddata adding
    `metadata/multiply.by.app.yml` (needs a GitLab account: the owner's). Or a request at
    https://gitlab.com/fdroid/rfp ("Request For Packaging") for F-Droid's volunteers to do it.
-   Submitted on 2026-12-18 from the owner's fork (`john.roseman/fdroiddata`, branch
-   `multiply.by.app`) as
-   [merge request 62913](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62913), with:
+   First sent on 2026-12-18 from the owner's fork (`john.roseman/fdroiddata`, branch
+   `multiply.by.app`, kept for the next try) as
+   [merge request 62913](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62913), closed
+   for the 6 months and for not following the template. What was sent (on resubmitting, the
+   newest tag's numbers and full commit hash):
 
    ```yaml
    Categories:
@@ -157,13 +166,20 @@ builds, so a change reaches it with the next release. Each release adds
    ("Education" and "Games" are not; checked 2026-12-18). `commit` is the tag's full commit hash,
    which reviewers ask for instead of the tag name; F-Droid's bot fills in later ones itself.
 
-4. **Say in the merge request:**
+5. **The merge request:** F-Droid's own template,
+   [Default.md](https://gitlab.com/fdroid/fdroiddata/-/blob/master/.gitlab/merge_request_templates/Default.md),
+   filled in exactly: its two questions answered (what the app does, with screenshots; why it
+   was written and what it has that similar F-Droid apps lack), every checklist item ticked or
+   explained (reproducible builds: say the app is signed with F-Droid's key), title
+   "New app: Multiply.by". The first try replaced the template with its own text and was closed
+   for it. Also say:
    - The pages in the submodule are the app's code: readable HTML and JavaScript, MIT, generated
      by AI models from the prompts in the main repo (each page's SOURCE button shows its prompt).
    - The links to the website open in the browser behind a parental gate; some website pages
      carry ads, the app has none and collects nothing.
 
-A reviewer test-builds the app and may ask questions; expect a few weeks. GitLab emails the
+A reviewer test-builds the app and may ask questions; expect a few weeks; a merge request that
+breaks a rule is closed at once, with the reason. GitLab emails the
 owner each comment; answers go on the merge request page. After the merge F-Droid builds and
 signs the app, and it shows at https://f-droid.org/packages/multiply.by.app/ within a few days
 (nothing tells the owner: check the page). Then a short post in the F-Droid forum's app
