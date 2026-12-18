@@ -18,7 +18,7 @@ Feature graphic: feature-graphic.png
 Phone screenshots: phone/phone-01-about.png ... phone/phone-05-games.png, in that order
 7-inch tablet screenshots: tablet-7/tablet-7-01-about.png ... tablet-7-05-games.png, in that order
 10-inch tablet screenshots: tablet-10/tablet-10-01-about.png ... tablet-10-05-games.png, in that order
-Video: the YouTube link of multiply.mp4
+Video: the YouTube link of the promo video (video/promo-youtube.mp4, docs/VIDEO.md)
 
 == Store settings ==
 App category: Education
@@ -69,7 +69,13 @@ Health: No health features.
 News app: No.
 
 == Teacher Approved (optional, Families) ==
-Opt in if offered: the app fits (no ads, no purchases, no data, curriculum math).
+There is no application and nothing to opt in to: a published app in the Families program
+  (target audience under 13, as above) goes into the review queue by itself, and teachers rate
+  it; Google gives no date. Status: Monitor and improve > Policy and programs > Teacher approved
+  (Awaiting review, Approved or Not approved). Each published update is reviewed again.
+  Not eligible: language-learning apps, apps designed to be used with an adult or mainly in a
+  classroom, apps needing a toy, device or another app, social features. This app fits (no ads,
+  no purchases, no data, curriculum math), but approval is not guaranteed.
 
 == Release ==
 Track: Production (an organization account needs no closed test first), or Internal testing
