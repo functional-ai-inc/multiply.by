@@ -1,13 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Made by make-icons.py: the x alone, for Android 13's themed icons (the launcher colors it). -->
+<!-- Made by make-icons.py: the brackets and x alone, for Android 13's themed icons (the launcher
+     colors them). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M41.91,41.91 L66.09,66.09 M66.09,41.91 L41.91,66.09"
+        android:pathData="M39.09,39.09 L27.84,54.0 L39.09,68.91 M68.91,39.09 L80.16,54.0 L68.91,68.91"
         android:strokeColor="#FF000000"
-        android:strokeWidth="7.88"
+        android:strokeWidth="5.62"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M46.12,46.12 L61.88,61.88 M61.88,46.12 L46.12,61.88"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="6.75"
         android:strokeLineCap="round" />
 </vector>
