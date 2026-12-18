@@ -1,0 +1,2 @@
+- First release on F-Droid, built from the public source code.
+- Updated notes on the video page.
