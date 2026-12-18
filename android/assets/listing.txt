@@ -8,7 +8,7 @@ Multiply.by – Times Tables
 Learn the times tables, quick and focused. Open source: build your own games.
 
 == Full description [4000 characters; one line per paragraph, as Play keeps every line break] ==
-Multiply.by is a quick, focused way for children to learn the multiplication table.
+Multiply.by is a quick, focused way to learn the multiplication table. Details at https://multiply.by/about/
 
 Each question shows one fact, such as 7 x 8, and four answers to tap. A fact counts as learned only when it is answered right: a missed one comes back near the end, until every fact is learned. After the game, a short practice round can bring back the facts that were hardest. There is also a Test, which works like a real test instead of multiple choice: the child types each answer on a number pad, with no hints, and sees the score and every mistake at the end.
 
