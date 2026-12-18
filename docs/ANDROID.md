@@ -94,14 +94,15 @@ nothing, so the app needs no income:
   downloads it on first use. `preBuild` stops with a clear message if the games haven't been
   gathered. Release signing reads `upload-key.properties` from the `android` folder or from
   `~/.multiply-play/` (see "Release build" below); without it a release build stops with a clear
-  message, so it never makes an unsigned bundle. Launcher icon (since 2026-11-27; the site's tab
-  icon keeps its "2x2", the website's installable app uses it with a "PWA" badge): an
-  orange-to-crimson x with a soft shadow on a peach gradient, all made by `make-icons.py` from the design at its top, which also writes `android/icon.svg` (the whole
+  message, so it never makes an unsigned bundle. Launcher icon (since 2026-12-18; the site's tab
+  icon keeps its "2x2", the website's installable app keeps the earlier orange x on peach with a
+  "PWA" badge): the x in angle brackets, glowing green on black like an old terminal (code: the
+  app is open source), all made by `make-icons.py` from the design at its top, which also writes `android/icon.svg` (the whole
   icon, the store icon's source). An adaptive icon for Android 8+
   (`res/mipmap-anydpi-v26/ic_launcher.xml`: `res/drawable/ic_launcher_background.xml`, the
-  gradient; `res/mipmap-*/ic_launcher_foreground.png`, the x with its shadow, sized so it fills
+  black; `res/mipmap-*/ic_launcher_foreground.png`, the brackets and x with their glow, sized so it fills
   the same share of the 72 dp the launcher shows as in `icon.svg`; and
-  `res/drawable/ic_launcher_monochrome.xml`, the x alone for Android 13's themed icons), and
+  `res/drawable/ic_launcher_monochrome.xml`, the brackets and x alone for Android 13's themed icons), and
   `res/mipmap-*/ic_launcher.png` (48 to 192 px, the whole icon) for older phones.
 - `app/src/main/java/by/multiply/app/`: `MainActivity.kt` (the WebView, address rules, share
   bridge, back button, edge-to-edge insets), `SiteFiles.kt` (serves the bundled files and the
