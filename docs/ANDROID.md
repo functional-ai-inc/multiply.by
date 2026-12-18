@@ -379,7 +379,7 @@ https://multiply.by/android/assets/ so it can be looked at or downloaded from an
 | `feature-graphic.png` | The app icon, name, one line and six game pictures (the front page's thumbnails) | 1024 x 500, no transparency |
 | `phone/phone-NN-PAGE.png` | Phone screenshots in store order, About first (parents choose the app, and its lists persuade them most): 1. the card from "About Multiply.by" with its three lists (the card ends there; its link drawn as plain text); 2. "Make your own game" and "Learned everywhere" (the card ends there); 3. Build It (from "Build it yourself", no title band or menu, drawn at a 540 px wide page so the first game's whole prompt fits); 4. the rest of the card: "How the site and the app were built", Portability and Scalability (the site info and footer left out); 5. the game board (the front page); then four games mid-game, a few questions answered right: 6. Dot Array, 7. Dinosaurs, 8. Evolution, 9. Planes. Nine, more than Play takes: pick up to 8 to upload | 2 to 8, 9:16, 1080 x 1920 |
 | `tablet-7/`, `tablet-10/` | Tablet screenshots, upright like the app: the same nine as the phone's (`TABLET_PAGES = PHONE`), at tablet size, named with their folder in front (`tablet-7-01-about.png`) so no two pictures share a name; About's pages are too short to scroll on a tablet, so its pictures start at the card and are shorter than 9:16 | optional; 1200 x 1920 and 1600 x 2560 |
-| `multiply.mp4` | The Robot game played from the start to the finish screen on a phone: the first 10 moves (7 right, 3 wrong) at 1.4x speed with the game's sounds and a mouse pointer, the rest at 12x, silent, then 3 s on the finish screen. About 28 s, 1080 x 1920, about 2 MB | Play takes a YouTube link only |
+| `multiply.mp4` | The Robot game played from the start to the finish screen on a phone: the first 10 moves (7 right, 3 wrong) at 1.4x speed with the game's sounds and a mouse pointer, the rest at 12x, silent, then 3 s on the finish screen. About 28 s, 1080 x 1920, about 2 MB. No longer the listing's video: that is the promo video ([VIDEO.md](https://multiply.by/video/)) | Play takes a YouTube link only |
 
 **How to make them.** `listing.txt` and `play-console.txt` are written by hand and kept in git;
 the rest is generated
@@ -407,8 +407,8 @@ and goes under the first part.
 - Remake the files after a game shown in them is rebuilt.
 - Build It and About are in the app (bundled since 2026-11-23), so their store screenshots show
   what the app shows.
-- Upload `multiply.mp4` to YouTube (public or unlisted; ads off) and paste the link into the
-  listing.
+- The listing's video is the promo video: `promo-youtube.mp4` on YouTube ([VIDEO.md](https://multiply.by/video/),
+  "Google Play"), its link pasted into the listing.
 
 ## Links to the app on the website (written 2026-11-20, live since 2026-11-21)
 

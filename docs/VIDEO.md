@@ -244,7 +244,7 @@ The agent checks the files; the owner watches the video and does the publishing 
   spec, never by hand: `<video controls playsinline preload="none" poster="/video/promo.jpg">`
   with `promo.webm` and `promo.mp4` as sources and `promo.vtt` as a default English `<track>`.
   No autoplay.
-- **Google Play:** the YouTube link can replace the store listing's current video,
-  `android/assets/multiply.mp4`.
+- **Google Play:** the store listing's video is this one: its YouTube link (it replaced
+  `android/assets/multiply.mp4`, the Robot game played through).
 
 Remake the video after a game shown in it is rebuilt.
