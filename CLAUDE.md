@@ -261,7 +261,7 @@ shows); the rest at the top is built by make.
   emulators; none can run here) runs `android/app-test.py`: the app survives its page engine
   dying (`onRenderProcessGone`), every game opens and plays in the app with no console error
 (how a game plays is only a note there: play-test.py's job; since 2026-12-16), no crash or ANR
-  (ANDROID.md, "Emulator test"); release step 0 checks it passed. F-Droid (docs/F-DROID.md; submitted 2026-12-18 as fdroiddata merge request 62913, in review): each release's
+  (ANDROID.md, "Emulator test"); release step 0 checks it passed. F-Droid (docs/F-DROID.md; first merge request closed 2026-12-18: 6 months in public needed, so resubmit from 2027-05-12 with F-Droid's template): each release's
   pages go to the separate public repo functional-ai-inc/multiply.by-app-pages, a submodule at
   `android/pages` (the build copies it in when assets/site is empty; `-Punsigned` for F-Droid).
 - F-Droid: notes in `docs/F-DROID.md`, rendered by `make` to /f-droid/ like ANDROID.md.
