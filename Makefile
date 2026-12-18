@@ -159,7 +159,7 @@ ios-icon: $(IOS_ICON)
 $(IOS_ICON): android/icon.svg bin/render-svg.py
 	python3 bin/render-svg.py android/icon.svg $@.tmp.png 1024
 	python3 -c "from PIL import Image; i = Image.open('$@.tmp.png').convert('RGBA'); \
-	  b = Image.new('RGB', i.size, (255, 237, 213)); b.paste(i, mask=i.split()[3]); b.save('$@')"
+	  b = Image.new('RGB', i.size, (5, 8, 5)); b.paste(i, mask=i.split()[3]); b.save('$@')"
 	rm -f $@.tmp.png
 .PHONY: ios-icon
 
@@ -253,8 +253,8 @@ $(filter icon-%,$(ICONS)): icon-%.png: icon.svg bin/render-svg.py
 	python3 bin/render-svg.py icon.svg $@.tmp.png $*
 	mv $@.tmp.png $@
 
-# The web app's icons: the Android app's X with a "PWA" badge (head.txt), rendered with Chromium
-# by bin/render-svg.py.
+# The web app's icons: the orange X (the Android app's icon until 2026-12-18) with a "PWA" badge
+# (head.txt), rendered with Chromium by bin/render-svg.py.
 pwa-icon-192.png pwa-icon-512.png: pwa-icon-%.png: pwa-icon.svg bin/render-svg.py
 	python3 bin/render-svg.py pwa-icon.svg $@.tmp.png $*
 	mv $@.tmp.png $@

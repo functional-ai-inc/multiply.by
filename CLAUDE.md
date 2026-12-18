@@ -126,8 +126,9 @@ shows); the rest at the top is built by make.
   removes the line in the Android app) and pwa-head.html, which build-it/Makefile inserts into
   Build It's model build (`build-it/page.html` -> `index.html`, so a head.txt change needs no
   model call). The app icon (`pwa-icon-*.png`, rendered by `render-svg.py`; also the iPhone
-  apple-touch-icon in head.html) is the Android app's X with a crimson "PWA" badge, so the two
-  installed apps differ: in the corner, or at the bottom center in the maskable one (a round
+  apple-touch-icon in head.html) is an orange-to-crimson X on peach (the Android app's icon until
+  2026-12-18; the apps now have a glowing green x in angle brackets on black) with a crimson "PWA"
+  badge: in the corner, or at the bottom center in the maskable one (a round
   Android launcher icon would crop a corner badge). The tab icon stays "2x2".
 - About: `make` in `about/` (Opus via `about/run-claude.py`: Anthropic API here, OpenRouter if that fails).
 - Catalog (`/catalog/`, since 2026-12-11; spec `catalog/page.txt`, menu item CATALOG, current there):
