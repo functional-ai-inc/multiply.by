@@ -34,16 +34,15 @@ BUILD STEPS
    build) with build/pwa-head.html inserted before </head> becomes build-it/index.html.
 5. icon-192.png and icon-512.png (the site's "2x2", for any large icon use) are converted from
    icon.svg with ImageMagick at exactly 192x192 and 512x512 pixels.
-6. THE APP ICON (the installed web app and the apple-touch-icon): the Android app's icon (an
-   orange-to-crimson x with a soft shadow on a peach gradient, android/icon.svg, copied here) with
-   a crimson "PWA" badge, so the web app and the Android app look different side by side. Two
-   versions, both rendered by render-svg.py (Chromium: ImageMagick drops the gradients, shadow and
-   text): pwa-icon.svg, the badge in the bottom-right corner (desktop, iPhone; inside the corner
+6. THE APP ICON (the installed web app and the apple-touch-icon): an orange-to-crimson x with a
+   soft shadow on a peach gradient (the Android app's icon until 2026-12-18; the apps now have a
+   green x in angle brackets on black, android/icon.svg, and this one stays) with a crimson "PWA"
+   badge. Two versions, both rendered by render-svg.py (Chromium: ImageMagick drops the
+   gradients, shadow and text): pwa-icon.svg, the badge in the bottom-right corner (desktop, iPhone; inside the corner
    iPhone rounds off), as pwa-icon-192.png and pwa-icon-512.png; and pwa-icon-maskable.svg, the
    badge smaller at the bottom center, inside the central circle of 80% of the width that Android
    never crops (a corner badge would be cut off by a round launcher icon), as
-   pwa-icon-maskable-512.png, the manifest's "maskable" icon. If android/icon.svg changes, copy
-   its new design into both SVGs below.
+   pwa-icon-maskable-512.png, the manifest's "maskable" icon.
 7. og-image.png (the link preview picture, 1200x630) is converted from og-image.svg.
 
 The result in the site folder: index.html, base/index.html, build-it/index.html,
@@ -95,8 +94,8 @@ HOW IT WORKS
   shows up slowly; to change it, also change the file name (for example og-image-2.png) in the
   og:image tag and in the Makefile.
 - The site's tab icon is "2x2" drawn with strokes only (no text or fonts), so it renders the same
-  with any SVG converter. The app icon (installed web app, iPhone home screen) is the X with the
-  PWA badge (step 6).
+  with any SVG converter. The app icon (installed web app, iPhone home screen) is the orange X
+  with the PWA badge (step 6).
 
 FILES
 -----
