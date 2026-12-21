@@ -26,7 +26,11 @@ shows); the rest at the top is built by make.
   /games/, which nginx now sends
   to /); `/base/` is the base game (spec `game.txt`); each gamified game is in its own folder (`/trains/`, ...);
   `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model, effort and build time;
-  `/about/`. Every page's SOURCE opens its prompt page, `prompt/` beside it (the front page's
+  `/about/`. On a GAME, SOURCE opens the game's card on Build It, https://multiply.by/build-it/#trains
+  (since 2026-12-21: game.txt gives `https://multiply.by/build-it/` and the frame's script in
+  layout.txt adds `#` and the folder read from the page's address; games get it when rebuilt, and
+  mk-gamify, page-check and play-test accept the old `prompt/` too). Every other page's SOURCE
+  opens its prompt page, and every page still has one, `prompt/` beside it (the front page's
   is `/prompt/`, the base game's `/base/prompt/`): the folder's prompt.txt in a box with a copy
   button (copies it exactly; since 2026-12-16 a game's short prompt is shown FLOWING, by the same
   rule as Build It's cards and the Catalog, so the three look like one file; the full specs, which
@@ -34,8 +38,12 @@ shows); the rest at the top is built by make.
   made by `make` with `txt-html.py` (generated, git-ignored; `make prompt-pages` makes only these). Pages built before this
   change still link to prompt.txt until they are rebuilt.
 - `layout.txt` is the frame shared by every page: title band with the "x" logo (both link to
-  https://multiply.by/), share icon and desktop share menu, THE ONE MENU of every page, footer. The
-  menu: always visible MUTE (games), the GAMES icon (four squares), BUILD IT and SOURCE (outlined
+  https://multiply.by/), share icon and desktop share menu (not on games since 2026-12-21: children
+  play there and its links lead to social networks; a game leaves out the frame's SHARE slot, and
+  page-check only notes the icon on a game built before), THE ONE MENU of every page, footer. The
+  menu: always visible MUTE (games), the GAMES icon (four squares), PROGRESS (a rising arrow, since
+  2026-12-21; it has priority over BUILD IT, which on phones is the wrench alone, its words in the
+  panel; pages get it when rebuilt, page-check notes it missing), BUILD IT and SOURCE (outlined
   buttons); on phones a menu button (three lines) opens a panel with GAME BOARD (icon and words),
   ABOUT, CATALOG (since 2026-12-11; games get it when rebuilt) and, on games, RULES; on tablets and computers all in one row (GAME BOARD an outlined
   button) where the row fits the page column (since 2026-12-15 the frame's `fitMenu()` keeps the
@@ -51,7 +59,7 @@ shows); the rest at the top is built by make.
   over a tenth missing fails; the script's strings; the HTML lines; so a minified frame passes and
   a redrawn one fails). Since 2026-12-07 it only NOTES a difference (mk-gamify, mk-custom, the
   Makefiles, chat-gpt-local.md): the owner cares about function, not looks, so the gate is
-  `page-check.py`'s frame check, which tests what the frame does (links, phone menu, a working
+  `page-check.py`'s frame check, which tests what the frame does (links, phone menu, on pages that are not games a working
   share of the Build It link: share sheet or Copy link, the eight services only a note; MUTE,
   nothing cut off or overlapping, footer) whatever its code. The code
   block stays the recommended way to build the frame; change the frame by editing it.
@@ -130,6 +138,13 @@ shows); the rest at the top is built by make.
   2026-12-18; the apps now have a glowing green x in angle brackets on black) with a crimson "PWA"
   badge: in the corner, or at the bottom center in the maskable one (a round
   Android launcher icon would crop a corner badge). The tab icon stays "2x2".
+- Progress (`/progress/`, since 2026-12-21; spec `progress/page.txt`, menu item PROGRESS): the
+  2-9 x 2-9 grid of facts, each New, Needs review, Practicing or Mastered from the site-wide
+  storage key `multiply_by_history` ("3x7": "0111", the last 10 answers, smaller factor first),
+  which every game writes at each answer (game.txt's FACT HISTORY; never cleared by a game's
+  reset; games get it when rebuilt, page-check's `history` notes it missing). The page's "Clear
+  progress" is the only thing that removes it. Built by `make` in `progress/` (Opus via
+  about/run-claude.py), only when missing, like About.
 - About: `make` in `about/` (Opus via `about/run-claude.py`: Anthropic API here, OpenRouter if that fails).
 - Catalog (`/catalog/`, since 2026-12-11; spec `catalog/page.txt`, menu item CATALOG, current there):
   every game's own block from its finish screen ("Plane Facts", ...; no win line, stage pictures,
@@ -174,7 +189,7 @@ shows); the rest at the top is built by make.
   that venv first on PATH and sets PY (python3: the venv's when there is one; since 2026-12-16 no python3.10). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
   and og-image.png rendered with Chromium (check-scripts.py, render-svg.py).
 - Custom games: `../bin/mk-custom` from the game's folder; it combines game.txt + layout.txt + the
-  folder's `custom.txt` (put at the top), sets GAME to the folder name and SOURCE to the folder.
+  folder's `custom.txt` (put at the top), sets GAME to the folder name (SOURCE stays game.txt's Build It link).
   Served at /<folder>/ (no redirects).
   - The division game (`divide/`, Divide.by) was removed on 2026-11-23 (Evolution covers missing
     factors). https://divide.by redirects to /divide/ and nginx sends /divide/ (with /games/) to
@@ -186,8 +201,8 @@ shows); the rest at the top is built by make.
     many broken builds). The hand-made `custom.txt` of the first build (by mk-custom) was deleted
     on 2026-11-29 (nothing used it); it is in git history.
 - Gamified games from a short prompt (e.g. `trains/`): `../bin/mk-gamify` from the game's folder. The
-  folder's prompt.txt is a few lines of prompt (not a CUSTOMIZATION section); the game's SOURCE opens
-  it (as `prompt/`, which mk-gamify also makes). The folder's `model` file names the model (carbon, fable, opus, gpt, kimi or a full id; no
+  folder's prompt.txt is a few lines of prompt (not a CUSTOMIZATION section); its page is `prompt/`
+  (which mk-gamify also makes), and the game's SOURCE opens its card on Build It. The folder's `model` file names the model (carbon, fable, opus, gpt, kimi or a full id; no
   default) and, on an optional second line `effort LEVEL` (low, medium, high, xhigh, max; since
   2026-12-07), the effort; default high, MK_EFFORT overrides it. Dinosaurs has `effort medium`
   (at high, Fable's thinking ran a build past its 128K output limit). Since 2026-12-02 ANY ONE API KEY builds everything (`pick_call` in mk-gamify, also
@@ -213,7 +228,7 @@ shows); the rest at the top is built by make.
   plain text a fetch gives), nothing else:
   no added instructions, no preset SOURCE or GAME. The page in the answer becomes index.html (the
   text before it, customization.txt), checked but never changed: scripts must parse and SOURCE
-  must open the folder's `prompt/` (relative `prompt/` or its full address), or nothing is published; a GAME shared with another game is
+  must be `https://multiply.by/build-it/` (or with `#FOLDER`), or nothing is published; a GAME shared with another game is
   reported. It also keeps a copy of each build (index.html,
   customization.txt, build.txt with model, tokens, cost, time) in a subfolder per model
   (`trains/carbon/`, `trains/fable/`, served for comparison). A failed build keeps the raw answer in

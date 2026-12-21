@@ -11,7 +11,7 @@ STORE_SHOTS = android/assets/phone/phone-01-about.png
 # Every page's prompt as a web page too: FOLDER/prompt.txt -> FOLDER/prompt/index.html
 # (https://multiply.by/FOLDER/prompt/), and the front page's prompt.txt -> prompt/index.html.
 PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html about/prompt/index.html \
-  build-it/prompt/index.html catalog/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
+  build-it/prompt/index.html catalog/prompt/index.html progress/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
 # PY, the Python for the model calls, and the build's Python on PATH: tools.mk.
 include bin/tools.mk
@@ -48,7 +48,7 @@ endif
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
 all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html video/VIDEO.txt $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
-  $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
+  $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html progress/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
 prompt-pages: $(PROMPT_PAGES)
@@ -66,7 +66,7 @@ endif
 
 # ABOUT and BUILD IT, only when missing (their own Makefiles rebuild them). Build It's screenshots
 # are taken of the games just built, served by serve-local.
-about/prompt.txt build-it/prompt.txt catalog/prompt.txt:
+about/prompt.txt build-it/prompt.txt catalog/prompt.txt progress/prompt.txt:
 	$(MAKE) -C $(@D) prompt.txt
 
 about/index.html: | about/prompt.txt
@@ -81,12 +81,16 @@ build-it/index.html: | $(GAME_PAGES) base/index.html build-it/prompt.txt build/p
 catalog/index.html: | catalog/prompt.txt
 	$(MAKE) -C catalog index.html PY=$(PY)
 
+# PROGRESS (https://multiply.by/progress/): only when missing, like About.
+progress/index.html: | progress/prompt.txt
+	$(MAKE) -C progress index.html PY=$(PY)
+
 catalog-copies: | $(GAME_PAGES)
 	bin/serve-local $(MAKE) -C catalog copies PY=$(PY)
 .PHONY: catalog-copies
 
 # THE BASE GAME (https://multiply.by/base/)
-# Its complete prompt (base/prompt.txt, the file its SOURCE links to): game.txt with the
+# Its complete prompt (base/prompt.txt, shown on its prompt/ page and Build It's Base Game card): game.txt with the
 # site's shared layout.txt put in at its "#include layout.txt" line.
 $(SPEC): specs/game.txt specs/layout.txt bin/assemble-spec
 	mkdir -p base

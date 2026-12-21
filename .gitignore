@@ -143,3 +143,8 @@
 
 # Notes and tools kept at the top: the ChatGPT rebuild command.
 __pycache__/
+!/progress/
+/progress/*
+!/progress/README.md
+!/progress/page.txt
+!/progress/Makefile
