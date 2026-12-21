@@ -11,10 +11,10 @@ name: Android test
 on:
   push:
     branches: [main]
-    paths: ['android/**', '!android/assets/**', 'how-its-made/Makefile',
+    paths: ['android/**', '!android/assets/**', 'build-it/Makefile',
             '.github/workflows/android-test.yml']
   pull_request:
-    paths: ['android/**', '!android/assets/**', 'how-its-made/Makefile',
+    paths: ['android/**', '!android/assets/**', 'build-it/Makefile',
             '.github/workflows/android-test.yml']
   workflow_dispatch:
 
