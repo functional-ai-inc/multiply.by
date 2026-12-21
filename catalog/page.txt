@@ -139,47 +139,47 @@ facts of its own and is not on this page)
 - Robot Workshop
   - Key: robot
   - Game address: https://multiply.by/robot/
-  - Icon: /build-it/robot-icon.webp
+  - Icon: /how-its-made/robot-icon.webp
 - Dot Array
   - Key: dots
   - Game address: https://multiply.by/dots/
-  - Icon: /build-it/dots-icon.webp
+  - Icon: /how-its-made/dots-icon.webp
 - Dinosaurs
   - Key: dino
   - Game address: https://multiply.by/dino/
-  - Icon: /build-it/dino.svg
+  - Icon: /how-its-made/dino.svg
 - Monster
   - Key: monster
   - Game address: https://multiply.by/monster/
-  - Icon: /build-it/monster-icon.webp
+  - Icon: /how-its-made/monster-icon.webp
 - Block Craft
   - Key: blocks
   - Game address: https://multiply.by/blocks/
-  - Icon: /build-it/blocks-icon.webp
+  - Icon: /how-its-made/blocks-icon.webp
 - Trains
   - Key: trains
   - Game address: https://multiply.by/trains/
-  - Icon: /build-it/trains-icon.webp
+  - Icon: /how-its-made/trains-icon.webp
 - Planes
   - Key: planes
   - Game address: https://multiply.by/planes/
-  - Icon: /build-it/planes-icon.webp
+  - Icon: /how-its-made/planes-icon.webp
 - Reward
   - Key: reward
   - Game address: https://multiply.by/reward/
-  - Icon: /build-it/reward-icon.webp
+  - Icon: /how-its-made/reward-icon.webp
 - Evolution
   - Key: evolution
   - Game address: https://multiply.by/evolution/
-  - Icon: /build-it/evolution-icon.webp
+  - Icon: /how-its-made/evolution-icon.webp
 - Chinese
   - Key: chinese
   - Game address: https://multiply.by/chinese/
-  - Icon: /build-it/chinese-icon.webp
+  - Icon: /how-its-made/chinese-icon.webp
 - Test
   - Key: test
   - Game address: https://multiply.by/test/
-  - Icon: /build-it/test-icon.webp
+  - Icon: /how-its-made/test-icon.webp
 
 ORDERS: the SHORT NAME. The order is written into the page when it is built, never shuffled. The
 Base Game, in the list below, is left out.
