@@ -11,12 +11,12 @@ STORE_SHOTS = android/assets/phone/phone-01-about.png
 # Every page's prompt as a web page too: FOLDER/prompt.txt -> FOLDER/prompt/index.html
 # (https://multiply.by/FOLDER/prompt/), and the front page's prompt.txt -> prompt/index.html.
 PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html about/prompt/index.html \
-  how-its-made/prompt/index.html catalog/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
+  build-it/prompt/index.html catalog/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
 # PY, the Python for the model calls, and the build's Python on PATH: tools.mk.
 include bin/tools.mk
-# The games on the site: how-its-made/Makefile's list (grid.md's games), each built by mk-gamify.
-GAMES := $(shell sed -n 's/^GAMES *= *//p' how-its-made/Makefile)
+# The games on the site: build-it/Makefile's list (grid.md's games), each built by mk-gamify.
+GAMES := $(shell sed -n 's/^GAMES *= *//p' build-it/Makefile)
 GAME_PAGES = $(GAMES:%=%/index.html)
 ifdef MODEL
 export MK_MODEL := $(MODEL)
@@ -43,12 +43,12 @@ endif
 # `make MODEL=claude-opus-5-5` (any name a model file takes) builds every page with that model.
 # A game is rebuilt when its prompt.txt, its model file or /gamify/ (gamify.md, grid.md,
 # orders.txt, the base prompt) is newer than its page; `make KEEP_GAMES=1` keeps every built game
-# as it is (and still builds a missing one). About and How It's Made are built here ONLY
+# as it is (and still builds a missing one). About and Build It are built here ONLY
 # WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
 all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html video/VIDEO.txt $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
-  $(GAME_PAGES) about/index.html how-its-made/index.html catalog-copies catalog/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
+  $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
 prompt-pages: $(PROMPT_PAGES)
@@ -64,16 +64,16 @@ $(GAME_PAGES): %/index.html: %/prompt.txt %/model gamify/index.html | base/index
 endif
 	cd $(@D) && $(PY) ../bin/mk-gamify
 
-# ABOUT and HOW IT'S MADE, only when missing (their own Makefiles rebuild them). How It's Made's screenshots
+# ABOUT and BUILD IT, only when missing (their own Makefiles rebuild them). Build It's screenshots
 # are taken of the games just built, served by serve-local.
-about/prompt.txt how-its-made/prompt.txt catalog/prompt.txt:
+about/prompt.txt build-it/prompt.txt catalog/prompt.txt:
 	$(MAKE) -C $(@D) prompt.txt
 
 about/index.html: | about/prompt.txt
 	$(MAKE) -C about index.html PY=$(PY)
 
-how-its-made/index.html: | $(GAME_PAGES) base/index.html how-its-made/prompt.txt build/pwa-head.html
-	bin/serve-local $(MAKE) -C how-its-made PY=$(PY)
+build-it/index.html: | $(GAME_PAGES) base/index.html build-it/prompt.txt build/pwa-head.html
+	bin/serve-local $(MAKE) -C build-it PY=$(PY)
 
 # THE CATALOG (https://multiply.by/catalog/): the page only when missing, like About; its copies of
 # the games' finish screens (catalog/GAME.html) every time a game is newer than its copy, taken of
@@ -103,7 +103,7 @@ gamify/index.html: specs/gamify.md specs/grid.md specs/orders.txt $(SPEC) bin/ga
 	python3 bin/gamify-html.py specs/gamify.md specs/grid.md specs/orders.txt $(SPEC) > gamify/index.html.tmp
 	mv gamify/index.html.tmp gamify/index.html
 
-# The prompt pages: the prompt.txt text (a game's short prompt flowing, as on How It's Made and the Catalog), in a box with a copy button (bin/txt-html.py). No AI model.
+# The prompt pages: the prompt.txt text (a game's short prompt flowing, as on Build It and the Catalog), in a box with a copy button (bin/txt-html.py). No AI model.
 prompt/index.html: prompt.txt bin/txt-html.py
 	mkdir -p prompt
 	python3 bin/txt-html.py prompt.txt > prompt/index.html.tmp
@@ -164,11 +164,11 @@ $(IOS_ICON): android/icon.svg bin/render-svg.py
 .PHONY: ios-icon
 
 # The Play store screenshots (android/assets/phone/, tablet-7/, tablet-10/), retaken when a page
-# they show changes. store-assets.py photographs the LIVE site (not serve-local: How It's Made fetches
+# they show changes. store-assets.py photographs the LIVE site (not serve-local: Build It fetches
 # each game's prompt.txt and build.txt from https://multiply.by/, which a page served from another
 # address may not read), so this runs after the page is published (as every build here is).
 # Needs Playwright with Chromium; about two minutes.
-$(STORE_SHOTS): about/index.html how-its-made/index.html index.html android/store-assets.py
+$(STORE_SHOTS): about/index.html build-it/index.html index.html android/store-assets.py
 	cd android && python3 store-assets.py --only phone,tablet
 
 # https://multiply.by/chat-gpt-local.html: how Claude Code on the owner's desktop (with Claude in
@@ -228,7 +228,7 @@ $(FILES) &: $(HEAD) bin/extract-files.py
 build/head.html: $(HEAD) bin/extract-files.py
 	python3 bin/extract-files.py $(HEAD) build head.html
 
-# The web app's head tags (manifest, app icon, pwa.js), which how-its-made/Makefile puts into How It's Made.
+# The web app's head tags (manifest, app icon, pwa.js), which build-it/Makefile puts into Build It.
 build/pwa-head.html: $(HEAD) bin/extract-files.py
 	python3 bin/extract-files.py $(HEAD) build pwa-head.html
 
@@ -272,7 +272,7 @@ og-image.png: og-image.svg bin/render-svg.py
 # index.html. Remade on every make (it takes a moment); it never depends on a page's date (only
 # order-only, so that a fresh clone's pages are there first), so making it never rebuilds a page.
 # Pages are listed in bin/make-sitemap.py.
-sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html how-its-made/index.html catalog/index.html
+sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html build-it/index.html catalog/index.html
 	python3 bin/make-sitemap.py > sitemap.xml.tmp
 	mv sitemap.xml.tmp sitemap.xml
 
