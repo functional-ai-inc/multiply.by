@@ -14,7 +14,7 @@ protocol, spoken directly: Playwright can't attach to an Android WebView).
    Android does when memory runs out). The app must stay open and reload that game. A second
    kill within a minute: the app stays open on the front page. A third: the app closes (by
    design, MainActivity.onRenderProcessGone), rather than reload in a loop.
-2. PLAY: each game (how-its-made/Makefile's GAMES, and base) is played to its end screen with about a
+2. PLAY: each game (build-it/Makefile's GAMES, and base) is played to its end screen with about a
    quarter of the answers wrong, as play-test.py does on the website. FAILS only on what the app
    can cause: a game that does not open, a console error or an uncaught exception (a file the app
    does not bundle, an API WebView lacks). How a game plays (a question that stops advancing, an
@@ -41,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser()
 ap.add_argument("--apk", required=True)
 ap.add_argument("--out", default="app-test-out")
-ap.add_argument("--games", help="comma-separated folders (default: how-its-made/Makefile's GAMES and base)")
+ap.add_argument("--games", help="comma-separated folders (default: build-it/Makefile's GAMES and base)")
 ap.add_argument("--wrong", type=float, default=0.25)
 ap.add_argument("--max", type=int, default=200, help="moves before giving up on a game")
 args = ap.parse_args()
@@ -443,7 +443,7 @@ def main():
     if args.games:
         games = [g.strip() for g in args.games.split(",") if g.strip()]
     else:
-        mk = open(os.path.join(HERE, "..", "how-its-made", "Makefile")).read()
+        mk = open(os.path.join(HERE, "..", "build-it", "Makefile")).read()
         games = ["base"] + re.search(r"^GAMES\s*=\s*(.+)$", mk, re.M)[1].split()
     adb("wait-for-device")
     adb("root", check=False)

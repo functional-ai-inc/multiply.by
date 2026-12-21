@@ -56,8 +56,8 @@ PHONE = [
     # after them).
     ("02-about-more", "/about/", 0, ".more",
      "#a-bonus-at-the-end, #a-bonus-at-the-end ~ * { display: none !important; }", "main"),
-    # How It's Made's first game card, drawn smaller so its whole prompt fits.
-    ("03-build-it", "/how-its-made/", 0, "#grid", None, "#grid > :first-child", 560),
+    # Build It's first game card, drawn smaller so its whole prompt fits.
+    ("03-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 560),
     # Later in the About card: How the site and the app were built, Portability and Scalability (what
     # follows them is left out).
     # Drawn a little wider (420) so the card's end fits.
@@ -70,9 +70,9 @@ PHONE = [
     ("07-dino", "/dino/", 5),
     ("08-evolution", "/evolution/", 5),
     ("09-planes", "/planes/", 5),
-    # The three build cards at the bottom of How It's Made (Android, iOS, Website), drawn wider so all
+    # The three build cards at the bottom of Build It (Android, iOS, Website), drawn wider so all
     # three fit in one picture.
-    ("10-build-apps", "/how-its-made/", 0, "#android-build", None, "#website-build", 710),
+    ("10-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 710),
 ]
 # Tablet screenshots (optional on Play, needed to be featured on tablets): the app is held
 # upright, so these are portrait too, and 9:16 like the phone's: Play's tablet slots take only
@@ -81,7 +81,7 @@ PHONE = [
 # (or the entry's own, if wider), so it fills the picture as on the phone instead of sitting
 # small in the middle of a tablet-wide page.
 TABLETS = [("tablet-7", 600, 1080, 1920), ("tablet-10", 800, 1440, 2560)]
-# The same pictures as the phone's (About's sections, How It's Made, the game board), at tablet size.
+# The same pictures as the phone's (About's sections, Build It, the game board), at tablet size.
 TABLET_PAGES = PHONE
 # Desktop screenshots (Play's "Desktop assets", shown on Chromebooks): the site's own pages in
 # landscape (the app itself is held upright, so no games here), same tuple as PHONE.
@@ -92,11 +92,11 @@ DESKTOP = [
     ("02-about-more", "/about/", 0, ".more",
      "#video-guide, #video-guide ~ * { display: none !important; }", "main", 1640),
     ("03-games", "/", 0),
-    # How It's Made's first row of game cards, whole prompts included (the title band and the page
+    # Build It's first row of game cards, whole prompts included (the title band and the page
     # title cut off), drawn at 1760 so the row fits.
-    ("04-build-it", "/how-its-made/", 0, "#grid", None, "#grid > :first-child", 1760),
+    ("04-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 1760),
     # The three build cards, one above the other, drawn at 1920 so all three fit.
-    ("05-build-apps", "/how-its-made/", 0, "#android-build", None, "#website-build", 1920),
+    ("05-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 1920),
 ]
 VIDEO_PAGE = "/robot/"
 VIDEO_SLOW = [False, False, True, False, False, True, False, False, True, False]  # True: wrong
