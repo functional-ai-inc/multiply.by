@@ -310,7 +310,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
           // 4. No Google Play in the App Store app (App Review guideline 2.3.10, IOS.md): the
           //    footer's "Get the app" column (badge and trademark line) goes, any other paragraph
-          //    with a Play link goes (How It's Made's "Skip the build: get the ready-made app on Google
+          //    with a Play link goes (Build It's "Skip the build: get the ready-made app on Google
           //    Play."), and the Android card's trademark line names Android only. The footer's
           //    grid closes up to the columns left. The rating card (#rate-app, shown in the apps)
           //    stays, its link turned into "Rate it on the App Store": Apple's rating sheet
