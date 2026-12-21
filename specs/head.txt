@@ -1,12 +1,12 @@
 HEAD TAGS FOR MULTIPLY.BY
 =========================
 This file adds the tab icon and the link preview tags to the front page (the game board) and the
-base game, and the installable web app (PWA): the Build It page (https://multiply.by/build-it/) has
+base game, and the installable web app (PWA): the How It's Made page (https://multiply.by/how-its-made/) has
 the line "Or skip the Play Store and install the web app for offline use.", and tapping its words
 "install the web app" installs the site as an app that works offline. That line is the ONLY install
 point: there is no INSTALL button, no install button on the finish screen and no install point in
 the How to Play popup. The Android app on Google Play is the other way to install it. home.txt,
-game.txt and build-it/page.txt describe only the pages; everything here is added after the model's
+game.txt and how-its-made/page.txt describe only the pages; everything here is added after the model's
 build.
 
 IMPORTANT: installing and offline play work only when the site is served over HTTPS (or from
@@ -30,8 +30,8 @@ BUILD STEPS
 3. base/index.html (https://multiply.by/base/) is build/index.html, and index.html
    (https://multiply.by/) is build/home/index.html, each with the contents of build/head.html
    inserted on the line just before </head>. Each plain page must contain exactly one </head>.
-4. `make` in build-it/ does the same for the Build It page: build-it/page.html (the model's
-   build) with build/pwa-head.html inserted before </head> becomes build-it/index.html.
+4. `make` in how-its-made/ does the same for the How It's Made page: how-its-made/page.html (the model's
+   build) with build/pwa-head.html inserted before </head> becomes how-its-made/index.html.
 5. icon-192.png and icon-512.png (the site's "2x2", for any large icon use) are converted from
    icon.svg with ImageMagick at exactly 192x192 and 512x512 pixels.
 6. THE APP ICON (the installed web app and the apple-touch-icon): an orange-to-crimson x with a
@@ -45,7 +45,7 @@ BUILD STEPS
    pwa-icon-maskable-512.png, the manifest's "maskable" icon.
 7. og-image.png (the link preview picture, 1200x630) is converted from og-image.svg.
 
-The result in the site folder: index.html, base/index.html, build-it/index.html,
+The result in the site folder: index.html, base/index.html, how-its-made/index.html,
 manifest.webmanifest, sw.js, pwa.js, icon.svg, icon-192.png, icon-512.png, pwa-icon.svg,
 pwa-icon-maskable.svg, pwa-icon-192.png, pwa-icon-512.png, pwa-icon-maskable-512.png, og-image.svg,
 og-image.png.
@@ -54,7 +54,7 @@ HOW IT WORKS
 ------------
 - head.html sets the theme colour and the icons (the small SVG icon for the browser tab, the X
   app icon with its PWA badge for an iPhone home screen).
-- pwa-head.html (Build It only) links the manifest, the theme colour and the app icon, and loads
+- pwa-head.html (How It's Made only) links the manifest, the theme colour and the app icon, and loads
   pwa.js from the <head>, so it runs before the page has loaded: Chrome's install offer
   (`beforeinstallprompt`) fires only once and often early. pwa.js calls preventDefault on it,
   which stops Chrome's own install bar, and keeps it for the link.
@@ -75,11 +75,11 @@ HOW IT WORKS
   at once) and a copy of each good response is kept; only when the network fails is the copy
   served (and, for a page never cached, the cached front page at /). pwa.js registers sw.js only
   when it is needed: when the player accepts the install (or Chrome reports `appinstalled`), when
-  the Build It page runs as the installed app, or when the device already has the worker (to keep
+  the How It's Made page runs as the installed app, or when the device already has the worker (to keep
   the copies fresh). It then sends sw.js a list to fetch and keep: the front page (the game
-  board), the base game, About, Build It, the app icons, the manifest and every game page Build It links
+  board), the base game, About, How It's Made, the app icons, the manifest and every game page How It's Made links
   to (same-site links ending in "/"), so every game works offline from the start. Players who
-  never install download only Build It's pwa.js, the manifest and the icon.
+  never install download only How It's Made's pwa.js, the manifest and the icon.
 - The manifest's start_url and scope are "/": the installed app opens on the front page, and the
   service worker (scope /) keeps every page of the site the player opens.
 - LINK PREVIEWS: head.html also carries Open Graph tags (og:title, og:description, og:image and
@@ -190,7 +190,7 @@ self.addEventListener('fetch', function (event) {
 ----- END FILE: sw.js -----
 
 ----- BEGIN FILE: pwa.js -----
-// Install support for Multiply.by, on the Build It page only. Loaded from <head>.
+// Install support for Multiply.by, on the How It's Made page only. Loaded from <head>.
 // The ONE install point is the words "install the web app" (a.pwa-install).
 (function () {
   var installPrompt = null;
@@ -256,7 +256,7 @@ self.addEventListener('fetch', function (event) {
   function offlineUrls() {
     var o = location.origin, urls = [];
     function add(u) { if (urls.indexOf(u) < 0) urls.push(u); }
-    ['/', '/base/', '/about/', '/build-it/', '/manifest.webmanifest',
+    ['/', '/base/', '/about/', '/how-its-made/', '/manifest.webmanifest',
       '/pwa-icon-192.png', '/pwa-icon-512.png', '/pwa-icon-maskable-512.png', '/icon.svg'].forEach(function (p) { add(o + p); });
     var links = document.querySelectorAll('a[href]');
     for (var i = 0; i < links.length; i++) {

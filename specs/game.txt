@@ -722,9 +722,9 @@ page:
 
 - MENU on this page: the site's menu (MENU BAR in SITE LAYOUT) with this game's own items: MUTE
   (the speaker icon) at the left end of the bar, always visible; RULES (INFO) in the MENU PANEL
-  after GAMES, ABOUT and CATALOG; then the GAMES icon and the outlined BUILD IT and SOURCE buttons. On a
-  phone the bar shows MUTE, GAMES, BUILD IT, SOURCE and the menu button; on wider screens one
-  row: MUTE, ABOUT, CATALOG, RULES, the GAME BOARD button, BUILD IT, SOURCE. No HOME, and RESET is NOT in
+  after GAMES, ABOUT and CATALOG; then the GAMES icon and the outlined HOW IT'S MADE and SOURCE buttons. On a
+  phone the bar shows MUTE, GAMES, HOW IT'S MADE, SOURCE and the menu button; on wider screens one
+  row: MUTE, ABOUT, CATALOG, RULES, the GAME BOARD button, HOW IT'S MADE, SOURCE. No HOME, and RESET is NOT in
   the menu: it is inside the How to Play panel (RESET below). No item is the current page. MUTE
   and RULES have the `menu-item` class. There is no DEMO item. The score is NOT in this bar; it is in
   the INDICATORS next to the question.
@@ -739,7 +739,7 @@ page:
 - The share icon on this page:
   - Shown in every mode, during play and behind the finish screen. It is outside #game-area,
     so tapping it never starts the timer.
-  - It shares `SITE_LINK` (https://multiply.by/build-it/) with the site's three-line message,
+  - It shares `SITE_LINK` (https://multiply.by/how-its-made/) with the site's three-line message,
     exactly as on every page (SHARE THE SITE): never the current set or this page's address.
   - Answers count on `pointerdown` and the answer buttons are briefly `disabled` after each answer,
     so the share menu's CLOSING ON A PRESS OUTSIDE matters here: a press on an answer while the
@@ -866,7 +866,7 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
 - Covers the app container (`position: absolute; inset: 0;`, z-index 40, an opaque white
   background: nothing of the game shows through it) EXCEPT the title band and the menu bar: those two stay on top of it,
   sharp and working (`position: relative; z-index: 41`), so a player who has won can still go to
-  GAMES, BUILD IT, SOURCE or the menu, mute, or tap the logo or title band for the other games. The overlay's
+  GAMES, HOW IT'S MADE, SOURCE or the menu, mute, or tap the logo or title band for the other games. The overlay's
   content is never hidden under them: it has a top padding as tall as the title band and menu bar
   together (set from their heights when the overlay is shown and on resize), and it scrolls inside
   itself if it does not fit. Content centered in a column: "You Won!" (2.25rem, bold, #16a34a),
