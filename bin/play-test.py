@@ -17,7 +17,7 @@ file at most --max-page KB, each embedded image at most 80 KB, all of them toget
 450 KB, and no image embedded twice (the same data URI in two places). MENU PANEL: on a page with the site's
 menu button (#menu-toggle, shown on phones), the test first opens the panel and taps an answer:
 that tap must ONLY close the panel (the question and the answers stay as they were). The open panel
-must be a dropdown under the bar, and the bar's GAMES, HOW IT'S MADE, SOURCE and menu button stay on screen. MENU ITEMS
+must be a dropdown under the bar, and the bar's GAMES, BUILD IT, SOURCE and menu button stay on screen. MENU ITEMS
 (game.txt, gamify.md): the menu bar (#menu-bar, its panel included) has NO HOME and NO RESET item (the logo
 and title band open the front page; RESET is the "Start this set again" button in the Rules popup), and the
 page has that button outside the menu bar. SOURCE (gamify.md): a tap on #source-link (or the link worded SOURCE; href prompt/ or
@@ -200,7 +200,7 @@ def menu_check(pg):
         || document.getElementById('menu-toggle').closest('nav, header')
         || document.querySelector('nav')).getBoundingClientRect();
       const panel = document.getElementById('menu-panel').getBoundingClientRect();
-      const off = ['#games-link', '#how-its-made-link', '#source-link', '#menu-toggle']
+      const off = ['#games-link', '#build-it-link', '#source-link', '#menu-toggle']
         .map(sel => document.querySelector(sel)).filter(e => e && e.getClientRects().length)
         .filter(e => e.getBoundingClientRect().right > innerWidth + 0.5).map(e => e.id);
       return {below: panel.top >= bar.bottom - 1, off};

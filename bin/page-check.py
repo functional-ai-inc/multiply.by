@@ -14,12 +14,12 @@ page size). frame-check.py only notes how far the frame's code differs from layo
 
 THE SITE FRAME (every page; since 2026-12-07 the gate, while frame-check.py only notes how far the
 frame's code differs from layout.txt): checked by what it does, whatever its ids or colours:
-  frame      two links to https://multiply.by/ (logo/title, GAME BOARD), HOW IT'S MADE to /how-its-made/,
+  frame      two links to https://multiply.by/ (logo/title, GAME BOARD), BUILD IT to /build-it/,
              SOURCE to the page's prompt/; at the four sizes nothing in the title band or menu
              bar cut off, past the page column's edge or overlapping, the title not cut; the footer "Copyright (c) YEAR by
              Functional AI Inc. Published under the MIT License."; on a phone the menu button
              shows ABOUT (and RULES on a game) and Escape closes it; MUTE changes on a tap; the
-             share button gives a working way to share https://multiply.by/how-its-made/, on a
+             share button gives a working way to share https://multiply.by/build-it/, on a
              computer and on a phone: the share sheet with it, or a Copy link that copies it
              (owner, 2026-12-07); no share sheet on a phone, or a share menu without WhatsApp ..
              Email, is only a note.
@@ -72,7 +72,7 @@ says Keep playing) is on the heading's line (or, on a narrow phone, directly und
 results line.
 
 THE GAME BOARD (a page with .game-tile and no #answers): 12 tiles; 2 columns at 360px, 3 at 768px,
-4 at 1280px; no sideways scroll; each picture box 5:4, from how-its-made/*-icon.webp or dino.svg; the
+4 at 1280px; no sideways scroll; each picture box 5:4, from build-it/*-icon.webp or dino.svg; the
 score line with seeded storage: Dot Array "Best: 990 · Mistakes: 3" whole on one line, a game with
 progress and no best score "Correct: 8 · Mistakes: 2", an unplayed game an empty line at the same
 height; a tap on a tile saves its key in multiply_last_game.
@@ -340,7 +340,7 @@ FRAME_JS = r"""top => {
   const to = test => links.filter(a => { const u = abs(a); return u && test(u); });
   const site = u => /^(www\.)?multiply\.by$/.test(u.hostname);
   if (to(u => site(u) && u.pathname === '/').length < 2) out.push('no logo/title link and GAME BOARD link to https://multiply.by/ (two links to /)');
-  if (!to(u => site(u) && u.pathname === '/how-its-made/').length) out.push('no visible menu link to https://multiply.by/how-its-made/');
+  if (!to(u => site(u) && u.pathname === '/build-it/').length) out.push('no visible BUILD IT link to https://multiply.by/build-it/');
   const dir = here.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
   if (!to(u => u.href.replace(/[?#].*$/, '') === dir + 'prompt/' || /\/prompt\/?$/.test(u.pathname) && u.pathname.startsWith(new URL(dir).pathname)).length)
     out.push("no visible SOURCE link to this page's prompt/");
@@ -419,7 +419,7 @@ def frame_checks(browser, url, game, notes=None):
     out += [f"360x640: {e}" for e in p.errors]
     p.close()
     share_btn = "#share-site:visible, button[aria-label*=share i]:visible, button[title*=share i]:visible"
-    # SHARE (owner, 2026-12-07): REQUIRED is a working way to share https://multiply.by/how-its-made/:
+    # SHARE (owner, 2026-12-07): REQUIRED is a working way to share https://multiply.by/build-it/:
     # the phone's share sheet with it, or a Copy link that really puts it on the clipboard. The
     # eight services and the share sheet are layout.txt's recommended frame: their absence is a note.
     stub = """Object.defineProperty(navigator, 'share', {configurable: true, value: d => { window.__shared = d; return Promise.resolve(); }});"""
@@ -434,7 +434,7 @@ def frame_checks(browser, url, game, notes=None):
             continue
         b.first.click()
         pg.wait_for_timeout(400)
-        shared = "multiply.by/how-its-made" in pg.evaluate("() => JSON.stringify(window.__shared || null)")
+        shared = "multiply.by/build-it" in pg.evaluate("() => JSON.stringify(window.__shared || null)")
         copied = False
         copy = pg.locator("a:visible, button:visible", has_text=re.compile(r"^\s*copy( the)? link\s*$", re.I))
         if copy.count():
@@ -442,11 +442,11 @@ def frame_checks(browser, url, game, notes=None):
                 pg.evaluate("() => navigator.clipboard.writeText('')")
                 copy.first.click()
                 pg.wait_for_timeout(400)
-                copied = "multiply.by/how-its-made" in (pg.evaluate("() => navigator.clipboard.readText()") or "")
+                copied = "multiply.by/build-it" in (pg.evaluate("() => navigator.clipboard.readText()") or "")
             except Exception:
                 pass
         if not (shared or copied):
-            out.append(f"{where}: the share button gives no way to share https://multiply.by/how-its-made/ "
+            out.append(f"{where}: the share button gives no way to share https://multiply.by/build-it/ "
                        "(no share sheet with it, no Copy link that copies it)")
         if phone and not shared:
             notes.append("phone: no share sheet (navigator.share); Copy link only")
@@ -943,7 +943,7 @@ def check_board(browser, url):
           if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');
           tiles.forEach(t => { const img = t.querySelector('img'); if (!img) { out.push('a tile with no picture'); return; }
             const s = img.getAttribute('src') || '', r = img.getBoundingClientRect();
-            if (!/how-its-made\\/([a-z]+-icon\\.webp|dino\\.svg)$/.test(s)) out.push('picture not an icon: ' + s.slice(0, 60));
+            if (!/build-it\\/([a-z]+-icon\\.webp|dino\\.svg)$/.test(s)) out.push('picture not an icon: ' + s.slice(0, 60));
             if (Math.abs(r.height - r.width * 0.8) > 1.5) out.push('picture box not 5:4: ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
           const tile = k => tiles.find(t => new URL(t.href).pathname === '/' + k + '/');
           const line = k => { const t = tile(k); if (!t) return null;
@@ -988,14 +988,14 @@ def main():
             probe = Page(browser).open(url)
             kind = "game" if probe.pg.locator("#answers").count() else "board" if probe.pg.locator("a.game-tile").count() else None
             probe.close()
-            if kind is None:  # another page of the site (About, How It's Made): the frame only
+            if kind is None:  # another page of the site (About, Build It): the frame only
                 kind = "page"
                 notes = []
                 fails = [f"frame: {x}" for x in frame_checks(browser, url, False, notes)]
                 probe = Page(browser).open(url)
                 footer = probe.pg.locator("#site-info").count()
                 probe.close()
-                if footer:   # About, How It's Made, the Catalog: the footer's video player
+                if footer:   # About, Build It, the Catalog: the footer's video player
                     fails += [f"video: {x}" for x in footer_video(browser, url)]
             else:
                 fails, notes = (check_game if kind == "game" else check_board)(browser, url)

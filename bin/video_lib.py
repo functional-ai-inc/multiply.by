@@ -59,7 +59,7 @@ shows one after another over the scene. Every picture and clip is upright, W x H
         ("click", words_or_selector)        the pointer moves to a button or link (found by its
                                             words, e.g. "Game details", else a CSS selector;
                                             on a page opened at #id, inside that element
-                                            first: how-its-made#reward + "Copy prompt" taps the
+                                            first: build-it#reward + "Copy prompt" taps the
                                             Reward card's own button) and
                                             taps it, then waits 1 s for what it opens (a link
                                             to another page opens it in the same tab)
@@ -643,7 +643,7 @@ def record(url, out_mp4, steps, width=405, until_factors=None, speed=1.0):
                     if el.count() == 0:
                         el = root.locator(st[1])
                     return el
-                # a page opened at #id (how-its-made#reward): the element inside it comes first
+                # a page opened at #id (build-it#reward): the element inside it comes first
                 frag = urllib.parse.unquote(urllib.parse.urlsplit(pg.url).fragment)
                 el = None
                 if frag:
