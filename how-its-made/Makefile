@@ -1,4 +1,4 @@
-# The Build it page (index.html) and its screenshots (also used by the front page). Each screenshot is taken from the live game
+# The How It's Made page (index.html) and its screenshots (also used by the front page). Each screenshot is taken from the live game
 # (shots.py: sixteen right answers, then a picture), so it is retaken when the game is rebuilt.
 # The page is written under a temporary name and renamed into place,
 # so a visitor never gets a half-written page.
@@ -15,14 +15,14 @@ include ../bin/tools.mk
 GAMES = robot dots dino monster blocks trains planes reward evolution chinese test
 SHOTS = base.png $(GAMES:%=%.png)
 # Animated pictures (game-svg.py: the game's own animated SVG, copied out with its CSS and colour
-# definitions), on the Build It card and the front page in place of the still screenshot (grid.md);
+# definitions), on the How It's Made card and the front page in place of the still screenshot (grid.md);
 # the still .png stays for the store pictures.
 ANIMS = dino.svg
 # The front page's strip pictures (thumbs.py: the game's main picture, 200 x 160). Made only when
 # missing (no prerequisites), so a hand-made one in ../thumbnails/ is never overwritten; delete a
 # file to make it again.
 THUMBS = $(GAMES:%=../thumbnails/%-thumbnail.png)
-# The big icons of the game board (grid.md) and Build It's cards: the strip's picture (thumbs.py,
+# The big icons of the game board (grid.md) and How It's Made's cards: the strip's picture (thumbs.py,
 # the game's main picture only: no question, no progress bar) at 824 x 660, WebP (small: the
 # front page loads twelve), retaken when the game
 # is rebuilt. Dinosaurs has dino.svg (ANIMS) instead. Test has no picture of its own (a plain test):

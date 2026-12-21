@@ -1,6 +1,6 @@
-# Build it yourself
+# How it's made
 
-The Build It page, https://multiply.by/build-it/: each game's prompt, model and build time, so anyone can build the games themselves.
+The How It's Made page, https://multiply.by/how-its-made/: each game's prompt, model and build time, so anyone can see how the games were made.
 
 - `page.txt`: its spec.
 - `Makefile`: `make` here takes the game pictures and builds the page with an AI model; its `GAMES` line is the list of games the whole site builds.

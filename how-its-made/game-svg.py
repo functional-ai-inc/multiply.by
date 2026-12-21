@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The animated picture of a game whose own pictures are animated SVG (Dino: the finish screen's
-walking T. rex), saved as a standalone .svg for Build It's card and the front page's tile.
+walking T. rex), saved as a standalone .svg for How It's Made's card and the front page's tile.
 It opens the game, asks the game's own drawing function for the picture (the last stage: dinoSvg
 in older builds, pictureSvg over STAGES since the 2026-12-08 build, dinoScene since 2026-12-14) and
 copies in the game's CSS that moves it (the rules naming a class the picture uses, and their

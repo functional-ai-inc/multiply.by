@@ -2,7 +2,7 @@
 """Make the front page's strip picture for a game: open it on a 412 x 732 phone screen, answer sixteen
 questions right (as shots.py), then take a picture of the game's MAIN PICTURE only (the locomotive,
 the monster, ...), fit it to 5:4 and save it at 200 x 160, or at the size given (the big
-icons of the game board and Build It, GAME-icon.webp: 824 x 660, the same picture).
+icons of the game board and How It's Made, GAME-icon.webp: 824 x 660, the same picture).
 The Makefile makes a thumbnail only when thumbnails/GAME-thumbnail.png is missing, so a hand-made
 one put there is kept; delete a file to make it again.
 Usage: thumbs.py GAME OUT.png [WIDTH HEIGHT]"""
