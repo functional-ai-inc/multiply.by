@@ -35,7 +35,7 @@ The base game itself is fully described by its Base Build Instructions, which fo
      its tap (no click listener, no `preventDefault`), and it never opens a popup, dialog, panel or
      "About this build" box inside the game, even one that shows the prompt or links to it.
    - SHARING: never write the game's own address into the page; you don't know where it will be
-     published. The share icon in the title band shares https://multiply.by/how-its-made/ with the
+     published. The share icon in the title band shares https://multiply.by/build-it/ with the
      site's message, the same on every page (SHARE THE SITE): keep it exactly. There is no
      "Share my results" button: don't add one.
    - DELIVER: send index.html as soon as it is written. Do not open, run or test it in a browser,
@@ -258,7 +258,7 @@ last row of the game screen: the Game details button is not on it, but at the en
   the Points under it.
 - NAME THE MAIN PICTURE: the one element that shows the game's main picture (the mascot, the
   vehicle, the scene: an <img>, <svg> or <div>) has `id="main-picture"`, in every build. The site
-  makes its small pictures of each game (the front page's strip, the How It's Made page) from that
+  makes its small pictures of each game (the front page's strip, the Build It page) from that
   element, so the id must not change from one build to the next. It holds only the picture: no
   labels, points or buttons over it inside the element.
 - KEEP THE TOP ROW SHORT, so the answers stay big: Monster's top row is `flex: 0 0 34%` of the game
@@ -428,7 +428,7 @@ Use the base file's own names, so the building model ties your changes to its co
     "Practice hard ones"; the id stays `practice-btn`).
 - Menu:
   - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES icon,
-    HOW IT'S MADE and SOURCE (always visible) and, on phones, the menu button whose panel holds
+    BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
     GAME BOARD (icon and words), ABOUT, CATALOG and RULES (a popup, which holds the reset button,
     "Start this set again", which resets at ONE tap: never behind `confirm()`, which in the
     Android app always answers "cancel"; see RESET in the base file; RESET is not a menu item).

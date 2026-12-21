@@ -21,14 +21,14 @@ then three columns)
 THE FOOTER MENU: the site's pages for grown-ups, on one line at the top of the block (these pages
 are read mostly on computers; the menu bar at the top stays as it is).
 - Exactly this HTML, in this order:
-  <nav id="footer-menu" aria-label="Site pages"><a href="https://multiply.by/">Game board</a><a href="https://multiply.by/catalog/">Catalog</a><a href="https://multiply.by/how-its-made/">How it's made</a><a href="https://multiply.by/about/">About</a><a href="https://github.com/functional-ai-inc/multiply.by" target="_blank" rel="noreferrer">Source code on GitHub</a><a class="footer-video" href="https://multiply.by/#video"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2563eb"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Video</a></nav>
+  <nav id="footer-menu" aria-label="Site pages"><a href="https://multiply.by/">Game board</a><a href="https://multiply.by/catalog/">Catalog</a><a href="https://multiply.by/build-it/">Build it yourself</a><a href="https://multiply.by/about/">About</a><a href="https://github.com/functional-ai-inc/multiply.by" target="_blank" rel="noreferrer">Source code on GitHub</a><a class="footer-video" href="https://multiply.by/#video"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2563eb"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Video</a></nav>
 - VIDEO, the last item: the promo video, played in THE VIDEO PLAYER (below) on this same page (the
   player's script catches the tap; without the script the link opens the front page's player), a
   round blue play icon (the inline SVG above, 20 x 20px) then the word "Video", in one line:
   `#footer-menu .footer-video { display: inline-flex; align-items: center; gap: 6px; }`, the same
   link look as the others.
 - The page's current item (the same as in the menu bar: Game board on the front page, Catalog,
-  How it's made or About on those pages) gets `aria-current="page"` and is near-black
+  Build it yourself or About on those pages) gets `aria-current="page"` and is near-black
   (#111827), not underlined; it stays a link.
 - Look: `display: flex; flex-wrap: wrap; gap: 6px 20px;` links 0.9375rem, bold, dark blue
   #1e40af, no underline (underlined on hover and keyboard focus), each on one line (`white-space:
@@ -38,9 +38,8 @@ are read mostly on computers; the menu bar at the top stays as it is).
 
 LEFT: the Android app, nothing else. Title "Get the app". Text, one line, exactly:
 "The games on Android: free, no ads, no in-app purchases, and it works offline."
-Then the Google Play badge, 10px under the text, left-aligned, with THE BETA NOTE beside it, and a
-trademark line under them:
-<div class="play-row"><a class="play-badge" href="https://play.google.com/store/apps/details?id=multiply.by.app" target="_blank" rel="noreferrer"><img src="/google-play.png" alt="Get it on Google Play" width="161" height="48"></a><span class="beta-note">Public Beta</span></div>
+Then the Google Play badge, 10px under the text, left-aligned, and a trademark line under it:
+<a class="play-badge" href="https://play.google.com/store/apps/details?id=multiply.by.app" target="_blank" rel="noreferrer"><img src="/google-play.png" alt="Get it on Google Play" width="161" height="48"></a>
 <p class="play-tm">Google Play and the Google Play logo are trademarks of Google LLC.</p>
 - The text: margin 0.
 - The badge is Google's official "Get it on Google Play" badge (`/google-play.png`, 564 x 168),
@@ -48,13 +47,6 @@ trademark line under them:
   tall; the link `display: inline-block`, no underline, a clear focus outline for the keyboard;
   the img `display: block`. Scope this CSS to #site-info (`#site-info .play-badge`, `#site-info
   .play-tm`) so it never changes another badge on the same page (About has a larger one).
-- THE BETA NOTE: the app is in public beta. The badge and the note sit in one row (`.play-row`:
-  `display: flex; align-items: center; gap: 10px; margin-top: 10px;`, the badge's 10px top
-  margin moving to the row); the note is a small pill, exactly "Public Beta": 0.75rem, bold,
-  #92400e on #fef3c7, a 1px #fcd34d border, 999px rounded corners, padding 2px 8px,
-  `white-space: nowrap`. It is never laid over the badge or inside it (the badge stays Google's
-  artwork, unchanged). Scoped to #site-info like the badge (`#site-info .play-row`,
-  `#site-info .beta-note`).
 - The trademark line: 0.75rem, line-height 1.4, color #6b7280, margin 6px 0 0.
 
 CENTER: title "Feedback". Text (two short lines and a link, tight vertical spacing: no margin between them):
@@ -151,7 +143,6 @@ CHECKS FOR SITE INFO
   name, its lower point on the name's baseline; a click on the title or on the
   text under it opens https://functional.by in a new tab.
 - The LEFT column is only the app: its title, one line, the Google Play badge (161 x 48, not
-  stretched, opens the Play listing in a new tab) with the "Public Beta" pill beside it (never
-  over it), and the trademark line under them. The Privacy
+  stretched, opens the Play listing in a new tab) and the trademark line under it. The Privacy
   policy link is the CENTER column's last line.
 - The copyright line is still the very last line of the page.
