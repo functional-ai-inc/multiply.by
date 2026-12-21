@@ -15,14 +15,17 @@ page size). frame-check.py only notes how far the frame's code differs from layo
 THE SITE FRAME (every page; since 2026-12-07 the gate, while frame-check.py only notes how far the
 frame's code differs from layout.txt): checked by what it does, whatever its ids or colours:
   frame      two links to https://multiply.by/ (logo/title, GAME BOARD), BUILD IT to /build-it/,
-             SOURCE to the page's prompt/; at the four sizes nothing in the title band or menu
+             PROGRESS to /progress/ in the bar (a note while missing),
+             SOURCE to the page's prompt/ (on a game https://multiply.by/build-it/#FOLDER);
+             at the four sizes nothing in the title band or menu
              bar cut off, past the page column's edge or overlapping, the title not cut; the footer "Copyright (c) YEAR by
              Functional AI Inc. Published under the MIT License."; on a phone the menu button
-             shows ABOUT (and RULES on a game) and Escape closes it; MUTE changes on a tap; the
-             share button gives a working way to share https://multiply.by/build-it/, on a
-             computer and on a phone: the share sheet with it, or a Copy link that copies it
-             (owner, 2026-12-07); no share sheet on a phone, or a share menu without WhatsApp ..
-             Email, is only a note.
+             shows ABOUT (and RULES on a game) and Escape closes it; MUTE changes on a tap; on a
+             page that is not a game, the share button gives a working way to share
+             https://multiply.by/build-it/, on a computer and on a phone: the share sheet with it,
+             or a Copy link that copies it (owner, 2026-12-07); no share sheet on a phone, or a
+             share menu without WhatsApp .. Email, is only a note. A GAME has no share button
+             (owner, 2026-12-21: children play there); a game built before with one: a note.
 
 A GAME page (it has #answers) gets:
   layout     at 360x640, 640x360, 768x1024 and 1280x800: the page does not scroll either way; the
@@ -45,6 +48,8 @@ A GAME page (it has #answers) gets:
              answers show within 3 s of opening the page, before the photos have all arrived
              (gamify.md; Evolution took 11 s with its photos before its script, 2026-12-14)
   storage    with localStorage throwing, the game loads and plays with no errors
+  history    a wrong answer adds "0", and a right answer "1", to its fact ("3x7", smaller factor
+             first) in the site-wide key multiply_by_history (a note if missing)
   reload     score, learned facts and mistakes survive a reload                       [needs `state`]
   rules      RULES opens How to Play, with the Game details button (#pause-btn) at its end (a page
              built before the move: skipped); after its close button (Close, ×, Keep playing, OK, ...)
@@ -342,8 +347,12 @@ FRAME_JS = r"""top => {
   if (to(u => site(u) && u.pathname === '/').length < 2) out.push('no logo/title link and GAME BOARD link to https://multiply.by/ (two links to /)');
   if (!to(u => site(u) && u.pathname === '/build-it/').length) out.push('no visible BUILD IT link to https://multiply.by/build-it/');
   const dir = here.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
-  if (!to(u => u.href.replace(/[?#].*$/, '') === dir + 'prompt/' || /\/prompt\/?$/.test(u.pathname) && u.pathname.startsWith(new URL(dir).pathname)).length)
-    out.push("no visible SOURCE link to this page's prompt/");
+  // SOURCE: the page's prompt/, or on a game its card on Build It (https://multiply.by/build-it/#FOLDER,
+  // the frame's script adds the #FOLDER; since 2026-12-21).
+  const folder = (new URL(dir).pathname.match(/^\/([^/]+)\/$/) || [])[1];
+  if (!to(u => u.href.replace(/[?#].*$/, '') === dir + 'prompt/' || /\/prompt\/?$/.test(u.pathname) && u.pathname.startsWith(new URL(dir).pathname)
+      || folder && site(u) && u.pathname === '/build-it/' && u.hash === '#' + folder).length)
+    out.push("no visible SOURCE link to this page's prompt/ (or, on a game, to https://multiply.by/build-it/#FOLDER)");
   // the title band and menu bar: everything visible above the page's content
   const bar = [...document.querySelectorAll('a, button, h1')].filter(e => shown(e) && e.getBoundingClientRect().bottom <= top + 1);
   for (const e of bar) { const r = e.getBoundingClientRect();
@@ -382,6 +391,13 @@ def frame_checks(browser, url, game, notes=None):
     for w, h in SIZES:
         p = Page(browser, w, h).open(url)
         out += [f"{w}x{h}: {x}" for x in p.pg.evaluate(FRAME_JS, p.pg.evaluate(CONTENT_TOP))]
+        # PROGRESS (layout.txt, since 2026-12-21): always in the bar. A page built before has
+        # none: a note until it is rebuilt.
+        if not p.pg.evaluate("""top => [...document.querySelectorAll('a[href]')].some(a => {
+            const r = a.getBoundingClientRect(); return a.offsetParent && r.width && r.bottom <= top + 1
+              && /\\/progress\\/?$/.test(new URL(a.getAttribute('href'), location.href).pathname); })""",
+                p.pg.evaluate(CONTENT_TOP)):
+            notes.append(f"{w}x{h}: no PROGRESS link in the menu bar (since 2026-12-21; a rebuild adds it)")
         p.close()
     # phone menu: the menu button opens ABOUT (and RULES on a game); Escape closes it
     p = Page(browser).open(url)
@@ -419,6 +435,14 @@ def frame_checks(browser, url, game, notes=None):
     out += [f"360x640: {e}" for e in p.errors]
     p.close()
     share_btn = "#share-site:visible, button[aria-label*=share i]:visible, button[title*=share i]:visible"
+    # NO SHARE ON A GAME (owner, 2026-12-21): children play there and the share menu leads to
+    # social networks. A game built before still has the icon: a note until it is rebuilt.
+    if game:
+        p = Page(browser).open(url)
+        if p.pg.locator(share_btn).count():
+            notes.append("a share button on a game (none since 2026-12-21; a rebuild drops it)")
+        p.close()
+        return out
     # SHARE (owner, 2026-12-07): REQUIRED is a working way to share https://multiply.by/build-it/:
     # the phone's share sheet with it, or a Copy link that really puts it on the clipboard. The
     # eight services and the share sheet are layout.txt's recommended frame: their absence is a note.
@@ -699,6 +723,42 @@ def check_game(browser, url):
         p.close()
         return out
 
+    def history():
+        # FACT HISTORY (game.txt, since 2026-12-21): every answer goes into the site-wide key
+        # multiply_by_history, "AxB" (smaller first) -> "1"/"0" string, for /progress/.
+        p = Page(browser).open(url)
+
+        def key(q):
+            a, b = factors(q) or (None, None)
+            if b is None or re.search(r"[?_]", q):  # a missing factor: the answer is the other one
+                m = re.search(r"(\d+)\s*[x×]", q) or re.search(r"[x×]\s*(\d+)", q)
+                a, b = int(m[1]), int(right_answer(q))
+            return f"{min(a, b)}x{max(a, b)}"
+
+        def hist():
+            return p.pg.evaluate("() => { try { return JSON.parse(localStorage.getItem('multiply_by_history')); } catch (e) { return 'broken'; } }")
+
+        out = []
+        # a miss sends the fact to the end of the deck, so the next question is another fact
+        q1 = p.st()["q"]; k1 = key(q1)
+        p.tap(p.tap_wrong())
+        q2 = p.st()["q"]; k2 = key(q2)
+        p.tap_right()
+        p.pg.wait_for_timeout(300)
+        h = hist()
+        if h is None:
+            notes.append("no multiply_by_history (FACT HISTORY, since 2026-12-21; a rebuild adds it)")
+        elif not isinstance(h, dict):
+            out.append(f"multiply_by_history is not an object: {h!r}"[:120])
+        else:
+            for q, k, end in ((q1, k1, "0"), (q2, k2, "1")):
+                v = h.get(k)
+                if not isinstance(v, str) or not v.endswith(end):
+                    out.append(f"multiply_by_history after {'a wrong' if end == '0' else 'a right'} answer to {q!r}: {k} is {v!r}")
+        out += p.errors
+        p.close()
+        return out
+
     def rules():
         p = Page(browser).open(url)
         out = []
@@ -790,7 +850,7 @@ def check_game(browser, url):
     run("frame", lambda: frame_checks(browser, url, True, notes))
     for name, fn in (("layout", layout), ("requests", requests), ("offline", offline),
                      ("answers", answers), ("timing", timing), ("slow", slow), ("storage", storage),
-                     ("rules", rules), ("details", details)):
+                     ("rules", rules), ("details", details), ("history", history)):
         run(name, fn)
     if stateful:
         for name, fn in (("wrong", wrong), ("timer", timer), ("modes", modes), ("reload", reload)):

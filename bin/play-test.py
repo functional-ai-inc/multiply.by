@@ -20,8 +20,9 @@ that tap must ONLY close the panel (the question and the answers stay as they we
 must be a dropdown under the bar, and the bar's GAMES, BUILD IT, SOURCE and menu button stay on screen. MENU ITEMS
 (game.txt, gamify.md): the menu bar (#menu-bar, its panel included) has NO HOME and NO RESET item (the logo
 and title band open the front page; RESET is the "Start this set again" button in the Rules popup), and the
-page has that button outside the menu bar. SOURCE (gamify.md): a tap on #source-link (or the link worded SOURCE; href prompt/ or
-.../prompt/) must leave the game for the prompt page, not open a popup in it. After every tap the page must move on (the
+page has that button outside the menu bar. SOURCE (gamify.md): a tap on #source-link (or the link worded SOURCE; href
+https://multiply.by/build-it/#FOLDER, or prompt/ on games built before 2026-12-21) must leave the game
+for that page, not open a popup in it. After every tap the page must move on (the
 question or the answers change) within 10 s; a solved sum shown for a moment after an answer
 ("6 x 9 = 54") is not taken for the next question (the test waits up to 10 s for that). The page passes when it reaches its end screen (the
 page shows "You Won!" or "Play Again") with no console errors and no uncaught exceptions during the
@@ -259,7 +260,9 @@ def menu_items_check(pg):
 
 
 def source_check(browser, url):
-    """A tap on SOURCE (#source-link) must open the game's prompt page, not a popup in the game."""
+    """A tap on SOURCE (#source-link) must open the game's card on Build It
+    (https://multiply.by/build-it/#FOLDER; the prompt/ page on games built before 2026-12-21),
+    not a popup in the game."""
     ctx = browser.new_context(viewport={"width": W, "height": H}, has_touch=True)
     pg = ctx.new_page()
     try:
@@ -272,14 +275,16 @@ def source_check(browser, url):
         if link.count() == 0:
             return "no SOURCE link (#source-link, or a link worded SOURCE)"
         href = link.first.get_attribute("href") or ""
-        if not re.search(r"(^|/)prompt(/|\.txt)$", href):
-            return f"SOURCE points to {href!r}, not the game's prompt/ page"
+        folder = urllib.parse.urlparse(url).path.strip("/").split("/")[-1]
+        card = re.compile(r"^https://multiply\.by/build-it/#" + re.escape(folder) + "$")
+        if not (card.match(href) or re.search(r"(^|/)prompt(/|\.txt)$", href)):
+            return f"SOURCE points to {href!r}, not https://multiply.by/build-it/#{folder}"
         link.first.click(timeout=5000)
         try:
-            pg.wait_for_url(re.compile(r"/prompt(/|\.txt)$"), timeout=5000)
+            pg.wait_for_url(re.compile(r"/prompt(/|\.txt)$|/build-it/#"), timeout=5000)
         except Exception:
             return ("a tap on SOURCE stayed in the game (a script or popup took it); "
-                    "it must open the prompt page")
+                    "it must open Build It (or the prompt page)")
         return None
     finally:
         ctx.close()

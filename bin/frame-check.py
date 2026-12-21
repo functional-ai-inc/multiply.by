@@ -17,7 +17,8 @@ renamed local variables, `.5rem` for `0.5rem`, `#0002` for `rgba(0,0,0,0.15)`) h
 - HTML: each line of the HTML block must appear, in order, except its slots: the tagline's text
   and SOURCE's address (only the part before them is checked), the HTML comments (MUTE, RULES)
   and the current page's mark (` aria-current="page"`, removed from the page first). `<x .../>`
-  counts as `<x ...></x>`.
+  counts as `<x ...></x>`. The SHARE slot (the lines between `<!-- SHARE` and `<!-- /SHARE -->`)
+  is skipped on a page without `id="share-site"`: game pages leave it out (since 2026-12-21).
 layout.txt is read from specs/ in the site folder (above this script's bin/), or else from
 https://multiply.by/specs/layout.txt. Exits non-zero, naming the differences, if a page changed
 the frame.
@@ -172,9 +173,17 @@ def check(path, layout):
 
     page_html = norm(selfclose(raw)).replace(' aria-current="page"', "")  # THE CURRENT PAGE slot
     pos = 0
+    has_share = 'id="share-site"' in raw
+    in_share = False
     for line in html.split("\n"):
         line = line.strip()
+        if line.startswith("<!-- SHARE"):
+            in_share = True
+        elif line.startswith("<!-- /SHARE"):
+            in_share = False
         if not line or line.startswith("<!--") or line.startswith("("):
+            continue
+        if in_share and not has_share:
             continue
         if 'id="tagline"' in line:
             line = line[:line.index("</strong>") + len("</strong>")]

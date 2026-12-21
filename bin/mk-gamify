@@ -14,7 +14,9 @@ passes here shows that the prompt and /gamify/ work as published:
     model wrote before it (its CUSTOMIZATION design, if it followed gamify.md) is saved as
     customization.txt.
   - the page is checked, never changed: its scripts must parse (check-scripts.py) and its SOURCE
-    must open this game's prompt page (prompt/, made from prompt.txt by txt-html.py, as make does);
+    must open this game's card on Build it yourself (https://multiply.by/build-it/, which the site
+    frame's script completes with #FOLDER, or that whole address; the game's prompt/ page, made
+    from prompt.txt by txt-html.py as make does, is still made, and pages built before link to it);
     a page that fails is not published. frame-check.py only notes how far its site frame differs
     from layout.txt's SITE FRAME CODE (since 2026-12-07 a redrawn frame that works passes;
     page-check.py tests that after the build). A GAME name shared with
@@ -618,13 +620,13 @@ def main():
 
     # Checks only: the page is published as the model wrote it, or not at all.
     src = source_link(html)
-    ok = {"prompt/", "./prompt/", f"/{rel}/prompt/", f"{SITE}{rel}/prompt/"}
+    ok = {f"{SITE}build-it/", f"{SITE}build-it/#{name}", f"/build-it/#{name}"}
     if src not in ok:
         bad = f"{model_folder()}/index.html.tmp" if TRY else "index.html.tmp"
         os.makedirs(os.path.dirname(bad) or ".", exist_ok=True)
         with open(bad, "w", encoding="utf-8") as f:
             f.write(html + "\n")
-        die(f'SOURCE points to "{src}", not to this game\'s prompt/; nothing published (the '
+        die(f'SOURCE points to "{src}", not to https://multiply.by/build-it/ (the frame adds #{name}); nothing published (the '
             f"page is in {bad})")
     game = game_name(html)
     others = {}
