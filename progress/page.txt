@@ -1,0 +1,106 @@
+Create a web page using a modern minimalist layout.
+Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no libraries, nothing
+loaded from any server. All CSS in one <style> in the <head>, all code in one plain <script> at the
+end of the <body>.
+
+<title>Progress – Multiply.by: Every Times Table Fact at a Glance</title>
+In the <head>, directly after the title, include exactly: <meta name="description" content="See which multiplication facts from 2 x 2 to 9 x 9 are new, need review, are being practised or are mastered, from the games played on this device.">
+In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
+In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
+
+The page has the site's frame, described in SITE LAYOUT below: the title band, the menu bar, this
+page's content in a card, the site info (SITE INFO below) and the footer.
+- MENU: the site's menu (MENU BAR in SITE LAYOUT), with PROGRESS as the current page
+  (`aria-current="page"` on `#progress-link` and on the panel's PROGRESS item). No MUTE or RULES. The logo, the title band and the GAMES icon are the way back
+  to the games: the page also opens inside the installed app, where iPhone shows no back button.
+- SOURCE on this page: <a href="https://multiply.by/progress/prompt/">
+- Page background light gray (#f3f4f6).
+- The page column is a flex column at least as tall as the screen (`min-height: 100vh`, and
+  `min-height: 100dvh` after it): title band, menu bar, the card, then the site info and the
+  footer pushed to the bottom of the screen (`margin-top: auto` on the site info). The page
+  scrolls normally.
+
+<header>Progress</header>
+<tagline>2 x 2 to 9 x 9, from the games played on this device.</tagline>
+
+Style:
+- The header, tagline and everything below sit in one white card, 12px below the menu bar:
+  max-width 560px, centered in the page column, 1px solid #e5e7eb border, 12px rounded corners,
+  soft shadow (0 1px 3px rgba(0,0,0,0.1)), padding about 20px (12px on phones). On narrow screens
+  the card fills the width with a 12px margin.
+- Header: bold, about 1.75rem, near-black (#111827), with the PROGRESS ICON before the word, 8px
+  apart, vertically centred: the menu's rising arrow, larger, inline SVG, exactly
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 L9 11 L13 15 L21 7 M15 7 H21 V13"></path></svg>
+  The tagline directly under it (it may wrap):
+  normal weight, slightly smaller than body text, muted gray (#6b7280).
+- Body text near-black (#111827), line-height 1.5.
+
+WHERE THE DATA COMES FROM (read in the browser each time the page opens; nothing is sent anywhere)
+Every Multiply.by game records each answer in the browser's storage, in ONE key shared by all the
+games: `multiply_by_history`. Its value is JSON: an object keyed by a fact's two factors, the
+smaller first, joined by "x" (e.g. "3x7"), each value a string of "1" (right) and "0" (wrong),
+oldest first, the last 10 answers at most, from whichever games they were given in. Example:
+  {"3x7": "0111", "6x8": "1", "11x12": "10"}
+- SAFE STORAGE: storage can be blocked (privacy settings, in-app browsers): every touch of
+  `window.localStorage`, even reading the property, is inside try/catch. If it fails, the page
+  works as if nothing was saved.
+- Read the key, parse it in try/catch (broken or not an object: treat as `{}`). For each of the 36
+  facts with both factors 2 to 9, its ANSWERS are the characters of its string that are "0" or "1"
+  (anything else ignored; a missing or non-string value: no answers). Keys for other facts (the
+  10, 11, 12 and 13 to 20 times tables) are ignored.
+- The page writes the key ONLY through CLEAR PROGRESS (below).
+
+STATUS OF A FACT (from its ANSWERS, the most recent last; the first rule that fits; a game asks a fact until it is answered
+right, so a miss is usually followed by a right answer)
+- NEW: no answers.
+- MASTERED: at least 3 answers, and the last 3 are all right.
+- NEEDS REVIEW: the last answer is wrong, or at least 2 of the last 4 answers are wrong.
+- PRACTICING: every other fact with answers (e.g. right once or twice, or a miss followed by a
+  right answer).
+
+THE CARD'S CONTENT, under the tagline
+1. LEGEND, 12px under the tagline: four items in a row that wraps (`display: flex; flex-wrap:
+   wrap; gap: 8px 16px;`), each a 14 x 14px swatch with 4px rounded corners in the status's colours
+   (below) and its name, 0.875rem bold #374151: "New", "Needs review", "Practicing", "Mastered ★"
+   (the star #f59e0b).
+2. THE GRID, 16px under the legend: a <table> (`border-collapse: separate; border-spacing: 4px;`,
+   `width: 100%`, `table-layout: fixed`) of 9 columns and 9 rows:
+   - the top-left cell "×" (#6b7280); the rest of the first row the column headers 2 to 9, the
+     rest of the first column the row headers 2 to 9, as <th> (scope col / row), bold, dark blue
+     #1e40af, centered, 0.875rem.
+   - each other cell, row R and column C, is a <td> for the fact with factors R and C (the same
+     fact for R x C and C x R: the grid is symmetric), showing the product R x C, centered, bold,
+     square (`aspect-ratio: 1`), 8px rounded corners, about 1rem (0.875rem on phones), coloured by
+     the fact's status:
+       NEW: background #f9fafb, border 1px #e5e7eb, number #9ca3af;
+       NEEDS REVIEW: background #fef3c7, border 1px #f59e0b, number #92400e;
+       PRACTICING: background #dbeafe, border 1px #60a5fa, number #1e40af;
+       MASTERED: background #dcfce7, border 1px #22c55e, number #166534, and a small ★ (#f59e0b,
+       0.625rem) in its top right corner.
+   - each cell has a `title` and an `aria-label` that say the fact, its status and its last answers,
+     e.g. "3 x 7 = 21: practicing, last answers: wrong, right" (its last 4 answers at most,
+     oldest first) or "6 x 8 = 48: new, not answered yet"
+     (the smaller factor first). The cells are not links or buttons: nothing happens on a tap.
+   - The grid fits the card at 360px wide with no sideways scrolling.
+3. SUMMARY, 12px under the grid, 0.9375rem #374151: "Mastered: M of 36 · Practicing: P · Needs
+   review: N · New: W" (the numbers bold).
+4. NOTES, 12px under the summary, 0.875rem #6b7280: "The last answers to each fact, from every
+   game played on this device. Nothing leaves the device."
+   - When there are no answers at all, instead: "No answers yet on this device. Play a game and
+     come back here." with "Play a game" a link to https://multiply.by/ (dark blue #1e40af, no
+     underline, underlined on hover and keyboard focus). The grid still shows, all NEW.
+5. CLEAR PROGRESS (for a new player on the same device), 12px under the notes, only when there are
+   answers: a small text button "Clear progress" (0.875rem, #b91c1c, no border or background,
+   underlined on hover and keyboard focus). NO `confirm()` (the Android app shows nothing for
+   it): the first tap turns it into the words "Clear all answers on this device?" followed by two
+   small buttons, "Clear" (#b91c1c) and "Cancel"; "Clear" removes the key
+   `multiply_by_history` (and nothing else) and redraws the page; "Cancel" turns it back.
+- The page reads storage once when it loads and again whenever it is shown again (the
+  `pageshow` event, and `visibilitychange` when it becomes visible), so returning from a game
+  in another tab shows the new answers.
+
+SITE INFO: under the card, at least 32px below it, the site info block (SITE INFO below).
+
+#include footer.txt
+
+#include layout.txt
