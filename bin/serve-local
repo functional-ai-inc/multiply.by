@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run a command while this folder (the site) is served at a local address, with SITE set to it.
 
-Usage: serve-local COMMAND [ARGS...]   (e.g. serve-local make -C build-it)
+Usage: serve-local COMMAND [ARGS...]   (e.g. serve-local make -C how-its-made)
 
-The screenshot scripts (build-it/shots.py, build-it/thumbs.py, android/store-assets.py) open the
+The screenshot scripts (how-its-made/shots.py, how-its-made/thumbs.py, android/store-assets.py) open the
 pages at $SITE (default https://multiply.by). The top-level make runs them under serve-local, so
 they photograph the pages just built in this folder: a fresh clone builds the whole site without
 the live one. Plain static files, as nginx serves them (a folder address gives its index.html);

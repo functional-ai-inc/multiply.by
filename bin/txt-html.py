@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Show a prompt.txt as a web page: the site's title band, then the text in a box with a copy
-button (the look of the prompts on Build It and the Catalog).
+button (the look of the prompts on How It's Made and the Catalog).
 
 Usage: txt-html.py FOLDER/prompt.txt > FOLDER/prompt/index.html
 
 Makes https://multiply.by/FOLDER/prompt/ for every page's prompt.txt (the root's prompt.txt gives
 /prompt/). The text is HTML-escaped, so any HTML in the prompt is shown as text, never used as
-markup; only https:// addresses become links. A game's short prompt is shown FLOWING, as Build It's
+markup; only https:// addresses become links. A game's short prompt is shown FLOWING, as How It's Made's
 cards and the Catalog show it (flow() below), so the three look like one file; a full build spec (the
-base game, the front page, About, Build It, the Catalog: it holds the site frame's finished code,
+base game, the front page, About, How It's Made, the Catalog: it holds the site frame's finished code,
 which flowing would run together) is shown exactly as written. The copy button copies the text
 exactly as in prompt.txt (line breaks kept), whichever is shown. Long lines wrap to the screen (no
 sideways scroll on a phone). The
 title names the folder, for example "train/prompt.txt"; the prompt.txt file itself stays as it is.
 Beside the breadcrumb, a "Back to the game" button returns to the page the prompt builds (../;
-"Back to the game board" on /prompt/, "Back to About", "Back to Build it").
+"Back to the game board" on /prompt/, "Back to About", "Back to How it's made").
 No AI model: this page is made by this script alone.
 """
 import html
@@ -30,10 +30,10 @@ at_root = os.path.dirname(path) in ("", ".")
 title = "prompt.txt" if at_root else f"{folder}/prompt.txt"
 crumb = "multiply.by" if at_root else folder
 back = ("Back to the game board" if at_root else
-        {"about": "Back to About", "build-it": "Back to Build it"}.get(folder, "Back to the game"))
+        {"about": "Back to About", "how-its-made": "Back to How it's made"}.get(folder, "Back to the game"))
 
 def flow(s):
-    """Build It's and the Catalog's rule: paragraphs at blank lines, one empty line between them;
+    """How It's Made's and the Catalog's rule: paragraphs at blank lines, one empty line between them;
     inside a paragraph a line break becomes a space and runs of spaces one, except before a list
     item (a line starting with "- " or with a number and ")"), which keeps its line break."""
     paras = []
@@ -143,10 +143,10 @@ CHECK = ('<svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentC
 # The site's share (layout.txt, SHARE THE SITE): the phone's share sheet, else copy the link.
 SCRIPT = r"""
 (function () {
-  var SITE_LINK = 'https://multiply.by/build-it/';
+  var SITE_LINK = 'https://multiply.by/how-its-made/';
   var MESSAGE = [
     'Multiply.by: times-table games, each built by AI from a few lines of text.',
-    'Free and open source, no sign-up. See every game and its prompt, and build your own.',
+    'Free and open source, no sign-up. See every game, its prompt and how it was made.',
     SITE_LINK
   ].join('\n');
   function fitTagline() {   // as on every page: the tagline fills the band, 10 to 28px

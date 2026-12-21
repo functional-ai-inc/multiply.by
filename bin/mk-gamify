@@ -49,7 +49,7 @@ own provider's API when that key is there (Claude on the Anthropic API); if that
 there is an OpenRouter key, the same request goes through OpenRouter. A model whose own key is
 not there goes through OpenRouter when there is an OpenRouter key (fable ->
 anthropic/claude-fable-5.2, carbon -> google/gemini-4-carbon). For the front page, About and
-Build It (run-model --any-model, about/run-claude.py), where any good model will do, every other
+How It's Made (run-model --any-model, about/run-claude.py), where any good model will do, every other
 provider key there is (with its DEFAULT_MODELS model) is tried before OpenRouter; games keep their
 own model. Otherwise a model no
 available key reaches is replaced by that key's DEFAULT_MODELS entry (Claude Fable 5.2, Gemini 4
@@ -413,7 +413,7 @@ def pick_call(any_model=False):
     routes are tried in order, each when the one before fails (an API error such as no credit, an
     overload or a network fault; a refusal or a cut-off answer stops the build), noted in
     build.txt: the model's own provider when its key is there (Claude on the Anthropic API); with
-    any_model (the front page, About and Build It, where any good model will do; not the games),
+    any_model (the front page, About and How It's Made, where any good model will do; not the games),
     then every other provider whose key is there, with its DEFAULT_MODELS model; then OpenRouter
     with the model itself, when there is an OpenRouter key. With none of these, the DEFAULT_MODELS
     model of a provider whose key is there."""
