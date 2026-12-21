@@ -23,7 +23,7 @@ TITLE BAND (branding, the very top of the page, above the menu bar)
 - A <header id="title-band">, white background, blue text (#2563eb, both parts), a 1px #e5e7eb
   bottom border separating it from the menu bar, `padding: 0.35rem 0.5rem`, holding ONE line: the
   LOGO, the site's heading, and the SHARE ICON button at the right end of the same line (see SHARE
-  THE SITE below):
+  THE SITE below; not on game pages):
     <a id="logo" href="https://multiply.by/" aria-label="multiply.by home" title="multiply.by home"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M3.5 3.5 L20.5 20.5 M20.5 3.5 L3.5 20.5" fill="none" stroke="#991b1b" stroke-width="3.4" stroke-linecap="round"/></svg></a>
     <h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong> learn the multiplication table</a></h1>
   - THE LOGO (CRITICAL: on EVERY page, at every screen size, always visible and always a link to
@@ -70,11 +70,15 @@ SHARE THE SITE (the share icon at the right end of the title band)
     `display: flex; align-items: center; justify-content: center; flex: none; padding: 4px;
     margin: 0; cursor: pointer;`, at least 30px x 30px so it is easy to tap. Hover: #1e40af.
   - Shown on EVERY device (phones, tablets and computers).
-  - THE LINK (the same on every page of the site, every game included):
+  - NOT ON GAME PAGES (CRITICAL, since 2026-12-21): only the pages for grown-ups have it (the
+    front page, Build It, About, the Catalog and the prompt pages). A GAME PAGE (one with MUTE)
+    has NO share icon, share menu or share message: children spend their time there, and the
+    menu's links lead to social networks. It leaves the SHARE slot of SITE FRAME CODE empty and
+    adds no share button of its own; the frame's script works without them.
+  - THE LINK (the same on every page that has the icon):
     `const SITE_LINK = 'https://multiply.by/build-it/';`, the Build It page, which shows every
     game, its prompt and how it was built. No page changes it or shares another address with this
-    icon: a game does not know where it will be published, so it never writes its own address
-    here.
+    icon.
   - PHONE OR COMPUTER: at start-up set `const IS_TOUCH = matchMedia('(pointer: coarse)').matches;`
     (true on phones and tablets, false on computers with a mouse).
   - On a PHONE or TABLET (IS_TOUCH true), on tap (`click`), in the click handler itself, stop at the
@@ -173,8 +177,9 @@ on tablets and computers everything is in one row and there is no menu button.
 
 - THE ITEMS, in this order:
   1. MUTE (game pages only): the speaker icon button, described by the game.
-  2. THE MENU PANEL items: GAME BOARD (the four squares and the words, phones only), ABOUT,
-     CATALOG, then the game's RULES (game pages only; the game's RESET is inside its RULES popup,
+  2. THE MENU PANEL items: GAME BOARD (the four squares and the words, phones only), PROGRESS
+     (the arrow and the word) and BUILD IT (the wrench and the words; both only where the bar shows
+     their icons alone), ABOUT, CATALOG, then the game's RULES (game pages only; the game's RESET is inside its RULES popup,
      not in the menu).
   2a. ABOUT IN THE BAR (`#about-link`, pages without MUTE only: the front page, Build it, About):
      on phones the bar has room for ABOUT at its left end, so there ABOUT is in the bar as well as
@@ -182,9 +187,13 @@ on tablets and computers everything is in one row and there is no menu button.
      child (no MUTE before it), hidden on wider screens, where the panel's ABOUT is in the row.
   3. GAMES: the games icon (four squares), ALWAYS VISIBLE on every page and every screen: from
      anywhere, one tap reaches the game board (the front page).
-  4. BUILD IT, then SOURCE: two OUTLINED BUTTONS, ALWAYS VISIBLE on every page and every screen.
-     BUILD IT is the point of the site (every game, its prompt and the model that built it), and
-     the site promises that SOURCE is always one tap away.
+  3a. PROGRESS: the progress icon (a rising arrow), ALWAYS VISIBLE on every page and every screen,
+     right after GAMES: one tap shows a parent or a child which facts are learned. It comes BEFORE
+     BUILD IT in priority: where the bar is short of room, BUILD IT gives way, never PROGRESS.
+  4. BUILD IT (a wrench and the words), then SOURCE: two OUTLINED BUTTONS, ALWAYS VISIBLE on
+     every page and every screen (on phones BUILD IT is the wrench alone, to make room for
+     PROGRESS). BUILD IT is the point of the site (every game, its prompt and the model that
+     built it), and the site promises that SOURCE is always one tap away.
   5. The MENU BUTTON (phones only).
 - THE HTML: in SITE FRAME CODE (a page without MUTE or RULES leaves those slots empty; a game's
   MUTE button is its own).
@@ -200,14 +209,36 @@ on tablets and computers everything is in one row and there is no menu button.
     tall enough for a 660px column), where icon and words are an outlined button like BUILD IT;
     everywhere else (phones, and a game page on a smaller screen) it is the plain icon alone:
     `.games-word { display: none; }`.
+  - PROGRESS opens the Progress page (https://multiply.by/progress/): every fact from 2 x 2 to
+    9 x 9, coloured by how well it is known, from the games played on that device. Its icon: a
+    RISING ARROW, a broken line climbing diagonally to the upper right with an arrowhead at its
+    end, an inline SVG, 22px x 22px, viewBox "0 0 24 24", fill="none", stroke="#16a34a" (green:
+    growth), stroke-width="2.4", round caps and joins, aria-hidden="true", path
+    "M3 17 L9 11 L13 15 L21 7 M15 7 H21 V13". Its name is in `aria-label` and `title`. The word
+    PROGRESS after it (<span class="progress-word">) shows exactly where GAMES shows GAME BOARD
+    (an outlined button there, like GAMES); everywhere else the plain icon alone, like GAMES.
   - ABOUT opens the About page.
   - CATALOG opens the Catalog (https://multiply.by/catalog/): the end of every game in one place,
     its facts and the prompt that made them.
   - BUILD IT opens "Build it yourself": each game with the prompt and model that built it. Two
-    words, never broken across two lines.
+    words, never broken across two lines. Before the words, a WRENCH icon: an inline SVG, viewBox
+    "0 0 24 24", fill="none", stroke="#3b82f6" (the GAMES icon's blue), stroke-width="2", round
+    caps and joins, aria-hidden="true" (the path is in SITE FRAME CODE); 16px x 16px on phones,
+    18px x 18px on wider screens, 6px before the words; it never shrinks. Icon and words are one
+    link. ON PHONES (and wherever the WIDER SCREENS rule does not apply) the words are hidden
+    (<span class="build-word">, `display: none`; the link's `aria-label` and `title` say "Build
+    it yourself") and the wrench shows alone, so PROGRESS fits the bar; there the panel has a
+    BUILD IT item (wrench and words), like its GAME BOARD item. The page is for curious kids as well as parents, and the wrench tells a child
+    who reads slowly that it shows how the games are made. Keep it a quiet outline, like the
+    button: not filled, not bigger, not animated.
   - SOURCE opens the page's own build instructions as a web page: the folder `prompt/` next to the
-    page (for example https://multiply.by/trains/prompt/), which shows the page's prompt.txt, word
-    for word. The page gives the address; NO `download` attribute.
+    page (for example https://multiply.by/about/prompt/), which shows the page's prompt.txt, word
+    for word. ON A GAME PAGE SOURCE opens the game's card on Build it yourself instead, for example
+    https://multiply.by/build-it/#trains (its prompt, model and build time): the game gives
+    `https://multiply.by/build-it/` and the frame's script adds `#` and the game's folder, which it
+    reads from the page's address (`/trains/` gives `#trains`; elsewhere, such as a downloaded
+    copy, the link opens Build it yourself at the top). The page gives the address; NO `download`
+    attribute.
   - The menu button's icon: an inline SVG, 22px x 22px, viewBox "0 0 24 24", fill="none",
     stroke="currentColor", stroke-width="2.4", stroke-linecap="round", path
     "M4 7 H20 M4 12 H20 M4 17 H20".
@@ -215,9 +246,9 @@ on tablets and computers everything is in one row and there is no menu button.
   2.5rem; box-sizing: border-box; position: relative;', white background, a 1px #e5e7eb bottom
   border. NOTHING IN THE BAR SHRINKS: every child of the bar, #menu-panel included, has
   `flex-shrink: 0`, so items can never squeeze into each other or overlap. GAMES has
-  `margin-left: auto`, so GAMES, BUILD IT, SOURCE and the menu button sit
+  `margin-left: auto`, so GAMES, PROGRESS, BUILD IT, SOURCE and the menu button sit
   together at the right end, and MUTE (where there is one) at the left end.
-- MENU ITEMS (ABOUT, CATALOG, RULES, GAMES and MUTE): plain text (or a plain icon), no
+- MENU ITEMS (ABOUT, CATALOG, RULES, GAMES, PROGRESS and MUTE): plain text (or a plain icon), no
   button look: no border, background, box or shadow. One class, `menu-item`: 'display: flex;
   align-items: center; padding: 0 6px; margin: 0; border: none; background: none;
   text-decoration: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: bold;
@@ -231,14 +262,15 @@ on tablets and computers everything is in one row and there is no menu button.
   page): calm, so a child playing is not drawn away from the game. Hover and keyboard focus:
   background #eff6ff.
 - THE CURRENT PAGE (the games have none; GAMES on the front page (the game board), BUILD IT
-  on the Build it page, ABOUT on the About page, CATALOG on the Catalog page): that item has `aria-current="page"`; a text item and the GAMES
+  on the Build it page, ABOUT on the About page, CATALOG on the Catalog page, PROGRESS on the
+  Progress page: the bar's `#progress-link` and the panel's PROGRESS item): that item has `aria-current="page"`; a text item and the GAMES
   icon are dark blue #1e40af, the BUILD IT button gets background #eff6ff. It still works as a
   link.
 
 PHONES (the default: everything narrower than the WIDER SCREENS rule below, phones held sideways
 included)
 - In the bar: MUTE (game pages) or ABOUT (pages without MUTE) at the left end, then GAMES (the
-  icon), BUILD IT, SOURCE and the menu button at the right. #menu-panel
+  icon), PROGRESS (the icon), BUILD IT (the wrench), SOURCE and the menu button at the right. #menu-panel
   is hidden (`display: none`) until opened.
 - The menu button: like a menu item ('display: flex; align-items: center; justify-content:
   center; width: 40px; padding: 0; border: none; background: none; color: #374151; cursor:
@@ -260,6 +292,8 @@ included)
   (the same SVG, here 18px x 18px), then the words GAME BOARD 8px after it, on one line. Seeing the
   icon next to its name teaches what the plain icon in the bar means. It opens
   https://multiply.by/ like the bar's icon (on the front page both are the current page).
+  PROGRESS and BUILD IT IN THE PANEL (`panel-only`, after GAME BOARD): their icons (18px) and
+  words the same way, so the bar's lone arrow and wrench are explained.
 - "Is the panel open?" is ONE boolean, `menuOpen`, false when the page loads, set true by opening
   and false by closing; never read from `style.display` (as for the share menu). Opening adds the
   class `open` and sets `aria-expanded="true"` on the menu button; closing removes the class and
@@ -346,16 +380,22 @@ each marked by an HTML comment in UPPERCASE inside the HTML block:
 - MUTE and RULES: a game page puts its own MUTE button (class `menu-item`) at the start of the
   bar and its RULES button (class `menu-item`) last in the panel, where the comments are; other
   pages leave both slots empty.
-- SOURCE-ADDRESS: the href of SOURCE, the address the page's own spec gives.
+- SHARE: the share icon, share menu and share message, between the comments `<!-- SHARE -->` and
+  `<!-- /SHARE -->`. Pages without MUTE keep them as they are; a GAME PAGE leaves them out, all
+  three (NOT ON GAME PAGES in SHARE THE SITE). The CSS and the script stay whole either way.
+- SOURCE-ADDRESS: the href of SOURCE, the address the page's own spec gives (on a game page
+  `https://multiply.by/build-it/`, which the frame's script completes with `#` and the folder).
 - THE CURRENT PAGE: the item for this page (GAMES `#games-link` on the front page, BUILD IT on the
   Build it page, ABOUT on the About page: both ABOUT links; CATALOG `#catalog-link` on the Catalog
-  page; none on a game) gets `aria-current="page"`.
+  page; PROGRESS on the Progress page: `#progress-link` and the panel's PROGRESS item; none on a
+  game) gets `aria-current="page"`.
 The HTML comments may stay or go. Where the three blocks go:
 - HTML: the title band and the menu bar are the first two children of the page column, in this
   order; the footer is its last child.
 - CSS: inside the page's <style>, AFTER the page's own rules. The page's own CSS never names
   `#title-band`, `#logo`, `#tagline`, `#share-site`, `#share-menu`, `.share-item`, `#share-msg`,
   `#menu-bar`, `#menu-panel`, `.menu-item`, `.panel-only`, `#about-link`, `#catalog-link`, `#games-link`, `.games-word`,
+  `#progress-link`, `.progress-word`, `.build-word`, `.panel-build`,
   `.menu-button`, `#build-it-link`, `#source-link`, `#menu-toggle`, `.menu-tight` or `#footer` (a game's MUTE
   button may be styled by its own id, e.g. `#mute-btn`).
 - JavaScript: its own <script> at the very end of the <body>, after the page's other scripts. It
@@ -371,6 +411,7 @@ THE HTML:
     <header id="title-band">
       <a id="logo" href="https://multiply.by/" aria-label="multiply.by home" title="multiply.by home"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M3.5 3.5 L20.5 20.5 M20.5 3.5 L3.5 20.5" fill="none" stroke="#991b1b" stroke-width="3.4" stroke-linecap="round"/></svg></a>
       <h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong> <!-- TAGLINE -->learn the multiplication table</a></h1>
+      <!-- SHARE: pages without MUTE keep these three elements; a game page leaves them out -->
       <button type="button" id="share-site" aria-label="Share multiply.by" title="Share multiply.by" aria-haspopup="menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5 L15.4 17.5 M15.4 6.5 L8.6 10.5"></path></svg></button>
       <div id="share-menu" role="menu" hidden>
         <a class="share-item" id="share-whatsapp" role="menuitem" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -383,18 +424,22 @@ THE HTML:
         <button type="button" class="share-item" id="share-copy" role="menuitem">Copy link</button>
       </div>
       <span id="share-msg" role="status" hidden></span>
+      <!-- /SHARE -->
     </header>
     <nav id="menu-bar" aria-label="Site menu">
       <!-- MUTE: a game's own MUTE button (class "menu-item") here; other pages: nothing -->
       <div id="menu-panel">
         <a class="menu-item panel-only" href="https://multiply.by/"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="#3b82f6"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span>GAME BOARD</span></a>
+        <a class="menu-item panel-only" id="progress-panel-link" href="https://multiply.by/progress/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 L9 11 L13 15 L21 7 M15 7 H21 V13"/></svg><span>PROGRESS</span></a>
+        <a class="menu-item panel-only panel-build" href="https://multiply.by/build-it/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>BUILD IT</span></a>
         <a class="menu-item" href="https://multiply.by/about/">ABOUT</a>
         <a class="menu-item" id="catalog-link" href="https://multiply.by/catalog/">CATALOG</a>
         <!-- RULES: a game's own <button type="button" class="menu-item" id="rules-btn">RULES</button> here; other pages: nothing -->
       </div>
       <a class="menu-item" id="about-link" href="https://multiply.by/about/">ABOUT</a>
       <a class="menu-item" id="games-link" href="https://multiply.by/" aria-label="Game Board" title="Game Board"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="#3b82f6"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg><span class="games-word">GAME BOARD</span></a>
-      <a class="menu-button" id="build-it-link" href="https://multiply.by/build-it/">BUILD IT</a>
+      <a class="menu-item" id="progress-link" href="https://multiply.by/progress/" aria-label="Progress" title="Progress"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 L9 11 L13 15 L21 7 M15 7 H21 V13"/></svg><span class="progress-word">PROGRESS</span></a>
+      <a class="menu-button" id="build-it-link" href="https://multiply.by/build-it/" aria-label="Build it yourself" title="Build it yourself"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span class="build-word">BUILD IT</span></a>
       <a class="menu-button" id="source-link" href="SOURCE-ADDRESS">SOURCE</a>
       <button type="button" id="menu-toggle" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menu-panel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20"></path></svg></button>
     </nav>
@@ -450,6 +495,8 @@ THE CSS:
     #about-link { display: none; }
     #menu-panel:first-child + #about-link { display: flex; }
     .games-word { display: none; }
+    .progress-word, .build-word { display: none; }
+    #build-it-link svg { flex: none; width: 16px; height: 16px; }
     #menu-toggle { display: flex; align-items: center; justify-content: center; width: 40px;
       padding: 0; border: none; background: none; color: #374151; cursor: pointer; }
     #menu-panel { display: none; position: absolute; top: 100%; right: 6px; margin-top: 4px;
@@ -475,6 +522,9 @@ THE CSS:
       #menu-bar { height: 3.25rem; }
       .menu-item { padding: 0 8px; font-size: 15px; }
       .menu-button { height: 2.25rem; padding: 0 12px; font-size: 14px; }
+      #build-it-link svg { width: 18px; height: 18px; margin-right: 6px; }
+      .build-word { display: inline; }
+      #menu-panel .panel-build { display: none; }
       html:not(.menu-tight) #menu-toggle { display: none; }
       html:not(.menu-tight) #menu-bar > #menu-panel + #about-link { display: none; }
       html:not(.menu-tight) #menu-panel, html:not(.menu-tight) #menu-panel.open { display: flex;
@@ -486,13 +536,17 @@ THE CSS:
       html:not(.menu-tight) #menu-panel .menu-item:focus-visible { background: none; }
       html:not(.menu-tight) #menu-panel .panel-only { display: none; }
       html:not(.menu-tight) .games-word { display: inline; margin-left: 8px; }
-      html:not(.menu-tight) #games-link { align-self: center; height: 2.25rem; padding: 0 12px;
-        border: 1.5px solid #2563eb; border-radius: 0.375rem; background: white; color: #1e40af;
-        font-size: 14px; font-weight: bold; letter-spacing: 0.02em; text-decoration: none;
-        white-space: nowrap; }
-      html:not(.menu-tight) #games-link svg { width: 18px; height: 18px; }
+      html:not(.menu-tight) .progress-word { display: inline; margin-left: 8px; }
+      html:not(.menu-tight) #games-link, html:not(.menu-tight) #progress-link { align-self: center;
+        height: 2.25rem; padding: 0 12px; border: 1.5px solid #2563eb; border-radius: 0.375rem;
+        background: white; color: #1e40af; font-size: 14px; font-weight: bold;
+        letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; }
+      html:not(.menu-tight) #games-link svg, html:not(.menu-tight) #progress-link svg { width: 18px;
+        height: 18px; }
       html:not(.menu-tight) #games-link:hover, html:not(.menu-tight) #games-link:focus-visible,
-      html:not(.menu-tight) #games-link[aria-current="page"] { background: #eff6ff; }
+      html:not(.menu-tight) #games-link[aria-current="page"],
+      html:not(.menu-tight) #progress-link:hover, html:not(.menu-tight) #progress-link:focus-visible,
+      html:not(.menu-tight) #progress-link[aria-current="page"] { background: #eff6ff; }
     }
     /* END OF SITE FRAME CSS */
 
@@ -550,6 +604,7 @@ THE JAVASCRIPT:
       }
 
       function closeShareMenu() {
+        if (!shareButton) return;  /* a game page has no share icon */
         shareMenuOpen = false;
         shareMenu.hidden = true;
         shareButton.setAttribute('aria-expanded', 'false');
@@ -606,6 +661,7 @@ THE JAVASCRIPT:
         }, 2000);
       }
 
+      if (shareButton) {  /* a game page has no share icon */
       shareButton.addEventListener('click', async () => {
         if (IS_TOUCH) {
           closeMenuPanel();
@@ -632,6 +688,7 @@ THE JAVASCRIPT:
       document.getElementById('share-copy').addEventListener('click', async () => {
         showShareMessage(await copySiteLink() ? 'Link copied' : 'Could not share');
       });
+      }
 
       menuToggle.addEventListener('click', () => {
         if (menuOpen) closeMenuPanel();
@@ -662,6 +719,13 @@ THE JAVASCRIPT:
         else return;
         e.stopPropagation();
       }, { capture: true });
+
+      /* A game's SOURCE (https://multiply.by/build-it/) opens its own card there: /trains/ gives
+         #trains. Set once here; the tap stays a plain link. */
+      const sourceLink = document.getElementById('source-link');
+      const gameFolder = location.pathname.match(/^\/([a-z0-9_-]+)\/(index\.html)?$/);
+      if (sourceLink && gameFolder && /\/build-it\/$/.test(sourceLink.getAttribute('href') || ''))
+        sourceLink.href = sourceLink.getAttribute('href') + '#' + gameFolder[1];
 
       window.addEventListener('resize', fitTagline);
       window.addEventListener('resize', fitMenu);

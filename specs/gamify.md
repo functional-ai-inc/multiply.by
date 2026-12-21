@@ -17,40 +17,34 @@ The base game itself is fully described by its Base Build Instructions, which fo
    - STANDALONE MEANS ONE FILE, NOT CUT OFF FROM THE SITE. Everything the game needs to PLAY is in
      the file (its pictures embedded), so it plays offline. Its links to multiply.by stay exactly
      as this guide and the games grid give them, even though they need the internet: SOURCE
-     `prompt/`, the menu's links, and the games grid's tiles with their full
+     `https://multiply.by/build-it/`, the menu's links, and the games grid's tiles with their full
      `https://multiply.by/thumbnails/...` pictures. Never remove them, replace them with something
      inside the page, or make the navigation "self-contained": a game page without them is a
      broken page on the site.
    - Set `CONFIG.GAME` to the new game's short name (letters, digits, `-` and `_`), e.g.
      `monster`. The game saves the player's progress under this name. Without a name of its own,
      it would share, and overwrite, the original game's progress.
-   - SOURCE opens THIS game's own prompt: the page `prompt/` published next to the game's
-     `index.html` (it shows the game's prompt.txt). Use exactly the relative link
-     `<a href="prompt/">`, which works wherever the game is published. CRITICAL: SOURCE never
-     points to /gamify/, gamify.md or the base game's `https://multiply.by/base/prompt/`, even
-     though those are the files you were given. (If the base file already points SOURCE to an
-     address ending in `/prompt/` inside a game's folder, such as
-     `https://multiply.by/trains/prompt/`, keep that address.) CRITICAL: SOURCE is a PLAIN LINK
-     that the browser follows: a tap leaves the game and opens the prompt page. No script handles
-     its tap (no click listener, no `preventDefault`), and it never opens a popup, dialog, panel or
-     "About this build" box inside the game, even one that shows the prompt or links to it.
-   - SHARING: never write the game's own address into the page; you don't know where it will be
-     published. The share icon in the title band shares https://multiply.by/build-it/ with the
-     site's message, the same on every page (SHARE THE SITE): keep it exactly. There is no
-     "Share my results" button: don't add one.
-   - DELIVER: send index.html as soon as it is written. Do not open, run or test it in a browser,
-     preview or sandbox, and don't check whether multiply.by or other sites can be reached from
-     your sandbox: the site tests every page itself. A sandbox without internet shows the games
-     grid's pictures blank and can't open the links; that is expected and never a reason to
-     change them (see STANDALONE above).
+   - SOURCE opens THIS game's card on Build it yourself (its prompt, model and build time), for
+     example https://multiply.by/build-it/#trains. Keep the base file's SOURCE link exactly as it
+     is, `<a href="https://multiply.by/build-it/">`, and the site frame's script unchanged: the
+     script adds `#` and the game's folder, which it reads from the page's own address, so the
+     game never needs to know its folder. CRITICAL: SOURCE never points to /gamify/, gamify.md,
+     `prompt/` or a prompt.txt, and never has `#` and a name of your own choosing. CRITICAL:
+     SOURCE is a PLAIN LINK that the browser follows: a tap leaves the game and opens Build it
+     yourself. No script handles its tap (no click listener, no `preventDefault`), and it never
+     opens a popup, dialog, panel or "About this build" box inside the game, even one that shows
+     the prompt or links to it.
+   - NO SHARING (CRITICAL): a game has NO share icon, share menu or share button, as in the base
+     file (it leaves out the SHARE slot of SITE FRAME CODE): children play here. Don't add one,
+     and no "Share my results" button.
+   - A sandbox without internet shows the games grid's pictures blank and can't open the links;
+     that is expected and never a reason to change them (see STANDALONE above).
 3. BUILD INSTRUCTIONS INSTEAD (only when the person asks for the build instructions, or the
    spec, rather than the game): one complete new `prompt.txt`, as a file named so.
    Copy the base file EXACTLY, word for word, with only these changes:
    - At the very top of the file, insert the line "Where this section conflicts with the rest
      of this file, this section wins.", then the CUSTOMIZATION section and one blank line.
    - Change the one line that starts with `- GAME: ` to the new game's short name.
-   - Change the one SOURCE link, `https://multiply.by/base/prompt/`, to the relative link
-     `prompt/` (the game's own prompt page, published next to its `index.html`).
    Don't rewrite, shorten, reorder or "fix" anything else, even the parts the section replaces: a
    dropped paragraph is a broken game. If you can run code, make the file with code instead of
    retyping the base text.
@@ -73,8 +67,7 @@ Then:
   REPLACES it, naming the rule as the base file names it. For example, "WRONG ANSWERS (CRITICAL:
   replaces the whole WRONG ANSWERS rule ...)" or "SETS (replaces the three modes)".
 - Always cover the NAMES: `<title>`, meta description, the title band's tagline (its text only:
-  the tagline always links to the main game, https://multiply.by/), and the menu items. Not the share links or the share icon's message: they stay as the base
-  file has them (SHARING, above).
+  the tagline always links to the main game, https://multiply.by/), and the menu items.
 - No CHECKS or test section: the site tests every build itself.
 
 ### From a short prompt to a full design
@@ -357,6 +350,8 @@ Use the base file's own names, so the building model ties your changes to its co
     the mode for any mode other than the default. BEST_KEY holds the best score.
   - Everything goes through the SAFE STORAGE wrappers. A new store (e.g. a sticker collection)
     should follow the same pattern.
+  - `multiply_by_history` (FACT HISTORY) is the site's, shared by every game: keep recording every
+    answer in it exactly as the base game does, and never clear it.
 - State and rendering:
   - There is one `state` object: `state.deck`, `state.question`, `state.choices`,
     `state.learnedIds`, `state.score`, `state.feedback`, `state.isWon`,
@@ -438,16 +433,17 @@ Use the base file's own names, so the building model ties your changes to its co
   - The menu is part of the site frame: see "Site frame" below. Never rebuild it from this
     summary.
 - Site frame (the SITE LAYOUT part of the file):
-  - PASTE SITE FRAME CODE UNCHANGED (CRITICAL): the title band, share menu, menu bar and footer are
-    given there as finished HTML, CSS and JavaScript. Paste the three blocks as they are and fill
-    in only their slots: the tagline's text, the game's MUTE and RULES buttons, SOURCE's address
-    (`prompt/`). Never rewrite, shorten, minify or restyle them, and never merge them with the
+  - PASTE SITE FRAME CODE UNCHANGED (CRITICAL): the title band, menu bar and footer are given
+    there as finished HTML, CSS and JavaScript. Paste the three blocks as they are and fill
+    in only their slots: the tagline's text, the game's MUTE and RULES buttons, the SHARE slot
+    left out, SOURCE's address
+    (`https://multiply.by/build-it/`, as in the base file). Never rewrite, shorten, minify or restyle them, and never merge them with the
     game's own CSS or script: the game's CSS never names the frame's ids and classes (a new look
     for the game area is fine; the frame keeps its own). Four builds redrew the frame from its
     descriptions, and one broke the phone and tablet menu. The page is checked against the
     blocks, and a page whose frame differs is not published.
   - The TITLE BAND is `<h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong>
-    ...</a></h1>`, sized to fit by `fitTagline()`, with the share icon and share menu. A gamified
+    ...</a></h1>`, sized to fit by `fitTagline()` (no share icon on a game). A gamified
     game changes the tagline's text, never its link: it always opens the main game,
     https://multiply.by/, not the gamified game itself. The tagline's text is the game's own
     name, one to three words (e.g. "Block Craft"), nothing more, so the title band fits on a phone.
@@ -478,8 +474,8 @@ Use the base file's own names, so the building model ties your changes to its co
   start only inside a `touchend` or `click`, not a `pointerdown`; the answers react on
   `pointerdown`, so without that listener an iPhone plays no sound at all (a build dropped it).
   New sounds go through `playSound` and `getAudioCtx`, never a second AudioContext.
-- MENUS CLOSE ON `pointerdown`, NEVER ON `click` (CRITICAL): the share menu and the menu panel
-  close on a press outside them through ONE `pointerdown` listener on `window` with
+- MENUS CLOSE ON `pointerdown`, NEVER ON `click` (CRITICAL): the menu panel closes on a press
+  outside it through ONE `pointerdown` listener on `window` with
   `{ capture: true }` that calls `e.stopPropagation()` (SITE LAYOUT in the base build
   instructions). Never a `click` listener on `document`: the answers act on `pointerdown` and
   are `disabled` while the feedback shows, and a disabled button fires no `click`, so the menu

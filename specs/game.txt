@@ -53,8 +53,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   replaced by a placeholder. Before finishing, read the script through and confirm that every `{`,
   `(` and `[` is closed, including inside each `if` block. If a length limit cuts your reply and you
   are asked to continue, resume at the exact next character, repeating nothing and dropping
-  nothing. No console errors at any point. Do not test the page in a browser: deliver the file as
-  soon as it is written. The site tests every page itself.
+  nothing. No console errors at any point.
 - NO `alert()`, `confirm()` OR `prompt()` anywhere: in the Android app they show nothing, and
   `confirm()` always answers "cancel", so a button behind it does nothing there.
 
@@ -309,6 +308,24 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   - It is part of the saved progress, so it survives a reload; START OVER and RESET clear it with
     the rest of the progress.
 
+- FACT HISTORY (for the site's Progress page, https://multiply.by/progress/, which shows every
+  fact's last answers from all the games played on the device; the page only reads it):
+  - ONE storage key for the whole site, shared by every game and mode: `multiply_by_history`. Its
+    value is JSON: an object keyed by the fact's two factors, the smaller first, joined by "x"
+    (e.g. "3x7" for 7 x 3, 3 x 7 and a reversed fact alike; "11x12"), each value a string of
+    "1" (right) and "0" (wrong), oldest first, at most the last 10 answers. Example:
+    `{"3x7": "0111", "6x8": "1"}`.
+  - `recordHistory(fact, right)`: read the key with `safeStorage.getItem` (parse in try/catch; a
+    missing, broken or non-object value counts as `{}`), take the fact's key from `factors(fact)`,
+    append "1" or "0" to its string (a missing or non-string value counts as ""), keep the last 10
+    characters, and write the object back with `safeStorage.setItem`. The whole function is in
+    try/catch and never throws.
+  - Call it in `handleAnswer` for EVERY answer, right or wrong, the practice included (practice
+    answers are real answers), before the score changes. Read and written at each answer (never
+    kept in `state` or cached), so answers from another game or tab are never lost.
+  - Nothing else writes or removes it: START OVER, RESET, switchMode and a new game leave it
+    untouched. The game never shows it.
+
 - PRACTICE HARD ONES (a short practice of the player's weakest facts, from the finish screen):
   - `weakFacts()` returns the practice set as fact OBJECTS from FACTS: the player's actual
     mistakes, every fact in `state.answerLog` with at least one wrong answer (`right` false), most
@@ -551,7 +568,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 -------------
 - `handleAnswer(index)`: ignore the call if the How to Play panel is open (`state.showInfo`), the
   game is won, there is no question, or feedback is being shown (`state.feedback !== null`).
-  Otherwise set `state.picked = index` and record the answer (see ANSWER LOG).
+  Otherwise set `state.picked = index` and record the answer (see ANSWER LOG and FACT HISTORY).
 
 - ANSWER VALIDATION: the answer is right if `state.choices[index] === state.question.answer` (the
   answers are compared as strings; the four choices are always different, so exactly one is right).
@@ -712,7 +729,7 @@ Unlock (at start-up):
 
 8. HEADER AND FOOTER
 --------------------
-The title band, the share icon, the menu bar and the footer are the same on every page of the site:
+The title band, the menu bar and the footer are the same on every page of the site:
 they are described in SITE LAYOUT, directly after section 2, and given there as finished code
 (SITE FRAME CODE): paste its HTML, CSS and JavaScript unchanged, filling in only its slots. On this
 page:
@@ -731,22 +748,21 @@ page:
 - The menu bar is outside #game-area: opening, closing or using the menu never starts the timer.
   RULES, chosen in the panel, opens How to Play (the frame's code closes the panel).
 
-- SOURCE on this page: <a href="https://multiply.by/base/prompt/">
+- SOURCE on this page: <a href="https://multiply.by/build-it/"> (the frame's script adds
+  `#base`, so it opens this game's card on Build it yourself)
 
 - The title band's link (to https://multiply.by/) is outside #game-area: tapping it never starts
   the timer, and the progress is already saved.
 
-- The share icon on this page:
-  - Shown in every mode, during play and behind the finish screen. It is outside #game-area,
-    so tapping it never starts the timer.
-  - It shares `SITE_LINK` (https://multiply.by/build-it/) with the site's three-line message,
-    exactly as on every page (SHARE THE SITE): never the current set or this page's address.
-  - Answers count on `pointerdown` and the answer buttons are briefly `disabled` after each answer,
-    so the share menu's CLOSING ON A PRESS OUTSIDE matters here: a press on an answer while the
-    menu is open ONLY closes the menu: it does not answer and does not start the timer.
-  - Escape: the frame's own `keydown` listener closes the share menu (or the menu panel) first and
-    stops that Escape; the game's listener (How to Play, the keys 1 to 4) never sees it. While the
-    menu is open the answer keys 1 to 4 still work.
+- NO SHARE ICON on this page (CRITICAL): a game leaves out the SHARE slot of SITE FRAME CODE (the
+  share icon, share menu and share message) and adds no share button anywhere, the finish screen
+  included (NOT ON GAME PAGES in SHARE THE SITE). The title band holds only the logo and the
+  heading.
+- Answers count on `pointerdown` and the answer buttons are briefly `disabled` after each answer,
+  so the menu panel's CLOSING ON A PRESS OUTSIDE matters here: a press on an answer while the
+  panel is open ONLY closes the panel: it does not answer and does not start the timer.
+- Escape: the frame's own `keydown` listener closes the menu panel first and stops that Escape;
+  the game's listener (How to Play, the keys 1 to 4) never sees it.
 
 The game's own menu items:
 
