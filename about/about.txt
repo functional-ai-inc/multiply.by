@@ -58,7 +58,7 @@ Adaptive layout (the page fits phones, tablets and laptops):
 <subheader>Functionality</subheader>
   o Designed for maximum learning speed.
   o Gamified versions keep children engaged.
-  o Each game is built by AI from a few lines of plain English.
+  o Make your own game from a few lines of text.
 
 <subheader>Minimal Friction</subheader>
   o No sign-up, no cost.
@@ -66,8 +66,8 @@ Adaptive layout (the page fits phones, tablets and laptops):
   o No extra steps, pep talks or celebrations that slow the game.
 
 <subheader>Transparency</subheader>
-  o <a href="https://multiply.by/how-its-made/">See the few lines of text behind each game.</a>
-  o For developers: <a href="https://multiply.by/how-its-made/#android-build">how the Android and iOS apps are built</a>.
+  o <a href="https://multiply.by/build-it/">See exactly how each game was built.</a>
+  o <a href="https://multiply.by/build-it/#android-build">Build the Android and iOS apps yourself.</a>
   o <a href="https://github.com/functional-ai-inc/multiply.by">Open source</a>: free to copy, change and share.
 
 MORE ABOUT THE SITE (below the three sections, inside the same card; the Google Play badge is in the
@@ -82,25 +82,11 @@ MORE ABOUT THE SITE (below the three sections, inside the same card; the Google 
   below; each with an id derived from its text (lowercase, spaces to hyphens, punctuation removed,
   e.g. id="how-the-site-and-the-app-were-built"). Paragraphs: body text, 0.75rem apart.
 
-<h2>Built from blueprints</h2>
-<p>Each themed game on this site was built by an AI model from a brief prompt: a few lines about a
-theme, ending with a link to the shared build instructions. Every game's prompt, the model that
-built it and how long the build took are published on the
-<a href="https://multiply.by/how-its-made/">How Multiply.by Was Built</a> page, so anyone can see
-exactly what went in.</p>
-
-<h2>How the site and the app were built</h2>
-Every page has a SOURCE button in the upper right corner. On the pages built by AI, it opens the
-page's prompt: the plain text given to an AI model, which writes the single file <code>index.html</code> that your browser
-shows. (Despite its name, the games' <code>index.html</code> is mostly JavaScript and CSS: only about a tenth of it is HTML.)
-The Android and iOS apps are copies of the site, with everything they need to work offline.
-The whole site, every game included, can be rebuilt from these files with <code>git clone</code>
-and <code>make</code>; the <a href="https://multiply.by/how-its-made/#website-build">Website Build</a>
-shows how.
-
-<h2>Portability</h2>
-The build instructions are written to work with models from Google, Anthropic or OpenAI, and
-with open-weights models like Kimi. On cheaper models some glitches can be expected.
+<h2>Make your own game</h2>
+<p>Each themed game on this site was built by an AI model from a brief prompt. Write a few lines
+about what your child loves, end with a link to multiply.by/gamify, and give it
+to ChatGPT, Claude or Gemini. No programming needed.</p>
+<p>See every game and its prompt on the <a href="https://multiply.by/build-it/">Build It</a> page.</p>
 
 <h2>Learned everywhere</h2>
 What children are expected to memorize depends mostly on where they grow up. In different 
@@ -135,9 +121,19 @@ app</a> and of the <a href="https://multiply.by/privacy/website/">website</a>.
 
 <h2>Video guide</h2>
 <p>A short <a href="https://multiply.by/#video">video</a> shows the main points of the site.</p>
-<p>Like everything else on Multiply.by, it was built from published sources: its
-<a href="https://multiply.by/video/">script and build instructions</a>, so anyone can see how it
-was made.</p>
+<p>Like everything else on Multiply.by, it can be built and adapted from its
+<a href="https://multiply.by/video/">sources</a>: a script and build instructions.
+Copy the script, write your own scenes, and give the instructions to an AI agent.</p>
+
+<h2>How the site and the app were built</h2>
+Every page has a SOURCE button in the upper right corner. On the pages built by AI, it opens the
+page's prompt: the plain text given to an AI model, which writes the single file <code>index.html</code> that your browser
+shows. (Despite its name, the games' <code>index.html</code> is mostly JavaScript and CSS: only about a tenth of it is HTML.)
+The Android and iOS apps are copies of the site, with everything they need to work offline.
+
+<h2>Portability</h2>
+The build instructions are written to work with models from Google, Anthropic or OpenAI, and
+with open-weights models like Kimi. On cheaper models some glitches can be expected.
 
 <h2>Scalability</h2>
 The site is static, with no accounts and no server code, so it can cheaply handle large loads.
