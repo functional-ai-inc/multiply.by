@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Screenshot a game for the How It's Made page and the front page: open it on a 412 x 732 phone screen,
+"""Screenshot a game for the Build it page and the front page: open it on a 412 x 732 phone screen,
 answer sixteen questions right (MOVES; MOVES_FOR for a few games), let the animations settle, and keep only the game's own
 scene: from just below the menu bar to just above the answer buttons (the title band, menu, answers
 and footer look the same in every game). The scene is fitted onto one fixed shape, 412 x 330 (saved

@@ -3,18 +3,18 @@ Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no 
 loaded from any server except the game pictures and the prompt.txt and build.txt files below. All CSS
 in one <style> in the <head>, all code (if any) in one plain <script> at the end of the <body>.
 
-<title>How Multiply.by Was Built – Multiply.by: Every Game, App and Video</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="See how every game, app and video on Multiply.by was built by an AI model from a plain-English prompt: the base game from its build instructions, the themed games from a short prompt each, the Android and iOS apps, the website and the promo video from their specifications.">
+<title>Build It – Multiply.by: How Each Game Was Built</title>
+In the <head>, directly after the title, include exactly: <meta name="description" content="Multiply.by and gamified versions of it, each built by an AI model: the base game from its build instructions, the others from a short prompt: trains, a monster to feed, dinosaurs, building the Great Wall, a robot workshop, the history of flight, a certificate built square by square.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
 The page has the site's frame, described in SITE LAYOUT below: the title band, the menu bar, this
 page's content (the games and how each was built), the site info (SITE INFO below) and the footer.
-- MENU: the site's menu (MENU BAR in SITE LAYOUT), with HOW IT'S MADE as the current page
+- MENU: the site's menu (MENU BAR in SITE LAYOUT), with BUILD IT as the current page
   (`aria-current="page"`). No MUTE or RULES. The logo, the title band and the
   GAMES icon are the way back to the games: the page also opens inside the installed app, where
   iPhone shows no back button.
-- SOURCE on this page: <a href="https://multiply.by/how-its-made/prompt/">
+- SOURCE on this page: <a href="https://multiply.by/build-it/prompt/">
 - Page background light gray (#f3f4f6).
 - The page column is a flex column at least as tall as the screen (`min-height: 100vh`, and
   `min-height: 100dvh` after it): title band, menu bar, the grid, then the site info and the
@@ -23,8 +23,8 @@ page's content (the games and how each was built), the site info (SITE INFO belo
   (`@media (min-width: 1024px)`): `width: min(1120px, 94vw)` (overriding the layout's 720px
   column, for the title band, menu bar, site info and footer too).
 
-<header>How Multiply.by Was Built</header>
-<tagline>Every game, mobile app, and video on this site was built by an AI model from a plain-English prompt.</tagline>
+<header>Build it yourself</header>
+<tagline>Copy-paste a prompt into your chatbot, or start from scratch.</tagline>
 The header and tagline sit above the grid, left-aligned with it, 16px below the menu bar. Header:
 bold, about 1.75rem, near-black (#111827). The tagline is directly under it (it may wrap on phones):
 normal weight, slightly smaller than body text, muted gray (#6b7280).
@@ -141,25 +141,47 @@ THE GRID
        loaded:" and a link "open the prompt" to the game's prompt page, in #6b7280.
      - The box: `white-space: pre-line; overflow-wrap: anywhere;` (it wraps inside the card,
        never widens it), monospace at 0.8125rem, line-height 1.45, #111827 on #f9fafb, a 1px
-       #e5e7eb border, 8px rounded corners, padding 10px 12px, `margin: 0; flex: none;` (as tall
-       as its text, never stretched). The text is ordinary selectable text.
+       #e5e7eb border, 8px rounded corners, padding 10px 40px 10px 12px (room on the right for
+       the copy button), `margin: 0; flex: none;` (as tall as its text, never stretched).
      - LIMITED HEIGHT: the box is at most `max-height: 24rem` tall, with `overflow-y: auto`: a
        long prompt (Chinese, Dots) scrolls inside the box with its own scroll bar; most prompts
-       fit and show whole, with no scroll bar. The box sits in a
+       fit and show whole, with no scroll bar. So the copy button stays put while the text scrolls, the box and its button sit in a
        wrapper <div class="prompt-wrap"> (`position: relative; flex: 1; display: flex;
        flex-direction: column; min-height: 0;`) that takes the box's place in the card and fills
        the card's extra height; the box sits at its top, as tall as its text (a short prompt, like
        the base game's, is a short box, not a tall empty one).
-     - NO COPY BUTTON: the games' prompt boxes have no copy button (nor any other box on the
-       page but the Website Build card's command boxes, below). Anyone can still select the text.
+     - COPY BUTTON: a small icon button in the top right corner of the wrapper, NOT inside the
+       scrolling box (`position: absolute; top: 4px; right: 4px;`). When the box scrolls (after
+       the text is put in, `scrollHeight > clientHeight`), the button moves to `right: 18px` so it
+       does not cover the scroll bar, and the box gets the class `scrolling` with
+       `padding-right: 56px`, so the text stays clear of the moved button (on a Mac the scroll
+       bar takes no room, so without it the button would sit on the text): a <button type="button" aria-label="Copy prompt" title="Copy prompt">
+       holding an inline SVG copy icon (two overlapping rounded squares, 16px, stroke
+       currentColor, no fill), #6b7280, transparent background, no border, 32 x 32px, 6px rounded
+       corners; #e5e7eb background and #111827 icon on hover and focus. It copies the prompt
+       EXACTLY AS IN THE FILE (the fetched text with its line breaks, only trimmed at both ends;
+       not the flowing version shown), with `navigator.clipboard.writeText`; where that is
+       missing or fails, it copies through a hidden <textarea> and `document.execCommand('copy')`.
+       After copying, the icon turns into a check mark (green #15803d) and the title and
+       aria-label say "Copied" for 1.5 seconds, then turn back. While the prompt loads the
+       button is disabled (40% opacity); if loading fails it is hidden.
      THE BASE GAME has no short prompt: its label is "Prompt", linked to its complete prompt
      (the prompt.txt address below), and its box (the same box, same look, its web address a
      link like the others) holds exactly this text, written into the page (not fetched), as one
      paragraph: "Base game with no modifications. Your deliverable is a complete,
      playable, standalone index.html file that I can download and open in my browser. Details at
-     https://multiply.by/base/prompt" Like the other boxes, it has no copy button.
+     https://multiply.by/base/prompt" It has the same COPY BUTTON as the other boxes, enabled
+     from the start (nothing loads), copying exactly that text.
   5. PLAY: a link "Play NAME →" to the game (bold, dark blue #1e40af, no underline), at the
      bottom of the card.
+- THE ICON NOTE, at the bottom of the grid, under the last row of cards: a <p class="icon-note">
+  spanning every column of the grid (`grid-column: 1 / -1`: the whole width at one or two
+  columns), added after the cards (the script that fills the grid keeps it last), plain text (no
+  card look: no border, background or shadow), 0.875rem, #374151, margin 0, exactly:
+  "Tip: To start a downloaded game from an icon, rename index.html to the game's name (for
+  example trains.html), then make a shortcut to it: on Windows, right-click, Show more options,
+  Send to, Desktop; on a Mac, drag it to the Dock. Any computer: open the file in your browser
+  and bookmark it." with "Tip:" and "Any computer:" in bold.
 
 ANDROID BUILD (below the grid, above the footer)
 - A HORIZONTAL SEPARATOR first, between the grid and the block, so the block reads as a section of
@@ -169,7 +191,7 @@ ANDROID BUILD (below the grid, above the footer)
   sides), 24px below the separator: a CARD with the cards' look (white, 1px #e5e7eb border, 12px
   rounded corners, soft shadow, padding 16px, a flex column with 12px gaps), the full width of the
   grid (never one column of it). The card has id="android-build": the About page links to
-  https://multiply.by/how-its-made/#android-build. The grid is filled by script, which moves the block
+  https://multiply.by/build-it/#android-build. The grid is filled by script, which moves the block
   down, and each card grows when its fetched prompt and build facts arrive (Safari has no scroll
   anchoring to make up for it). So if the address ends in #android-build, scroll the card into
   view (`scrollIntoView({block: 'start'})`) once the cards are in place, AND again once every
@@ -183,25 +205,24 @@ ANDROID BUILD (below the grid, above the footer)
      `aria-hidden="true"` (a phone with a download arrow, the site's blue #3b82f6; NOT the Android
      robot or any Google artwork):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>
-  2. This text, exactly (body text, #374151): "The Android app is built from a plain-English
-     specification: read the build instructions at https://multiply.by/android"
+  2. This text, exactly (body text, #374151): "Feed this prompt to an AI agent on your
+     computer, like Claude Code or Gemini Antigravity."
+  3. A prompt box with a copy button, EXACTLY the cards' prompt box and COPY BUTTON (same look,
+     same behavior, same check mark), holding this prompt, written into the page (not fetched):
+     "Build an installable APK using https://multiply.by/android"
      Its web address is a link like those in the cards' boxes (bold #1e40af, not underlined,
-     new tab). No prompt box and no copy button in this card.
-  3. Under that, a note on what the build needs (0.8125rem, #374151), one line, exactly:
+     new tab). The copy button copies exactly that one line. The button is enabled from the
+     start (nothing loads). No "Prompt" label above the box.
+  4. Under the box, a note on what the build needs (0.8125rem, #374151), one line, exactly:
      "Requires 2 GB of disk and 8 GB of RAM; Linux, Mac or Windows. No administrator (root)
      access needed."
-  4. Under that, THE READY-MADE APP, the simple alternative to building it: a line (body text,
+  5. Under that, THE READY-MADE APP, the simple alternative to building it: a line (body text,
      #374151, margin 0), exactly: "Skip the build: get the ready-made app on Google Play."
      The words "Google Play" are a link to the Play listing, opening in a new tab (no picture, no
      badge):
      <a class="android-play" href="https://play.google.com/store/apps/details?id=multiply.by.app" target="_blank" rel="noreferrer">Google Play</a>
      Dark blue #1e40af, bold, not underlined (underlined on hover and keyboard focus).
-     Right after the line's full stop, 8px after it on the same line, THE BETA NOTE, exactly like
-     the site info's (SITE INFO below): <span class="beta-note">Public Beta</span>, a small pill
-     (0.75rem, bold, #92400e on #fef3c7, a 1px #fcd34d border, 999px rounded corners, padding 2px
-     8px, `white-space: nowrap`, `display: inline-block; vertical-align: middle;`): the app is in
-     public beta.
-  5. Directly under that, THE WEB APP: a line (body text, #374151, margin: 6px 0 0), exactly:
+  6. Directly under that, THE WEB APP: a line (body text, #374151, margin: 6px 0 0), exactly:
      "Or skip the Play Store and install the web app for offline use."
      The words "install the web app" are this link, written exactly like this, the line being
      a <p class="pwa-line">:
@@ -210,10 +231,10 @@ ANDROID BUILD (below the grid, above the footer)
      on hover and keyboard focus). The page's own script does NOTHING with this link and adds no
      handler to it: a script added after the build (pwa.js) makes it install the site, and may
      add a short note just under the line or remove the line.
-     Lines 4 and 5 sit together in one <div class="android-alt"> (a plain block: no gap or padding,
+     Lines 5 and 6 sit together in one <div class="android-alt"> (a plain block: no gap or padding,
      no other margins), which is the block's item in place of the two lines, so the web app
      line comes just under the Google Play line: only its own 6px top margin between them.
-  6. Under that, the trademark notice, 0.75rem, #6b7280, exactly:
+  7. Under that, the trademark notice, 0.75rem, #6b7280, exactly:
      "Android and Google Play are trademarks of Google LLC."
 
 IOS BUILD (directly below the ANDROID BUILD block, above the WEBSITE BUILD block)
@@ -229,13 +250,17 @@ IOS BUILD (directly below the ANDROID BUILD block, above the WEBSITE BUILD block
      `aria-hidden="true"` (a phone with a download arrow and a notch at the top, the site's blue
      #3b82f6; NOT an Apple logo or any Apple artwork):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 5h3"/><path d="M12 8v7"/><path d="M9 12.5l3 3 3-3"/></svg>
-  2. This text, exactly (body text, #374151): "The iOS app is built on GitHub's Macs from a
-     plain-English specification: read the build instructions at https://multiply.by/ios"
-     Its web address is a link like the others (bold #1e40af, not underlined, new tab). No
-     prompt box and no copy button in this card.
-  3. Under that, a note on what the build needs (0.8125rem, #374151), one line, exactly:
+  2. This text, exactly (body text, #374151): "Feed this prompt to an AI agent on your
+     computer, like Claude Code or Gemini Antigravity."
+  3. A prompt box with a copy button, EXACTLY like the Android one (the cards' prompt box and
+     COPY BUTTON: same look, same behavior, same check mark), holding this prompt, written into
+     the page (not fetched):
+     "Build the iOS app using https://multiply.by/ios"
+     Its web address is a link like the others (bold #1e40af, not underlined, new tab). The copy
+     button copies exactly that one line, and is enabled from the start. No "Prompt" label.
+  4. Under the box, a note on what the build needs (0.8125rem, #374151), one line, exactly:
      "Uses a free GitHub account: GitHub's Macs build it for you."
-  4. Under that, THE WEB APP ON IPHONE: a line (body text, #374151, margin 0), exactly:
+  5. Under that, THE WEB APP ON IPHONE: a line (body text, #374151, margin 0), exactly:
      "Skip the build: install the web app from Safari: tap Share, then Add to Home Screen."
      Plain text, no link (the page has ONE "install the web app" link, the Android card's; this
      line is not a <p class="pwa-line"> and has no class pwa-install).
@@ -245,7 +270,7 @@ IOS BUILD (directly below the ANDROID BUILD block, above the WEBSITE BUILD block
      storage."
      The two lines sit together in one <div class="ios-alt"> (a plain block, like
      android-alt), the block's item in place of the two lines.
-  5. Under that, the trademark notice, 0.75rem, #6b7280, exactly:
+  6. Under that, the trademark notice, 0.75rem, #6b7280, exactly:
      "iPhone, iPad and Safari are trademarks of Apple Inc. IOS is a trademark of Cisco,
      used under license."
   No App Store line in this card (the app is not on the App Store yet).
@@ -262,11 +287,10 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the VIDEO BUILD block)
      not a link; the same flex row and gap), with this inline SVG first, 32 x 32px,
      `aria-hidden="true"` (a browser window with a download arrow, the site's blue #3b82f6):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="2.5"/><path d="M2 8h20"/><path d="M12 11v6"/><path d="M9 14.5l3 3 3-3"/></svg>
-  2. This text, exactly (body text, #374151): "To reproduce the whole Multiply.by website, every
-     game included, on your own computer, run these commands in a terminal."
-  3. A COMMAND BOX with a copy button (the only boxes on the page with one: this card's two
-     command boxes), written into the page (not fetched): the look of the cards' prompt box, but
-     with padding 10px 40px 10px 12px (room on the right for the button), holding these
+  2. This text, exactly (body text, #374151): "Build the whole Multiply.by website, every game
+     included, on your own computer: run these commands in a terminal."
+  3. A COMMAND BOX with a copy button, the look of the cards' prompt box and COPY BUTTON (same
+     look, same behavior, same check mark), written into the page (not fetched), holding these
      three lines exactly, each on its own line (`white-space: pre-wrap`, so the long line wraps
      inside the box on phones), and nothing else:
        git clone https://github.com/functional-ai-inc/multiply.by.git
@@ -274,18 +298,8 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the VIDEO BUILD block)
        make
      The address https://github.com/functional-ai-inc/multiply.by.git is a link like the others
      (bold #1e40af, not underlined, new tab), to https://github.com/functional-ai-inc/multiply.by.
-     COPY BUTTON: a small icon button in the top right corner of the box (the box and its button
-     sit in a wrapper with `position: relative`; the button `position: absolute; top: 4px; right:
-     4px;`): a <button type="button" aria-label="Copy commands" title="Copy commands"> holding an
-     inline SVG copy icon (two overlapping rounded squares, 16px, stroke currentColor, no fill),
-     #6b7280, transparent background, no border, 32 x 32px, 6px rounded corners; #e5e7eb
-     background and #111827 icon on hover and focus. It copies the box's text exactly, with
-     `navigator.clipboard.writeText`; where that is missing or fails, it copies through a hidden
-     <textarea> and `document.execCommand('copy')`. After copying, the icon turns into a check
-     mark (green #15803d) and the title and aria-label say "Copied" for 1.5 seconds, then turn
-     back. Enabled from the start (nothing loads).
-     This copy button copies exactly those three lines, with their line breaks. No "Prompt" or
-     "Commands" label.
+     The copy button copies exactly those three lines, with their line breaks, and is enabled
+     from the start. No "Prompt" or "Commands" label.
   4. Under the box, a note on what the build needs, like the other cards' (0.8125rem, #374151),
      one line, exactly:
      "Requires Chromium, about 2 GB of disk and 2 GB of RAM; Linux or Mac."
@@ -310,7 +324,7 @@ WEBSITE BUILD (directly below the IOS BUILD block, above the VIDEO BUILD block)
      written:
      <a href="http://localhost:8000/" target="_blank" rel="noopener">http://localhost:8000/</a>
   6. Directly under the last note (8px below it), a SECOND COMMAND BOX, exactly like the first
-     (same look, same COPY BUTTON, same check mark), holding
+     (the cards' prompt box and COPY BUTTON: same look, same behavior, same check mark), holding
      this one line and nothing else:
        python3 -m http.server 8000
      Its copy button copies exactly that line. It is the card's last item: no open source line.
@@ -327,38 +341,29 @@ VIDEO BUILD (directly below the WEBSITE BUILD block, above the footer)
      a link; the same flex row and gap), with this inline SVG first, 32 x 32px,
      `aria-hidden="true"` (a film camera, the site's blue #3b82f6):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="M16 10.5l6-3.5v10l-6-3.5"/></svg>
-  2. This text, exactly (body text, #374151): "The site's promo video (scene script, artwork,
-     voiceover and assembly) is built from a plain-English specification: read the script and
-     build instructions at https://multiply.by/video/"
-     Its web address is a link like the others (bold #1e40af, not underlined, new tab). No
-     prompt box and no copy button in this card.
-  3. Under that, a note on what the build needs, like the other cards' (0.8125rem, #374151),
+  2. This text, exactly (body text, #374151): "Make the site's promo video yourself: feed this
+     prompt to an AI agent on your computer, like Claude Code or Gemini Antigravity."
+  3. A prompt box with a copy button, EXACTLY like the Android one (the cards' prompt box and
+     COPY BUTTON: same look, same behavior, same check mark), holding this prompt, written into
+     the page (not fetched):
+     "Make the promo video using https://multiply.by/video/"
+     Its web address is a link like the others (bold #1e40af, not underlined, new tab). The copy
+     button copies exactly that one line, and is enabled from the start. No "Prompt" label.
+  4. Under the box, a note on what the build needs, like the other cards' (0.8125rem, #374151),
      one line, exactly:
      "Requires an Anthropic and a Google Gemini API key, ffmpeg, about 1 GB of disk and an
      hour."
-  4. Under that, THE COST, in SMALL TEXT like the Website card's notes (0.75rem, #374151,
+  5. Under that, THE COST, in SMALL TEXT like the Website card's notes (0.75rem, #374151,
      line-height 1.5, margin 0), exactly:
      "A full run costs about $0.75: Claude plans the scenes (about $0.20), Gemini makes four
      photos (about $0.55) and the voice (about 1¢)."
-  5. Under that, THE FINISHED VIDEO (body text, #374151, margin 0), exactly:
-     "Watch the finished video."
-     The words "Watch the finished video" are a link that opens the video in THE VIDEO PLAYER
-     (SITE INFO below) on this page, with the Google Play link's look (dark blue #1e40af, bold, not
+  6. Under that, THE FINISHED VIDEO (body text, #374151, margin 0), exactly:
+     "Watch the video it makes."
+     The words "Watch the video" are a link that opens the video in THE VIDEO PLAYER (SITE INFO
+     below) on this page, with the Google Play link's look (dark blue #1e40af, bold, not
      underlined; underlined on hover and keyboard focus), exactly:
-       <a href="https://multiply.by/#video">Watch the finished video</a>
+       <a href="https://multiply.by/#video">Watch the video</a>
      It is the card's last item.
-
-THE VERIFICATION NOTE (directly below the VIDEO BUILD block, above the site info)
-- A plain paragraph, <p class="verify-note">, 16px below the Video card, the grid's width (the
-  same 12px of space at the sides), no card look (no border, background or shadow), 0.875rem,
-  #374151, line-height 1.5, exactly:
-  "Every prompt and build specification on Multiply.by is published so anyone can inspect how the
-  site works, or check for themselves that these blueprints build working software. The
-  recommended way to reproduce the whole site is the Website Build (git clone and make), which
-  calls stateless model APIs directly."
-  The words "Website Build" are a link to the card, <a href="#website-build">Website Build</a>,
-  in the card's link look (dark blue #1e40af, bold, not underlined; underlined on hover and
-  keyboard focus).
 
 GAMES (the data for the cards, in NO particular order: the cards follow ORDERS below; the name
 after each "- " is the SHORT NAME, see NAME; the pictures are files in this folder; the
@@ -367,73 +372,73 @@ build.txt addresses, see FACTS; the KEY is the card's id and its contents link's
 - Dinosaurs
   - Key: dino
   - Game address: https://multiply.by/dino/
-  - Picture: /how-its-made/dino.svg (ANIMATED: the game's own walking T. rex)
+  - Picture: /build-it/dino.svg (ANIMATED: the game's own walking T. rex)
   - build.txt address: https://multiply.by/dino/build.txt
   - prompt.txt address: https://multiply.by/dino/prompt.txt
 - Trains
   - Key: trains
   - Game address: https://multiply.by/trains/
-  - Picture: /how-its-made/trains-icon.webp
+  - Picture: /build-it/trains-icon.webp
   - build.txt address: https://multiply.by/trains/build.txt
   - prompt.txt address: https://multiply.by/trains/prompt.txt
 - Robot Workshop
   - Key: robot
   - Game address: https://multiply.by/robot/
-  - Picture: /how-its-made/robot-icon.webp
+  - Picture: /build-it/robot-icon.webp
   - build.txt address: https://multiply.by/robot/build.txt
   - prompt.txt address: https://multiply.by/robot/prompt.txt
 - Reward
   - Key: reward
   - Game address: https://multiply.by/reward/
-  - Picture: /how-its-made/reward-icon.webp
+  - Picture: /build-it/reward-icon.webp
   - build.txt address: https://multiply.by/reward/build.txt
   - prompt.txt address: https://multiply.by/reward/prompt.txt
 - Evolution
   - Key: evolution
   - Game address: https://multiply.by/evolution/
-  - Picture: /how-its-made/evolution-icon.webp
+  - Picture: /build-it/evolution-icon.webp
   - build.txt address: https://multiply.by/evolution/build.txt
   - prompt.txt address: https://multiply.by/evolution/prompt.txt
 - Test
   - Key: test
   - Game address: https://multiply.by/test/
-  - Picture: /how-its-made/test-icon.webp
+  - Picture: /build-it/test-icon.webp
   - build.txt address: https://multiply.by/test/build.txt
   - prompt.txt address: https://multiply.by/test/prompt.txt
 - Planes
   - Key: planes
   - Game address: https://multiply.by/planes/
-  - Picture: /how-its-made/planes-icon.webp
+  - Picture: /build-it/planes-icon.webp
   - build.txt address: https://multiply.by/planes/build.txt
   - prompt.txt address: https://multiply.by/planes/prompt.txt
 - Chinese
   - Key: chinese
   - Game address: https://multiply.by/chinese/
-  - Picture: /how-its-made/chinese-icon.webp
+  - Picture: /build-it/chinese-icon.webp
   - build.txt address: https://multiply.by/chinese/build.txt
   - prompt.txt address: https://multiply.by/chinese/prompt.txt
 - Monster
   - Key: monster
   - Game address: https://multiply.by/monster/
-  - Picture: /how-its-made/monster-icon.webp
+  - Picture: /build-it/monster-icon.webp
   - build.txt address: https://multiply.by/monster/build.txt
   - prompt.txt address: https://multiply.by/monster/prompt.txt
 - Block Craft
   - Key: blocks
   - Game address: https://multiply.by/blocks/
-  - Picture: /how-its-made/blocks-icon.webp
+  - Picture: /build-it/blocks-icon.webp
   - build.txt address: https://multiply.by/blocks/build.txt
   - prompt.txt address: https://multiply.by/blocks/prompt.txt
 - Dot Array
   - Key: dots
   - Game address: https://multiply.by/dots/
-  - Picture: /how-its-made/dots-icon.webp
+  - Picture: /build-it/dots-icon.webp
   - build.txt address: https://multiply.by/dots/build.txt
   - prompt.txt address: https://multiply.by/dots/prompt.txt
 - Base Game (THE BASE GAME)
   - Key: base
   - Game address: https://multiply.by/base/
-  - Picture: /how-its-made/base-icon.webp
+  - Picture: /build-it/base-icon.webp
   - build.txt address: https://multiply.by/build/build.txt
   - prompt.txt address: https://multiply.by/base/prompt.txt
   - Its prompt.txt is not shown in the box (see THE BASE GAME above).
@@ -451,7 +456,7 @@ CHECKS
   rows), with no sideways scroll at any width and nothing cut off.
 - Under the tagline, twelve pill links in the same order, then Android Build, iOS Build, Website
   Build and Video Build, wrapping at 360px; each opens its card or block (id="KEY",
-  id="android-build", ...), and the address /how-its-made/#KEY opens the page at that card. The card
+  id="android-build", ...), and the address /build-it/#KEY opens the page at that card. The card
   or block opened this way has a blue ring.
 - Each card shows its name, picture, the model, effort and build time line (Dinosaurs:
   "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
@@ -460,20 +465,25 @@ CHECKS
   file a blank line on the page) (the base game: "Base game with no modifications. Your deliverable is a
   complete, playable, standalone index.html file that I can download and open in my browser.
   Details at https://multiply.by/base/prompt", the address a link); the name, the picture and "Play …" all open the game.
-- No copy button in any game card, and no tip under the cards: the last card is the grid's last
-  item.
+- Under the last row of cards, across the grid's full width (both columns at 1280px), "Tip:
+  To start a downloaded game from an icon, rename index.html to the game's name (for example
+  trains.html), then make a shortcut to it: on Windows, right-click, Show more options, Send to,
+  Desktop; on a Mac, drag it to the Dock. Any computer: open the file in your browser and bookmark it." ("Tip:" and "Any computer:" bold),
+  the grid's last item.
 - Under the cards, a thin gray line across the grid's width, then the ANDROID BUILD block: the blue phone icon and "Android™ Build" on one
-  line (no Android robot), its text with https://multiply.by/android a bold link (no prompt box,
-  no copy button), the line "Requires 2 GB of disk and
-  8 GB of RAM; Linux, Mac or Windows. No administrator (root) access needed.". Under them, "Skip the
+  line (no Android robot), its text, the line "Requires 2 GB of disk and
+  8 GB of RAM; Linux, Mac or Windows. No administrator (root) access needed.", and a box with
+  "Build an installable APK using https://multiply.by/android" (the address a bold link); its copy button
+  puts exactly that line on the clipboard and shows the check mark. Under them, "Skip the
   build: get the ready-made app on Google Play.", "Google Play" a link opening the Play listing
-  in a new tab (no badge), with the "Public Beta" pill after it, then "Or skip the Play Store and install the web app for offline
+  in a new tab (no badge), then "Or skip the Play Store and install the web app for offline
   use.", "install the web app" the link <a class="pwa-install" href="#android-build"> in a
   <p class="pwa-line">, with no handler from the page's script, then "Android and Google Play are trademarks of Google LLC." At 360px it fits the screen,
   no sideways scroll.
 - Directly under the Android card (24px, no line between), the IOS BUILD card, the same width
-  and look: the blue phone icon and "iOS Build" on one line (no Apple logo), its text with
-  https://multiply.by/ios a bold link (no prompt box, no copy button), the line "Uses a free
+  and look: the blue phone icon and "iOS Build" on one line (no Apple logo), its text, a box with
+  "Build the iOS app using https://multiply.by/ios" (the address a bold link; its copy button
+  puts exactly that line on the clipboard and shows the check mark), the line "Uses a free
   GitHub account: GitHub's Macs build it for you.", "Skip the build: install the web app from
   Safari: tap Share, then Add to Home Screen." (plain text, no link) with its caveats line just
   under it, then the Apple and Cisco trademark notice. No App Store link and no second "install
@@ -492,21 +502,19 @@ CHECKS
   card. At 360px it fits the screen, no sideways scroll; a long command
   wraps inside the box.
 - Directly under the Website card (24px, no line between), the VIDEO BUILD card, the same width
-  and look: the blue film camera icon and "Video Build" on one line, its text with
-  https://multiply.by/video/ a bold link (no prompt box, no copy button), then the needs line, the
-  cost line in small text, and "Watch the finished video." ("Watch the finished video" a bold
-  link that opens the video player on this page), the card's last item. At 360px it fits the screen, no
+  and look: the blue film camera icon and "Video Build" on one line, its text, a box with "Make
+  the promo video using https://multiply.by/video/" (the address a bold link; its copy button
+  puts exactly that line on the clipboard and shows the check mark), then the needs line, the
+  cost line in small text, and "Watch the video it makes." ("Watch the video" a bold link that
+  opens the video player on this page), the card's last item. At 360px it fits the screen, no
   sideways scroll.
-- Under the Video card, the verification note as plain text (no card), "Website Build" a link
-  to #website-build.
-- No page text tells the reader to feed a prompt to an AI agent (no Claude Code, no Gemini
-  Antigravity). The page's only copy buttons are the Website Build card's two.
 - Card names, exactly as GAMES gives them (Robot Workshop, not Robot). No name changes after the page opens.
 - Each web address in a prompt box (e.g. https://multiply.by/gamify) is a link to itself, shown
-  exactly as written, bold and not underlined; nothing else in the box is a link. The prompt
-  text can be selected.
+  exactly as written, bold and not underlined; nothing else in the box is a link. Each game's copy button puts its prompt.txt text, with the
+  file's line breaks, on the clipboard and shows the check mark; the base game's copy button puts its text (above) on
+  the clipboard.
 - Prompt boxes are at most 24rem tall: the Chinese and Dots prompts scroll inside their boxes
-  (scroll bar), the others show
+  (scroll bar, the copy button staying in the corner, not over the scroll bar), the others show
   whole with no scroll bar. The cards are no taller than that needs.
 - The page passes with the pictures missing too: each image keeps its 412:330 space (its width
   and height attributes) and shows its alt text.
