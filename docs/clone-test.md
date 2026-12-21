@@ -153,12 +153,12 @@ On the VM, with the build done (`~/exit` is 0):
 
 1. **Every served file is there.** The top-level `make` with nothing to do (`make -q` exits 0).
    Each of these exists and is not empty: `index.html`, `base/index.html`, every game's
-   `GAME/index.html` and `GAME/prompt/index.html` (how-its-made/Makefile's GAMES), `about/index.html`,
-   `how-its-made/index.html`, `how-its-made/GAME.png` for each game, `thumbnails/GAME-thumbnail.png`,
+   `GAME/index.html` and `GAME/prompt/index.html` (build-it/Makefile's GAMES), `about/index.html`,
+   `build-it/index.html`, `build-it/GAME.png` for each game, `thumbnails/GAME-thumbnail.png`,
    `gamify/index.html`, `sitemap.xml`, the icons and `og-image.png`, the Play store pictures
    (`android/assets/phone/`).
 2. **The pages the models wrote work.** For each page a model built (base game, front page,
-   every game, About, How It's Made): `python3 bin/check-scripts.py PAGE` passes (`bin/frame-check.py
+   every game, About, Build It): `python3 bin/check-scripts.py PAGE` passes (`bin/frame-check.py
    PAGE` only notes how far the frame's code differs from layout.txt: log it, not a failure).
    Serve the folder on the VM (`python3 -m http.server 8000 &`), then run the acceptance checks,
    `bin/page-check.py`, on the front page, the base game and every game, and
@@ -172,7 +172,7 @@ On the VM, with the build done (`~/exit` is 0):
    (`tar czf` on the VM, `gcloud compute scp` to the scratchpad; never into
    /var/www/multiply.by) and `cmp` each of these with the same file here:
    - the assembled prompts: `prompt.txt`, `base/prompt.txt`, `about/prompt.txt`,
-     `how-its-made/prompt.txt`;
+     `build-it/prompt.txt`;
    - every prompt page, `*/prompt/index.html` and `prompt/index.html`;
    - `gamify/index.html`, `grid/prompt/index.html`, `android/index.html`, `f-droid/index.html`,
      `ios/index.html`,
@@ -190,7 +190,7 @@ On the VM, with the build done (`~/exit` is 0):
    `Cache-Control: no-cache`; `/docs/clone-test.md` is `text/plain`; `/.git/config` is 404;
    `/games/` is a 301 to `/`. Then `bin/page-check.py https://test.multiply.by/` (the front page).
 
-Model-built pages (the games, base game, front page, About, How It's Made) and the screenshots of
+Model-built pages (the games, base game, front page, About, Build It) and the screenshots of
 them are never the same twice: they are checked by item 2, not compared.
 
 Then make the VM small: serving a static site needs almost nothing, and the VM stays up until the
@@ -211,7 +211,7 @@ Add a section to `clone-test-log.md` (in docs/, beside this file; not in git; ne
   times in each build.txt);
 - tokens and cost of each model build, as a table with a total: the base game
   (`build/build.txt`), the front page (`build/home/build.txt`) and each game (`GAME/build.txt`):
-  input, output and thinking tokens and cost; About and How It's Made write no build.txt: take theirs
+  input, output and thinking tokens and cost; About and Build It write no build.txt: take theirs
   from the "API USAGE & COST" blocks in make.log. Then OpenRouter's usage after minus before (the
   dollars actually charged; the build.txt costs are estimates);
 - any model a page was built with instead of its own (the "Note: built with" lines).
@@ -225,8 +225,8 @@ When the owner, having looked at https://test.multiply.by, says to deploy it: `m
 this folder (`bin/deploy-from-test`). It copies every file the VM's make generated and each
 game's `build.txt` over this folder, the live site, and deletes nothing. It leaves out the games
 whose model is gpt (their live pages are built in ChatGPT's web app, whose image tool makes
-photos; the API build draws their pictures), except their prompt pages, and How It's Made (rebuild it
-here, `make` in how-its-made/, when the owner asks). It refuses when the VM's build did not pass or was made from another commit than this
+photos; the API build draws their pictures), except their prompt pages, and Build It (rebuild it
+here, `make` in build-it/, when the owner asks). It refuses when the VM's build did not pass or was made from another commit than this
 folder's HEAD, and keeps the files it replaces in `build/deploy-backup-TIME.tar.gz` (to undo:
 `tar xzf` it here). Then, as after any rebuild, run `bin/page-check.py` (`--chatgpt` for the
 gpt games) and `bin/play-test.py` on the live front page and every game, and tell the owner the

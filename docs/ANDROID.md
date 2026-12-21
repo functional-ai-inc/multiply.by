@@ -113,9 +113,9 @@ nothing, so the app needs no income:
   `--web` always downloads; both give the same files).
   It starts at / (the game board) and follows every link to a file that exists on the site, so a new game linked from the front
   page is bundled with no list to edit. That includes About
-  and How It's Made (with every game's prompt.txt and build.txt, which How It's Made reads), each page's
+  and Build It (with every game's prompt.txt and build.txt, which Build It reads), each page's
   SOURCE prompt page, the grid and orders files, both privacy policies, /gamify/ (the
-  build guide every prompt links to) and /android/ (these notes, linked from How It's Made). Never
+  build guide every prompt links to) and /android/ (these notes, linked from Build It). Never
   bundled (`EXCLUDE`): /sw.js, /faq. Pages no bundled page links to are left
   out too: /match/, the model-comparison copies (/trains/carbon/, ...), robots.txt and the sitemap.
   It writes `files.txt`, the list the app serves from, and prints links to addresses that are not
@@ -139,7 +139,7 @@ nothing, so the app needs no income:
 - Each address, decided in `shouldOverrideUrlLoading` / `shouldInterceptRequest`:
   - a bundled page or file: served from the app;
   - a page that isn't bundled (another site such as the AI chat sites linked from
-    How It's Made and the prompts, GitHub, mailto:, ...): the parental gate, then the
+    Build It and the prompts, GitHub, mailto:, ...): the parental gate, then the
     phone's browser (`Intent.ACTION_VIEW`). The gate is asked ONCE PER ADDRESS (since
     2026-12-13): once the sum is answered, the link's full address is kept in the app's own
     storage (`ParentalGate.kt`, SharedPreferences `parental_gate`) and a later tap on the same
@@ -148,14 +148,14 @@ nothing, so the app needs no income:
   - a file that isn't bundled, or any request to another host: the in-app 404 response (the pages
     are self-contained, so nothing is fetched from the network).
 - **The promo video** (`/video/promo.mp4`, 10 MB, with its poster and captions) is not bundled
-  (`gather-assets.py`'s `EXCLUDE`). Its Video links (the footer's, How It's Made's "Watch the video"),
+  (`gather-assets.py`'s `EXCLUDE`). Its Video links (the footer's, Build It's "Watch the video"),
   the front page's video button (`window.openVideo`) and an address ending in #video ask the
   parental gate, then open https://multiply.by/#video in the phone's browser, like any link out:
   `VIDEO_SCRIPT` takes over `window.openVideo` before the footer's script runs and posts
   `{video: true}` to `MultiplyApp`. On a WebView too old for that bridge the footer's player opens
   and finds no video.
-- **Service worker:** none. The website's installable web app (How It's Made's "install the web
-  app") has `/sw.js`, which is not bundled and would get the 404; How It's Made's `pwa.js` sees
+- **Service worker:** none. The website's installable web app (Build It's "install the web
+  app") has `/sw.js`, which is not bundled and would get the 404; Build It's `pwa.js` sees
   `MultiplyByApp` in the user agent, removes that line and never registers it.
 - **Share:** WebView has no `navigator.share`, so the app adds one before each page's scripts run
   (`addDocumentStartJavaScript`, only on https://multiply.by) that posts the text to the app
@@ -163,12 +163,12 @@ nothing, so the app needs no income:
   Android's share sheet with the text. The games then take their phone path (layout.txt: SHARE THE
   SITE), and their desktop share menu and copy-link never appear. On an old WebView without these
   features, the games fall back to copying the link.
-- **No ads anywhere in the app**, on every page, the bundled About and How It's Made included. The
+- **No ads anywhere in the app**, on every page, the bundled About and Build It included. The
   website may show ads on its non-game pages (`PRIVACY-WEBSITE.md`); the app shows the same
   pages without them, in two layers:
   1. **The app identifies itself.** `MainActivity.kt` adds `MultiplyByApp/VERSION` (e.g.
      `MultiplyByApp/1.0`) to the WebView's user agent. Every page that carries ads on the
-     website says in its spec (`layout.txt`, `how-its-made/page.txt`, `about/about.txt`, wherever the
+     website says in its spec (`layout.txt`, `build-it/page.txt`, `about/about.txt`, wherever the
      ads are added): "If `navigator.userAgent` contains `MultiplyByApp`, create no ad slots and
      load no ad script." So in the app the page looks exactly as it would with no ads at all: no
      empty boxes, no ad requests. When ads are added to the website, put that sentence in the
@@ -214,7 +214,7 @@ nothing, so the app needs no income:
 
 `.github/workflows/android-test.yml` runs on GitHub's Linux runners (they have the hardware
 acceleration an emulator needs; this server has not) on every push to main that touches
-`android/` (except `android/assets/`) or the games list in `how-its-made/Makefile`, and by hand:
+`android/` (except `android/assets/`) or the games list in `build-it/Makefile`, and by hand:
 `gh workflow run android-test.yml`, or Actions > Android test > Run workflow. It gathers the
 games from https://multiply.by, builds the debug app (and runs the release build's lint
 check, which a release build would otherwise fail at), then runs `app-test.py` on two emulators:
@@ -228,7 +228,7 @@ when Dino began (its graphics layer, not the app or Android; a phone doesn't sha
 1. **Page engine death** (Android 8+): with a game open, the test kills the WebView's renderer
    process, as Android does when memory runs out. The app must stay open and reload the game;
    after a second kill within a minute it shows the front page; after a third it closes.
-2. **Every game played to the end inside the app** (base and how-its-made/Makefile's GAMES, a
+2. **Every game played to the end inside the app** (base and build-it/Makefile's GAMES, a
    quarter of the answers wrong, as `play-test.py` does on the website), through the debug
    build's WebView DevTools socket. Fails only on what the app can cause: a game that does not
    open, a console error or an exception, the app closing. How a game plays (a question that
@@ -265,7 +265,7 @@ The pages and sizes on 2026-11-20 (each game is one self-contained HTML file):
 | /evolution/ | 341,414 |
 
 Plus each page's prompt (SOURCE: its `prompt/` page, or `prompt.txt` on pages built earlier), the strip
-thumbnails (`/thumbnails/*.png`), the game board's screenshots (`/how-its-made/*.png`; together about
+thumbnails (`/thumbnails/*.png`), the game board's screenshots (`/build-it/*.png`; together about
 1.8 MB with the thumbnails), the icons and the manifest. About 4 MB in all: small for an app.
 
 `gather-assets.py` (above) gathers the current live files at every build, so a release is: build,
@@ -313,7 +313,7 @@ top).
    the release: report it with the run's summary.
 1. **Code and games:** clone https://github.com/functional-ai-inc/multiply.by (or `git pull` an
    existing clone), then in the `android` folder `python3 gather-assets.py`: the current live
-   games, About, How It's Made and their pictures.
+   games, About, Build It and their pictures.
 2. **The upload key:** check that `~/.multiply-play/upload-key.properties` and
    `upload-key.jks` exist (`ls`; never open, print or copy them). If they don't, stop and tell
    the owner the one command under "Release build" that puts them there.
@@ -378,7 +378,7 @@ https://multiply.by/android/assets/ so it can be looked at or downloaded from an
 | `play-console.txt` | The answers to the Play Console's forms, page by page: app details, store settings, privacy policy, app access, ads, content rating, target audience (6-8 and 9-12: the Families policy), data safety ("no data collected"), release notes | |
 | `icon-512.png` | The store icon: the app's `android/icon.svg` (`make-icons.py`), rendered at 512 x 512 | 512 x 512 PNG, square: Play rounds the corners |
 | `feature-graphic.png` | The app icon, name, one line and six game pictures (the front page's thumbnails) | 1024 x 500, no transparency |
-| `phone/phone-NN-PAGE.png` | Phone screenshots in store order, About first (parents choose the app, and its lists persuade them most): 1. the card from "About Multiply.by" with its three lists (the card ends there; its link drawn as plain text); 2. "Make your own game" and "Learned everywhere" (the card ends there); 3. How It's Made (from "How it's made", no title band or menu, drawn at a 540 px wide page so the first game's whole prompt fits); 4. the rest of the card: "How the site and the app were built", Portability and Scalability (the site info and footer left out); 5. the game board (the front page); then four games mid-game, a few questions answered right: 6. Dot Array, 7. Dinosaurs, 8. Evolution, 9. Planes. Nine, more than Play takes: pick up to 8 to upload | 2 to 8, 9:16, 1080 x 1920 |
+| `phone/phone-NN-PAGE.png` | Phone screenshots in store order, About first (parents choose the app, and its lists persuade them most): 1. the card from "About Multiply.by" with its three lists (the card ends there; its link drawn as plain text); 2. "Make your own game" and "Learned everywhere" (the card ends there); 3. Build It (from "Build it yourself", no title band or menu, drawn at a 540 px wide page so the first game's whole prompt fits); 4. the rest of the card: "How the site and the app were built", Portability and Scalability (the site info and footer left out); 5. the game board (the front page); then four games mid-game, a few questions answered right: 6. Dot Array, 7. Dinosaurs, 8. Evolution, 9. Planes. Nine, more than Play takes: pick up to 8 to upload | 2 to 8, 9:16, 1080 x 1920 |
 | `tablet-7/`, `tablet-10/` | Tablet screenshots, upright like the app: the same nine as the phone's (`TABLET_PAGES = PHONE`), at tablet size, named with their folder in front (`tablet-7-01-about.png`) so no two pictures share a name; About's pages are too short to scroll on a tablet, so its pictures start at the card and are shorter than 9:16 | optional; 1200 x 1920 and 1600 x 2560 |
 | `multiply.mp4` | The Robot game played from the start to the finish screen on a phone: the first 10 moves (7 right, 3 wrong) at 1.4x speed with the game's sounds and a mouse pointer, the rest at 12x, silent, then 3 s on the finish screen. About 28 s, 1080 x 1920, about 2 MB. No longer the listing's video: that is the promo video ([VIDEO.md](https://multiply.by/video/)) | Play takes a YouTube link only |
 
@@ -406,7 +406,7 @@ and goes under the first part.
 
 **Before launch:**
 - Remake the files after a game shown in them is rebuilt.
-- How It's Made and About are in the app (bundled since 2026-11-23), so their store screenshots show
+- Build It and About are in the app (bundled since 2026-11-23), so their store screenshots show
   what the app shows.
 - The listing's video is the promo video: `promo-youtube.mp4` on YouTube ([VIDEO.md](https://multiply.by/video/),
   "Google Play"), its link pasted into the listing.
@@ -420,11 +420,11 @@ which is a 404 until the app is published:
   (`/google-play.png`, 188 x 56; Google's `en_badge_web_generic.png` with only its transparent
   margin trimmed, tracked in git) and the trademark line Google asks for.
 - `footer.txt`, LEFT column: the same official badge, smaller (161 x 48), and the trademark
-  line. The footer is on About, How It's Made and the front page (the game board, at /games/ until
+  line. The footer is on About, Build It and the front page (the game board, at /games/ until
   2026-11-30); the front page is bundled in the app, where the link goes through the parental gate like the
   footer's other links.
 
-**Live before launch, on purpose**: About, How It's Made and /games/ were rebuilt on 2026-11-21 and
+**Live before launch, on purpose**: About, Build It and /games/ were rebuilt on 2026-11-21 and
 show the link, a 404 until the app is published. That is fine while the site has no visitors
 from outside. On launch day: check the link opens the listing, then build the app (its bundled
 front page already has the link).

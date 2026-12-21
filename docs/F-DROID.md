@@ -26,7 +26,7 @@ what F-Droid adds.
 F-Droid builds every app on its own servers from a **tagged commit** of the app's public repo,
 with **no network** beyond fetching the code, and signs it with **its own key**.
 
-- **The pages:** the app carries the site's pages (the games, About, How It's Made, their pictures),
+- **The pages:** the app carries the site's pages (the games, About, Build It, their pictures),
   which `android/gather-assets.py` copies from the web server's folder or downloads from
   https://multiply.by. F-Droid can do neither, and the built pages stay out of the main repo
   (only sources are tracked). So each release's pages go into a separate public repo,
@@ -44,7 +44,7 @@ with **no network** beyond fetching the code, and signs it with **its own key**.
 - **Updates:** F-Droid's bot checks the repo for new tags (`v1.0-12` style) and builds each one,
   so nothing is sent to F-Droid for a new release.
 
-## How It's Made the F-Droid way
+## Build it the F-Droid way
 
 Anyone can run the same build F-Droid runs: from the code on GitHub alone, with the pages of the
 last release from the pages repo. What an AI agent does when asked to "build the app the F-Droid way using https://multiply.by/f-droid":
