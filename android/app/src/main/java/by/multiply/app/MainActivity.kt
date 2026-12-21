@@ -29,7 +29,7 @@ import org.json.JSONObject
 /**
  * One full-screen WebView showing the multiply.by games from the app's own files, at their real
  * addresses (https://multiply.by/...), so the pages run unchanged: their links, localStorage and
- * SOURCE's prompt page work as on the website. Anything not bundled (About, Build It, other sites,
+ * SOURCE's prompt page work as on the website. Anything not bundled (About, How It's Made, other sites,
  * sharing) leaves the app only after the parental gate.
  */
 class MainActivity : ComponentActivity() {
