@@ -25,17 +25,18 @@ shows); the rest at the top is built by make.
   `home.txt`; since 2026-11-30, before that a game with a strip of games, and the board was at
   /games/, which nginx now sends
   to /); `/base/` is the base game (spec `game.txt`); each gamified game is in its own folder (`/trains/`, ...);
-  `/build-it/` ("Build it yourself", menu BUILD IT) shows each game's prompt, model, effort and build time;
+  `/how-its-made/` ("How it's made", menu HOW IT'S MADE) shows each game's prompt, model, effort and build time;
   `/about/`. Every page's SOURCE opens its prompt page, `prompt/` beside it (the front page's
   is `/prompt/`, the base game's `/base/prompt/`): the folder's prompt.txt in a box with a copy
   button (copies it exactly; since 2026-12-16 a game's short prompt is shown FLOWING, by the same
-  rule as Build It's cards and the Catalog, so the three look like one file; the full specs, which
+  rule as How It's Made's cards and the Catalog, so the three look like one file; the full specs, which
   hold the frame's code, are shown as written), under the site's title band and a "Back to the game" button (to `../`),
   made by `make` with `txt-html.py` (generated, git-ignored; `make prompt-pages` makes only these). Pages built before this
   change still link to prompt.txt until they are rebuilt.
 - `layout.txt` is the frame shared by every page: title band with the "x" logo (both link to
   https://multiply.by/), share icon and desktop share menu, THE ONE MENU of every page, footer. The
-  menu: always visible MUTE (games), the GAMES icon (four squares), BUILD IT and SOURCE (outlined
+  menu: always visible MUTE (games), the GAMES icon (four squares), HOW IT'S MADE (since 2026-12-21 a wrench icon, with its words where
+  GAME BOARD has its words) and SOURCE (outlined
   buttons); on phones a menu button (three lines) opens a panel with GAME BOARD (icon and words),
   ABOUT, CATALOG (since 2026-12-11; games get it when rebuilt) and, on games, RULES; on tablets and computers all in one row (GAME BOARD an outlined
   button) where the row fits the page column (since 2026-12-15 the frame's `fitMenu()` keeps the
@@ -52,17 +53,17 @@ shows); the rest at the top is built by make.
   a redrawn one fails). Since 2026-12-07 it only NOTES a difference (mk-gamify, mk-custom, the
   Makefiles, chat-gpt-local.md): the owner cares about function, not looks, so the gate is
   `page-check.py`'s frame check, which tests what the frame does (links, phone menu, a working
-  share of the Build It link: share sheet or Copy link, the eight services only a note; MUTE,
+  share of the How It's Made link: share sheet or Copy link, the eight services only a note; MUTE,
   nothing cut off or overlapping, footer) whatever its code. The code
   block stays the recommended way to build the frame; change the frame by editing it.
 - `footer.txt`: the site info block above the copyright line: THE FOOTER MENU (since 2026-12-11:
-  Game board, Catalog, Build it yourself, About, Source code on GitHub, a play icon and Video; the
+  Game board, Catalog, How it's made, About, Source code on GitHub, a play icon and Video; the
   current page marked; these pages are for parents, mostly on computers), then three columns
   (Get the app: the official Google Play badge; Feedback and the privacy policy link; Functional
-  AI Inc.). On the front page, About, Build It and the Catalog, put in by an optional
+  AI Inc.). On the front page, About, How It's Made and the Catalog, put in by an optional
   `#include footer.txt` line. It also holds THE VIDEO PLAYER (finished code, since 2026-12-11): the
   promo video in a pop-up on the page, opened by any link to https://multiply.by/#video (the
-  footer's Video, Build It's "Watch the video"), by the front page's video button
+  footer's Video, How It's Made's "Watch the video"), by the front page's video button
   (`window.openVideo`) and by an address ending in #video; nothing is laid over the video (the
   end-screen link to /video/ was dropped on 2026-12-12). page-check's `footer_video` tests it on
   every page with the footer. Not on games
@@ -91,25 +92,25 @@ shows); the rest at the top is built by make.
   - `game.txt`: the base game (/base/). The site menu plus MUTE and RULES (popup, with the reset button).
     Every gamified game keeps exactly this menu (gamify.md).
   - `about/about.txt`: About (ABOUT is the current menu item).
-  - `build-it/page.txt`: Build it yourself (/build-it/, was /gallery/). `make` there retakes the
+  - `how-its-made/page.txt`: How it's made (/how-its-made/ since 2026-12-21; was /build-it/, before that /gallery/). `make` there retakes the
     screenshots (`shots.py`; now only for the store pictures) and builds the page (Claude). The
     finish screen grid uses `thumbnails/GAME-thumbnail.png`: `thumbs.py` crops each game's main
     picture; made only when missing, so a hand-made replacement (test's clipboard) is kept.
-    Tracked in git. Since 2026-12-04 the game board and Build It's cards show the same kind of
-    picture big, `build-it/GAME-icon.webp` (`thumbs.py GAME OUT 824 660`; no question block, no
+    Tracked in git. Since 2026-12-04 the game board and How It's Made's cards show the same kind of
+    picture big, `how-its-made/GAME-icon.webp` (`thumbs.py GAME OUT 824 660`; no question block, no
     progress bar; the robot finished, Dot Array with its jar on the right, a seeded Math.random
-    so a remake gives the same picture), retaken by build-it/Makefile's ICONS when the game's
+    so a remake gives the same picture), retaken by how-its-made/Makefile's ICONS when the game's
     index.html is newer. Dinosaurs uses dino.svg (animated) instead. Test has no picture of its
     own: its icon is made from its hand-made thumbnail, only when missing (since 2026-12-15).
     thumbs.py and game-svg.py find a game's parts by name, which each build chooses: after a
     rebuild, look at the new pictures (the 2026-12-15 builds renamed Dot Array's labels and jar
     and Dinosaurs' drawing function, and Robot moves on to the next robot within 0.3 s).
-    ANIMATED PICTURE (build-it/Makefile's ANIMS, now only `dino.svg`): `game-svg.py` opens the game
+    ANIMATED PICTURE (how-its-made/Makefile's ANIMS, now only `dino.svg`): `game-svg.py` opens the game
     and copies out its own animated SVG (dinoSvg, pictureSvg or dinoScene: the T. rex) with the
     CSS that moves it (every rule naming a class the picture uses, and their keyframes) and the
     colour definitions it uses, as one file that animates in a plain <img>; grid.md (so the game
-    board) and Build It's Dinosaurs card show it. The still .png stays for the store pictures.
-    Build It's grid is two cards across from 640px up.
+    board) and How It's Made's Dinosaurs card show it. The still .png stays for the store pictures.
+    How It's Made's grid is two cards across from 640px up.
 - `make` in this folder builds the base game and the front page. Base game: game.txt ->
   `base/prompt.txt` -> the model named in `model` (e.g. kimi; `run-model --fetch`, which also
   sends grid.md and orders.txt, the "Use" lines of the finish screen's games grid; it reuses
@@ -119,12 +120,12 @@ shows); the rest at the top is built by make.
   `run-model --fetch`: the prompt plus the full text of each page on a "Use https://multiply.by/..."
   line, as a chat's fetch gives it: grid.md, orders.txt) ->
   `build/home/index.html` (its own folder, so its build.txt does not overwrite the base game's
-  `build/build.txt`, which Build It reads) -> head tags -> `index.html`. Also extracts head.txt's files and renders icons and og-image.png.
+  `build/build.txt`, which How It's Made reads) -> head tags -> `index.html`. Also extracts head.txt's files and renders icons and og-image.png.
   The installable web app (PWA) has ONE install point: the words "install the web app" on
-  Build It (under the Google Play line; no Install button, nothing in the games). head.txt holds
+  How It's Made (under the Google Play line; no Install button, nothing in the games). head.txt holds
   its files: manifest.webmanifest, the offline network-first sw.js, pwa.js (handles the click;
-  removes the line in the Android app) and pwa-head.html, which build-it/Makefile inserts into
-  Build It's model build (`build-it/page.html` -> `index.html`, so a head.txt change needs no
+  removes the line in the Android app) and pwa-head.html, which how-its-made/Makefile inserts into
+  How It's Made's model build (`how-its-made/page.html` -> `index.html`, so a head.txt change needs no
   model call). The app icon (`pwa-icon-*.png`, rendered by `render-svg.py`; also the iPhone
   apple-touch-icon in head.html) is an orange-to-crimson X on peach (the Android app's icon until
   2026-12-18; the apps now have a glowing green x in angle brackets on black) with a crimson "PWA"
@@ -152,15 +153,15 @@ shows); the rest at the top is built by make.
   index.html is newer, the JSON when its prompt.txt, build.txt or cuts.txt is (top-level `catalog-copies`, under serve-local, even with KEEP_GAMES); the
   page itself (Opus via about/run-claude.py) is built only when missing, like About.
 - FROM SCRATCH: `git clone` + `make` (with any one API key) builds every served file (README,
-  "Build the whole site from scratch"). The games (build-it/Makefile's GAMES list; a new game
+  "Build the whole site from scratch"). The games (how-its-made/Makefile's GAMES list; a new game
   goes there) are top-level targets rebuilt when missing or older than their prompt.txt, model
   file or gamify/index.html (since 2026-12-04; before, only when missing). `make KEEP_GAMES=1`
   keeps built games as they are (touching their index.html does not do it, as make may remake
   gamify/index.html first). `make deploy` copies the clone test's build from its VM over this
-  folder, except the ChatGPT games and Build It (docs/clone-test.md, step 6;
+  folder, except the ChatGPT games and How It's Made (docs/clone-test.md, step 6;
   `bin/deploy-from-test`). A clone's `make` builds the ChatGPT
   games through the API: their pictures come out as drawings, not the web app's photos (README
-  and Build It's Website Build card say so; since 2026-12-07). About and Build It are built ONLY
+  and How It's Made's Website Build card say so; since 2026-12-07). About and How It's Made are built ONLY
   WHEN MISSING (order-only prerequisites). Screenshots (shots.py, thumbs.py,
   store-assets.py) open `$SITE` (default the live site); the top-level make runs them under
   `serve-local`, which serves this folder at a local address. `PY` names the Python with the
@@ -196,7 +197,7 @@ shows); the rest at the top is built by make.
   ~/.kimi-key = Moonshot AI), and if that call
   fails (no credit, overload, network; noted in build.txt) the same request goes through
   OpenRouter (since 2026-12-04; from 2026-12-02 OpenRouter came first). The front page, About
-  and Build It (`run-model --any-model`, about/run-claude.py; any good model will do) try every
+  and How It's Made (`run-model --any-model`, about/run-claude.py; any good model will do) try every
   other provider key there is, with its DEFAULT_MODELS model, before OpenRouter; games and the
   base game keep their own model. A model without its own
   key goes through OpenRouter when there is an OpenRouter key (fable ->
@@ -245,9 +246,9 @@ shows); the rest at the top is built by make.
   `add_header Cache-Control "no-cache" always;` and `try_files $uri $uri/ =404;`, so caches,
   chatbots' fetch tools included, check back for the latest /gamify/ (it matches the /gamify
   redirect too, not /gamify.md).
-  A `location ~ ^/(build-it/[^/]+\.(png|svg)|thumbnails/.+)$` block does the same (no-cache) for the
-  game screenshots (and dino.svg) and finish screen pictures, which are retaken under the same names after a
-  rebuild. A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
+  A `location ~ ^/(how-its-made/[^/]+\.(png|svg|webp)|thumbnails/.+)$` block does the same (no-cache)
+  for the game screenshots, icons (and dino.svg) and finish screen pictures, which are retaken under
+  the same names after a rebuild (build-it/ until 2026-12-21; webp since then). A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
   A `location ^~ /android/assets/` block has `autoindex on;` and the same no-cache header (no
   try_files: with it the listing is 403), so the Play listing's pictures can be browsed.
 - Android app (Google Play, `multiply.by.app`): notes in `docs/ANDROID.md`, which `make` renders to
@@ -285,16 +286,16 @@ shows); the rest at the top is built by make.
   building are served but not in the games list: Reward took Planets' place on 2026-12-14): the live
   site's are built in the ChatGPT web app (its photos), not with mk-gamify; a clone's `make`
   builds them through the API.
-- BUILD ORDER: games (and the base game) first, then Build It and the front page. Both show
-  screenshots of the live games (`build-it/*.png`, taken by `shots.py` from the live page).
-  `make` in `build-it/` retakes the shot of every game whose index.html is newer and shows the
-  new model and build time. Never build Build It or the front page in parallel with the games they show.
+- BUILD ORDER: games (and the base game) first, then How It's Made and the front page. Both show
+  screenshots of the live games (`how-its-made/*.png`, taken by `shots.py` from the live page).
+  `make` in `how-its-made/` retakes the shot of every game whose index.html is newer and shows the
+  new model and build time. Never build How It's Made or the front page in parallel with the games they show.
 
 ## Rules
 - Never print, echo or commit API keys.
 - ADS (website only, never in the Android app; unintrusive ads may go into the website's games
   too, so installing the app is the way to no ads at all): when ads are added to any page's
-  spec (`layout.txt`, `build-it/page.txt`, `about/about.txt`, ...), the spec must also say: "If
+  spec (`layout.txt`, `how-its-made/page.txt`, `about/about.txt`, ...), the spec must also say: "If
   `navigator.userAgent` contains `MultiplyByApp`, create no ad slots and load no ad script." The
   app adds `MultiplyByApp/VERSION` to its user agent (ANDROID.md, "No ads anywhere in the app");
   after the rebuild, check the page with that user agent: no ad boxes, no ad requests.
