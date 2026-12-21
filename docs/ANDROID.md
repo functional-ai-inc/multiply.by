@@ -160,9 +160,9 @@ nothing, so the app needs no income:
 - **Share:** WebView has no `navigator.share`, so the app adds one before each page's scripts run
   (`addDocumentStartJavaScript`, only on https://multiply.by) that posts the text to the app
   (`addWebMessageListener`, object `MultiplyApp`). The app asks the parental gate, then opens
-  Android's share sheet with the text. The games then take their phone path (layout.txt: SHARE THE
+  Android's share sheet with the text. The pages then take their phone path (layout.txt: SHARE THE
   SITE), and their desktop share menu and copy-link never appear. On an old WebView without these
-  features, the games fall back to copying the link.
+  features, the pages fall back to copying the link. Games have no share icon (since 2026-12-21).
 - **No ads anywhere in the app**, on every page, the bundled About and Build It included. The
   website may show ads on its non-game pages (`PRIVACY-WEBSITE.md`); the app shows the same
   pages without them, in two layers:
@@ -188,8 +188,10 @@ nothing, so the app needs no income:
   parental gate. Rebuilt games lose the line anyway (game.txt no longer has it); the four built
   in the ChatGPT web app (Evolution, Space, Train, Trains) keep it until the user rebuilds them.
   Needs an app release.
-- **SOURCE in the app:** a game's SOURCE is the relative link `prompt/`, so it opens the bundled
-  prompt page (the game's prompt.txt in a box with a copy button), inside the app with no gate. The
+- **SOURCE in the app:** a game's SOURCE is https://multiply.by/build-it/#GAME (since 2026-12-21;
+  the relative link `prompt/` on games built before), so it opens the bundled Build It page at the
+  game's card (or its prompt page, the game's prompt.txt in a box with a copy button), inside the
+  app with no gate. The
   copy button uses `navigator.clipboard.writeText` with a `select()` fallback.
   Links inside a prompt to the AI chat sites leave the app after the gate; links to bundled pages
   (https://multiply.by/gamify, /dots/prompt/, /selector/prompt/) stay inside.
