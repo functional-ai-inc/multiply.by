@@ -11,8 +11,8 @@
 # run-claude.py calls the model with whichever API key there is (see mk-gamify).
 include ../bin/tools.mk
 
-# The games (how-its-made/Makefile's list), not the base game: it has no stages or facts of its own.
-GAMES := $(shell sed -n 's/^GAMES *= *//p' ../how-its-made/Makefile)
+# The games (build-it/Makefile's list), not the base game: it has no stages or facts of its own.
+GAMES := $(shell sed -n 's/^GAMES *= *//p' ../build-it/Makefile)
 COPIES = $(GAMES:%=%.html)
 # The prompt box's text (the prompt less the parts cuts.txt names) and the model (prompt-extract.py),
 # remade when the prompt, the build or cuts.txt changes.
