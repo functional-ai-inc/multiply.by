@@ -26,7 +26,7 @@ The site's pages may show ads, chosen by who each page is for:
   or other sites they visited. We tell the ad network that these pages are directed to children,
   so it treats every visitor as a child under its own rules (for Google: child-directed treatment
   under COPPA), with no interest-based ads and no remarketing.
-- **Build It** (<https://multiply.by/build-it/>), a page for adults about building games with AI
+- **How It's Made** (<https://multiply.by/how-its-made/>), a page for adults about building games with AI
   models: the ads may be personalized, based on the visitor's interests as the ad network knows
   them. In the EU, the UK and other places where the law requires it, personalized ads are shown
   only after the visitor agrees in a consent message, and the choice can be changed at any time;
@@ -50,7 +50,7 @@ and each log is deleted after 14 days.
 
 The games are made for children; the site collects no personal information from them (or from
 anyone) beyond the server log and what an ad network receives as described above. Personalized ads
-appear only on Build It, the page for adults. Links that leave the site open other sites with
+appear only on How It's Made, the page for adults. Links that leave the site open other sites with
 their own policies.
 
 ## Your rights

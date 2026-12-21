@@ -126,7 +126,7 @@ Everything is plain text, so nobody has to open Xcode:
   own).
 - **No division:** the same hiding style as `HIDE_DIVISION_SCRIPT`, and /divide addresses go to
   /games/ inside the app (now a page that sends it on to /, the game board).
-- Service worker: none (/sw.js is not bundled; Build It's `pwa.js` sees `MultiplyByApp` and
+- Service worker: none (/sw.js is not bundled; How It's Made's `pwa.js` sees `MultiplyByApp` and
   removes the "install the web app" line). Edge to edge with the page padded clear of the notch
   and home bar on a #fafaf9 background, no rubber-band scrolling, back by swiping from the left
   edge (web view history). Sounds start after the first tap and follow the ring/silent switch.
@@ -276,9 +276,9 @@ of Chromium).
 - **Guideline 2.3.10, other platforms:** Apple rejects apps whose metadata names other mobile
   platforms, and reviewers can apply it to what the app shows. So the app's page script
   (`WebViewController.swift`, `pageScript`) removes Google Play from every page: the footer's
-  "Get the app" column (badge and trademark line) and Build It's "Skip the build: get the
+  "Get the app" column (badge and trademark line) and How It's Made's "Skip the build: get the
   ready-made app on Google Play." line; the Android card's trademark line becomes "Android is a
-  trademark of Google LLC." The rating card (About, Build It) stays, as "Rate it on the App
+  trademark of Google LLC." The rating card (About, How It's Made) stays, as "Rate it on the App
   Store": after the parental gate it opens Apple's own rating sheet (`AppStore.requestReview`;
   guideline 5.6.1 allows no other review prompt). Apple shows that sheet at most three times a
   year and never in TestFlight builds, so a tap there may show nothing. The Android Build card itself

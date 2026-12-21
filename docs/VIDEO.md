@@ -240,7 +240,7 @@ The agent checks the files; the owner watches the video and does the publishing 
   Google Play link. Ads off. The owner decides
   "made for kids" (a video for parents is not; one children will watch likely is) and answers the
   altered-content question by YouTube's current rule.
-- **Website:** the page that shows it (the owner's choice; About or Build It) gets it through its
+- **Website:** the page that shows it (the owner's choice; About or How It's Made) gets it through its
   spec, never by hand: `<video controls playsinline preload="none" poster="/video/promo.jpg">`
   with `promo.webm` and `promo.mp4` as sources and `promo.vtt` as a default English `<track>`.
   No autoplay.
