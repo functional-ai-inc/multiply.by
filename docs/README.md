@@ -1,6 +1,7 @@
 # Notes
 
 - `ANDROID.md`, `IOS.md`: how the apps are built and released (https://multiply.by/android/, /ios/).
+- `AMAZON.md`: the Android app on the Amazon Appstore, for Fire tablets (https://multiply.by/amazon/).
 - `F-DROID.md`: the Android app on F-Droid, the free-software app store (https://multiply.by/f-droid/).
 - `PRIVACY.md`, `PRIVACY-WEBSITE.md`: the app's and the website's privacy policies (https://multiply.by/privacy/mobile-app/ and
   https://multiply.by/privacy/website/).

@@ -15,8 +15,11 @@ Give this page to an AI agent to make the Multiply.by promo video.
 2. Download the original instructions as a text file:
    [VIDEO.txt](https://multiply.by/video/VIDEO.txt).
 3. Replace the link to the Google Doc at the top of that file (under "Script") with your own link.
-4. Feed that file to an AI agent that can run programs on your computer, such as Claude Code or
-   Codex.
+4. Start inside a fresh, isolated virtual machine or container using spend-capped API keys before
+   launching an AI agent that can run programs, such as Claude Code or Codex. Then give the agent
+   your copy of VIDEO.txt and ask it:
+
+   `Make the promo video using VIDEO.txt`
 
 ## What you need
 
@@ -32,7 +35,9 @@ Give this page to an AI agent to make the Multiply.by promo video.
   voice.
 - The network (multiply.by, docs.google.com, api.anthropic.com,
   generativelanguage.googleapis.com), for the games, the script and the two models.
-- About 1 GB of disk and an hour: stage 1 takes about 15 minutes, stage 2 about half an hour.
+- About 1 GB of disk, and time that depends on the machine's processors: about 20 minutes with 16
+  CPUs, about an hour with 2 (stage 2's encoding is the part that speeds up; the game recordings
+  play at real speed, about 10 minutes on any machine).
 
 No git, no copy of the site and no key for the script: it is read from its Google Doc, which
 anyone with the link can view. On this server the keys are also read from `~/.anthropic_key` and
@@ -49,7 +54,7 @@ In an empty folder:
 2. Download the three tools into `bin/`:
    `curl -O --output-dir bin https://multiply.by/bin/make-video.py`, and the same for
    `video_lib.py` and `video-script.py` (or `mkdir bin` and download them any other way).
-3. Run `python3 bin/make-video.py` (in the background: it takes about an hour). It makes
+3. Run `python3 bin/make-video.py` (in the background: 20 minutes to an hour). It makes
    `video/`, `build/video/` and `docs/video-script.csv` as it goes.
 
 ## What it makes
@@ -144,8 +149,9 @@ makes only the website's video: `promo.mp4`, its poster and captions. `--all` al
 YouTube files and `promo.webm` (the slowest encodes): use it only when they are asked for, for a
 release.
 
-Here stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows); stage 2
-takes about half an hour, most of it the slow zoom over still pictures. Run them in the background.
+Stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows). Stage 2 takes
+about half an hour with 2 CPUs and about a minute with 16, most of it the slow zoom over still
+pictures. Run them in the background.
 
 ### Stage 1: the images
 

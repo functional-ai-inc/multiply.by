@@ -349,6 +349,11 @@ The same app on F-Droid, the free-software app store: https://multiply.by/f-droi
 (`docs/F-DROID.md`). Steps 6 and 7 above (the pages snapshot and the tag) are what it
 builds from.
 
+## Amazon Appstore
+
+The same app for Fire tablets, which have no Google Play: https://multiply.by/amazon/
+(`docs/AMAZON.md`). Its edition is built with `-Pamazon`, which keeps Google Play out of the app.
+
 ## Google Play requirements
 
 - **Upload an Android App Bundle (`.aab`)**, not an APK.
