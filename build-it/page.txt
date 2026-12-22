@@ -191,6 +191,9 @@ SECURITY DISCLOSURE (directly below the grid, above the ANDROID BUILD separator)
 - A block of its own, <section id="security" class="security-note" aria-labelledby="security-title">, 24px below
   the grid, the grid's width (the same 12px of space at the sides), plain text like the icon note
   (no card look: no border, background or shadow), so it reads as a calm note on the games above.
+  It has the cards' padding and corners (`padding: 16px; border-radius: 12px;`), unseen until it
+  is the target, so the target's ring and flash have room around the text (with no padding the
+  ring sat tight on the words) and its text lines up with the text inside the cards.
 - Inside, from top to bottom:
   1. An <h3 id="security-title"> "Security Disclosure" (bold, 1rem, #111827, margin 0 0 6px).
   2. Two paragraphs (0.875rem, #374151, line-height 1.5; margin 0, 6px between them), exactly:
@@ -374,23 +377,25 @@ VIDEO BUILD (directly below the WEBSITE BUILD block, above the footer)
      `aria-hidden="true"` (a film camera, the site's blue #3b82f6):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="M16 10.5l6-3.5v10l-6-3.5"/></svg>
   2. HOW IT IS BUILT: one paragraph, exactly like the Android one (body text, #374151, margin
-     0; the first address a bold link, the bracketed part in italics, the request to the agent
-     <code> and not a link; "ffmpeg" <code> too), exactly:
+     0; the first address a bold link, the bracketed part in italics, "ffmpeg"
+     <code>), exactly:
      "The promo video (scene planning, artwork, voiceover, and ffmpeg assembly) is built from the
      plain-English specification at https://multiply.by/video/. (For developers reproducing this
-     build with a coding agent: start inside a fresh, isolated virtual machine or container with
-     ffmpeg and spend-capped Anthropic and Gemini API keys before launching the agent, then ask
-     the agent to Make the promo video using https://multiply.by/video/.)"
-     The request to the agent is "Make the promo video using https://multiply.by/video/". NO
-     PROMPT BOX AND NO COPY BUTTON in this card.
+     build with a coding agent: start the agent inside a fresh, isolated virtual machine or
+     container, then give it the request below.)"
+     Then THE REQUEST TO THE AGENT on a line of its own under the paragraph (a block 6px below
+     it, margin 0 otherwise), <code> in the prompt box's monospace font at the paragraph's size,
+     #374151, with no background or border, plain text (not a link; not in italics), exactly:
+     "Make the promo video using https://multiply.by/video/"
+     At 360px it may wrap. NO PROMPT BOX AND NO COPY BUTTON in this card.
   3. Under that, a note on what the build needs, like the other cards' (0.8125rem, #374151),
      one line, exactly:
-     "Requires an Anthropic and a Google Gemini API key, ffmpeg, about 1 GB of disk and an
-     hour."
+     "Requires a virtual machine or container with a coding agent installed and sudo access; the
+     agent sets up the rest."
   4. Under that, THE COST, in SMALL TEXT like the Website card's notes (0.75rem, #374151,
      line-height 1.5, margin 0), exactly:
-     "A full run costs about $0.75: Claude plans the scenes (about $0.20), Gemini makes four
-     photos (about $0.55) and the voice (about 1¢)."
+     "A full run costs about $0.60: Claude plans the scenes (about $0.20), Gemini makes three
+     photos (about $0.40) and the voice (about 1¢)."
   5. Under that, THE FINISHED VIDEO (body text, #374151, margin 0), exactly:
      "Watch the video it makes."
      The words "Watch the video" are a link that opens the video in THE VIDEO PLAYER (SITE INFO
@@ -547,9 +552,10 @@ CHECKS
 - Directly under the Website card (24px, no line between), the VIDEO BUILD card, the same width
   and look: the blue film camera icon and "Video Build" on one line, the paragraph "The promo
   video (scene planning, artwork, voiceover, and ffmpeg assembly) is built from the plain-English
-  specification at https://multiply.by/video/. (For developers ...)" (like Android's; the VM or
-  container with ffmpeg and spend-capped Anthropic and Gemini API keys before launching the
-  agent), no prompt box and no copy button, then the needs line, the
+  specification at https://multiply.by/video/. (For developers ...)" (like Android's; the agent
+  started in a fresh, isolated VM or container), then on its own line the request "Make the promo
+  video using https://multiply.by/video/" (<code>), no prompt box and no copy button, then the needs
+  line (a VM or container with a coding agent and sudo access), the
   cost line in small text, and "Watch the video it makes." ("Watch the video" a bold link that
   opens the video player on this page), the card's last item. At 360px it fits the screen, no
   sideways scroll.

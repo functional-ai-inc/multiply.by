@@ -27,7 +27,7 @@ MAIN = {
     "robot": ("#main-picture", "contain", 18),
     "planes": ("#aircraft-photo", "contain", 16),
     "planets": ("#planet-image", "cover", 16),
-    "reward": ("#main-picture", "contain", 30),  # the certificate, 30 of its 36 squares
+    "reward": ("#main-picture", "contain", 32),  # the certificate, 32 of its 36 squares
     "chinese": ("#wall-svg", "cover", 30),
     "blocks": ("#world-svg", "cover", 16),
     "base": ("#top-row", "contain", 16),  # the question box and the indicator column
