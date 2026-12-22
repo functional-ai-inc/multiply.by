@@ -68,6 +68,13 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                             then click, for "move the cursor to it, then tap"
         ("answer", "right") / ("answer", "wrong")  the pointer moves to an answer and taps it,
                                             then waits for the next question
+        ("answers", total, wrong, min_factor)  `total` answers in a row, `wrong` of them wrong,
+                                            each wrong one on a different question whose two
+                                            factors are both min_factor or more (e.g. 6 for "wrong
+                                            answers on big factors"; 0: any question), the rest
+                                            right. Questions come in random order, so use this,
+                                            not ("answer", "wrong") steps, whenever the Video cell
+                                            says which questions get the wrong answers
         an answer step + "slow", e.g. ("answer", "wrong", "slow"): that answer (the pointer's
                                             move, the tap, the game's response) is NEVER sped
                                             up: use it for the answers the Video cell says to
@@ -87,6 +94,17 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                     time), holds and slow steps too, the sound with it
                                     (pitch kept): for "speed up to 1.2x" in the Video cell
     SITE                            the site's address (https://multiply.by, or --site)
+
+The site's header buttons, on every page, by the words "click" and "point" find them with
+(use these words, never guessed CSS selectors: a selector such as [aria-label*='menu'] also
+matches the header bar itself, nav aria-label="Site menu", and the tap misses):
+    "Menu"            the hamburger (three lines, at the right); it opens a list: Game Board,
+                      Progress, Build it, About, Catalog, Rules ("Rules" opens How to Play,
+                      the scoring rules); point at or click those by their words after it
+    "Progress"        the up-trending arrow
+    "Game Board"      the four squares
+    "Build it yourself"  the wrench
+    "Turn sound off"  the speaker
 
 The site's colours: white background, blue #2563eb, dark blue #1e40af, the logo's dark red
 #991b1b "x" (two crossed round-ended strokes). LOGO_SVG is the logo as inline SVG.
@@ -236,11 +254,15 @@ STATE = """() => {
   return {q: q ? q.innerText.trim() : '', a: b.map(ans),
           won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
 }"""
-CHANGED = """old => { const q = document.querySelector('#question, #question-text');
-  const a = [...document.querySelectorAll('#answers button')]
-    .map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
-  return (q ? q.innerText.trim() : '') !== old.q || a !== old.a.join('|')
-         || /you won|play again/i.test(document.body.innerText); }"""
+# the next question is up: the page changed AND its answer buttons can be tapped again (a game
+# that shows "The missing number is 4." after a wrong answer locks its buttons until the next
+# question; a tap aimed at the old question then landed on the new one)
+CHANGED = """old => { if (/you won|play again/i.test(document.body.innerText)) return true;
+  const q = document.querySelector('#question, #question-text');
+  const bs = [...document.querySelectorAll('#answers button')];
+  if (!bs.length || bs.some(x => x.disabled)) return false;
+  const a = bs.map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
+  return (q ? q.innerText.trim() : '') !== old.q || a !== old.a.join('|'); }"""
 AUDIO_TAP = """(() => {
   if (!window.AudioNode || !window.MediaRecorder) return;
   const rec = window.__storeAudio = { chunks: [], start: null, recorders: [] };
@@ -352,6 +374,20 @@ def _right(q):
     if m:
         a, op, c = int(m[1]), m[2], int(m[3])
         return str(a // c if op == "÷" else a * c)
+    raise SystemExit(f"no question on the page: {q!r}")
+
+
+def _factors(q):
+    """The question's fact as its two factors, smaller first: 3 x ? = 12 is (3, 4)."""
+    mf = (re.search(r"(\d+)\s*[x×]\s*(?:_+|\?)\s*=\s*(\d+)", q)
+          or re.search(r"(?:_+|\?)\s*[x×]\s*(\d+)\s*=\s*(\d+)", q))
+    if mf:
+        a = int(mf[1])
+        return tuple(sorted((a, int(mf[2]) // a)))
+    m = re.search(r"(\d+)\s*([x×÷])\s*(\d+)", q)
+    if m:
+        a, c = int(m[1]), int(m[3])
+        return tuple(sorted((c, a // c) if m[2] == "÷" else (a, c)))
     raise SystemExit(f"no question on the page: {q!r}")
 
 
@@ -667,6 +703,21 @@ def record(url, out_mp4, steps, width=405, until_factors=None, speed=1.0):
                 pg.wait_for_timeout(1000)
             elif kind == "answer":
                 answer(st[1] == "wrong")
+            elif kind == "answers":   # wrong ones only on questions with big factors
+                total, n_wrong = int(st[1]), int(st[2])
+                big = int(st[3]) if len(st) > 3 else 0
+                missed = set()
+                for i in range(total):
+                    fact = _factors(pg.evaluate(STATE)["q"])
+                    wrong = (len(missed) < n_wrong and min(fact) >= big and fact not in missed)
+                    if not answer(wrong):
+                        break
+                    if wrong:
+                        missed.add(fact)
+                print(f"answers: {total}, wrong on {sorted(missed)}")
+                if len(missed) < n_wrong:
+                    print(f"WARNING: only {len(missed)} of {n_wrong} wrong answers: too few "
+                          f"questions with both factors {big} or more came up")
             elif kind == "play_to_finish":
                 fast = float(st[1]) if len(st) > 1 else 6
                 pg.wait_for_timeout(600)
