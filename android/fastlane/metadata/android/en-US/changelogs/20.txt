@@ -1,0 +1,6 @@
+- New Progress page: each multiplication fact shown as New, Needs review, Practicing or Mastered.
+- New app icon: a glowing green x in angle brackets.
+- Reward: the finish page shows your completed certificate.
+- A game's SOURCE button now opens that game's card on the Build It page.
+- Games no longer show a share icon.
+- A security disclosure on the Build It page.
