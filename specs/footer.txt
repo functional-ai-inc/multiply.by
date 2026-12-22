@@ -17,6 +17,10 @@ then three columns)
   column's title is also an <h2>, but larger (see RIGHT). The three columns start at the same top
   edge.
 - No other lines, links, pictures or icons than those below.
+- SPACING: every margin named below (the Google Play row's 10px, the beta line's 8px, the
+  trademark line's 6px, the privacy line's 12px) must show on the page. Give each with its own
+  scoped selector (e.g. `#site-info .play-note`), and if the page has a general rule that zeroes
+  paragraph margins in #site-info, put these rules after it with at least the same specificity.
 
 THE FOOTER MENU: the site's pages for grown-ups, on one line at the top of the block (these pages
 are read mostly on computers; the menu bar at the top stays as it is).
@@ -38,15 +42,28 @@ are read mostly on computers; the menu bar at the top stays as it is).
 
 LEFT: the Android app, nothing else. Title "Get the app". Text, one line, exactly:
 "The games on Android: free, no ads, no in-app purchases, and it works offline."
-Then the Google Play badge, 10px under the text, left-aligned, and a trademark line under it:
-<a class="play-badge" href="https://play.google.com/store/apps/details?id=multiply.by.app" target="_blank" rel="noreferrer"><img src="/google-play.png" alt="Get it on Google Play" width="161" height="48"></a>
+Then the Google Play badge with a "Beta" label beside it, 10px under the text, left-aligned, then
+a line about the public beta and the trademark line under them:
+<div class="play-row"><a class="play-badge" href="https://play.google.com/store/apps/details?id=multiply.by.app" target="_blank" rel="noreferrer"><img src="/google-play.png" alt="Get it on Google Play" width="161" height="48"></a><span class="play-beta">Beta</span></div>
+<p class="play-note">Public beta: the app is new, and anyone can install it from Google Play. If something goes wrong, please <a href="mailto:contact@functional.by">tell us</a>.</p>
 <p class="play-tm">Google Play and the Google Play logo are trademarks of Google LLC.</p>
 - The text: margin 0.
+- The row: `display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px;`,
+  the badge first; in a column too narrow for both (the Catalog's), the label wraps under the badge,
+  never past the column's edge.
+- THE BETA LABEL: a small pill to the right of the badge, centered on it vertically (under it
+  only when the column is too narrow, as above): the word "Beta", 0.75rem, bold, line-height 1, `letter-spacing:
+  0.04em`, color #92400e on #fef3c7, a 1px #fcd34d border, `border-radius: 9999px`, padding 4px
+  10px, `white-space: nowrap`. Not a link.
+- The public beta line: 0.8125rem (a little smaller than the column's text), line-height 1.5,
+  color #374151, margin 8px 0 0; its "tell us" link (to the Feedback address) in the same link
+  style as CENTER's (dark blue #1e40af, bold, no underline, underlined on hover).
 - The badge is Google's official "Get it on Google Play" badge (`/google-play.png`, 564 x 168),
   shown unchanged (never redrawn, recolored, cropped or stretched), exactly 161px wide and 48px
   tall; the link `display: inline-block`, no underline, a clear focus outline for the keyboard;
-  the img `display: block`. Scope this CSS to #site-info (`#site-info .play-badge`, `#site-info
-  .play-tm`) so it never changes another badge on the same page (About has a larger one).
+  the img `display: block`. Scope this CSS to #site-info (`#site-info .play-row`, `#site-info
+  .play-badge`, `#site-info .play-beta`, `#site-info .play-note`, `#site-info .play-tm`) so it
+  never changes another badge on the same page (About has a larger one).
 - The trademark line: 0.75rem, line-height 1.4, color #6b7280, margin 6px 0 0.
 
 CENTER: title "Feedback". Text (two short lines and a link, tight vertical spacing: no margin between them):
