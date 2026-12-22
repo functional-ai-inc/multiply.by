@@ -233,19 +233,26 @@ ANDROID BUILD (below the security disclosure, above the footer)
      `aria-hidden="true"` (a phone with a download arrow, the site's blue #3b82f6; NOT the Android
      robot or any Google artwork):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7"/><path d="M9 11.5l3 3 3-3"/><path d="M10.5 18.5h3"/></svg>
-  2. HOW IT IS BUILT: one paragraph (body text, #374151, margin 0), exactly:
-     "Built from the plain-English specification at https://multiply.by/android. (For developers
-     reproducing this build with a coding agent: start inside a fresh, isolated virtual machine or
-     container using a spend-capped API key before launching the agent, then ask the agent to
-     Build an installable APK using https://multiply.by/android. Note that a self-built APK
-     bypasses Google Play's security review.)"
-     The first https://multiply.by/android (in the first sentence) is a link to itself, shown
-     exactly as written, opening in a new tab (target="_blank" rel="noopener"), dark blue
-     #1e40af, bold, not underlined (underlined on hover and keyboard focus). The bracketed part
-     is in italics. The request to the agent, "Build an installable APK using
-     https://multiply.by/android", is <code>, in the prompt box's monospace font at the
-     paragraph's size, with no background or border, plain text (not a link). NO PROMPT BOX AND
-     NO COPY BUTTON in this card: nothing here copies the request with one click.
+  2. HOW IT IS BUILT, in three parts, each a block of its own (THE BUILD CARDS' TEXT, the same in
+     the Android, iOS and Video cards):
+     a. One paragraph (body text, #374151, margin 0), exactly:
+        "Built from the plain-English specification at https://multiply.by/android."
+        The address is a link to itself, shown exactly as written, opening in a new tab
+        (target="_blank" rel="noopener"), dark blue #1e40af, bold, not underlined (underlined on
+        hover and keyboard focus).
+     b. THE DEVELOPER NOTE, 6px under it: a paragraph in a smaller font (0.95rem, #374151,
+        italics, margin 0), with NO BRACKETS around it, exactly:
+        "For developers reproducing this build with a coding agent: start inside a fresh,
+        isolated virtual machine or container using a spend-capped API key before launching the
+        agent, then prompt the agent:"
+     c. THE REQUEST TO THE AGENT, on a line of its own directly under the note (4px below it,
+        margin 0 otherwise): <code> in the prompt box's monospace font at the note's size
+        (0.95rem), #374151, with no background or border, plain text (not a link; not in
+        italics), exactly:
+        "Build an installable APK using https://multiply.by/android"
+        At 360px it may wrap.
+     NO PROMPT BOX AND NO COPY BUTTON in this card: nothing here copies the request with one
+     click.
   3. Under that, a note on what the build needs (0.8125rem, #374151), one line, exactly:
      "Requires 2 GB of disk and 8 GB of RAM; Linux, Mac or Windows. No administrator (root)
      access needed."
@@ -283,16 +290,16 @@ IOS BUILD (directly below the ANDROID BUILD block, above the WEBSITE BUILD block
      `aria-hidden="true"` (a phone with a download arrow and a notch at the top, the site's blue
      #3b82f6; NOT an Apple logo or any Apple artwork):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10.5 5h3"/><path d="M12 8v7"/><path d="M9 12.5l3 3 3-3"/></svg>
-  2. HOW IT IS BUILT: one paragraph, exactly like the Android one (body text, #374151, margin
-     0; the first address a bold link, the bracketed part in italics, the request to the agent
-     <code> and not a link), exactly:
-     "Built on GitHub's Macs from the plain-English specification at https://multiply.by/ios.
-     (For developers reproducing this build with a coding agent: start inside a fresh, isolated
-     virtual machine or container using a dedicated throwaway GitHub account and a spend-capped
-     API key before launching the agent, then ask the agent to Build the iOS app using
-     https://multiply.by/ios.)"
-     The request to the agent is "Build the iOS app using https://multiply.by/ios". NO PROMPT BOX
-     AND NO COPY BUTTON in this card.
+  2. HOW IT IS BUILT, in the same three parts as the Android card (the same look):
+     a. "Built on GitHub's Macs from the plain-English specification at https://multiply.by/ios."
+        (the address a bold link, as Android's)
+     b. The developer note (0.95rem, italics, no brackets):
+        "For developers reproducing this build with a coding agent: start inside a fresh,
+        isolated virtual machine or container using a dedicated throwaway GitHub account and a
+        spend-capped API key before launching the agent, then prompt the agent:"
+     c. The request to the agent, on its own line (<code>, 0.95rem, not italics):
+        "Build the iOS app using https://multiply.by/ios"
+     NO PROMPT BOX AND NO COPY BUTTON in this card.
   3. Under that, a note on what the build needs (0.8125rem, #374151), one line, exactly:
      "Uses a free GitHub account: GitHub's Macs build it for you."
   4. Under that, THE WEB APP ON IPHONE: a line (body text, #374151, margin 0), exactly:
@@ -376,18 +383,16 @@ VIDEO BUILD (directly below the WEBSITE BUILD block, above the footer)
      a link; the same flex row and gap), with this inline SVG first, 32 x 32px,
      `aria-hidden="true"` (a film camera, the site's blue #3b82f6):
        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="M16 10.5l6-3.5v10l-6-3.5"/></svg>
-  2. HOW IT IS BUILT: one paragraph, exactly like the Android one (body text, #374151, margin
-     0; the first address a bold link, the bracketed part in italics, "ffmpeg"
-     <code>), exactly:
-     "The promo video (scene planning, artwork, voiceover, and ffmpeg assembly) is built from the
-     plain-English specification at https://multiply.by/video/. (For developers reproducing this
-     build with a coding agent: start the agent inside a fresh, isolated virtual machine or
-     container, then give it the request below.)"
-     Then THE REQUEST TO THE AGENT on a line of its own under the paragraph (a block 6px below
-     it, margin 0 otherwise), <code> in the prompt box's monospace font at the paragraph's size,
-     #374151, with no background or border, plain text (not a link; not in italics), exactly:
-     "Make the promo video using https://multiply.by/video/"
-     At 360px it may wrap. NO PROMPT BOX AND NO COPY BUTTON in this card.
+  2. HOW IT IS BUILT, in the same three parts as the Android card (the same look):
+     a. "The promo video (scene planning, artwork, voiceover, and ffmpeg assembly) is built from
+        the plain-English specification at https://multiply.by/video/." (the address a bold link,
+        as Android's; "ffmpeg" <code>)
+     b. The developer note (0.95rem, italics, no brackets):
+        "For developers reproducing this build with a coding agent: start the agent inside a
+        fresh, isolated virtual machine or container, then prompt the agent:"
+     c. The request to the agent, on its own line (<code>, 0.95rem, not italics):
+        "Make the promo video using https://multiply.by/video/"
+     NO PROMPT BOX AND NO COPY BUTTON in this card.
   3. Under that, a note on what the build needs, like the other cards' (0.8125rem, #374151),
      one line, exactly:
      "Requires a virtual machine or container with a coding agent installed and sudo access; the
@@ -517,10 +522,11 @@ CHECKS
   the grid's width. At 360px it fits the screen, no sideways scroll.
 - Under it, a thin gray line across the grid's width, then the ANDROID BUILD block: the blue phone icon and "Android™ Build" on one
   line (no Android robot), the paragraph "Built from the plain-English specification at
-  https://multiply.by/android. (For developers ...)" (the first address a bold link; the
-  bracketed part in italics, telling the reader to start in a fresh, isolated virtual machine or
-  container with a spend-capped API key BEFORE launching the agent, the request to the agent in
-  monospace and not a link), then the line "Requires 2 GB of disk and 8 GB of RAM; Linux, Mac or
+  https://multiply.by/android." (the address a bold link), under it the developer note in a
+  smaller font (0.95rem, italics, NO BRACKETS), telling the reader to start in a fresh, isolated
+  virtual machine or container with a spend-capped API key BEFORE launching the agent and ending
+  "then prompt the agent:", and on its own line under the note the request to the agent (<code>,
+  0.95rem, not a link), then the line "Requires 2 GB of disk and 8 GB of RAM; Linux, Mac or
   Windows. No administrator (root) access needed.". No prompt box and no copy button. Under
   them, "Skip the build: get the ready-made app on Google Play.", "Google Play" a link opening the Play listing
   in a new tab (no badge), then "Or skip the Play Store and install the web app for offline
@@ -529,9 +535,10 @@ CHECKS
   no sideways scroll.
 - Directly under the Android card (24px, no line between), the IOS BUILD card, the same width
   and look: the blue phone icon and "iOS Build" on one line (no Apple logo), the paragraph
-  "Built on GitHub's Macs from the plain-English specification at https://multiply.by/ios. (For
-  developers ...)" (like Android's; the VM or container, a dedicated throwaway GitHub account and
-  a spend-capped API key before launching the agent), no prompt box and no copy button, the
+  "Built on GitHub's Macs from the plain-English specification at https://multiply.by/ios.", the
+  developer note and the request on its own line (like Android's; the VM or container, a
+  dedicated throwaway GitHub account and a spend-capped API key before launching the agent), no
+  prompt box and no copy button, the
   line "Uses a free GitHub account: GitHub's Macs build it for you.", "Skip the build: install the web app from
   Safari: tap Share, then Add to Home Screen." (plain text, no link) with its caveats line just
   under it, then the Apple and Cisco trademark notice. No App Store link and no second "install
@@ -552,8 +559,8 @@ CHECKS
 - Directly under the Website card (24px, no line between), the VIDEO BUILD card, the same width
   and look: the blue film camera icon and "Video Build" on one line, the paragraph "The promo
   video (scene planning, artwork, voiceover, and ffmpeg assembly) is built from the plain-English
-  specification at https://multiply.by/video/. (For developers ...)" (like Android's; the agent
-  started in a fresh, isolated VM or container), then on its own line the request "Make the promo
+  specification at https://multiply.by/video/.", the developer note (like Android's; the agent
+  started in a fresh, isolated VM or container) and on its own line the request "Make the promo
   video using https://multiply.by/video/" (<code>), no prompt box and no copy button, then the needs
   line (a VM or container with a coding agent and sudo access), the
   cost line in small text, and "Watch the video it makes." ("Watch the video" a bold link that
