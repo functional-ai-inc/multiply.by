@@ -25,6 +25,9 @@ import json, os, re, sys
 from playwright.sync_api import sync_playwright
 
 game, out = sys.argv[1], sys.argv[2]
+# Games whose own block shows the player's progress: this many right answers first, so the copy
+# shows it (Reward: the certificate, 32 of its 36 squares uncovered, as on Build It).
+PLAY = {"reward": 32}
 site = os.environ.get("SITE", "https://multiply.by").rstrip("/")
 url = f"{site}/{game}/"
 
@@ -148,6 +151,28 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(url, wait_until="networkidle")
     pg.wait_for_timeout(800)
+    for move in range(PLAY.get(game, 0)):
+        # the right answer to "7 x 8", or a missing factor ("9 x ? = 81"), as build-it/thumbs.py
+        q = pg.locator("#question, #question-text").first.inner_text().strip()
+        mf = (re.search(r"(\d+)\s*[x×]\s*(?:_+|\?)\s*=\s*(\d+)", q)
+              or re.search(r"(?:_+|\?)\s*[x×]\s*(\d+)\s*=\s*(\d+)", q))
+        m = re.search(r"(\d+)\s*[x×]\s*(\d+)", q)
+        if not (mf or m):
+            sys.exit(f"{game}: move {move + 1}: no question found in {q!r}")
+        answer = str(int(mf[2]) // int(mf[1])) if mf else str(int(m[1]) * int(m[2]))
+        texts = pg.evaluate("""() => [...document.querySelectorAll('#answers button')].map((x, i) => {
+          let l = x.innerText.trim().split(String.fromCharCode(10)).map(t => t.trim()).filter(Boolean);
+          if (l.length > 1) { const k = l.lastIndexOf(String(i + 1)); if (k >= 0) l.splice(k, 1); }
+          return (l.pop() || '').trim(); })""")
+        pg.locator("#answers button").nth(texts.index(answer)).click()
+        try:  # the same question can come twice in a row: then just answer it again
+            pg.wait_for_function("q => (document.getElementById('question') || document.getElementById('question-text')).innerText.trim() !== q",
+                                 arg=q, timeout=5000)
+        except Exception:
+            pass
+        pg.wait_for_timeout(700)
+    if PLAY.get(game):
+        pg.wait_for_timeout(1500)
     # #pause-btn, or (a build that named it otherwise, e.g. ChatGPT's #details-btn) the visible
     # button saying Game details: found by what it says, as page-check.py does
     details = lambda: pg.locator("#pause-btn:visible").or_(pg.locator(
