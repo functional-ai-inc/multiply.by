@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
         web.webViewClient = Client()
         setUpShare()          // both attach to this WebView, so a new one needs them again
         setUpHideDivision()
+        if (BuildConfig.AMAZON) setUpAmazon()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -159,6 +160,13 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (!request.isForMainFrame) return true
+            // The Amazon edition never sends anyone to Google Play: a Play listing link opens the
+            // app's Amazon Appstore page instead (AMAZON_SCRIPT already rewrites the ones it finds).
+            if (BuildConfig.AMAZON && url.host == "play.google.com") {
+                val amazon = Uri.parse(AMAZON_LISTING)
+                ParentalGate.ask(this@MainActivity, describe(amazon), AMAZON_LISTING) { openOutside(amazon) }
+                return true
+            }
             // Not bundled (other sites, mailto:, ...): the browser, after the gate (asked once
             // per address).
             ParentalGate.ask(this@MainActivity, describe(url), url.toString()) { openOutside(url) }
@@ -244,6 +252,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * The Amazon Appstore edition (-Pamazon): the Appstore rejects apps that link to another
+     * store, and on a Fire tablet Google Play is not there. On every page, hide the Google Play
+     * badge, its trademark line and the lines that offer the Play app, and turn "Rate it on Google
+     * Play" into "Rate it on the Amazon Appstore". The generated pages are not edited.
+     */
+    private fun setUpAmazon() {
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(web, AMAZON_SCRIPT, setOf(ORIGIN))
+        }
+    }
+
     companion object {
         const val TAG = "MultiplyBy"   // app-test.py reads the engine deaths from the log
         const val ORIGIN = "https://multiply.by"
@@ -264,6 +284,32 @@ class MainActivity : ComponentActivity() {
                 if (document.documentElement) { o.disconnect(); add(); }
               });
               o.observe(document, { childList: true });
+            })();
+        """
+        /** The app's page in the Amazon Appstore; on a Fire tablet it opens in the Appstore app. */
+        const val AMAZON_LISTING = "https://www.amazon.com/gp/mas/dl/android?p=multiply.by.app"
+        const val AMAZON_SCRIPT = """
+            (function () {
+              var LISTING = 'https://www.amazon.com/gp/mas/dl/android?p=multiply.by.app';
+              function fix() {
+                var links = document.querySelectorAll('a[href*="play.google.com"]');
+                for (var i = 0; i < links.length; i++) {
+                  var a = links[i];
+                  if (a.classList.contains('rate-link')) {
+                    a.href = LISTING;
+                    a.textContent = 'Rate it on the Amazon Appstore';
+                  } else {
+                    (a.classList.contains('play-badge') ? a : (a.closest('p') || a)).style.display = 'none';
+                  }
+                }
+                var ps = document.querySelectorAll('p');
+                for (var j = 0; j < ps.length; j++) {
+                  if (/trademarks of Google LLC/.test(ps[j].textContent)) ps[j].style.display = 'none';
+                }
+              }
+              if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix);
+              else fix();
+              window.addEventListener('load', fix);   // lines a page's own script adds late
             })();
         """
         const val SHARE_SCRIPT = """

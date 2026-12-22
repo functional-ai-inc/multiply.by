@@ -8,5 +8,6 @@ The multiply.by app on Google Play (`multiply.by.app`): a small Kotlin app that 
 - `app-test.py`: plays every game in the app on an emulator (run by GitHub Actions).
 - `store-assets.py`, `assets/`: the Play listing's pictures and texts.
 - `fastlane/`: the F-Droid listing (the same texts and pictures, in the layout F-Droid reads), see [docs/F-DROID.md](../docs/F-DROID.md).
+- `-Pamazon`: the Amazon Appstore edition for Fire tablets (no Google Play links), see [docs/AMAZON.md](../docs/AMAZON.md).
 
 How to build it: [docs/ANDROID.md](../docs/ANDROID.md) (also https://multiply.by/android/).

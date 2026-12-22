@@ -19,6 +19,10 @@ val keyFile: File = listOf(
 val unsigned = project.hasProperty("unsigned")
 val signWithKey = keyFile.exists() && !unsigned
 
+// -Pamazon: the Amazon Appstore edition (Fire tablets; AMAZON.md). Same app id and pages; the app
+// hides the Google Play badge and points Play links to the app's Amazon Appstore page.
+val amazon = project.hasProperty("amazon")
+
 android {
     namespace = "by.multiply.app"
     compileSdk = 36
@@ -29,6 +33,7 @@ android {
         targetSdk = 36
         versionCode = 18        // +1 for every upload to Play
         versionName = "1.0"
+        buildConfigField("boolean", "AMAZON", amazon.toString())
     }
 
     // Release signing with the upload key (keyFile, above), unless -Punsigned (the F-Droid build:
