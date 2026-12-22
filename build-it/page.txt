@@ -199,7 +199,7 @@ SECURITY DISCLOSURE (directly below the grid, above the ANDROID BUILD separator)
   2. Two paragraphs (0.875rem, #374151, line-height 1.5; margin 0, 6px between them), exactly:
      "The official Multiply.by website and mobile app are protected by standard internet and
      app-store security layers: our live web pages are checked by Cloudflare and built-in security
-     screening across all major browsers, and our mobile app passes Google’s strict security review
+     screening across all major browsers, and our mobile app passes Google’s security review
      before admission to Google Play."
      "While we inspect and verify the /gamify prompt ourselves to confirm that it contains no
      malicious instructions, plain-text prompts are not scanned by any outside security service—so
