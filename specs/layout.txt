@@ -191,8 +191,8 @@ on tablets and computers everything is in one row and there is no menu button.
      right after GAMES: one tap shows a parent or a child which facts are learned. It comes BEFORE
      BUILD IT in priority: where the bar is short of room, BUILD IT gives way, never PROGRESS.
   4. BUILD IT (a wrench and the words), then SOURCE: two OUTLINED BUTTONS, ALWAYS VISIBLE on
-     every page and every screen (on phones BUILD IT is the wrench alone, to make room for
-     PROGRESS). BUILD IT is the point of the site (every game, its prompt and the model that
+     every page and every screen (on phones BUILD IT is the wrench alone, a plain icon like
+     GAMES and PROGRESS, to make room for PROGRESS). BUILD IT is the point of the site (every game, its prompt and the model that
      built it), and the site promises that SOURCE is always one tap away.
   5. The MENU BUTTON (phones only).
 - THE HTML: in SITE FRAME CODE (a page without MUTE or RULES leaves those slots empty; a game's
@@ -223,11 +223,15 @@ on tablets and computers everything is in one row and there is no menu button.
   - BUILD IT opens "Build it yourself": each game with the prompt and model that built it. Two
     words, never broken across two lines. Before the words, a WRENCH icon: an inline SVG, viewBox
     "0 0 24 24", fill="none", stroke="#3b82f6" (the GAMES icon's blue), stroke-width="2", round
-    caps and joins, aria-hidden="true" (the path is in SITE FRAME CODE); 16px x 16px on phones,
-    18px x 18px on wider screens, 6px before the words; it never shrinks. Icon and words are one
+    caps and joins, aria-hidden="true" (the path is in SITE FRAME CODE); 22px x 22px on phones
+    (like the GAMES and PROGRESS icons), 18px x 18px on wider screens, 6px before the words; it
+    never shrinks. Icon and words are one
     link. ON PHONES (and wherever the WIDER SCREENS rule does not apply) the words are hidden
     (<span class="build-word">, `display: none`; the link's `aria-label` and `title` say "Build
-    it yourself") and the wrench shows alone, so PROGRESS fits the bar; there the panel has a
+    it yourself") and the wrench shows alone, so PROGRESS fits the bar. ONE LOOK FOR THE ICONS: an
+    icon alone is a plain icon and an icon with its words is an outlined button, so on phones
+    BUILD IT has NO button look (no border, no background, filling the bar's height like the
+    GAMES and PROGRESS icons), exactly as in SITE FRAME CODE; there the panel has a
     BUILD IT item (wrench and words), like its GAME BOARD item. The page is for curious kids as well as parents, and the wrench tells a child
     who reads slowly that it shows how the games are made. Keep it a quiet outline, like the
     button: not filled, not bigger, not animated.
@@ -287,7 +291,13 @@ included)
     #menu-panel .menu-item { height: 44px; padding: 0 16px; font-size: 15px;
       justify-content: flex-start; width: 100%; text-align: left; }
     #menu-panel .menu-item:hover, #menu-panel .menu-item:focus-visible { background: #eff6ff; }
+    @media (max-height: 500px) { #menu-panel .menu-item { height: 36px; } }
+    #menu-panel { max-height: calc(100vh - 6rem); overflow-y: auto; }
   (The bar is `position: relative`, so `top: 100%` is just under it.)
+  EVERY ITEM ON THE SCREEN (CRITICAL): the panel never reaches below the bottom of the screen,
+  where an item could not be tapped (with six items, RULES was below a phone held sideways,
+  640x360): on a short screen its items are 36px tall, and the panel is never taller than the
+  screen under the bar (it scrolls inside itself if it ever is).
 - GAMES IN THE PANEL (class `panel-only`): the same four-squares icon as the bar's GAMES icon
   (the same SVG, here 18px x 18px), then the words GAME BOARD 8px after it, on one line. Seeing the
   icon next to its name teaches what the plain icon in the bar means. It opens
@@ -496,7 +506,9 @@ THE CSS:
     #menu-panel:first-child + #about-link { display: flex; }
     .games-word { display: none; }
     .progress-word, .build-word { display: none; }
-    #build-it-link svg { flex: none; width: 16px; height: 16px; }
+    #build-it-link { align-self: stretch; height: auto; padding: 0 6px; border: none;
+      background: none; }
+    #build-it-link svg { flex: none; width: 22px; height: 22px; }
     #menu-toggle { display: flex; align-items: center; justify-content: center; width: 40px;
       padding: 0; border: none; background: none; color: #374151; cursor: pointer; }
     #menu-panel { display: none; position: absolute; top: 100%; right: 6px; margin-top: 4px;
@@ -507,6 +519,8 @@ THE CSS:
       justify-content: flex-start; width: 100%; text-align: left; }
     #menu-panel .menu-item:hover, #menu-panel .menu-item:focus-visible { background: #eff6ff; }
     #menu-panel .panel-only svg { margin-right: 8px; }
+    @media (max-height: 500px) { #menu-panel .menu-item { height: 36px; } }
+    #menu-panel { max-height: calc(100vh - 6rem); overflow-y: auto; }
     #footer { flex-shrink: 0; position: relative; z-index: 41; padding: 0.5rem 8px;
       background: white; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 10px;
       line-height: 1.35; text-align: center; white-space: normal; }
@@ -522,6 +536,10 @@ THE CSS:
       #menu-bar { height: 3.25rem; }
       .menu-item { padding: 0 8px; font-size: 15px; }
       .menu-button { height: 2.25rem; padding: 0 12px; font-size: 14px; }
+      #build-it-link { align-self: center; height: 2.25rem; padding: 0 12px;
+        border: 1.5px solid #2563eb; background: white; }
+      #build-it-link:hover, #build-it-link:focus-visible, #build-it-link[aria-current="page"] {
+        background: #eff6ff; }
       #build-it-link svg { width: 18px; height: 18px; margin-right: 6px; }
       .build-word { display: inline; }
       #menu-panel .panel-build { display: none; }

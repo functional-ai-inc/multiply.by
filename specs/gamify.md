@@ -23,7 +23,11 @@ The base game itself is fully described by its Base Build Instructions, which fo
      broken page on the site.
    - Set `CONFIG.GAME` to the new game's short name (letters, digits, `-` and `_`), e.g.
      `monster`. The game saves the player's progress under this name. Without a name of its own,
-     it would share, and overwrite, the original game's progress.
+     it would share, and overwrite, the original game's progress. A game that is in the games
+     grid's list (grid.md, "The games") uses ITS OWN row's Storage name, e.g. `friendly-monster`
+     for Monster; a new game takes a name that no row uses. Never another row's name, even for a
+     game that looks alike (Monster and Evolution both ask "2 x ? = 4"): the two would read and
+     overwrite each other's progress.
    - SOURCE opens THIS game's card on Build it yourself (its prompt, model and build time), for
      example https://multiply.by/build-it/#trains. Keep the base file's SOURCE link exactly as it
      is, `<a href="https://multiply.by/build-it/">`, and the site frame's script unchanged: the
