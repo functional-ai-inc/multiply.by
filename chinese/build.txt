@@ -1,5 +1,6 @@
-Model: gemini-4-carbon (effort high)
-Built: 2026-12-15 12:14 +03
-Tokens: 128,648 in, 90,519 out (of which 48,418 thinking) in 2 round(s); cost $2.32
-Time: 14.6 minutes
-index.html: 108,646 bytes
+Model: google/gemini-4-carbon (effort high)
+Built: 2026-12-21 19:38 +03
+Note: gemini-4-carbon on the google API failed (ReadTimeout: The read operation timed out); trying the next key
+Tokens: 129,727 in, 95,726 out (of which 51,680 thinking) in 2 round(s); cost $2.43
+Time: 81.4 minutes
+index.html: 121,595 bytes
