@@ -43,6 +43,7 @@ in the game's own folder on this server as you-won-WxH.png (e.g. /var/www/multip
 you-won-360x640.png for https://multiply.by/monster/), one per screen size; --no-final skips it.
 Pages that are not in a folder here (another host) get none.
 """
+import build_python  # first: the venv's Python when this one lacks the build's packages
 import argparse, os, random, re, sys, urllib.parse
 from playwright.sync_api import sync_playwright
 
@@ -73,6 +74,13 @@ def final_picture(pg, url):
 
 W, H = map(int, args.size.split("x"))
 
+# The question as its SUM alone ("7 x 8", "2 x ? = 4", "56 ÷ 8"), else its whole text: a build may
+# change a line beside the sum the moment an answer is tapped (Evolution's "Choose the missing
+# number." becomes "The missing number is 7.", 2026-12-21), which is not the next question.
+QSUM_JS = ("(e => { const t = e ? e.innerText.trim() : ''; "
+           "const m = t.match(/\\d+\\s*[x×÷]\\s*(?:\\d+|\\?|_+)(?:\\s*=\\s*(?:\\d+|\\?|_+))?/); return m ? m[0] : t; })"
+           "(document.querySelector('#question, #question-text'))")
+
 STATE = """() => {
   const q = document.querySelector('#question, #question-text');
   const b = [...document.querySelectorAll('#answers button')];
@@ -86,10 +94,10 @@ STATE = """() => {
     }
     return (l.pop() || '').trim();
   };
-  return {q: q ? q.innerText.trim() : '', a: b.map(ans),
+  return {q: QSUM, a: b.map(ans),
           enabled: b.filter(x => !x.disabled).length,
           won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
-}"""
+}""".replace("QSUM", QSUM_JS)
 
 
 # Visible text smaller than MIN px: elements with text of their own, shown (not display: none,
@@ -335,7 +343,7 @@ def pause_check(pg):
         return None, "no Pause button (#pause-btn; built before the spec had it)"
     if pg.evaluate("() => !!document.querySelector('#answers #pause-btn')"):
         return "#pause-btn is inside #answers (it must be outside)", None
-    q = lambda: pg.evaluate("() => (document.querySelector('#question, #question-text') || {}).innerText || ''").strip()
+    q = lambda: pg.evaluate("() => " + QSUM_JS).strip()
     best = lambda: pg.evaluate("() => Object.keys(localStorage).filter(k => /_best_score$/.test(k))")
     before = q()
     problem = tap_details(pg)
@@ -439,8 +447,8 @@ def play(browser, url, n):
             pg.wait_for_function(
                 """old => { const q = document.querySelector('#question, #question-text');
                   const a = [...document.querySelectorAll('#answers button')].map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
-                  return (q ? q.innerText.trim() : '') !== old.q || a !== old.a.join('|')
-                         || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label')))); }""",
+                  return QSUM !== old.q || a !== old.a.join('|')
+                         || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label')))); }""".replace("QSUM", QSUM_JS),
                 arg=s, timeout=10000)
         except Exception as e:
             if move == 1:
@@ -453,7 +461,7 @@ def play(browser, url, n):
             try:
                 s = pg.evaluate(STATE)
                 answer(right)
-                pg.wait_for_function("old => document.querySelector('#question, #question-text').innerText.trim() !== old.q"
+                pg.wait_for_function("old => " + QSUM_JS + " !== old.q"
                                      " || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))",
                                      arg=s, timeout=10000)
             except Exception:

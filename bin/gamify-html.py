@@ -21,6 +21,7 @@ and no second copy of the text: the page is read by chats (fetch or upload), not
 --text prints the same content with gamify.md as Markdown source: what mk-gamify sends a model
 as the fetched page (a fetch tool turns a page into text).
 """
+import build_python  # first: the venv's Python when this one lacks the build's packages
 import html
 import re
 import sys

@@ -15,6 +15,7 @@ page size). frame-check.py only notes how far the frame's code differs from layo
 THE SITE FRAME (every page; since 2026-12-07 the gate, while frame-check.py only notes how far the
 frame's code differs from layout.txt): checked by what it does, whatever its ids or colours:
   frame      two links to https://multiply.by/ (logo/title, GAME BOARD), BUILD IT to /build-it/,
+             every item of the open menu panel on the screen,
              PROGRESS to /progress/ in the bar (a note while missing),
              SOURCE to the page's prompt/ (on a game https://multiply.by/build-it/#FOLDER);
              at the four sizes nothing in the title band or menu
@@ -97,6 +98,7 @@ NOT CHECKED HERE (look by hand when they change): the sounds and the right-answe
 reduced motion, the installed app.
 Exit status 1 if any page fails.
 """
+import build_python  # first: the venv's Python when this one lacks the build's packages
 import argparse, os, re, sys, tempfile, urllib.parse, urllib.request
 from collections import Counter
 from playwright.sync_api import sync_playwright
@@ -114,6 +116,13 @@ ONLY = set(filter(None, args.only.split(",")))
 SLOW_KBPS, SLOW_RTT, SLOW_LIMIT = 256, 600, 3  # the slow check: a slow phone VPN (2026-12-14)
 SIZES = [(360, 640), (640, 360), (768, 1024), (1280, 800)]
 
+# The question as its SUM alone ("7 x 8", "2 x ? = 4", "56 ÷ 8"), else its whole text: a build may
+# change a line beside the sum the moment an answer is tapped (Evolution's "Choose the missing
+# number." becomes "The missing number is 7.", 2026-12-21), which is not the next question.
+QSUM_JS = ("(e => { const t = e ? e.innerText.trim() : ''; "
+           "const m = t.match(/\\d+\\s*[x×÷]\\s*(?:\\d+|\\?|_+)(?:\\s*=\\s*(?:\\d+|\\?|_+))?/); return m ? m[0] : t; })"
+           "(document.querySelector('#question, #question-text'))")
+
 STATE_JS = """() => {
   const q = document.querySelector('#question, #question-text');
   const b = [...document.querySelectorAll('#answers button')];
@@ -124,8 +133,8 @@ STATE_JS = """() => {
   };
   let s = null;
   try { if (typeof state !== 'undefined') s = JSON.parse(JSON.stringify(state)); } catch (e) {}
-  return {q: q ? q.innerText.trim() : '', a: b.map(ans), s};
-}"""
+  return {q: QSUM, a: b.map(ans), s};
+}""".replace("QSUM", QSUM_JS)
 
 
 # A NUMBER PAD (Test): the digits 0-9 and a key that sends the answer, instead of four answer
@@ -398,6 +407,27 @@ def frame_checks(browser, url, game, notes=None):
               && /\\/progress\\/?$/.test(new URL(a.getAttribute('href'), location.href).pathname); })""",
                 p.pg.evaluate(CONTENT_TOP)):
             notes.append(f"{w}x{h}: no PROGRESS link in the menu bar (since 2026-12-21; a rebuild adds it)")
+        p.close()
+    # every item of the open menu panel on the screen (2026-12-21: with six items RULES was below
+    # the bottom of a phone held sideways, 640x360, and could not be tapped)
+    for w, h in SIZES:
+        p = Page(browser, w, h).open(url)
+        t = p.pg.locator("#menu-toggle:visible")
+        if not t.count():
+            t = p.pg.locator("button[aria-label*=menu i]:visible:not([aria-label*=share i])")
+        if t.count():
+            t.first.click()
+            p.pg.wait_for_timeout(300)
+            off = p.pg.evaluate("""() => { const panel = document.querySelector('#menu-panel') ||
+                document.querySelector('[aria-expanded=true]') && document.getElementById(
+                document.querySelector('[aria-expanded=true]').getAttribute('aria-controls'));
+              if (!panel) return [];
+              return [...panel.querySelectorAll('a, button')].filter(e => e.offsetParent).filter(e => {
+                const r = e.getBoundingClientRect(), b = panel.getBoundingClientRect();
+                return r.bottom > innerHeight + 1 && b.bottom > innerHeight + 1; })
+                .map(e => e.innerText.trim()); }""")
+            if off:
+                out.append(f"{w}x{h}: menu panel items below the screen: {', '.join(off)}")
         p.close()
     # phone menu: the menu button opens ABOUT (and RULES on a game); Escape closes it
     p = Page(browser).open(url)

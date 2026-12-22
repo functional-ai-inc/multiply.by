@@ -63,6 +63,9 @@ through /var/www/openlang.ai/SCRIPTS/run-vertex.py, whose model and system promp
 The key is read from $HOME/.anthropic_key. A build costs a few dollars.
 """
 
+import os, sys  # first, the build's Python: the venv's when this one lacks the packages (also
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))  # when run-claude.py loads this file)
+import build_python
 import os
 import re
 import subprocess

@@ -6,6 +6,7 @@ Exits non-zero if any script has a syntax error, so make stops before the page g
 Each script is compiled, never run (the DevTools call Runtime.compileScript), through
 Playwright's Chromium, the one the screenshots use: no Node.js needed.
 """
+import build_python  # first: the venv's Python when this one lacks the build's packages
 import re
 import sys
 

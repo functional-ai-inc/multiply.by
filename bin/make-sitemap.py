@@ -28,6 +28,7 @@ PAGES = [
     ("gamify/", "gamify/index.html", "0.5"),  # one file for building a gamified game in any chatbot
     ("android/", "android/index.html", "0.4"),  # the Android app notes (ANDROID.md)
     ("f-droid/", "f-droid/index.html", "0.4"),  # the F-Droid notes (F-DROID.md)
+    ("amazon/", "amazon/index.html", "0.4"),  # the Amazon Appstore notes (AMAZON.md)
     ("ios/", "ios/index.html", "0.4"),  # the iOS app notes (IOS.md)
 ]
 

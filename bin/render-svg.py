@@ -5,6 +5,7 @@ own renderer drops). Used for every icon and the link preview picture (og-image.
 Usage: render-svg.py IN.svg OUT.png [WIDTH]
 WIDTH in pixels (default: the SVG's own width); the height keeps the SVG's proportions.
 """
+import build_python  # first: the venv's Python when this one lacks the build's packages
 import re
 import sys
 

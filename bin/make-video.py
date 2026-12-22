@@ -17,6 +17,7 @@ Stage 2: the voice of each Audio line (Gemini's text-to-speech; video/voice/NN.m
 then the scenes put together and encoded into video/. Needs the build's Python packages
 (requirements.txt: make's venv, ~/.local/share/multiply.by/venv) and ffmpeg.
 """
+import build_python  # first: the venv's Python when this one lacks the build's packages
 import argparse
 import concurrent.futures
 import json

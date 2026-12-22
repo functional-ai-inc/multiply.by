@@ -20,4 +20,8 @@ The scripts `make` runs to build the site. Each finds the site folder as the one
 - `deploy-from-test` (`make deploy`): copies the clone test's build from its VM over the live
   site (docs/clone-test.md, step 6).
 - `check-tools`, `install-tools`, `tools.mk`: check for and install what the build needs.
+- `build_python.py`: the scripts above import it first. When the Python running a script lacks the
+  build's packages (a shell without the venv on PATH), it starts the script again with the venv's
+  python3 (`~/.local/share/multiply.by/venv`, which install-tools makes), so the commands in the
+  main README work from any shell.
 - `serve-local`, `mk-custom`, `reformat-spec.py`: a local server, the older custom-game builder, spec line wrapping.

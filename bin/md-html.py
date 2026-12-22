@@ -9,6 +9,7 @@ used as markup. The page title is the file's first "# " heading. A file tracked 
 SOURCE button in the upper right corner (the site's outlined button, layout.txt) that opens the
 file on GitHub, unless --no-source is given (/video/ has none).
 """
+import build_python  # first: the venv's Python when this one lacks the build's packages
 import datetime
 import html
 import os

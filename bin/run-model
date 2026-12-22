@@ -7,6 +7,7 @@ The "model" file in the current folder holds one word: a short name (carbon, fab
 or a full model id, and optionally a second line "effort LEVEL", as for mk-gamify; MODELFILE names another such file (e.g. home-model). The model
 calls (any one API key: see mk-gamify, pick_call; MK_MODEL builds with that model instead), the
 continuation of a Gemini answer cut at 65,536 tokens and the cost report are mk-gamify's, imported
+import build_python  # first: the venv's Python when this one lacks the build's packages
 from it. SPEC is sent as the prompt with one line asking for the page only; the answer's <!DOCTYPE
 html> ... </html> is written to OUT, and a note about the build (model, tokens, cost, time) to OUT's
 folder as build.txt. MK_EFFORT as in mk-gamify.
