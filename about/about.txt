@@ -85,7 +85,8 @@ MORE ABOUT THE SITE (below the three sections, inside the same card; the Google 
 <h2>Make your own game</h2>
 <p>Each themed game on this site was built by an AI model from a brief prompt. Write a few lines
 about what your child loves, end with a link to multiply.by/gamify, and give it
-to ChatGPT, Claude or Gemini. No programming needed.</p>
+to ChatGPT, Claude or Gemini. (But read about the
+<a href="https://multiply.by/build-it/#security">potential security risks</a> first.)</p>
 <p>See every game and its prompt on the <a href="https://multiply.by/build-it/">Build It</a> page.</p>
 
 <h2>Learned everywhere</h2>
