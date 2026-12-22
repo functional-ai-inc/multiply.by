@@ -47,7 +47,7 @@ endif
 # WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
-all: gamify/index.html android/index.html f-droid/index.html ios/index.html video/index.html video/VIDEO.txt $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
+all: gamify/index.html android/index.html f-droid/index.html amazon/index.html ios/index.html video/index.html video/VIDEO.txt $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html progress/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
@@ -123,6 +123,12 @@ android/index.html: docs/ANDROID.md bin/md-html.py
 	mkdir -p android
 	python3 bin/md-html.py docs/ANDROID.md > android/index.html.tmp
 	mv android/index.html.tmp android/index.html
+
+# https://multiply.by/amazon/: the Amazon Appstore notes, AMAZON.md rendered as a page. No AI model.
+amazon/index.html: docs/AMAZON.md bin/md-html.py
+	mkdir -p amazon
+	python3 bin/md-html.py docs/AMAZON.md > amazon/index.html.tmp
+	mv amazon/index.html.tmp amazon/index.html
 
 # https://multiply.by/f-droid/: the F-Droid notes, F-DROID.md rendered as a page. No AI model.
 f-droid/index.html: docs/F-DROID.md bin/md-html.py

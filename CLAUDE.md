@@ -156,7 +156,8 @@ shows); the rest at the top is built by make.
   play, sounds and rewards named in `catalog/cuts.txt` (owner-editable; a cut that no longer
   matches stops make); model, effort and ChatGPT-or-API from build.txt), one card per game in ORDERS (no Base Game), its finish screen an <iframe> of `catalog/GAME.html`. Those copies
   are made by `catalog/extract.py` (no model): it opens the game at $SITE, taps Game details (since 2026-12-14 at the end of How to Play, under the rules; before, on the game screen) and
-  copies everything after the games grid, with the game's own <style>s, the chain of wrapper elements (same tags, ids,
+  copies everything after the games grid (a game in its PLAY list is played first: Reward, 32 right
+  answers, so its certificate shows; since 2026-12-21), with the game's own <style>s, the chain of wrapper elements (same tags, ids,
   classes, made plain boxes) and the SVG defs they use; the own block's CSS animations are forced to
   run (Dinosaurs pauses its facts pictures until its script sees them); a <base> points to the game's folder; the
   copy posts its height (`{catalog: GAME, height}`) to the page. ITEMS (since 2026-12-13): each
@@ -186,7 +187,10 @@ shows); the rest at the top is built by make.
   Playwright's Chromium, then check-tools runs again. Its one sudo (since 2026-12-07; apt-get
   Linux only, when Playwright's Node.js or Chromium does not start, as on Ubuntu's cloud images):
   libatomic1 and `playwright install-deps chromium`. `tools.mk` (included by every Makefile) puts
-  that venv first on PATH and sets PY (python3: the venv's when there is one; since 2026-12-16 no python3.10). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
+  that venv first on PATH and sets PY (python3: the venv's when there is one; since 2026-12-16 no python3.10). Scripts run by hand
+  (mk-gamify, run-model, page-check.py, play-test.py, ...) import `bin/build_python.py` first: when the
+  Python running them lacks the packages and the venv is there, it re-runs them with the venv's
+  python3 (since 2026-12-21; a shell that reads no ~/.profile got the system python3). No Node.js or ImageMagick since 2026-12-04: scripts are checked and every icon
   and og-image.png rendered with Chromium (check-scripts.py, render-svg.py).
 - Custom games: `../bin/mk-custom` from the game's folder; it combines game.txt + layout.txt + the
   folder's `custom.txt` (put at the top), sets GAME to the folder name (SOURCE stays game.txt's Build It link).
@@ -260,9 +264,11 @@ shows); the rest at the top is built by make.
   `add_header Cache-Control "no-cache" always;` and `try_files $uri $uri/ =404;`, so caches,
   chatbots' fetch tools included, check back for the latest /gamify/ (it matches the /gamify
   redirect too, not /gamify.md).
-  A `location ~ ^/(build-it/[^/]+\.(png|svg)|thumbnails/.+)$` block does the same (no-cache) for the
-  game screenshots (and dino.svg) and finish screen pictures, which are retaken under the same names after a
-  rebuild. A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
+  A `location ~ ^/(build-it/[^/]+\.(png|svg|webp)|thumbnails/.+|catalog/[^/]+\.html)$` block does
+  the same (no-cache) for the game screenshots and icons (and dino.svg), the finish screen pictures and
+  the Catalog's copies of the finish screens, which are retaken under the same names after a rebuild
+  (webp and the Catalog's copies since 2026-12-21: a browser kept an old copy in the Catalog's frame).
+  Cloudflare, in front of the live site, caches images anyway (`max-age=14400`, four hours). A `location ~ ^/(games|divide)(/.*)?$` block (after `location /`) has `return 301 /;`.
   A `location ^~ /android/assets/` block has `autoindex on;` and the same no-cache header (no
   try_files: with it the listing is 403), so the Play listing's pictures can be browsed.
 - Android app (Google Play, `multiply.by.app`): notes in `docs/ANDROID.md`, which `make` renders to
@@ -281,6 +287,11 @@ shows); the rest at the top is built by make.
   pages go to the separate public repo functional-ai-inc/multiply.by-app-pages, a submodule at
   `android/pages` (the build copies it in when assets/site is empty; `-Punsigned` for F-Droid).
 - F-Droid: notes in `docs/F-DROID.md`, rendered by `make` to /f-droid/ like ANDROID.md.
+- Amazon Appstore (Fire tablets, no Google Play; since 2026-12-21, not submitted yet): notes in
+  `docs/AMAZON.md`, rendered to /amazon/. Same app id; `./gradlew assembleRelease -Pamazon` builds
+  its edition, whose page script (`setUpAmazon`, MainActivity.kt) hides the Google Play badge and
+  trademark lines and turns Play links into the app's Amazon Appstore page (the Appstore rejects
+  links to other stores). Other builds are unchanged.
 - iOS app (App Store, bundle ID `by.multiply.app`; not uploaded yet): notes in `docs/IOS.md`, which
   `make` renders to /ios/. Built on GitHub's macOS runners by `.github/workflows/ios.yml` (no Mac
   here): the check job (push to `ios/`, or by hand `-f job=check`) builds unsigned and keeps an
