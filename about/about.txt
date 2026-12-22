@@ -58,7 +58,7 @@ Adaptive layout (the page fits phones, tablets and laptops):
 <subheader>Functionality</subheader>
   o Designed for maximum learning speed.
   o Gamified versions keep children engaged.
-  o Make your own game from a few lines of text.
+  o The Progress page shows which facts still need practice.
 
 <subheader>Minimal Friction</subheader>
   o No sign-up, no cost.
