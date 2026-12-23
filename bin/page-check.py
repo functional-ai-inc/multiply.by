@@ -336,7 +336,7 @@ GRID_JS = """() => {
     const k = kb.getBoundingClientRect(), hd = head.getBoundingClientRect();
     const beside = k.top < hd.bottom && k.bottom > hd.top, under = k.top >= hd.bottom - 1 && k.top - hd.bottom < 24;
     if (!(beside || (innerWidth < 640 && under))) out.push("the Keep playing button is not on the heading's line" + (innerWidth < 640 ? ' or directly under it' : ''));
-    if (res && k.top > res.getBoundingClientRect().top) out.push('the Keep playing button is below the results line');
+    if (res && res.offsetParent && k.top > res.getBoundingClientRect().top) out.push('the Keep playing button is below the results line');
   }
   return out;
 }"""
@@ -1082,6 +1082,18 @@ def main():
                 kind = "page"
                 notes = []
                 fails = [f"frame: {x}" for x in frame_checks(browser, url, False, notes)]
+                # no sideways scroll at any size, once the page has its content (the Security page
+                # fills its table from a file; 2026-12-23: a build's Tokens line did not wrap at 360px)
+                for w, h in SIZES:
+                    probe = Page(browser, w, h).open(url)
+                    try:
+                        probe.pg.wait_for_load_state("networkidle", timeout=8000)
+                    except Exception:
+                        pass
+                    wide = probe.pg.evaluate("document.scrollingElement.scrollWidth")
+                    if wide > w + 1:
+                        fails.append(f"{w}x{h}: the page scrolls sideways ({wide} > {w})")
+                    probe.close()
                 probe = Page(browser).open(url)
                 footer = probe.pg.locator("#site-info").count()
                 probe.close()

@@ -9,7 +9,7 @@ The files before the last are gamify.md, then grid.md (the games grid that gamif
 rule refers to) and orders.txt (the order of its tiles, plain text, shown as written), so the page
 needs nothing else from the web; each is rendered in turn.
 The page is gamify.md rendered as HTML by markdown-it (the Debian package python3-markdown-it),
-then the base build instructions, copied unchanged. The base file is plain text, NOT Markdown
+then the base build instructions, copied unchanged but for the INLINE changes below. The base file is plain text, NOT Markdown
 (Markdown rules would turn its indented lists into code blocks): each title line underlined with
 ----- or ===== becomes an <h2>, and the text between is shown exactly as written, line breaks and
 indents kept, in the page's font, inside <pre> (fetch tools keep line breaks only there). Any HTML written in either file is shown as text, never used as
@@ -17,6 +17,12 @@ markup. A person uploads it (or a chat fetches it) with a line or two
 saying what game they want, and needs nothing else from the web. It is a web page, not .txt, because Gemini's web app refuses
 a .txt upload but takes an .html one. The browser-tab title is "Gamifying Multiply.by Base Game". No copy button
 and no second copy of the text: the page is read by chats (fetch or upload), not copied by people.
+
+NO LINKS TO WHAT IS ALREADY HERE: the files name each other by address, which they need when read
+alone (run-model fetches the base prompt's "Use" lines). On this page they are all present, so INLINE
+turns those addresses into the files' names here: GAMES-GRID, ORDERS and BASE-PROMPT. An INLINE text
+that is no longer found, or an address left over, stops the build. The links and pictures that
+belong in a game (menu, tiles, thumbnails) stay.
 
 --text prints the same content with gamify.md as Markdown source: what mk-gamify sends a model
 as the fetched page (a fetch tool turns a page into text).
@@ -33,14 +39,33 @@ as_text = args[:1] == ["--text"]
 if as_text:
     args = args[1:]
 texts = [open(p, encoding="utf-8").read() for p in args]
+GRID_URL, ORDERS_URL = "https://multiply.by/grid/prompt/", "https://multiply.by/specs/orders.txt"
+INLINE = [  # (file, its text, the text here)
+    ("grid.md", "# grid: the games grid", "# GAMES-GRID: the games grid"),
+    ("grid.md", f" ({ORDERS_URL})", ""),
+    ("orders.txt", f" ({ORDERS_URL})", ""),
+    ("orders.txt", f"the games grid\n({GRID_URL}).", "GAMES-GRID."),
+    ("prompt.txt", f"Its two files:\nUse {GRID_URL}\nUse {ORDERS_URL}\n",
+     "Its two files are\n  GAMES-GRID and ORDERS.\n"),
+]
+names = [p.rsplit("/", 1)[-1] for p in args]
+for name, old, new in INLINE:
+    i = names.index(name)
+    if old not in texts[i]:
+        sys.exit(f"gamify-html.py: {args[i]} no longer has {old!r}: update INLINE")
+    texts[i] = texts[i].replace(old, new)
+for path, text in zip(args, texts):
+    for url in (GRID_URL, ORDERS_URL, "https://multiply.by/gamify", "https://multiply.by/base/prompt.txt"):
+        if url in text:
+            sys.exit(f"gamify-html.py: {path} links to {url}, which is already on the page")
 # A .txt file among the guide files (orders.txt) is plain text, not Markdown: in Markdown it is put
 # in a fence, so its lines stay lines; on the page it is shown as written.
 guide_parts = [("```text\n" + t.strip() + "\n```") if p.endswith(".txt") else t.strip()
                for p, t in zip(args[:-1], texts[:-1])]
 guide, base = "\n\n".join(guide_parts) + "\n", texts[-1]
-BASE_HEADING = "The base build instructions"
-BASE_INTRO = ("The complete base build instructions (https://multiply.by/base/prompt.txt), "
-              "copied unchanged. Everything from here to the end of this file is that one file.")
+BASE_HEADING = "BASE-PROMPT: the base build instructions"
+BASE_INTRO = ("The complete base build instructions. Everything from here to the end of this page "
+              "is that one file. The GAMES-GRID and ORDERS it names are above.")
 
 as_plain = f"{guide.strip()}\n\n\n# {BASE_HEADING}\n\n{BASE_INTRO}\n\n{base}"
 if as_text:

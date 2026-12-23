@@ -25,6 +25,7 @@ PAGES = [
     ("build-it/", "build-it/index.html", "0.6"),
     ("catalog/", "catalog/index.html", "0.6"),
     ("about/", "about/index.html", "0.5"),
+    ("security/", "security/index.html", "0.5"),  # what three AI models find in the build prompt
     ("gamify/", "gamify/index.html", "0.5"),  # one file for building a gamified game in any chatbot
     ("android/", "android/index.html", "0.4"),  # the Android app notes (ANDROID.md)
     ("f-droid/", "f-droid/index.html", "0.4"),  # the F-Droid notes (F-DROID.md)
