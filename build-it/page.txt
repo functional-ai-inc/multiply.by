@@ -201,13 +201,15 @@ SECURITY DISCLOSURE (directly below the grid, above the ANDROID BUILD separator)
      app-store security layers: our web pages are served through Cloudflare, all major browsers
      warn about sites reported as unsafe, and our mobile app passes Google’s security review
      before admission to Google Play."
-     "We inspect the /gamify prompt to confirm that it contains no malicious instructions. For
-     added security, build in a logged-out or temporary chat, or with a throwaway account."
-     "/gamify" is a link to https://multiply.by/gamify, opening in a new tab, in the page's link
-     look (dark blue #1e40af, bold, not underlined; underlined on hover and keyboard focus), so
-     readers can see what their chatbot reads. The word "inspect" is a link to
-     https://multiply.by/security/ (the Security page, which shows the inspection: what three AI
-     models answer about /gamify), in the same tab and the same link look.
+     "Those protections look for unsafe sites and harmful software; they are not designed to check
+     what a prompt tells a chatbot to do. Each game prompt above also has your chatbot read a much
+     longer prompt, /gamify. We inspect /gamify to confirm that it contains no malicious
+     instructions: see what four AI models found."
+     The first "/gamify" is a link to https://multiply.by/gamify, opening in a new tab, in the
+     page's link look (dark blue #1e40af, bold, not underlined; underlined on hover and keyboard
+     focus), so readers can see what their chatbot reads. The words "see what four AI models found"
+     are a link to https://multiply.by/security/ (the Security page, which shows the inspection:
+     what the models answer about /gamify), in the same tab and the same link look.
      No other links in the paragraphs.
 
 ANDROID BUILD (below the security disclosure, above the footer)

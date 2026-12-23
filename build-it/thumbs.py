@@ -40,16 +40,19 @@ SEED = int(os.environ.get("THUMB_SEED", "1"))
 KEEP = {"dots": "#split-labels, #block-labels"}  # the 2026-12-15 build: #block-labels
 # Parts of the main picture to hide first (dark marks that "trim" would keep).
 HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer, #main-picture .pool, #main-picture .jar-slot,"
-                " #jar-wrap"}
+                " #jar-wrap, #jar-slot, #pipe, #pipe-flow, .pipe, .pipe-flow, #sparkles"}
 # The board's frame (dark, so "trim" would keep it), drawn without its outline.
 NO_STROKE = {"dots": "#main-picture > rect:first-child"}
+# The same frame when it is the CSS border of the box around the picture (the 2026-12-23 build):
+# its colour and rounded corners taken off (the border stays, so nothing moves).
+NO_BORDER = {"dots": "#array-box, .array-box"}
 game, out = sys.argv[1], sys.argv[2]
 W, H = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (200, 160)
 if W > 200:
     # The big icon of Dot Array has the jar on the right of the dots (JAR: taken on its own).
     # Each build names it its own way (the 2026-12-07 build: #jar-wrap beside the dots; the
-    # 2026-12-15 build: #jar in #jar-side): the first the page has is taken.
-    JAR = {"dots": [".jar-slot .main-jar", "#jar-wrap svg", "#jar .jar-svg"]}
+    # 2026-12-15 build: #jar in #jar-side; the 2026-12-23 build: an svg #jar in #jar-slot): the first the page has is taken.
+    JAR = {"dots": [".jar-slot .main-jar", "#jar-wrap svg", "#jar .jar-svg", "svg#jar", "svg.jar"]}
     # The plane's photo alone, without its card; the base game's question card alone (it has no
     # other picture), without the indicator column.
     MAIN["planes"] = ("#main-picture img", "contain", 16)
@@ -136,6 +139,10 @@ with sync_playwright() as p:
     if game in NO_STROKE:
         pg.evaluate("s => document.querySelectorAll(s).forEach(e => e.style.stroke = 'none')",
                     NO_STROKE[game])
+    if game in NO_BORDER:
+        pg.evaluate("""s => document.querySelectorAll(s).forEach(e => {
+          e.style.borderColor = 'transparent'; e.style.borderRadius = '0'; e.style.overflow = 'visible';
+          e.style.background = '#fff'; e.style.boxShadow = 'none'; })""", NO_BORDER[game])
     pg.wait_for_timeout(200)
     shot = Image.open(io.BytesIO(pg.locator(selector).first.screenshot())).convert("RGB")
     jar = None
@@ -143,7 +150,7 @@ with sync_playwright() as p:
     if jar_sel:
         # The jar alone, with its pink fill (the slot it sits in made visible again).
         pg.evaluate("s => { document.querySelectorAll(s).forEach(e => e.style.visibility = 'visible'); }",
-                    "#main-picture .jar-slot, #jar-wrap, #jar-side, #jar, " + jar_sel)
+                    "#main-picture .jar-slot, #jar-slot, #jar-wrap, #jar-side, #jar, " + jar_sel)
         jar = Image.open(io.BytesIO(pg.locator(jar_sel).first.screenshot())).convert("RGB")
         # Only the jar: the page's light background around it (its box is taller, for the
         # hidden part of the fill) becomes white, and the picture is cut to what is left.
