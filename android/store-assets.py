@@ -56,13 +56,15 @@ PHONE = [
     # after them).
     ("02-about-more", "/about/", 0, ".more",
      "#a-bonus-at-the-end, #a-bonus-at-the-end ~ * { display: none !important; }", "main"),
-    # Build It's first game card, drawn smaller so its whole prompt fits.
-    ("03-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 560),
+    # Build It's first game card, drawn smaller so its whole prompt fits. (By the card's own id,
+    # which the site's links use: each build names the grid around the cards its own way.)
+    ("03-build-it", "/build-it/", 0, "#robot", None, "#robot", 560),
     # Later in the About card: How the site and the app were built, Portability and Scalability (what
     # follows them is left out).
     # Drawn a little wider (420) so the card's end fits.
     ("04-about-rest", "/about/", 0, "#how-the-site-and-the-app-were-built",
-     "#a-very-small-app, #a-very-small-app ~ * { display: none !important; }", "main", 420),
+     "#security-when-making-your-own-game, #security-when-making-your-own-game ~ *,"
+     " #a-very-small-app, #a-very-small-app ~ * { display: none !important; }", "main", 420),
     ("05-games", "/", 0),
     # Games mid-game (a few questions answered right first). With these the folder holds more
     # than Play's 8: the owner picks which to upload.
@@ -72,7 +74,7 @@ PHONE = [
     ("09-planes", "/planes/", 5),
     # The three build cards at the bottom of Build It (Android, iOS, Website), drawn wider so all
     # three fit in one picture.
-    ("10-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 710),
+    ("10-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 760),
 ]
 # Tablet screenshots (optional on Play, needed to be featured on tablets): the app is held
 # upright, so these are portrait too, and 9:16 like the phone's: Play's tablet slots take only
@@ -94,7 +96,7 @@ DESKTOP = [
     ("03-games", "/", 0),
     # Build It's first row of game cards, whole prompts included (the title band and the page
     # title cut off), drawn at 1760 so the row fits.
-    ("04-build-it", "/build-it/", 0, "#grid", None, "#grid > :first-child", 1760),
+    ("04-build-it", "/build-it/", 0, "#robot", None, "#robot", 1760),
     # The three build cards, one above the other, drawn at 1920 so all three fit.
     ("05-build-apps", "/build-it/", 0, "#android-build", None, "#website-build", 1920),
 ]
