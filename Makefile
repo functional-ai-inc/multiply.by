@@ -11,7 +11,7 @@ STORE_SHOTS = android/assets/phone/phone-01-about.png
 # Every page's prompt as a web page too: FOLDER/prompt.txt -> FOLDER/prompt/index.html
 # (https://multiply.by/FOLDER/prompt/), and the front page's prompt.txt -> prompt/index.html.
 PROMPT_PAGES = $(sort prompt/index.html base/prompt/index.html about/prompt/index.html \
-  build-it/prompt/index.html catalog/prompt/index.html progress/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
+  build-it/prompt/index.html catalog/prompt/index.html progress/prompt/index.html security/prompt/index.html $(patsubst %/prompt.txt,%/prompt/index.html,$(wildcard */prompt.txt)))
 
 # PY, the Python for the model calls, and the build's Python on PATH: tools.mk.
 include bin/tools.mk
@@ -48,7 +48,7 @@ endif
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
 all: gamify/index.html android/index.html f-droid/index.html amazon/index.html ios/index.html video/index.html video/VIDEO.txt $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
-  $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html progress/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
+  $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html progress/index.html security/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
 prompt-pages: $(PROMPT_PAGES)
@@ -66,7 +66,7 @@ endif
 
 # ABOUT and BUILD IT, only when missing (their own Makefiles rebuild them). Build It's screenshots
 # are taken of the games just built, served by serve-local.
-about/prompt.txt build-it/prompt.txt catalog/prompt.txt progress/prompt.txt:
+about/prompt.txt build-it/prompt.txt catalog/prompt.txt progress/prompt.txt security/prompt.txt:
 	$(MAKE) -C $(@D) prompt.txt
 
 about/index.html: | about/prompt.txt
@@ -84,6 +84,12 @@ catalog/index.html: | catalog/prompt.txt
 # PROGRESS (https://multiply.by/progress/): only when missing, like About.
 progress/index.html: | progress/prompt.txt
 	$(MAKE) -C progress index.html PY=$(PY)
+
+# SECURITY (https://multiply.by/security/): only when missing, like About. The models' answers it
+# shows (security/results.json) are made only by hand, `make -C security check` (it costs about
+# $1.50 and needs an OpenRouter key); without them the page says the check has not been run.
+security/index.html: | security/prompt.txt
+	$(MAKE) -C security index.html PY=$(PY)
 
 catalog-copies: | $(GAME_PAGES)
 	bin/serve-local $(MAKE) -C catalog copies PY=$(PY)
@@ -282,7 +288,7 @@ og-image.png: og-image.svg bin/render-svg.py
 # index.html. Remade on every make (it takes a moment); it never depends on a page's date (only
 # order-only, so that a fresh clone's pages are there first), so making it never rebuilds a page.
 # Pages are listed in bin/make-sitemap.py.
-sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html build-it/index.html catalog/index.html
+sitemap.xml: | base/index.html index.html $(GAME_PAGES) about/index.html build-it/index.html catalog/index.html security/index.html
 	python3 bin/make-sitemap.py > sitemap.xml.tmp
 	mv sitemap.xml.tmp sitemap.xml
 

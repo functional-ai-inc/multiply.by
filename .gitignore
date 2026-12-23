@@ -148,3 +148,9 @@ __pycache__/
 !/progress/README.md
 !/progress/page.txt
 !/progress/Makefile
+!/security/
+/security/*
+!/security/README.md
+!/security/page.txt
+!/security/Makefile
+!/security/check.py

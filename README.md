@@ -70,6 +70,8 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built,
   `/catalog/` ([catalog/page.txt](catalog/page.txt)) every game's facts from its finish screen,
   `/progress/` ([progress/page.txt](progress/page.txt)) every fact's progress from the games played,
+  `/security/` ([security/page.txt](security/page.txt)) what three AI models answer when asked
+  whether the build prompt holds anything malicious,
   and `/about/` ([about/about.txt](about/about.txt)) is About.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
   [ANDROID.md](docs/ANDROID.md). Privacy policies: [PRIVACY.md](docs/PRIVACY.md) (app) and
@@ -78,8 +80,8 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   - [specs/](specs/): the site-wide specs (base game, front page, shared frame, list of games).
   - [bin/](bin/): the build tools. [docs/](docs/): the notes (apps, privacy policies).
   - One folder per game ([dino/](dino/), [trains/](trains/), ...): its prompt, model and build
-    notes. [about/](about/), [build-it/](build-it/), [catalog/](catalog/) and
-    [progress/](progress/): those pages.
+    notes. [about/](about/), [build-it/](build-it/), [catalog/](catalog/),
+    [progress/](progress/) and [security/](security/): those pages.
   - [android/](android/), [ios/](ios/): the apps. [thumbnails/](thumbnails/): the games' small
     pictures.
   - At the top: the [Makefile](Makefile), the Python packages the build needs
