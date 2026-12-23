@@ -16,7 +16,10 @@ corner of the array's box, in about a second, and collect in a jar beside it.
 The next question appears at once and can be answered while the dots are still
 draining; its array appears when the draining ends (if it is answered first,
 its array is skipped). On a wrong answer the array stays and shakes.
-The jar fills as facts are learned. Stages: four jars, each bigger than the last.
+The jar fills as facts are learned. Stages: four jars, each bigger than the last,
+one for each quarter of the facts. Every jar starts empty and rises by the same
+step with each new fact learned, up to the brim. A full jar stays on screen, full,
+for a second; then the next jar takes its place, empty.
 Flat style drawn in SVG; bright colors only for the jars and celebrations.
 
 On the finish screen, at the bottom of the page, show a block "Why Dots?"
