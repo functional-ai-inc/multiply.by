@@ -271,7 +271,10 @@ thumbnails (`/thumbnails/*.png`), the game board's screenshots (`/build-it/*.png
 1.8 MB with the thumbnails), the icons and the manifest. About 4 MB in all: small for an app.
 
 `gather-assets.py` (above) gathers the current live files at every build, so a release is: build,
-upload. A new or rebuilt game reaches the app only with a new release
+upload. A photo embedded in more than one page (Trains, Planes and Evolution: in the game and in the
+Catalog's copy of its finish screen) is stored once, in `photos/`, and the app's copies of those
+pages point to it (since 2026-12-23; about 0.8 MB less to download). The website's pages are
+unchanged. A new or rebuilt game reaches the app only with a new release
 (the website updates instantly; the app does not).
 
 ## Release build (what is uploaded to Play)
