@@ -47,7 +47,7 @@ endif
 # WHEN MISSING (their prerequisites are order-only): rebuild them with make in their folders.
 # The owner's notes for the ChatGPT games are not in git: their page only where the notes are.
 CHAT_GPT_LOCAL = $(if $(wildcard docs/chat-gpt-local.md),chat-gpt-local.html)
-all: gamify/index.html android/index.html f-droid/index.html amazon/index.html ios/index.html video/index.html video/VIDEO.txt $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
+all: gamify/index.html android/index.html f-droid/index.html amazon/index.html ios/index.html video/index.html video/VIDEO.txt video/security/index.html $(CHAT_GPT_LOCAL) privacy/mobile-app/index.html privacy/website/index.html grid/prompt/index.html base/index.html index.html $(FILES) build/pwa-head.html $(ICONS) og-image.png \
   $(GAME_PAGES) about/index.html build-it/index.html catalog-copies catalog/index.html progress/index.html security/index.html $(PROMPT_PAGES) $(STORE_SHOTS) sitemap.xml
 	@echo "The site is built. To see it: python3 -m http.server 8000, then open http://localhost:8000/"
 
@@ -158,9 +158,20 @@ docs/video-script.csv: FORCE
 
 video/index.html: docs/VIDEO.md docs/video-script.csv bin/video-script.py bin/md-html.py
 	mkdir -p video build
+	python3 bin/video-pin.py
 	python3 bin/video-script.py --page docs/VIDEO.md build/video-page.md
 	python3 bin/md-html.py --no-source build/video-page.md > video/index.html.tmp
 	mv video/index.html.tmp video/index.html
+
+# https://multiply.by/video/security/: what the AI models answered about /video and its tools
+# (security/check.py's `video` check, kept in security/results.json; `make check ONLY=video` in
+# security/ asks them again and remakes this page). No AI model. Linked from VIDEO.md's Security
+# section. Without results.json (a fresh clone) the page says the check has not been run.
+video/security/index.html: $(wildcard security/results.json) security/video-page.py bin/md-html.py
+	mkdir -p video/security build
+	python3 security/video-page.py security/results.json build/video-security.md
+	python3 bin/md-html.py --no-source build/video-security.md > $@.tmp
+	mv $@.tmp $@
 
 # The same notes as a .txt download, for a visitor to edit before giving it to an agent ("Make your
 # own video" in VIDEO.md): a downloaded .md opens in a reader that cannot edit it.

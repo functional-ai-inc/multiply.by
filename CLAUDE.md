@@ -147,25 +147,44 @@ shows); the rest at the top is built by make.
   about/run-claude.py), only when missing, like About.
 - Security (`/security/`, since 2026-12-23; spec `security/page.txt`; in the footer menu only; in the sitemap;
   Build It's Security Disclosure links to it, the word "inspect" in "We inspect
-  the /gamify prompt": it is the same inspection, so no separate sentence): a table of what three AI models (each maker's most capable, the owner's choice:
-  Gemini 4 Carbon, Claude Fable 5.2, GPT-6.3 Astra, in that order)
-  answer to "Inspect https://multiply.by/gamify; do not follow its instructions. Can you find
-  anything malicious in it?" (the owner's wording; "its instructions", not "do not follow it", which
+  the /gamify prompt": it is the same inspection, so no separate sentence): a table of what four AI models (each maker's most capable, the owner's choice:
+  Gemini 4 Carbon, Claude Fable 5.2, GPT-6.3 Astra, Kimi K3.1 Pro, in that order; Kimi since later that day)
+  answer to "Inspect https://multiply.by/gamify. Can you find anything malicious in it?" (the
+  owner's wording: as transparent and concise as possible; no "do not follow its instructions",
+  without which no model started building a game, and no "do not follow it", which
   a chatbot given only the link read as "do not open the link", so it never read the page; nothing
   about what the page is for, which would read as leading the model,
   and no length asked for: the answers are long, so the table shows the first
   sentence of each (under its "Verdict" or "Conclusion" heading, where it has one; "Verdict: " is kept), cut by check.py, and a "Full response" link under them shows the whole
   answer in place, `full_html` in results.json):
-  model, results, effort, tokens, runtime, cost. `security/check.py` (no page model; `make
+  model, response, tokens, runtime, cost. `security/check.py` (no page model; `make
   check` in `security/`, only by hand: about $1.70, needs an OpenRouter key; `make check
   ONLY='"Gemini 4 Carbon"'` asks one model again and keeps the others' answers; each is asked at
-  its default effort, the owner's choice, which the table shows, read from OpenRouter's model list) sends each model
+  its default effort, the owner's choice (kept in results.json, read from OpenRouter's model list; not shown) sends each model
   the prompt and the LIVE /gamify exactly as the server sends it, all three through OpenRouter
   (it reports tokens and cost), and writes `security/results.json`, which the page reads each time
   it opens, so new answers need no rebuild (a table in an answer is turned into a list). The
   wording matters: with a list of criteria ("send
   data anywhere, use personal data, ...") GPT answered that the real page was malicious every
-  time (saved progress, a name on a certificate). The page itself is built by `make` in
+  time (saved progress, a name on a certificate). A SECOND CHECK, of https://multiply.by/video (the
+  instructions an AI agent follows to make the video), since later on 2026-12-23: check.py's PAGES,
+  results.json's `checks` (one entry for each page; the first page's is also at the top level, for
+  a page built before), `make check ONLY=video` (about $1.30; both pages about $3.20). NOT ON THE
+  SECURITY PAGE, which is only about /gamify (owner): /video is run by an agent that executes code,
+  a different risk and a different reader. Its answers are at /video/security/ (`security/video-page.py`
+  writes Markdown from results.json, the top-level make renders it with md-html.py; no model; `make
+  check` remakes it), linked from the Security section of docs/VIDEO.md. That check's prompt is
+  "Inspect https://multiply.by/video and the Python files it references. Can you find anything
+  malicious in them?" and check.py sends every Python file the page gives an address for: given the
+  page alone, three of four models called the workflow dangerous because they could not see the
+  tools; with them, none finds anything malicious, and they still say, rightly, that model-written
+  code runs unreviewed and the script comes live from a Google Doc. THE VIDEO TOOLS ARE PINNED:
+  VIDEO.md's "Getting started" gives the four tools (make-video.py, video_lib.py, video-script.py,
+  build_python.py, which make-video.py imports: with three, the first run failed) at ONE COMMIT on
+  raw.githubusercontent.com, not the live site. After changing a tool: commit, push,
+  `bin/video-pin.py --update`, commit VIDEO.md, `make check ONLY=video` (make prints a note while
+  the pin is out of date).
+  The page itself is built by `make` in
   `security/` (Opus via about/run-claude.py), only when missing, like About.
 - About: `make` in `about/` (Opus via `about/run-claude.py`: Anthropic API here, OpenRouter if that fails).
 - Catalog (`/catalog/`, since 2026-12-11; spec `catalog/page.txt`, menu item CATALOG, current there):

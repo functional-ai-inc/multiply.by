@@ -70,7 +70,7 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built,
   `/catalog/` ([catalog/page.txt](catalog/page.txt)) every game's facts from its finish screen,
   `/progress/` ([progress/page.txt](progress/page.txt)) every fact's progress from the games played,
-  `/security/` ([security/page.txt](security/page.txt)) what three AI models answer when asked
+  `/security/` ([security/page.txt](security/page.txt)) what four AI models answer when asked
   whether the build prompt holds anything malicious,
   and `/about/` ([about/about.txt](about/about.txt)) is About.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see

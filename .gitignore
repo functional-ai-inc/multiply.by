@@ -154,3 +154,4 @@ __pycache__/
 !/security/page.txt
 !/security/Makefile
 !/security/check.py
+!/security/video-page.py
