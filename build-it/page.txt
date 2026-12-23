@@ -198,18 +198,17 @@ SECURITY DISCLOSURE (directly below the grid, above the ANDROID BUILD separator)
   1. An <h3 id="security-title"> "Security Disclosure" (bold, 1rem, #111827, margin 0 0 6px).
   2. Two paragraphs (0.875rem, #374151, line-height 1.5; margin 0, 6px between them), exactly:
      "The official Multiply.by website and mobile app are protected by standard internet and
-     app-store security layers: our live web pages are checked by Cloudflare and built-in security
-     screening across all major browsers, and our mobile app passes Google’s security review
+     app-store security layers: our web pages are served through Cloudflare, all major browsers
+     warn about sites reported as unsafe, and our mobile app passes Google’s security review
      before admission to Google Play."
-     "While we inspect and verify the /gamify prompt ourselves to confirm that it contains no
-     malicious instructions, plain-text prompts are not scanned by any outside security service—so
-     if someone managed to insert something malicious into /gamify, no outside authority would catch
-     it before your chatbot followed it. For maximum security, use a logged-out or temporary chat,
-     or a throwaway account, to keep your personal data isolated."
-     The first "/gamify" (in "verify the /gamify prompt") is a link to https://multiply.by/gamify,
-     opening in a new tab, in the page's link look (dark blue #1e40af, bold, not underlined;
-     underlined on hover and keyboard focus), so readers can see what their chatbot reads. The
-     second "/gamify" is plain text. No other links in the paragraphs.
+     "We inspect the /gamify prompt to confirm that it contains no malicious instructions. For
+     added security, build in a logged-out or temporary chat, or with a throwaway account."
+     "/gamify" is a link to https://multiply.by/gamify, opening in a new tab, in the page's link
+     look (dark blue #1e40af, bold, not underlined; underlined on hover and keyboard focus), so
+     readers can see what their chatbot reads. The word "inspect" is a link to
+     https://multiply.by/security/ (the Security page, which shows the inspection: what three AI
+     models answer about /gamify), in the same tab and the same link look.
+     No other links in the paragraphs.
 
 ANDROID BUILD (below the security disclosure, above the footer)
 - A HORIZONTAL SEPARATOR first, between the security disclosure and the block, so the block reads
@@ -516,9 +515,10 @@ CHECKS
   Desktop; on a Mac, drag it to the Dock. Any computer: open the file in your browser and bookmark it." ("Tip:" and "Any computer:" bold),
   the grid's last item.
 - Under the grid, the SECURITY DISCLOSURE: "Security Disclosure" as a small bold heading and its two
-  paragraphs exactly as written (Cloudflare, the browsers' screening, Google Play's review, /gamify
-  checked by us but by no outside authority, a logged-out or temporary chat or a throwaway account),
-  plain text with no card look, its one link the first "/gamify" (to https://multiply.by/gamify),
+  paragraphs exactly as written (Cloudflare, the browsers' warnings, Google Play's review, /gamify
+  inspected by us, for added security a logged-out or temporary chat or a throwaway account),
+  plain text with no card look, its two links "inspect" (to https://multiply.by/security/) and
+  "/gamify" (to https://multiply.by/gamify),
   the grid's width. At 360px it fits the screen, no sideways scroll.
 - Under it, a thin gray line across the grid's width, then the ANDROID BUILD block: the blue phone icon and "Android™ Build" on one
   line (no Android robot), the paragraph "Built from the plain-English specification at
