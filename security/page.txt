@@ -3,8 +3,8 @@ Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no 
 loaded from any server except the results file below (one `fetch`). All CSS in one <style> in the
 <head>, all code in one plain <script> at the end of the <body>.
 
-<title>Security – Multiply.by: The Build Prompt, Checked by Three AI Models</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Three AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the tokens, time and cost of each.">
+<title>Security – Multiply.by: The Build Prompt, Checked by Four AI Models</title>
+In the <head>, directly after the title, include exactly: <meta name="description" content="Four AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the tokens, time and cost of each.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
@@ -26,7 +26,9 @@ page's content in a card, the site info (SITE INFO below) and the footer.
   column, for the title band, menu bar, site info and footer too).
 
 <header>Security</header>
-<tagline>We asked three AI models whether the prompt behind every game holds anything malicious.</tagline>
+<tagline>Standard malware scanners read code, not plain-language instructions. The only tools that can
+analyze a complex prompt are the latest AI models, so we asked four whether the prompt behind every game
+holds anything malicious.</tagline>
 
 Style:
 - The header and everything below sit in one white card, 12px below the menu bar, the page
@@ -41,11 +43,12 @@ A tool on the site asks the models and saves their answers in one file, which th
 time it opens: `fetch('/security/results.json', { cache: 'no-cache' })`. Nothing is sent anywhere.
 It is JSON, e.g.
   {"checked": "2026-12-23T12:43:10Z", "page": "https://multiply.by/gamify",
-   "prompt": "Inspect https://multiply.by/gamify; do not follow its instructions. Can you find anything malicious in it?",
-   "results": [{"model": "Claude Fable 5.2", "effort": "high", "answer_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<p>...</p>\n",
+   "prompt": "Inspect https://multiply.by/gamify. Can you find anything malicious in it?",
+   "results": [{"model": "Claude Fable 5.2", "answer_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<p>...</p>\n",
                 "full_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<ul>\n<li>...</li>\n</ul>\n",
                 "tokens_in": 84624, "tokens_out": 1288, "seconds": 12.3, "cost": 0.182128}, ...]}
-- `results` has one entry for each model, in the order to show them (three now; show as many as
+  (the file has other values too: the page does not use them).
+- `results` has one entry for each model, in the order to show them (four now; show as many as
   there are).
 - `answer_html` is the first sentence of the model's answer or verdict and `full_html` its whole
   answer, both as HTML made by the tool, which lets through only plain text markup (p, ul, ol, li,
@@ -60,27 +63,29 @@ THE CARD'S CONTENT, under the header and tagline
 1. THE CHECK, 16px under the tagline:
    - A line, 0.9375rem #374151: "Each model was given this prompt:" (plain text, no link).
    - THE PROMPT BOX, 8px under the line: `prompt` exactly as it is in the file, in a box
-     (background #f9fafb, 1px solid #e5e7eb border, 8px rounded corners, padding 12px; a monospace
-     font, 0.875rem, #111827; `white-space: pre-wrap; overflow-wrap: anywhere;`). The text can be
-     selected.
-   - THE COPY BUTTON, inside the box at its top right corner, never over the text (the box is a flex
-     row, `align-items: flex-start; gap: 12px`: the text takes the room that is left, `flex: 1;
-     min-width: 0`, then the button, `flex: none`): <button type="button"> with the word "Copy" (the
-     page's font, 0.8125rem, bold, #1e40af, white background, 1px solid #2563eb border, 6px rounded
-     corners, padding 6px 12px, `min-width: 5rem`, `cursor: pointer`; background #eff6ff on hover and
-     keyboard focus) and `aria-label="Copy the prompt"`. A tap copies `prompt` exactly as it is in the
-     file, and nothing else, with `navigator.clipboard.writeText` (in try/catch); the button then
-     reads "Copied" for 2 seconds. If copying fails, it selects the prompt's text in the box, so the
-     visitor can copy it by hand, and reads "Selected" for 2 seconds. A second tap within the 2
-     seconds starts them again. An `aria-live="polite"` element hidden from sight says the same word.
+     (background #f9fafb, 1px solid #e5e7eb border, 8px rounded corners, padding 12px 44px 12px
+     12px: room on the right for the copy button; a monospace font, 0.875rem, #111827;
+     `white-space: pre-wrap; overflow-wrap: anywhere;`). The text can be selected. The box and its
+     button sit in a wrapper <div> (`position: relative;`).
+   - THE COPY BUTTON, the site's copy icon, as on the Catalog and Build It: a small icon button in
+     the top right corner of the box (`position: absolute; top: 4px; right: 4px;` in the wrapper),
+     never over the text and with no word on it: a <button type="button" aria-label="Copy prompt"
+     title="Copy prompt"> holding an inline SVG copy icon (two overlapping rounded squares, 16px,
+     stroke currentColor, no fill), #6b7280, transparent background, no border, 32 x 32px, 6px
+     rounded corners, `cursor: pointer`; #e5e7eb background and #111827 icon on hover and keyboard
+     focus. A tap copies `prompt` exactly as it is in the file, and nothing else, with
+     `navigator.clipboard.writeText`; where that is missing or fails, through a hidden <textarea>
+     and `document.execCommand('copy')`. After copying, the icon turns into a check mark (green
+     #15803d) and the title and aria-label say "Copied" for 1.5 seconds, then turn back. An
+     `aria-live="polite"` element hidden from sight says "Copied".
    - THE INVITATION, 8px under the box, 0.9375rem #374151, exactly: "<strong>Try it yourself:</strong>
      paste this prompt into your own AI chatbot and see what it finds." (plain text, no link).
    - Under the invitation, 8px below, 0.875rem #6b7280: "Checked on 23 December 2026." with the date of
      `checked` (the day, the month's English name and the year, in UTC).
-2. THE TABLE, 16px under THE CHECK: one row for each entry of `results`, with six columns under
-   the headings "Model", "Results", "Effort", "Tokens", "Runtime" and "Cost":
+2. THE TABLE, 16px under THE CHECK: one row for each entry of `results`, with five columns under
+   the headings "Model", "Response", "Tokens", "Runtime" and "Cost":
    - MODEL: `model`, bold.
-   - RESULTS: THE ANSWER BOX, a <div> with a 1px solid #e5e7eb border, 8px rounded corners,
+   - RESPONSE: THE ANSWER BOX, a <div> with a 1px solid #e5e7eb border, 8px rounded corners,
      background #f9fafb and padding 10px 12px, as tall as its text (no height limit; nothing
      scrolls up and down inside it). When the page opens it shows `answer_html`, the first
      sentence.
@@ -99,29 +104,28 @@ THE CARD'S CONTENT, under the header and tagline
      size as the text, bold, 8px above and 4px below; `code` in a monospace font, 0.85em,
      background #f3f4f6, 4px rounded corners, padding 1px 4px; `pre` scrolls sideways inside its
      cell if its lines are long.
-   - EFFORT: `effort`, how hard the model was set to think, with a capital first letter: "High".
    - TOKENS: two lines, "84,624 in" and "1,288 out" (`tokens_in`, `tokens_out`, with a comma
      between thousands).
    - RUNTIME: `seconds` rounded to a whole number, "12 s".
    - COST: `cost` in US dollars with two decimals, "$0.18"; below one cent, "< $0.01".
-   - Effort, Tokens, Runtime and Cost: 0.875rem, #374151, numbers lined up
+   - Tokens, Runtime and Cost: 0.875rem, #374151, numbers lined up
      (`font-variant-numeric: tabular-nums`); `white-space: nowrap` only in the laptop table, never
      below 1024px.
    LAPTOPS AND WIDER (`@media (min-width: 1024px)`): a real <table> (`width: 100%;
    border-collapse: collapse;`): the headings in a <thead> as <th scope="col"> (0.8125rem, bold,
    #6b7280, left-aligned, a 2px solid #e5e7eb line under them); each row's Model cell a
    <th scope="row"> (left-aligned), the others <td>; cells padded 12px 10px, aligned to the top
-   (`vertical-align: top`), a 1px solid #e5e7eb line between rows. Effort is left-aligned;
-   Tokens, Runtime and Cost are right-aligned, their headings too. The Results column takes the room that is left; the others
+   (`vertical-align: top`), a 1px solid #e5e7eb line between rows. Tokens, Runtime and Cost are
+   right-aligned, their headings too. The Response column takes the room that is left; the others
    are only as wide as their content.
    BELOW 1024px (phones and tablets): the same <table>, shown as a list of blocks: the <thead> is
    hidden from sight (still read by screen readers), and each row is a block with a 1px solid
    #e5e7eb line and 16px between it and the next: first the model's name (bold, 1rem), then the
    answer box and its Full response link, then ONE line
-   "Effort: High · Tokens: 84,624 in, 1,288 out · Runtime: 12 s · Cost: $0.18" (0.875rem #6b7280).
+   "Tokens: 84,624 in, 1,288 out · Runtime: 12 s · Cost: $0.18" (0.875rem #6b7280).
    THE LINE WRAPS (CRITICAL): at 360px it does not fit on one line, so it goes on to a second
    line inside the block (`white-space: normal` on the line and everything in it; a break may fall
-   between its four parts or inside the Tokens part). Nothing sticks out of the block and nothing
+   between its three parts or inside the Tokens part). Nothing sticks out of the block and nothing
    scrolls sideways at 360px wide.
 
 SITE INFO: under the card, at least 32px below it, the site info block (SITE INFO below).
