@@ -146,8 +146,8 @@ shows); the rest at the top is built by make.
   progress" is the only thing that removes it. Built by `make` in `progress/` (Opus via
   about/run-claude.py), only when missing, like About.
 - Security (`/security/`, since 2026-12-23; spec `security/page.txt`; in the footer menu only; in the sitemap;
-  Build It's Security Disclosure links to it, the word "inspect" in "We inspect
-  the /gamify prompt": it is the same inspection, so no separate sentence): a table of what four AI models (each maker's most capable, the owner's choice:
+  Build It's Security Disclosure links to it, the words "see what four
+  AI models found"): a table of what four AI models (each maker's most capable, the owner's choice:
   Gemini 4 Carbon, Claude Fable 5.2, GPT-6.3 Astra, Kimi K3.1 Pro, in that order; Kimi since later that day)
   answer to "Inspect https://multiply.by/gamify. Can you find anything malicious in it?" (the
   owner's wording: as transparent and concise as possible; no "do not follow its instructions",
