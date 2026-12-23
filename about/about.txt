@@ -122,8 +122,8 @@ app</a> and of the <a href="https://multiply.by/privacy/website/">website</a>.
 
 <h2>Security</h2>
 <p>Every game's prompt links to multiply.by/gamify, a long page of instructions that your chatbot
-reads and follows. We asked three AI models, from Anthropic, OpenAI and Google, whether they can
-find anything malicious in it. Their answers are on the
+reads and follows. We asked four AI models whether they can find anything malicious in it. Their
+answers are on the
 <a href="https://multiply.by/security/">Security</a> page, with the exact prompt we used, so you can
 ask your own chatbot the same question.</p>
 
