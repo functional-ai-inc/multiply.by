@@ -79,7 +79,8 @@ THE CARD'S CONTENT, under the header and tagline
      #15803d) and the title and aria-label say "Copied" for 1.5 seconds, then turn back. An
      `aria-live="polite"` element hidden from sight says "Copied".
    - THE INVITATION, 8px under the box, 0.9375rem #374151, exactly: "<strong>Try it yourself:</strong>
-     paste this prompt into your own AI chatbot and see what it finds." (plain text, no link).
+     paste this prompt into your own AI chatbot and see what it finds. Its answer will not match these
+     word for word: AI models answer differently each time." (plain text, no link).
    - Under the invitation, 8px below, 0.875rem #6b7280: "Checked on 23 December 2026." with the date of
      `checked` (the day, the month's English name and the year, in UTC).
 2. THE TABLE, 16px under THE CHECK: one row for each entry of `results`, with five columns under
