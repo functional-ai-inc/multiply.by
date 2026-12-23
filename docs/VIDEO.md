@@ -21,6 +21,22 @@ Give this page to an AI agent to make the Multiply.by promo video.
 
    `Make the promo video using VIDEO.txt`
 
+## Security
+
+[For the human reader of this file, not the AI who will implement it]
+
+An AI agent that follows this page runs programs on your machine, with your two API keys in reach:
+
+- the four tools under "Getting started", taken from the site's public repository at a fixed
+  commit, so they cannot change after you have read these instructions;
+- a short Python program for each scene, written by an AI model from your script and run as
+  written;
+- the script itself, read from its Google Doc on every run: use your own copy (step 1 above),
+  because whoever can edit the Doc steers what the model writes.
+
+That is why step 4 above says a fresh, isolated machine and spend-capped keys. We asked four AI
+models to inspect this page and its tools: [their answers](https://multiply.by/video/security/).
+
 ## What you need
 
 - Python 3.10 or newer with `anthropic`, `playwright` and `Pillow` (`pip install anthropic
@@ -33,8 +49,8 @@ Give this page to an AI agent to make the Multiply.by promo video.
   for 12 scenes).
 - A Google Gemini API key, in `GEMINI_API_KEY`, for pictures made from a description, and the
   voice.
-- The network (multiply.by, docs.google.com, api.anthropic.com,
-  generativelanguage.googleapis.com), for the games, the script and the two models.
+- The network (multiply.by, docs.google.com, raw.githubusercontent.com, api.anthropic.com,
+  generativelanguage.googleapis.com), for the games, the script, the tools and the two models.
 - About 1 GB of disk, and time that depends on the machine's processors: about 20 minutes with 16
   CPUs, about an hour with 2 (stage 2's encoding is the part that speeds up; the game recordings
   play at real speed, about 10 minutes on any machine).
@@ -51,9 +67,13 @@ In an empty folder:
    https://multiply.by/docs/VIDEO.md). The Google Doc linked under "Script" at the top is the
    script used: to make a video from another script, copy the Doc (File, Make a copy), share the copy
    as "anyone with the link can view", and put its link there instead.
-2. Download the three tools into `bin/`:
-   `curl -O --output-dir bin https://multiply.by/bin/make-video.py`, and the same for
-   `video_lib.py` and `video-script.py` (or `mkdir bin` and download them any other way).
+2. Download the four tools into `bin/` (`curl -O --output-dir bin ADDRESS` for each, or `mkdir
+   bin` and download them any other way). The addresses name one commit of the site's public
+   repository on GitHub, so the files are the ones these instructions were written for:
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/make-video.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/video_lib.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/video-script.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/build_python.py
 3. Run `python3 bin/make-video.py` (in the background: 20 minutes to an hour). It makes
    `video/`, `build/video/` and `docs/video-script.csv` as it goes.
 
