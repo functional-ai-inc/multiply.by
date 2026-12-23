@@ -89,14 +89,6 @@ about what your child loves, end with a link to
 to ChatGPT, Claude or Gemini.</p>
 <p>See every game and its prompt on the <a href="https://multiply.by/build-it/">Build It</a> page.</p>
 
-<h2>Security</h2>
-<p>Every game's prompt links to
-<a href="https://multiply.by/gamify">multiply.by/gamify</a>, a long page of
-instructions that your chatbot reads and follows. We asked four AI models whether they can find
-anything malicious in it. Their answers are on the
-<a href="https://multiply.by/security/">Security</a> page, with the exact prompt we used, so you can
-ask your own chatbot the same question.</p>
-
 <h2>Learned everywhere</h2>
 What children are expected to memorize depends mostly on where they grow up. In different 
 countries, religions and cultures, a child may recite prayers, learn poems by national writers, 
@@ -149,6 +141,14 @@ The site is static, with no accounts and no server code, so it can cheaply handl
 Each game is a single small file that loads quickly even on a slow connection and costs almost
 nothing to serve, so the number of players can grow without slowing the site down. The Android
 app works offline.
+
+<h2>Security</h2>
+<p>Every game's prompt links to
+<a href="https://multiply.by/gamify">multiply.by/gamify</a>, a long page of
+instructions that your chatbot reads and follows. We asked four AI models whether they can find
+anything malicious in it. Their answers are on the
+<a href="https://multiply.by/security/">Security</a> page, with the exact prompt we used, so you can
+ask your own chatbot the same question.</p>
 
 <h2>A very small app</h2>
 The Android app is about 2 MB, and almost all of that is the games themselves. The app around them
