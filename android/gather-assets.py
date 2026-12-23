@@ -10,8 +10,14 @@ they are downloaded from https://multiply.by: the built pages are not in the git
 Starts from the front page (/, the game board) and follows every link to a page or file on https://multiply.by that exists, so a new
 game reaches the app as soon as the front page links to it. Pages that carry (or will carry) ads, and pages that are not for children,
 are never bundled: the app sends them to the browser behind the parental gate.
+A photo embedded in more than one page (a game's, and the Catalog's copy of its finish screen) is
+stored once, as OUT/photos/NAME, and those pages point to it: share_photos. Only the app's copies
+change; the website's pages stay self-contained.
 Writes OUT/files.txt, the list the app serves from.
 """
+import base64
+import collections
+import hashlib
 import os
 import posixpath
 import re
@@ -36,6 +42,33 @@ ROOT = re.compile(r"""["'](/[A-Za-z0-9_-][A-Za-z0-9._/-]*\.(?:png|svg|jpg|webp|j
 LINK = re.compile(r"""(?:href|src)=["'](/[A-Za-z0-9._/-]*)["']""")
 # Relative links: a file next to the page, or SOURCE's prompt page ("prompt/").
 RELATIVE = re.compile(r"""(?:href|src)=["']([A-Za-z0-9_-][A-Za-z0-9._-]*\.(?:txt|png|svg|js)|prompt/)["']""")
+
+# A photo embedded in a page. Small pictures (under about 3 KB) stay where they are.
+PHOTO = re.compile(r"data:image/(webp|png|jpeg);base64,([A-Za-z0-9+/]{4000,}={0,2})")
+
+
+def share_photos(found):
+    """Moves each photo embedded in two or more pages of found (path -> bytes) to its own file."""
+    pages = {p: d.decode("utf-8") for p, d in found.items() if p.endswith(".html")}
+    uses = collections.Counter()
+    for html in pages.values():
+        uses.update({m[0] for m in PHOTO.finditer(html)})
+    photos = {}
+
+    def address(m):
+        if uses[m[0]] < 2:
+            return m[0]
+        data = base64.b64decode(m[2], validate=True)
+        path = f"/photos/{hashlib.sha256(data).hexdigest()[:16]}.{m[1]}"
+        photos[path] = data
+        return path
+
+    for path, html in pages.items():
+        new = PHOTO.sub(address, html)
+        if new != html:
+            found[path] = new.encode("utf-8")
+    found.update(photos)
+    return len(photos)
 
 
 class Local:
@@ -119,6 +152,8 @@ def main():
         queue += ABS.findall(html) + ROOT.findall(html) + LINK.findall(html)
         queue += [folder + r for r in RELATIVE.findall(html)]
 
+    shared = share_photos(found)
+
     if os.path.isdir(out):
         shutil.rmtree(out)
     for path, data in found.items():
@@ -132,6 +167,7 @@ def main():
     total = sum(len(d) for d in found.values())
     pages = sorted(p[:-10] for p in found if p.endswith("index.html"))
     print(f"{len(found)} files, {total:,} bytes, in {out}")
+    print(f"{shared} photos shared by two or more pages, stored once in photos/")
     print("pages: " + " ".join(pages))
     if missing:
         print("linked but not on the site (the app will gate or 404 them): "
