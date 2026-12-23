@@ -145,10 +145,10 @@ app works offline.
 <h2>Security</h2>
 <p>Every game's prompt links to
 <a href="https://multiply.by/gamify">multiply.by/gamify</a>, a long page of
-instructions that your chatbot reads and follows. We asked four AI models whether they can find
-anything malicious in it. Their answers are on the
-<a href="https://multiply.by/security/">Security</a> page, with the exact prompt we used, so you can
-ask your own chatbot the same question.</p>
+instructions that your chatbot reads and follows. That is a different risk from an ordinary
+website: such a page could hide instructions you would not want followed. Ours does not, but you
+need not take our word for it: <a href="https://multiply.by/security/">we asked four AI models
+whether they can find anything malicious in it</a>.</p>
 
 <h2>A very small app</h2>
 The Android app is about 2 MB, and almost all of that is the games themselves. The app around them
