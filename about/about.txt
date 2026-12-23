@@ -84,10 +84,18 @@ MORE ABOUT THE SITE (below the three sections, inside the same card; the Google 
 
 <h2>Make your own game</h2>
 <p>Each themed game on this site was built by an AI model from a brief prompt. Write a few lines
-about what your child loves, end with a link to multiply.by/gamify, and give it
-to ChatGPT, Claude or Gemini. (But read about the
-<a href="https://multiply.by/build-it/#security">potential security risks</a> first.)</p>
+about what your child loves, end with a link to
+<a href="https://multiply.by/gamify">multiply.by/gamify</a>, and give it
+to ChatGPT, Claude or Gemini.</p>
 <p>See every game and its prompt on the <a href="https://multiply.by/build-it/">Build It</a> page.</p>
+
+<h2>Security</h2>
+<p>Every game's prompt links to
+<a href="https://multiply.by/gamify">multiply.by/gamify</a>, a long page of
+instructions that your chatbot reads and follows. We asked four AI models whether they can find
+anything malicious in it. Their answers are on the
+<a href="https://multiply.by/security/">Security</a> page, with the exact prompt we used, so you can
+ask your own chatbot the same question.</p>
 
 <h2>Learned everywhere</h2>
 What children are expected to memorize depends mostly on where they grow up. In different 
@@ -119,13 +127,6 @@ such as 27 × 6.
 
 The details are in the privacy policies of the <a href="https://multiply.by/privacy/mobile-app/">mobile
 app</a> and of the <a href="https://multiply.by/privacy/website/">website</a>.
-
-<h2>Security</h2>
-<p>Every game's prompt links to multiply.by/gamify, a long page of instructions that your chatbot
-reads and follows. We asked four AI models whether they can find anything malicious in it. Their
-answers are on the
-<a href="https://multiply.by/security/">Security</a> page, with the exact prompt we used, so you can
-ask your own chatbot the same question.</p>
 
 <h2>Video guide</h2>
 <p>A short <a href="https://multiply.by/#video">video</a> shows the main points of the site.</p>
