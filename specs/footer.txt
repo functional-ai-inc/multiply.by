@@ -25,14 +25,14 @@ then three columns)
 THE FOOTER MENU: the site's pages for grown-ups, on one line at the top of the block (these pages
 are read mostly on computers; the menu bar at the top stays as it is).
 - Exactly this HTML, in this order:
-  <nav id="footer-menu" aria-label="Site pages"><a href="https://multiply.by/">Game board</a><a href="https://multiply.by/catalog/">Catalog</a><a href="https://multiply.by/build-it/">Build it yourself</a><a href="https://multiply.by/about/">About</a><a href="https://github.com/functional-ai-inc/multiply.by" target="_blank" rel="noreferrer">Source code on GitHub</a><a class="footer-video" href="https://multiply.by/#video"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2563eb"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Video</a></nav>
+  <nav id="footer-menu" aria-label="Site pages"><a href="https://multiply.by/">Game board</a><a href="https://multiply.by/catalog/">Catalog</a><a href="https://multiply.by/build-it/">Build it yourself</a><a href="https://multiply.by/about/">About</a><a href="https://multiply.by/security/">Security</a><a href="https://github.com/functional-ai-inc/multiply.by" target="_blank" rel="noreferrer">Source code on GitHub</a><a class="footer-video" href="https://multiply.by/#video"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2563eb"/><path d="M10 7.5v9l7-4.5z" fill="#fff"/></svg>Video</a></nav>
 - VIDEO, the last item: the promo video, played in THE VIDEO PLAYER (below) on this same page (the
   player's script catches the tap; without the script the link opens the front page's player), a
   round blue play icon (the inline SVG above, 20 x 20px) then the word "Video", in one line:
   `#footer-menu .footer-video { display: inline-flex; align-items: center; gap: 6px; }`, the same
   link look as the others.
 - The page's current item (the same as in the menu bar: Game board on the front page, Catalog,
-  Build it yourself or About on those pages) gets `aria-current="page"` and is near-black
+  Build it yourself, About or Security on those pages) gets `aria-current="page"` and is near-black
   (#111827), not underlined; it stays a link.
 - Look: `display: flex; flex-wrap: wrap; gap: 6px 20px;` links 0.9375rem, bold, dark blue
   #1e40af, no underline (underlined on hover and keyboard focus), each on one line (`white-space:
@@ -149,7 +149,7 @@ SCRIPT:
 })();
 
 CHECKS FOR SITE INFO
-- The footer menu is the block's first line: six links in the order above (the last the play
+- The footer menu is the block's first line: seven links in the order above (the last the play
   icon and "Video", which opens the video player on the same page), the current page's one
   marked, wrapping at 360px with no sideways scroll.
 - On every screen size, #site-info sits directly above the copyright line, both at the bottom of

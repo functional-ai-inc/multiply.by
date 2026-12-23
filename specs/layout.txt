@@ -100,8 +100,7 @@ SHARE THE SITE (the share icon at the right end of the title band)
     `role="menuitem"`, is
     `display: block; padding: 8px 16px; font-size: 14px; font-weight: bold; color: #374151; text-decoration: none; text-align: left; white-space: nowrap;`
     with a #eff6ff background and #1e40af text on hover and on keyboard focus. Text only: no logos,
-    no images, and no script, button or widget from any of these sites (the page stays free of
-    trackers).
+    no images, and no script, button or widget from any of these sites.
   - The first seven items are <a> links; set their `href` every time the menu opens (the link may
     have changed), with every value passed through `encodeURIComponent`. LINK is `SITE_LINK`,
     MESSAGE is `siteShareText()`, FIRST is the first line of MESSAGE ("Multiply.by: times-table

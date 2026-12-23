@@ -3,7 +3,9 @@
 This page helps an AI model turn the multiply.by times-tables base game into a GAMIFIED version
 from a short prompt.
 
-The base game itself is fully described by its Base Build Instructions, which follow this guide.
+This page is complete: three more files follow this guide, each under its name, and nothing else
+needs to be opened. GAMES-GRID is the grid of the site's games, ORDERS the order of its tiles, and
+BASE-PROMPT the base build instructions ("the base file"), which fully describe the base game.
 
 ## G1. The steps
 
@@ -24,7 +26,7 @@ The base game itself is fully described by its Base Build Instructions, which fo
    - Set `CONFIG.GAME` to the new game's short name (letters, digits, `-` and `_`), e.g.
      `monster`. The game saves the player's progress under this name. Without a name of its own,
      it would share, and overwrite, the original game's progress. A game that is in the games
-     grid's list (grid.md, "The games") uses ITS OWN row's Storage name, e.g. `friendly-monster`
+     grid's list (GAMES-GRID, "The games") uses ITS OWN row's Storage name, e.g. `friendly-monster`
      for Monster; a new game takes a name that no row uses. Never another row's name, even for a
      game that looks alike (Monster and Evolution both ask "2 x ? = 4"): the two would read and
      overwrite each other's progress.
@@ -49,6 +51,8 @@ The base game itself is fully described by its Base Build Instructions, which fo
    - At the very top of the file, insert the line "Where this section conflicts with the rest
      of this file, this section wins.", then the CUSTOMIZATION section and one blank line.
    - Change the one line that starts with `- GAME: ` to the new game's short name.
+   - At the very end, add GAMES-GRID and ORDERS, copied word for word from this page under their
+     names: the base file refers to them, and the new file must be complete by itself.
    Don't rewrite, shorten, reorder or "fix" anything else, even the parts the section replaces: a
    dropped paragraph is a broken game. If you can run code, make the file with code instead of
    retyping the base text.
@@ -176,7 +180,7 @@ whole.
 This section applies ONLY when the prompt asks for photo-realistic (or "as real as possible")
 pictures. Otherwise every picture is inline SVG or CSS, never emoji (see "The look" above), and
 no photos are made. The result must be one index.html with every picture inside it, except the
-games grid's thumbnails, which are loaded from https://multiply.by/thumbnails/ (see grid.md). How the
+games grid's thumbnails, which are loaded from https://multiply.by/thumbnails/ (see GAMES-GRID). How the
 photo-realistic pictures are made depends on the builder:
 - A builder that can make images itself (CRITICAL; for example ChatGPT, or a coding agent with an
   image model) makes REAL photo-realistic images with its image tool and embeds them as data URIs.
@@ -312,15 +316,13 @@ last row of the game screen: the Game details button is not on it, but at the en
   mistakes" ("Practice done!") the rows are the same.
 - THE GAMES GRID ON THE FINISH SCREEN: near the end of the finish screen (and of "Practice
   done!"), after the stage pictures, the results line and any button, the games grid
-  exactly as "grid: the games grid of Multiply.by" describes it "On the finish screen of a
-  game" (that file comes right after this guide at https://multiply.by/gamify/, and is also at
-  https://multiply.by/grid/prompt/): no heading, all twelve of the site's games as their
+  exactly as GAMES-GRID (right after this guide) describes it "On the finish screen of a
+  game": no heading, all twelve of the site's games as their
   thumbnails ONLY, no names or other text on the tiles (this one with a replay badge, labelled
   "Play again": the only way to start this game over, there is no Play Again button), 4 columns on
   phones and 6 from 640px (pure CSS, nothing scrolls sideways), in the order of ORDERS
-  (https://multiply.by/specs/orders.txt, which comes after the grid file at https://multiply.by/gamify/),
-  and NO "More games" link after it (the grid already shows every game). The panel scrolls inside
-  itself when it is taller than the screen; the page never does.
+  (after GAMES-GRID), and NO "More games" link after it (the grid already shows every game). The
+  panel scrolls inside itself when it is taller than the screen; the page never does.
 - THE GAME'S OWN BLOCK (when the prompt asks for one "at the bottom of the page", e.g. "Plane
   Facts"; CRITICAL: never left out, whatever the grid rules say about the end of the finish
   screen): after the games grid, the last thing on the finish screen, also on "so far". ONE COLUMN at every screen

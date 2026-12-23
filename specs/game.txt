@@ -344,10 +344,11 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     `nextQuestion()`. The practice plays exactly like the game (scoring, feedback, a wrong answer
     goes to the end, the clock starts at the first touch) and the indicators show the practice:
     Learned is the percentage of `state.practiceIds` learned.
-  - NOTHING of the practice is saved: `saveProgress()` returns at once without writing while
-    `state.practice` is true, the best score is not touched, and answerLog does not change. The
-    saved progress is still the finished game, so a reload during or after the practice opens the
-    game's own finish screen again.
+  - The practice does not change the game's saved progress: `saveProgress()` returns at once
+    without writing while `state.practice` is true, the best score is not touched, and answerLog
+    does not change. The one thing a practice saves is its answers in `multiply_by_history` (see
+    FACT HISTORY). The saved progress is still the finished game, so a reload during or after the
+    practice opens the game's own finish screen again.
   - When the practice deck is empty: stop the timer (`pauseTimer()`, `state.timerActive = false`),
     set `state.question = null` and `state.isWon = true`, call `update()`, then `playSound('win')`.
     The finish screen then shows the practice: the heading "Practice done!" instead of "You
@@ -633,13 +634,13 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 Sound effects (short tones made in the browser with the Web Audio API; no audio files):
 - Define exactly these, with no other sound code:
   `let audioCtx = null;`
-  `function getAudioCtx() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!audioCtx) audioCtx = new AC(); if (audioCtx.state !== 'running') { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); } return audioCtx; } catch (e) { return null; } }`
+  `function getAudioCtx() { try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!audioCtx) audioCtx = new AC(); if (audioCtx.state !== 'running') { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); } return audioCtx; } catch (e) { return null; } }`
   `const SOUNDS = { correct: ['triangle', [[1047, 0, 0.05], [1319, 0.05, 0.05], [1568, 0.10, 0.18]], 0.35], wrong: ['triangle', [[659, 0, 0.14], [523, 0.14, 0.22]], 0.3], win: ['sine', [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.12], [1047, 0.36, 0.35]], 0.2] };`
   (each sound: wave, notes as [frequency, start, duration], peak volume)
-  IPHONE SILENT MODE (CRITICAL): `navigator.audioSession.type = 'playback'` (Safari on iOS 17 and
-  later) makes the sounds play like a video's sound. Without it, iOS treats Web Audio like a
-  ringtone: with the phone on silent the game plays nothing, while music and video apps still do.
-  The game's own MUTE button still silences everything. Set it in `getAudioCtx()`, before the
+  IPHONE SILENT MODE (CRITICAL): with the phone on silent the game must play nothing, like a
+  ringtone. `navigator.audioSession.type = 'ambient'` (Safari on iOS 17 and later) does this, and
+  lets the player's own music go on. Never set it to 'playback': that plays the sounds even on
+  silent. The game's own MUTE button silences everything too. Set it in `getAudioCtx()`, before the
   AudioContext is made, exactly as written; browsers without `navigator.audioSession` skip it.
   The wrong-answer sound is a gentle falling "uh-oh", E5 then C5: the opposite of the rising
   right-answer chime, kind rather than harsh, and high enough to be heard on a phone's small
