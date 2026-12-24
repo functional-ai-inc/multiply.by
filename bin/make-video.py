@@ -50,8 +50,8 @@ ap.add_argument("--row", type=int, action="append", default=[])
 ap.add_argument("--site", default=os.environ.get("SITE", "https://multiply.by"))
 ap.add_argument("--force", action="store_true")
 ap.add_argument("--all", action="store_true",
-                help="stage 2 also makes the YouTube files (promo-youtube.mp4, its cover) and "
-                     "promo.webm; without it, only the website's promo.mp4, its poster and captions")
+                help="stage 2 also makes the YouTube files (promo-youtube.mp4, its cover); "
+                     "without it, only the website's promo.mp4, its poster and captions")
 args = ap.parse_args()
 os.environ["SITE"] = args.site.rstrip("/")
 
@@ -628,9 +628,6 @@ def stage2(rows):
     encode("promo.mp4", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libx264",
            "-profile:v", "high", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart")
-    if args.all:
-        encode("promo.webm", "-vf", "scale=720:1280:flags=lanczos", "-c:v", "libvpx-vp9",
-               "-crf", "34", "-b:v", "0", "-row-mt", "1", "-c:a", "libopus", "-b:a", "96k")
     first = plan[0]["start"] + plan[0]["length"] / 2
     if args.all:
         run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{first:.2f}", "-i", master,
