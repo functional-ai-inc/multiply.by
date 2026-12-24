@@ -31,8 +31,8 @@ anyone to Google Play.** The Appstore rejects apps that link to another store, a
 has no Google Play anyway. So, on every page (`setUpAmazon` in `MainActivity.kt`, a script the
 app adds; the generated pages are not edited):
 
-- the footer's Google Play badge, the trademark lines that name Google Play and any other line
-  that links to the Play listing are hidden;
+- the trademark lines that name Google Play and any line that links to the Play listing are
+  hidden (the footer's badge and the lines under it are hidden in every Android build);
 - "Rate it on Google Play" becomes "Rate it on the Amazon Appstore", linking to the app's
   Amazon page (https://www.amazon.com/gp/mas/dl/android?p=multiply.by.app, which a Fire tablet
   opens in the Appstore);

@@ -154,6 +154,10 @@ nothing, so the app needs no income:
   `VIDEO_SCRIPT` takes over `window.openVideo` before the footer's script runs and posts
   `{video: true}` to `MultiplyApp`. On a WebView too old for that bridge the footer's player opens
   and finds no video.
+- **The footer's "Get the app" column** is titled "About the app" and shows only its one line of text:
+  the Google Play badge with its Beta label, the public beta line and the trademark line are hidden
+  (`HIDE_SCRIPT` in `MainActivity.kt`), as the reader already has the app.
+  The website keeps them, and the title "Get the app".
 - **Service worker:** none. The website's installable web app (Build It's "install the web
   app") has `/sw.js`, which is not bundled and would get the 404; Build It's `pwa.js` sees
   `MultiplyByApp` in the user agent, removes that line and never registers it.
@@ -182,7 +186,7 @@ nothing, so the app needs no income:
 - **No division in the app:** division was removed from the site on 2026-11-23, but games built
   before then still end with "Next: learn division at divide.by" (`#division-line`, a link to
   https://multiply.by/divide/), and so did About. The app adds a style before each page is drawn
-  (`HIDE_DIVISION_SCRIPT`, a document-start script like the share one) that hides
+  (`HIDE_SCRIPT`, a document-start script like the share one) that hides
   `#division-line` and any link to /divide (with its list item), and `shouldOverrideUrlLoading`
   sends any /divide address to the front page inside the app (as nginx does on the website), never to the
   parental gate. Rebuilt games lose the line anyway (game.txt no longer has it); the four built
@@ -431,8 +435,8 @@ which is a 404 until the app is published:
   margin trimmed, tracked in git) and the trademark line Google asks for.
 - `footer.txt`, LEFT column: the same official badge, smaller (161 x 48), and the trademark
   line. The footer is on About, Build It and the front page (the game board, at /games/ until
-  2026-11-30); the front page is bundled in the app, where the link goes through the parental gate like the
-  footer's other links.
+  2026-11-30). In the app the badge and the lines under it are hidden (see "The footer's "Get the
+  app" column" above).
 
 **Live before launch, on purpose**: About, Build It and /games/ were rebuilt on 2026-11-21 and
 show the link, a 404 until the app is published. That is fine while the site has no visitors

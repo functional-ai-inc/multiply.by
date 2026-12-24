@@ -124,7 +124,7 @@ Everything is plain text, so nobody has to open Xcode:
   Open and Share). `target="_blank"` and `window.open` open in the same view.
 - **alert(), confirm(), prompt():** shown as iOS alerts (WKWebView shows nothing for them on its
   own).
-- **No division:** the same hiding style as `HIDE_DIVISION_SCRIPT`, and /divide addresses go to
+- **No division:** the same hiding style as `HIDE_SCRIPT`, and /divide addresses go to
   /games/ inside the app (now a page that sends it on to /, the game board).
 - Service worker: none (/sw.js is not bundled; Build It's `pwa.js` sees `MultiplyByApp` and
   removes the "install the web app" line). Edge to edge with the page padded clear of the notch
@@ -276,7 +276,8 @@ of Chromium).
 - **Guideline 2.3.10, other platforms:** Apple rejects apps whose metadata names other mobile
   platforms, and reviewers can apply it to what the app shows. So the app's page script
   (`WebViewController.swift`, `pageScript`) removes Google Play from every page: the footer's
-  "Get the app" column (badge and trademark line) and Build It's "Skip the build: get the
+  whole "Get the app" column (the text, badge, beta line and trademark line; the other two columns
+  close up) and Build It's "Skip the build: get the
   ready-made app on Google Play." line; the Android card's trademark line becomes "Android is a
   trademark of Google LLC." The rating card (About, Build It) stays, as "Rate it on the App
   Store": after the parental gate it opens Apple's own rating sheet (`AppStore.requestReview`;
