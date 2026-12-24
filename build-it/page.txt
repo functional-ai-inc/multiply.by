@@ -29,12 +29,8 @@ The header and tagline sit above the grid, left-aligned with it, 16px below the 
 bold, about 1.75rem, near-black (#111827). The tagline is directly under it (it may wrap on phones):
 normal weight, slightly smaller than body text, muted gray (#6b7280).
 
-THE SECURITY POINTER: directly under the tagline, a short line in the tagline's size and color:
-"Before you copy a prompt, read the Security Disclosure." The words "Security Disclosure" are a
-link to the disclosure further down this page (#security), in the page's usual link look.
-
 THE CONTENTS
-- Under the security pointer, 12px below it, a row of links, one per card, in the order of the cards (ORDERS,
+- Under the tagline, 12px below it, a row of links, one per card, in the order of the cards (ORDERS,
   below), each the game's SHORT NAME linking to its card on this page (href="#KEY", e.g.
   href="#trains"; the Base Game too, href="#base"): small pill buttons (0.875rem, bold, #1e40af on
   white, 1px #e5e7eb border, 999px rounded corners, padding 4px 12px, no underline; #eff6ff
@@ -195,7 +191,8 @@ SECURITY DISCLOSURE (directly below the grid, above the ANDROID BUILD separator)
   is the target, so the target's ring and flash have room around the text (with no padding the
   ring sat tight on the words) and its text lines up with the text inside the cards.
 - Inside, from top to bottom:
-  1. An <h3 id="security-title"> "Security Disclosure" (bold, 1rem, #111827, margin 0 0 6px).
+  1. An <h3 id="security-title"> "Security When Making Your Own Game in a Chatbot" (bold, 1rem,
+     #111827, margin 0 0 6px).
   2. Two paragraphs (0.875rem, #374151, line-height 1.5; margin 0, 6px between them), exactly:
      "The official Multiply.by website and mobile app are protected by standard internet and
      app-store security layers: our web pages are served through Cloudflare, all major browsers
@@ -499,8 +496,7 @@ that is not in GAMES is skipped.
 CHECKS
 - Twelve cards in the order of ORDERS (Robot Workshop where ORDERS says Robot): one column at 360px, two at 768px and at 1280px (six full
   rows), with no sideways scroll at any width and nothing cut off.
-- Under the tagline, the line "Before you copy a prompt, read the Security Disclosure.", whose
-  link opens the page at the disclosure (#security). Under it, twelve pill links in the same order, then Android Build, iOS Build, Website
+- Under the tagline, twelve pill links in the same order, then Android Build, iOS Build, Website
   Build and Video Build, wrapping at 360px; each opens its card or block (id="KEY",
   id="android-build", ...), and the address /build-it/#KEY opens the page at that card. The card
   or block opened this way has a blue ring.
@@ -516,8 +512,8 @@ CHECKS
   trains.html), then make a shortcut to it: on Windows, right-click, Show more options, Send to,
   Desktop; on a Mac, drag it to the Dock. Any computer: open the file in your browser and bookmark it." ("Tip:" and "Any computer:" bold),
   the grid's last item.
-- Under the grid, the SECURITY DISCLOSURE: "Security Disclosure" as a small bold heading and its two
-  paragraphs exactly as written (Cloudflare, the browsers' warnings, Google Play's review, /gamify
+- Under the grid, the SECURITY DISCLOSURE: "Security When Making Your Own Game in a Chatbot"
+  as a small bold heading and its two paragraphs exactly as written (Cloudflare, the browsers' warnings, Google Play's review, /gamify
   inspected by us, for added security a logged-out or temporary chat or a throwaway account),
   plain text with no card look, its two links "inspect" (to https://multiply.by/security/) and
   "/gamify" (to https://multiply.by/gamify),
