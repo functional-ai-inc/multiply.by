@@ -82,7 +82,7 @@ THE GAME BOARD (a page with .game-tile and no #answers): 12 tiles; 2 columns at 
 score line with seeded storage: Dot Array "Best: 990 · Mistakes: 3" whole on one line, a game with
 progress and no best score "Correct: 8 · Mistakes: 2", an unplayed game an empty line at the same
 height; a tap on a tile saves its key in multiply_last_game. Since 2026-12-24: Base Game and Test
-last, under "For builders"; the first four pictures not lazy; the grid at least 850px at 1000x700.
+last, all tiles in one grid with no heading between them; the first four pictures not lazy; the grid at least 850px at 1000x700.
 
 THE CHATGPT CHECK (--chatgpt, since 2026-12-07): a game whose `model` file is `gpt`, built in the
 ChatGPT web app (docs/chat-gpt-local.md) or through the API (the clone test, docs/clone-test.md),
@@ -1036,10 +1036,9 @@ def check_board(browser, url):
           if (tiles.length !== 12) out.push(tiles.length + ' tiles, not 12');
           const keys = tiles.map(t => new URL(t.href).pathname.replace(/\\//g, ''));
           if (keys.slice(-2).sort().join() !== 'base,test') out.push('Base Game and Test are not the last two tiles');
-          const h = [...document.querySelectorAll('h2, h3')].find(e => /^for builders$/i.test(e.innerText.trim()));
-          if (!h) out.push('no "For builders" heading');
-          else tiles.forEach((t, i) => { const after = !!(h.compareDocumentPosition(t) & 4), dev = /^(base|test)$/.test(keys[i]);
-            if (after !== dev) out.push(keys[i] + ': on the wrong side of "For builders"'); });
+          if (new Set(tiles.map(t => t.parentElement)).size > 1) out.push('the tiles are in more than one grid');
+          if (tiles.length && [...document.querySelectorAll('h2, h3')].some(e => (tiles[0].compareDocumentPosition(e) & 4)
+              && (tiles[tiles.length - 1].compareDocumentPosition(e) & 2))) out.push('a heading between the tiles');
           tiles.slice(0, 4).forEach((t, i) => { const m = t.querySelector('img'); if (m && m.loading === 'lazy') out.push(keys[i] + ': one of the first four pictures is lazy'); });
           const cols = new Set(tiles.map(t => Math.round(t.getBoundingClientRect().left))).size;
           if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');

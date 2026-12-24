@@ -146,7 +146,7 @@ SCRIPT = r"""
   var SITE_LINK = 'https://multiply.by/';
   var MESSAGE = [
     'Multiply.by: times-table games, each built by AI from a few lines of text.',
-    'Free and open source, no sign-up. See every game and its prompt, and build your own.',
+    'Free and open source, no sign-up. Play a game, or build your own.',
     SITE_LINK
   ].join('\n');
   function fitTagline() {   // as on every page: the tagline fills the band, 10 to 28px
