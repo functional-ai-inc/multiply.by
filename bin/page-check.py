@@ -1110,6 +1110,14 @@ def main():
                     wide = probe.pg.evaluate("document.scrollingElement.scrollWidth")
                     if wide > w + 1:
                         fails.append(f"{w}x{h}: the page scrolls sideways ({wide} > {w})")
+                    # a table cell squeezed to a letter or two a line (2026-12-24: a build kept the
+                    # laptop table's `width: 1%` on phones, and the models' names ran downwards)
+                    thin = probe.pg.evaluate("""() => [...document.querySelectorAll('tbody th, tbody td')]
+                        .filter(c => { const r = c.getBoundingClientRect(), t = c.innerText.trim();
+                            return t.length > 5 && r.width > 0 && r.width < 40 && r.height > 80; })
+                        .map(c => c.innerText.trim().slice(0, 30))""")
+                    if thin:
+                        fails.append(f"{w}x{h}: table cells squeezed to a letter or two a line: {thin}")
                     probe.close()
                 probe = Page(browser).open(url)
                 footer = probe.pg.locator("#site-info").count()
