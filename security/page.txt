@@ -27,7 +27,7 @@ page's content in a card, the site info (SITE INFO below) and the footer.
 
 <header>Security When Making Your Own Game in a Chatbot</header>
 <tagline>Standard malware scanners read code, not plain-language instructions. The only tools that can
-analyze a complex prompt are the latest AI models, so we asked four whether the prompt behind every game
+analyze a complex prompt are the latest AI models, so we asked them whether the prompt behind every game
 holds anything malicious.</tagline>
 
 Style:
