@@ -86,8 +86,8 @@ shows); the rest at the top is built by make.
     game in localStorage `multiply_last_game` (nothing reads it now).
   - `grid.md` (tracked; rendered by md-html.py to /grid/prompt/): the games grid and THE SITE'S
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
-    Used by the game board (the front page: all twelve, big icons; since 2026-12-24 Base Game and
-    Test under their own "For builders" heading, the first four pictures not lazy) and,
+    Used by the game board (the front page: all twelve, big icons, in one grid with no
+    headings; since 2026-12-24 the first four pictures not lazy) and,
     through gamify.md, the end of every gamified game's finish screen (all twelve,
     thumbnails only, no names (aria-label/title carry them), this game with a replay badge,
     labelled "Play again"; 4 columns on phones, 6 from 640px; since 2026-12-07, before that a
