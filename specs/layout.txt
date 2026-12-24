@@ -76,9 +76,8 @@ SHARE THE SITE (the share icon at the right end of the title band)
     menu's links lead to social networks. It leaves the SHARE slot of SITE FRAME CODE empty and
     adds no share button of its own; the frame's script works without them.
   - THE LINK (the same on every page that has the icon):
-    `const SITE_LINK = 'https://multiply.by/build-it/';`, the Build It page, which shows every
-    game, its prompt and how it was built. No page changes it or shares another address with this
-    icon.
+    `const SITE_LINK = 'https://multiply.by/';`, the front page, where a child can start playing at
+    once and which links to Build It. No page changes it or shares another address with this icon.
   - PHONE OR COMPUTER: at start-up set `const IS_TOUCH = matchMedia('(pointer: coarse)').matches;`
     (true on phones and tablets, false on computers with a mouse).
   - On a PHONE or TABLET (IS_TOUCH true), on tap (`click`), in the click handler itself, stop at the
@@ -110,7 +109,7 @@ SHARE THE SITE (the share icon at the right end of the title band)
       X:        https://twitter.com/intent/tweet?text=FIRST&url=LINK
       Bluesky:  https://bsky.app/intent/compose?text=POST, where POST is FIRST, a space and LINK
                 (before encoding): "Multiply.by: times-table games, each built by AI from a few
-                lines of text. https://multiply.by/build-it/"
+                lines of text. https://multiply.by/"
       LinkedIn: https://www.linkedin.com/sharing/share-offsite/?url=LINK
       Reddit:   https://www.reddit.com/submit?url=LINK&title=FIRST
       Email:    mailto:?subject=SUBJECT&body=MESSAGE, where SUBJECT is "multiply.by: times-table
@@ -162,7 +161,7 @@ SHARE THE SITE (the share icon at the right end of the title band)
     same on every page (whatever the game, set or mode):
         Multiply.by: times-table games, each built by AI from a few lines of text.
         Free and open source, no sign-up. See every game and its prompt, and build your own.
-        https://multiply.by/build-it/
+        https://multiply.by/
   - Copying (step 2 on a phone, Copy link on a computer) copies ONLY the link, `SITE_LINK`, never
     the three lines.
   - Sharing changes nothing on the page, saves nothing, plays no sound and never throws (wrap each
@@ -571,7 +570,7 @@ THE JAVASCRIPT:
 
     /* SITE FRAME SCRIPT (layout.txt): share, menu panel, tagline size, year. */
     (() => {
-      const SITE_LINK = 'https://multiply.by/build-it/';
+      const SITE_LINK = 'https://multiply.by/';
       const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
       const h1 = document.querySelector('#title-band h1');
       const tagline = document.getElementById('tagline');

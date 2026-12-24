@@ -16,16 +16,17 @@ page's content (the games), the site info (SITE INFO below) and the footer.
 - MENU: the site's menu (MENU BAR in SITE LAYOUT), with GAMES as the current page (dark blue,
   `aria-current="page"`). No MUTE or RULES. The logo and the title band open this page.
 - SOURCE on this page: <a href="https://multiply.by/prompt/">
-- The share icon shares https://multiply.by/build-it/ with the site's message, as on every page
+- The share icon shares https://multiply.by/ with the site's message, as on every page
   (SHARE THE SITE).
 - Page background light gray (#f3f4f6).
 - The page column is a flex column at least as tall as the screen (`min-height: 100vh`, and
   `min-height: 100dvh` after it): title band, menu bar, the games, then the site info and the
   footer pushed to the bottom of the screen (`margin-top: auto` on the site info). The page
   scrolls normally.
-- On this page only, the PAGE COLUMN is wider on laptops and wider screens
-  (`@media (min-width: 1024px)`): `width: min(1120px, 94vw)` (overriding the layout's 720px
-  column, for the title band, menu bar, site info and footer too).
+- On this page only, the PAGE COLUMN is wider on tablets, laptops and wider screens
+  (`@media (min-width: 768px)`): `width: min(1120px, 94vw)`, whatever the screen's height
+  (instead of the layout's column, which is narrow on a low screen; for the title band, menu bar,
+  site info and footer too).
 
 <header>Play a game, or <a href="https://multiply.by/build-it/">build your own</a></header>
 <tagline>Each game was made by an AI model from a short prompt. Free and open source, no sign-up.</tagline>
@@ -58,7 +59,8 @@ THE GRID
 Use https://multiply.by/grid/prompt/
 Use https://multiply.by/specs/orders.txt
 The games grid, as that file describes it "On the games page": all twelve games with their
-big pictures, sitting under the header, in the page column. The page loads nothing from any
+big pictures, the ten games for children under the header, then the two tiles FOR BUILDERS under
+their own small heading, in the page column. The page loads nothing from any
 server except those pictures (and the promo video, only when its player is opened).
 
 CHECKS

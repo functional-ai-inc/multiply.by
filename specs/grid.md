@@ -130,7 +130,15 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 
 ## On the games page
 
-- TILES: all twelve games, in the order of ORDERS (https://multiply.by/specs/orders.txt).
+- TILES: all twelve games, in the order of ORDERS (https://multiply.by/specs/orders.txt), in two
+  groups, each its own grid with the same columns, gaps and tiles:
+  1. THE GAMES: every game except Base Game and Test, `<nav class="games-grid"
+     aria-label="Games">`, with no heading of its own.
+  2. FOR BUILDERS: Base Game and Test, the plain game and the trial game, which are there for people
+     who build their own: 24px below the games, the heading `<h2>For builders</h2>` (1rem, bold,
+     muted gray #6b7280, left-aligned with the grid, 8px above its tiles), then `<nav
+     class="games-grid" aria-label="For builders">`. The tiles are the same size and work the same
+     as the others.
 - SCORE LINE: under the picture, ONE line with the game's best score and the current game's
   mistakes, centered, `white-space: nowrap; overflow: hidden; text-overflow: ellipsis`, 0.7rem on
   phones (narrower than 640px), 0.8rem on tablets (640px to 1023px), 0.9rem on laptops and wider:
@@ -150,8 +158,10 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   usable) leaves the line EMPTY: no text at all (no "No results", no dash, no " · "). Every tile
   has the line, empty or not, at the same height (`min-height` of one line), so the tiles stay
   the same height.
-- PICTURES: the icons, `<img src="ICON" alt="" width="412" height="330" loading="lazy">` (the
-  game's main picture alone, the thumbnail's picture made big: no question, no progress bar).
+- PICTURES: the icons, `<img src="ICON" alt="" width="412" height="330">` (the game's main picture
+  alone, the thumbnail's picture made big: no question, no progress bar). The first four tiles'
+  pictures, on the screen when the page opens, have no `loading` attribute, so they load at once;
+  all the others have `loading="lazy"`.
   Names 1.05rem (1.2rem on laptops).
 - COLUMNS: CSS grid with 12px gaps and 12px of space at the sides: two columns on phones
   (narrower than 640px), three on tablets (640px to 1023px), four on laptops and wider

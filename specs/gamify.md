@@ -9,6 +9,9 @@ BASE-PROMPT the base build instructions ("the base file"), which fully describe 
 
 ## G1. The steps
 
+If the prompt asks only for the base game, skip the customization and build BASE-PROMPT exactly as
+written (with GAMES-GRID and ORDERS, which it refers to). Otherwise:
+
 1. DESIGN: turn the prompt into a CUSTOMIZATION section (see G2). Write it out in full before any
    code: it is the design, and a game built from a vague design comes out plain. Where the prompt
    leaves something open, make a sensible choice and write it into the section.
