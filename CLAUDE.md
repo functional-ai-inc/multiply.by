@@ -159,8 +159,8 @@ shows); the rest at the top is built by make.
   and no length asked for: the answers are long, so the table shows the first
   sentence of each (under its "Verdict" or "Conclusion" heading, where it has one; "Verdict: " is kept), cut by check.py, and a "Full response" link under them shows the whole
   answer in place, `full_html` in results.json):
-  model, response, tokens, runtime (no cost since 2026-12-24: most people use chatbots for free;
-  it is still in results.json). The heading and title say "Security When Making Your Own Game in a
+  model, response, runtime (no cost or tokens since 2026-12-24: most people use chatbots for free;
+  both are still in results.json). The heading and title say "Security When Making Your Own Game in a
   Chatbot", as "Security" alone read as a problem of the site or app. `security/check.py` (no page model; `make
   check` in `security/`, only by hand: about $1.70, needs an OpenRouter key; `make check
   ONLY='"Gemini 4 Carbon"'` asks one model again and keeps the others' answers; each is asked at
