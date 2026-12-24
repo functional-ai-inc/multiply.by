@@ -90,6 +90,12 @@ THE CARD'S CONTENT, under the header and tagline
      background #f9fafb and padding 10px 12px, as tall as its text (no height limit; nothing
      scrolls up and down inside it). When the page opens it shows `answer_html`, the first
      sentence.
+     THE TOP SHOW LESS: while the whole answer is open, and only then, a second "Show less" button
+     above the box, at its right edge, 6px over it, with the same look as the button under the box
+     and doing exactly the same, so a long answer can be closed from its top as well as its bottom.
+     While the first sentence shows it is hidden (`hidden`, really not displayed) and takes no room.
+     When it closes the answer, the keyboard focus goes to the "Full response" button under the box,
+     without scrolling (`focus({ preventScroll: true })`).
      THE FULL RESPONSE LINK, 6px under the box: a <button type="button"> that looks like a link
      (no border or background, padding 0, 0.8125rem, bold, dark blue #1e40af, not underlined;
      underlined on hover and keyboard focus; `cursor: pointer`), with the words "Full response"
@@ -121,7 +127,8 @@ THE CARD'S CONTENT, under the header and tagline
    BELOW 1024px (phones and tablets): the same <table>, shown as a list of blocks: the <thead> is
    hidden from sight (still read by screen readers), and each row is a block with a 1px solid
    #e5e7eb line and 16px between it and the next: first the model's name (bold, 1rem), then the
-   answer box and its Full response link, then ONE line
+   answer box and its Full response link (the top Show less between the name and the box while the
+   whole answer is open), then ONE line
    "Tokens: 84,624 in, 1,288 out · Runtime: 12 s" (0.875rem #6b7280).
    THE LINE WRAPS (CRITICAL): where it does not fit on one line, it goes on to a second
    line inside the block (`white-space: normal` on the line and everything in it; a break may fall
