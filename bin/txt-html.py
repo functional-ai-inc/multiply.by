@@ -143,7 +143,7 @@ CHECK = ('<svg class="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentC
 # The site's share (layout.txt, SHARE THE SITE): the phone's share sheet, else copy the link.
 SCRIPT = r"""
 (function () {
-  var SITE_LINK = 'https://multiply.by/build-it/';
+  var SITE_LINK = 'https://multiply.by/';
   var MESSAGE = [
     'Multiply.by: times-table games, each built by AI from a few lines of text.',
     'Free and open source, no sign-up. See every game and its prompt, and build your own.',

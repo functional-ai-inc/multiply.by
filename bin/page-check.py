@@ -23,7 +23,7 @@ frame's code differs from layout.txt): checked by what it does, whatever its ids
              Functional AI Inc. Published under the MIT License."; on a phone the menu button
              shows ABOUT (and RULES on a game) and Escape closes it; MUTE changes on a tap; on a
              page that is not a game, the share button gives a working way to share
-             https://multiply.by/build-it/, on a computer and on a phone: the share sheet with it,
+             https://multiply.by/ (until 2026-12-24 /build-it/: a note), on a computer and on a phone: the share sheet with it,
              or a Copy link that copies it (owner, 2026-12-07); no share sheet on a phone, or a
              share menu without WhatsApp .. Email, is only a note. A GAME has no share button
              (owner, 2026-12-21: children play there); a game built before with one: a note.
@@ -81,7 +81,8 @@ THE GAME BOARD (a page with .game-tile and no #answers): 12 tiles; 2 columns at 
 4 at 1280px; no sideways scroll; each picture box 5:4, from build-it/*-icon.webp or dino.svg; the
 score line with seeded storage: Dot Array "Best: 990 · Mistakes: 3" whole on one line, a game with
 progress and no best score "Correct: 8 · Mistakes: 2", an unplayed game an empty line at the same
-height; a tap on a tile saves its key in multiply_last_game.
+height; a tap on a tile saves its key in multiply_last_game. Since 2026-12-24: Base Game and Test
+last, under "For builders"; the first four pictures not lazy; the grid at least 850px at 1000x700.
 
 THE CHATGPT CHECK (--chatgpt, since 2026-12-07): a game whose `model` file is `gpt`, built in the
 ChatGPT web app (docs/chat-gpt-local.md) or through the API (the clone test, docs/clone-test.md),
@@ -473,7 +474,8 @@ def frame_checks(browser, url, game, notes=None):
             notes.append("a share button on a game (none since 2026-12-21; a rebuild drops it)")
         p.close()
         return out
-    # SHARE (owner, 2026-12-07): REQUIRED is a working way to share https://multiply.by/build-it/:
+    # SHARE (owner, 2026-12-07): REQUIRED is a working way to share https://multiply.by/ (since
+    # 2026-12-24; a page built before shares /build-it/, a note until it is rebuilt):
     # the phone's share sheet with it, or a Copy link that really puts it on the clipboard. The
     # eight services and the share sheet are layout.txt's recommended frame: their absence is a note.
     stub = """Object.defineProperty(navigator, 'share', {configurable: true, value: d => { window.__shared = d; return Promise.resolve(); }});"""
@@ -488,7 +490,8 @@ def frame_checks(browser, url, game, notes=None):
             continue
         b.first.click()
         pg.wait_for_timeout(400)
-        shared = "multiply.by/build-it" in pg.evaluate("() => JSON.stringify(window.__shared || null)")
+        link = re.compile(r"https://multiply\.by/(build-it/?)?(?![\w#?/-])")
+        shared = link.search(pg.evaluate("() => Object.values(window.__shared || {}).join(' ')"))
         copied = False
         copy = pg.locator("a:visible, button:visible", has_text=re.compile(r"^\s*copy( the)? link\s*$", re.I))
         if copy.count():
@@ -496,12 +499,14 @@ def frame_checks(browser, url, game, notes=None):
                 pg.evaluate("() => navigator.clipboard.writeText('')")
                 copy.first.click()
                 pg.wait_for_timeout(400)
-                copied = "multiply.by/build-it" in (pg.evaluate("() => navigator.clipboard.readText()") or "")
+                copied = link.search(pg.evaluate("() => navigator.clipboard.readText()") or "")
             except Exception:
                 pass
         if not (shared or copied):
-            out.append(f"{where}: the share button gives no way to share https://multiply.by/build-it/ "
+            out.append(f"{where}: the share button gives no way to share https://multiply.by/ "
                        "(no share sheet with it, no Copy link that copies it)")
+        elif any(m and m.group(1) for m in (shared, copied)):
+            notes.append(f"{where}: shares /build-it/, not the front page (since 2026-12-24; a rebuild changes it)")
         if phone and not shared:
             notes.append("phone: no share sheet (navigator.share); Copy link only")
         if not phone:
@@ -1029,6 +1034,13 @@ def check_board(browser, url):
         r = p.pg.evaluate("""() => {
           const out = [], tiles = [...document.querySelectorAll('a.game-tile')];
           if (tiles.length !== 12) out.push(tiles.length + ' tiles, not 12');
+          const keys = tiles.map(t => new URL(t.href).pathname.replace(/\\//g, ''));
+          if (keys.slice(-2).sort().join() !== 'base,test') out.push('Base Game and Test are not the last two tiles');
+          const h = [...document.querySelectorAll('h2, h3')].find(e => /^for builders$/i.test(e.innerText.trim()));
+          if (!h) out.push('no "For builders" heading');
+          else tiles.forEach((t, i) => { const after = !!(h.compareDocumentPosition(t) & 4), dev = /^(base|test)$/.test(keys[i]);
+            if (after !== dev) out.push(keys[i] + ': on the wrong side of "For builders"'); });
+          tiles.slice(0, 4).forEach((t, i) => { const m = t.querySelector('img'); if (m && m.loading === 'lazy') out.push(keys[i] + ': one of the first four pictures is lazy'); });
           const cols = new Set(tiles.map(t => Math.round(t.getBoundingClientRect().left))).size;
           if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');
           tiles.forEach(t => { const img = t.querySelector('img'); if (!img) { out.push('a tile with no picture'); return; }
@@ -1060,6 +1072,12 @@ def check_board(browser, url):
             if not k:
                 fails.append("a tap on a tile saves nothing in multiply_last_game")
         p.close()
+    # a wide, low window: the column was 525px here (75vh) until 2026-12-24
+    p = Page(browser, 1000, 700).open(url)
+    gw = p.pg.evaluate("() => { const x = [...document.querySelectorAll('a.game-tile')].map(t => t.getBoundingClientRect()); return Math.max(...x.map(r => r.right)) - Math.min(...x.map(r => r.left)); }")
+    if gw < 850:
+        fails.append(f"1000x700: the grid is only {round(gw)}px wide")
+    p.close()
     if not ONLY or "video" in ONLY:
         fails += [f"video: {x}" for x in footer_video(browser, url)]
     if not ONLY or "frame" in ONLY:
