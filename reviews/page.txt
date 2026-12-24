@@ -39,8 +39,7 @@ page's content in a card, the site info (SITE INFO below) and the footer.
   column, for the title band, menu bar, site info and footer too).
 
 <header>AI Reviews of Multiply.by</header>
-<tagline>Reviews by Gemini 4 Carbon. Of the AI models we asked, it agreed most with the site's ethos. For
-a second opinion, try the prompts in your own chatbot.</tagline>
+<tagline>Reviews by Gemini 4 Carbon. For a second opinion, try the prompts in your own chatbot.</tagline>
 
 Style:
 - The header and everything below sit in one white card, 12px below the menu bar, the page
@@ -96,16 +95,15 @@ copies its own block's prompt. In each block:
      `aria-live="polite"` element hidden from sight says "Copied".
 2. THE VERDICT, 16px under THE PROMPT. No table, and nothing else is shown: no tokens, time, cost,
    effort or date.
-   - A line, 0.9375rem, bold, #111827: "Verdict"; it becomes "Full review" while the whole review is open.
-     THE TOP SHOW LESS: while the whole review is open, and only then, a second "Show less" button at
-     the right end of this line (the line is a flex row, `justify-content: space-between; align-items:
-     baseline`), with the same look as the button under the box and doing exactly the same, so a long
-     review can be closed from its top as well as its bottom. It is hidden (`hidden`, really not
-     displayed) while the verdict shows, and the line's height does not change when it comes and goes.
-     When it closes the review, the keyboard focus goes to the "Full review" button under the box,
-     without scrolling (`focus({ preventScroll: true })`).
-   - THE REVIEW BOX, 8px under the line: a <div> with a 1px solid #e5e7eb border, 8px rounded
-     corners, white background and padding 12px 16px (10px 12px on phones), as wide as the prompt box
+   - No label or heading above the box: no word "Verdict".
+   - THE TOP SHOW LESS: while the whole review is open, and only then, a second "Show less" button
+     above the box, at its right edge, 6px over it, with the same look as the button under the box and
+     doing exactly the same, so a long review can be closed from its top as well as its bottom. While
+     the verdict shows it is hidden (`hidden`, really not displayed) and takes no room. When it closes
+     the review, the keyboard focus goes to the "Full review" button under the box, without scrolling
+     (`focus({ preventScroll: true })`).
+   - THE REVIEW BOX, 16px under the prompt box (under the top Show less while that shows): a <div>
+     with a 1px solid #e5e7eb border, 8px rounded corners, white background and padding 12px 16px (10px 12px on phones), as wide as the prompt box
      and as tall as its text (no height limit; nothing scrolls up and down inside it). When the page
      opens it shows `verdict_html`.
      THE FULL REVIEW LINK, 6px under the box: a <button type="button"> that looks like a link

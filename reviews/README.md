@@ -2,7 +2,7 @@
 
 The Reviews page, https://multiply.by/reviews/: what one AI model, Gemini 4 Carbon, answers to
 "Review multiply.by. Include a verdict." and to "Review multiply.by/gamify. Include a verdict."
-The tagline says that several models were asked and that Gemini agreed most with the site's ethos. Each block shows the prompt and the review's verdict, with a "Full
+Each block shows the prompt and the review's verdict, with a "Full
 review" link that shows the whole review.
 
 - `page.txt`: its spec.
