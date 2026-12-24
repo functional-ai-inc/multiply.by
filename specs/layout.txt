@@ -160,7 +160,7 @@ SHARE THE SITE (the share icon at the right end of the title band)
   - THE SHARED MESSAGE, returned by `siteShareText()`: these three lines joined with '\n', the
     same on every page (whatever the game, set or mode):
         Multiply.by: times-table games, each built by AI from a few lines of text.
-        Free and open source, no sign-up. See every game and its prompt, and build your own.
+        Free and open source, no sign-up. Play a game, or build your own.
         https://multiply.by/
   - Copying (step 2 on a phone, Copy link on a computer) copies ONLY the link, `SITE_LINK`, never
     the three lines.
@@ -586,7 +586,7 @@ THE JAVASCRIPT:
       function siteShareText() {
         return [
           'Multiply.by: times-table games, each built by AI from a few lines of text.',
-          'Free and open source, no sign-up. See every game and its prompt, and build your own.',
+          'Free and open source, no sign-up. Play a game, or build your own.',
           SITE_LINK
         ].join('\n');
       }

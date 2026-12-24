@@ -59,8 +59,7 @@ THE GRID
 Use https://multiply.by/grid/prompt/
 Use https://multiply.by/specs/orders.txt
 The games grid, as that file describes it "On the games page": all twelve games with their
-big pictures, the ten games for children under the header, then the two tiles FOR BUILDERS under
-their own small heading, in the page column. The page loads nothing from any
+big pictures, in one grid under the header, in the page column. The page loads nothing from any
 server except those pictures (and the promo video, only when its player is opened).
 
 CHECKS
