@@ -43,7 +43,7 @@ models to inspect this page and its tools: [their answers](https://multiply.by/v
   playwright pillow`), for the tools.
 - Playwright's Chromium (`playwright install chromium`; on Linux also `playwright install-deps
   chromium`), for recording the games and drawing title cards.
-- ffmpeg, with libx264, libvpx-vp9, libopus and aac (any usual build: apt, Homebrew, ffmpeg.org),
+- ffmpeg, with libx264 and aac (any usual build: apt, Homebrew, ffmpeg.org),
   for putting the video together.
 - An Anthropic API key, in `ANTHROPIC_API_KEY`, for stage 1: one model call per scene (about $0.20
   for 12 scenes).
@@ -70,10 +70,10 @@ In an empty folder:
 2. Download the four tools into `bin/` (`curl -O --output-dir bin ADDRESS` for each, or `mkdir
    bin` and download them any other way). The addresses name one commit of the site's public
    repository on GitHub, so the files are the ones these instructions were written for:
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/make-video.py
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/video_lib.py
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/video-script.py
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/5cfb5ece6bb0a67cfbede1c50f0f00f48005455d/bin/build_python.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/make-video.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/video_lib.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/video-script.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/build_python.py
 3. Run `python3 bin/make-video.py` (in the background: 20 minutes to an hour). It makes
    `video/`, `build/video/` and `docs/video-script.csv` as it goes.
 
@@ -91,8 +91,6 @@ and ignored by git.
 - `video/promo-thumb.jpg`: The YouTube cover picture (`--all` only). 1080 x 1920, under 2 MB.
 - `video/promo.mp4`: The website video. 720 x 1280, 30 fps, H.264 High, CRF 24, AAC 128 kbps,
   `+faststart`; aim for under 10 MB.
-- `video/promo.webm`: A smaller copy for browsers that play it (`--all` only). 720 x 1280, VP9 CRF
-  34, Opus 96 kbps.
 - `video/promo.vtt`: The website's captions. The same captions as the .srt.
 - `video/promo.jpg`: The website's poster, shown before play. 720 x 1280, the first scene's best
   frame.
@@ -166,7 +164,7 @@ own model call. Stage 2 makes the narration from the Audio column and combines i
 images. `python3 bin/make-video.py` runs both; `--stage 1` or `--stage 2` runs one, `--row NN`
 remakes one row's image, and `--site URL` records another copy of the site. By default stage 2
 makes only the website's video: `promo.mp4`, its poster and captions. `--all` also makes the
-YouTube files and `promo.webm` (the slowest encodes): use it only when they are asked for, for a
+YouTube files (the slowest encodes): use it only when they are asked for, for a
 release.
 
 Stage 1 takes about 15 minutes and costs about $0.20 in model calls (13 rows). Stage 2 takes
@@ -242,8 +240,8 @@ that are missing.
    the first table. **Only the YouTube version gets an end hold:** its last frame stays on screen
    5 s longer, in silence (ffmpeg's `tpad=stop_mode=clone:stop_duration=5` and `apad=pad_dur=5`),
    because YouTube goes back to the cover picture when a video ends, while the website's player
-   stays on the last frame. 5 s is also the shortest end screen YouTube allows. `promo.mp4`,
-   `promo.webm` and the captions are unchanged: the last caption ends where it did.
+   stays on the last frame. 5 s is also the shortest end screen YouTube allows. `promo.mp4`
+   and the captions are unchanged: the last caption ends where it did.
 
 A change to an Audio line remakes only its voice and stage 2; a change to a Video cell remakes
 only that row's image, then stage 2.
@@ -268,7 +266,8 @@ The agent checks the files; the owner watches the video and does the publishing 
   altered-content question by YouTube's current rule.
 - **Website:** the page that shows it (the owner's choice; About or Build It) gets it through its
   spec, never by hand: `<video controls playsinline preload="none" poster="/video/promo.jpg">`
-  with `promo.webm` and `promo.mp4` as sources and `promo.vtt` as a default English `<track>`.
+  with `promo.mp4` as its one source (no .webm: older iPhones and iPads cannot play it) and
+  `promo.vtt` as a default English `<track>`.
   No autoplay.
 - **Google Play:** the store listing's video is this one: its YouTube link (it replaced
   `android/assets/multiply.mp4`, the Robot game played through).
