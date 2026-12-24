@@ -7,8 +7,8 @@ Every page of the site is **one self-contained HTML file written by an AI model 
 prompt**. This repository holds the prompts and the build tools, not the code that runs in the browser: the
 pages are generated and never edited by hand. To change a game, change its prompt and build it again.
 
-Gemini 4 Carbon [called the build instructions](https://multiply.by/reviews/) "an extraordinary
-blueprint for how to get reliable, high-craft software out of generative AI."
+Gemini 4 Carbon [called the build instructions](https://multiply.by/reviews/) "one of the
+best real-world examples of 'Specification as Source Code' on the web today."
 
 ## Build a game yourself
 
