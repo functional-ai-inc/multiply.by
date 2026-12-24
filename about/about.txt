@@ -82,6 +82,12 @@ MORE ABOUT THE SITE (below the three sections, inside the same card; the Google 
   below; each with an id derived from its text (lowercase, spaces to hyphens, punctuation removed,
   e.g. id="how-the-site-and-the-app-were-built"). Paragraphs: body text, 0.75rem apart.
 
+<h2>What an AI reviewer says</h2>
+<p>We asked several AI models to review Multiply.by. Gemini 4 Carbon called it "a gem
+of ethical, lightweight edtech" and "an extraordinary blueprint for how to get reliable, high-craft
+software out of generative AI."</p>
+<p>Read the <a href="https://multiply.by/reviews/">full reviews</a>.</p>
+
 <h2>Make your own game</h2>
 <p>Each themed game on this site was built by an AI model from a brief prompt. Write a few lines
 about what your child loves, end with a link to
