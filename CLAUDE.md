@@ -193,8 +193,7 @@ shows); the rest at the top is built by make.
 - Reviews (`/reviews/`, since 2026-12-24; spec `reviews/page.txt`; in the footer menu, "AI
   reviews", and quoted in About's "What an AI reviewer says" (its two quotes are fixed text, as are the ones in page.txt's title and link preview tags and in README.md: update them after a new `make review`); in the sitemap): two blocks, each a prompt box (the owner's exact words, nothing else in
   it: "Review multiply.by. Include a verdict." and "Review multiply.by/gamify. Include a verdict.") and the review's verdict, by Gemini 4 Carbon alone (owner; four models for a while that
-  day, their answers kept in build/reviews-four-models.json; the tagline says that several
-  were asked and Gemini agreed most with the site's ethos), with a "Full review" link that shows the whole review in place; no tokens, runtime or date (owner).
+  day, their answers kept in build/reviews-four-models.json), with a "Full review" link that shows the whole review in place; no tokens, runtime or date (owner).
   `reviews/review.py` (`make review` in `reviews/`, only by hand, about $0.35; `ONLY=site` or
   `gamify` for one) uses security/check.py's code and, like it, sends only the prompt and the live
   page it names (/gamify; the front page), no game's page, and writes `reviews/results.json`
