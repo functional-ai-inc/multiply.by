@@ -80,6 +80,12 @@ shows one after another over the scene. Every picture and clip is upright, W x H
                                             up: use it for the answers the Video cell says to
                                             play "at normal speed"; the rest of the clip is
                                             still sped up to fit
+        ("skip_easy", min_factor, speed)    easy questions answered right in fast forward, on
+                                            screen (the pointer taps each), `speed` times faster
+                                            (6 unless the Video cell says), until the question's
+                                            two factors are both min_factor or more; no question
+                                            skipped if it already is. Put it after an answer, for
+                                            "skip easy questions until the next hard one"
         ("play_to_finish", speed)           answer right until the finish screen; that part of
                                             the clip runs `speed` times faster, its sound too
                                             (pitch kept), then the finish at normal speed
@@ -614,7 +620,9 @@ def record(url, out_mp4, steps, width=405, until_factors=None, speed=1.0):
                 raise SystemExit(f"until_factors={until_factors}: no such question in 300")
             pg.wait_for_timeout(800)
             pg.evaluate(AUDIO_RESTART)
-            frames.clear()   # the clip starts here
+            # the clip starts here, on the screen as it is: a still screen sends no new frame
+            # until something moves, so the last one is kept, as of now
+            frames[:] = [(time.time(), frames[-1][1])]
             pg.wait_for_timeout(300)
         for st in steps:
             kind = st[0]
@@ -728,6 +736,20 @@ def record(url, out_mp4, steps, width=405, until_factors=None, speed=1.0):
                     pg.wait_for_timeout(700)
                 pg.wait_for_timeout(1500)
                 speeds.append((time.time(), float(speed)))
+            elif kind == "skip_easy":   # easy questions answered in fast forward, in view
+                t0, fast, skipped = time.time(), float(st[2]) if len(st) > 2 else 6, []
+                speeds.append((t0, fast * float(speed)))
+                while True:
+                    s = pg.evaluate(STATE)
+                    if s["won"]:
+                        raise SystemExit("skip_easy: the set ended before a hard question")
+                    if min(_factors(s["q"])) >= int(st[1]):
+                        break
+                    skipped.append(s["q"])
+                    answer(False)
+                speeds.append((time.time(), float(speed)))
+                holds.append((t0, time.time()))   # stage 2 does not speed it up again
+                print(f"skip_easy: {len(skipped)} skipped {skipped}, then {s['q']}")
             elif kind == "cut":   # the last N seconds recorded so far are left out
                 now = time.time()
                 speeds.append((now - float(st[1]), CUT))
