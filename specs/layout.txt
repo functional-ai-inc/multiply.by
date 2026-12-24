@@ -70,7 +70,7 @@ SHARE THE SITE (the share icon at the right end of the title band)
     `display: flex; align-items: center; justify-content: center; flex: none; padding: 4px;
     margin: 0; cursor: pointer;`, at least 30px x 30px so it is easy to tap. Hover: #1e40af.
   - Shown on EVERY device (phones, tablets and computers).
-  - NOT ON GAME PAGES (CRITICAL, since 2026-12-21): only the pages for grown-ups have it (the
+  - NOT ON GAME PAGES (CRITICAL): only the pages for grown-ups have it (the
     front page, Build It, About, the Catalog and the prompt pages). A GAME PAGE (one with MUTE)
     has NO share icon, share menu or share message: children spend their time there, and the
     menu's links lead to social networks. It leaves the SHARE slot of SITE FRAME CODE empty and

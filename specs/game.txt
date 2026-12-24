@@ -129,18 +129,27 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   string 'both')
   `function factors(f) { return f.text.split(' x ').map(Number).sort((a, b) => a - b); }` (the
   smaller factor first, also for a reversed fact such as "4 x 3")
-  `function applyMode(mode) { MODE = mode; GAME_NAME = mode === 9 ? CONFIG.GAME : CONFIG.GAME + mode;`
-  `  const twoToNine = RAW_DATA.filter(f => factors(f)[1] <= 9);`
-  `  FACTS = mode === 12 ? RAW_DATA.filter(f => f.id <= 48)`
-  `        : mode === 20 ? RAW_DATA.filter(f => factors(f)[0] <= 9)`
-  `        : mode === 'both' ? twoToNine.concat(twoToNine`
-  `            .filter(f => factors(f)[0] !== factors(f)[1])`
-  `            .map(f => ({ id: f.id + 1000, text: f.text.split(' x ').reverse().join(' x '), answer: f.answer })))`
-  `        : twoToNine;`
-  `  STORAGE_KEY = 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + GAME_NAME + '_progress';`
-  `  BEST_KEY = 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + GAME_NAME + '_best_score'; }`
-  `const params = new URLSearchParams(window.location.search);`
-  `applyMode(params.has('20') ? 20 : params.has('12') ? 12 : params.has('both') ? 'both' : 9);`
+
+      function applyMode(mode) {
+        MODE = mode;
+        GAME_NAME = mode === 9 ? CONFIG.GAME : CONFIG.GAME + mode;
+        const twoToNine = RAW_DATA.filter(f => factors(f)[1] <= 9);
+        FACTS = mode === 12 ? RAW_DATA.filter(f => f.id <= 48)
+              : mode === 20 ? RAW_DATA.filter(f => factors(f)[0] <= 9)
+              : mode === 'both' ? twoToNine.concat(twoToNine
+                  .filter(f => factors(f)[0] !== factors(f)[1])
+                  .map(f => ({
+                    id: f.id + 1000,
+                    text: f.text.split(' x ').reverse().join(' x '),
+                    answer: f.answer
+                  })))
+              : twoToNine;
+        STORAGE_KEY = 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + GAME_NAME + '_progress';
+        BEST_KEY = 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + GAME_NAME + '_best_score';
+      }
+      const params = new URLSearchParams(window.location.search);
+      applyMode(params.has('20') ? 20 : params.has('12') ? 12 : params.has('both') ? 'both' : 9);
+
   FACTS holds 36 facts for 2 to 9 (both factors 9 or less), 64 for both ways (those 36, then the
   28 of them with two different factors written the other way round, "4 x 3" for "3 x 4", with id
   = the original id + 1000, so their saved progress never mixes with the 120 ids), 48 for up to
@@ -633,9 +642,28 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 -----------------------------------------------
 Sound effects (short tones made in the browser with the Web Audio API; no audio files):
 - Define exactly these, with no other sound code:
-  `let audioCtx = null;`
-  `function getAudioCtx() { try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!audioCtx) audioCtx = new AC(); if (audioCtx.state !== 'running') { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); } return audioCtx; } catch (e) { return null; } }`
-  `const SOUNDS = { correct: ['triangle', [[1047, 0, 0.05], [1319, 0.05, 0.05], [1568, 0.10, 0.18]], 0.35], wrong: ['triangle', [[659, 0, 0.14], [523, 0.14, 0.22]], 0.3], win: ['sine', [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.12], [1047, 0.36, 0.35]], 0.2] };`
+
+      let audioCtx = null;
+      function getAudioCtx() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'ambient')
+            navigator.audioSession.type = 'ambient';
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state !== 'running') {
+            const p = audioCtx.resume();
+            if (p && p.catch) p.catch(() => {});
+          }
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+      const SOUNDS = {
+        correct: ['triangle', [[1047, 0, 0.05], [1319, 0.05, 0.05], [1568, 0.10, 0.18]], 0.35],
+        wrong: ['triangle', [[659, 0, 0.14], [523, 0.14, 0.22]], 0.3],
+        win: ['sine', [[523, 0, 0.12], [659, 0.12, 0.12], [784, 0.24, 0.12], [1047, 0.36, 0.35]], 0.2]
+      };
+
   (each sound: wave, notes as [frequency, start, duration], peak volume)
   IPHONE SILENT MODE (CRITICAL): with the phone on silent the game must play nothing, like a
   ringtone. `navigator.audioSession.type = 'ambient'` (Safari on iOS 17 and later) does this, and
@@ -645,7 +673,29 @@ Sound effects (short tones made in the browser with the Web Audio API; no audio 
   The wrong-answer sound is a gentle falling "uh-oh", E5 then C5: the opposite of the rising
   right-answer chime, kind rather than harsh, and high enough to be heard on a phone's small
   speaker (a low note such as 196 Hz is nearly silent there).
-  `function playSound(name) { if (isMutedNow()) return; const ctx = getAudioCtx(); if (!ctx) return; try { const [wave, notes, vol] = SOUNDS[name]; const t0 = ctx.currentTime + 0.01; for (const [freq, start, dur] of notes) { const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = wave; osc.frequency.value = freq; gain.gain.setValueAtTime(0.0001, t0 + start); gain.gain.exponentialRampToValueAtTime(vol, t0 + start + 0.01); gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur); osc.connect(gain); gain.connect(ctx.destination); osc.start(t0 + start); osc.stop(t0 + start + dur); } } catch (e) {} }`
+
+      function playSound(name) {
+        if (isMutedNow()) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const [wave, notes, vol] = SOUNDS[name];
+          const t0 = ctx.currentTime + 0.01;
+          for (const [freq, start, dur] of notes) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = wave;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.0001, t0 + start);
+            gain.gain.exponentialRampToValueAtTime(vol, t0 + start + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0 + start);
+            osc.stop(t0 + start + dur);
+          }
+        } catch (e) {}
+      }
 
 - Sound plays ONLY at three moments: `playSound('correct')` (see RIGHT ANSWER),
   `playSound('wrong')` (see WRONG ANSWER) and `playSound('win')` (see `nextQuestion()`). Dealing a
@@ -655,10 +705,16 @@ Sound effects (short tones made in the browser with the Web Audio API; no audio 
 
 - Phones allow audio only after a touch, and iOS can suspend it again (for example after a call). At
   start-up attach, without `once`:
-  `['touchend', 'mousedown', 'keydown'].forEach(type => window.addEventListener(type, () => { if (!isMutedNow()) getAudioCtx(); }, { capture: true, passive: true }));`
 
-CRITICAL: iOS Safari speech is highly unstable. You MUST implement the audio system exactly as
-described below.
+      ['touchend', 'mousedown', 'keydown'].forEach(type =>
+        window.addEventListener(type, () => { if (!isMutedNow()) getAudioCtx(); },
+          { capture: true, passive: true }));
+
+SPEECH (OPTIONAL): the game does not speak. Unless the person's prompt asks for speech (e.g. each
+fact read aloud), SKIP the rest of this section and write none of its code: no `speakCard`,
+`unlockAudio`, voice preload or other use of `speechSynthesis`. When the prompt does ask for it,
+iOS Safari speech is highly unstable: implement it exactly as described from here to the end of
+the section, and call `speakCard` at the moments the prompt names.
 
 Unlock (at start-up):
 - PHONES ALLOW SPEECH ONLY FROM A REAL TAP (CRITICAL): a mouse's `pointerdown`, `pointerup`,
@@ -670,8 +726,12 @@ Unlock (at start-up):
   disabled button: on a computer those events never arrive after a click on an answer, so they
   cannot be the only unlock. Therefore attach, at start-up, before any other listener and WITHOUT
   `once`, both of these:
-  `window.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') unlockAudio(); }, { capture: true, passive: true });`
-  `['pointerup', 'touchend', 'click', 'mousedown', 'keydown'].forEach(type => window.addEventListener(type, unlockAudio, { capture: true, passive: true }));`
+
+      window.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') unlockAudio(); },
+        { capture: true, passive: true });
+      ['pointerup', 'touchend', 'click', 'mousedown', 'keydown'].forEach(type =>
+        window.addEventListener(type, unlockAudio, { capture: true, passive: true }));
+
   (Window capture listeners run before the answer handler, so with a mouse the speech is unlocked
   before the first answer is spoken.) Never attach the unlock to `touchstart`, or to a finger's
   `pointerdown`.
@@ -694,7 +754,6 @@ Unlock (at start-up):
   `window.speechSynthesis.addEventListener('voiceschanged', loadVoices)`.
 
 `speakCard(fact)`:
-- Nothing in the game calls `speakCard`: keep the function defined, but no fact is ever spoken.
 - At the very top: `if (isMutedNow()) return;` (see MUTE in the HEADER section; it reads the saved
   mute state from storage).
 
@@ -714,7 +773,11 @@ Unlock (at start-up):
   6. `const voices = window.speechSynthesis.getVoices().length ? window.speechSynthesis.getVoices() : (window._voices || []);`
 
   7. Pick the voice, preferring US then UK:
-     `const norm = v => v.lang.toLowerCase().replace('_', '-'); const voiceMatch = voices.find(v => norm(v) === 'en-us') || voices.find(v => norm(v) === 'en-gb') || voices.find(v => norm(v).startsWith(targetLocale + '-') || norm(v) === targetLocale);`
+
+         const norm = v => v.lang.toLowerCase().replace('_', '-');
+         const voiceMatch = voices.find(v => norm(v) === 'en-us')
+           || voices.find(v => norm(v) === 'en-gb')
+           || voices.find(v => norm(v).startsWith(targetLocale + '-') || norm(v) === targetLocale);
 
   8. CRITICAL iOS LANG FIX: if `voiceMatch` exists, set `utterance.voice = voiceMatch;` AND
      `utterance.lang = voiceMatch.lang;`. If NO voice matched, set `utterance.lang = 'en-US';` (a
@@ -782,9 +845,14 @@ stroke-width="2", stroke-linecap="round", stroke-linejoin="round", fill="none":
 
     - MUTED BY DEFAULT (optional config): CONFIG may contain `MUTED: true` (a boolean; treat a
       missing field as false). Define, with the global constants:
-      `const MUTE_KEY = CONFIG.MUTED ? 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + CONFIG.GAME + '_mute_state' : 'openlang_global_mute_state';`
-      and
-      `function isMutedNow() { const saved = safeStorage.getItem(MUTE_KEY); return saved === null ? !!CONFIG.MUTED : saved === 'true'; }`.
+
+          const MUTE_KEY = CONFIG.MUTED
+            ? 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + CONFIG.GAME + '_mute_state'
+            : 'openlang_global_mute_state';
+          function isMutedNow() {
+            const saved = safeStorage.getItem(MUTE_KEY);
+            return saved === null ? !!CONFIG.MUTED : saved === 'true';
+          }
 
     - A game with MUTED: true starts muted (the button shows the speaker with a cross) and keeps its
       own mute setting under its own key, so it never changes the mute state of other games. All
@@ -972,9 +1040,10 @@ each part introduced by a short comment:
 2. Helper functions (shuffle, speakerSvg, formatTime, wrongAnswers, getAudioCtx, playSound).
 3. Game state (the `state` object), the timer, and saving/loading (loadProgress, saveProgress).
 4. Drawing (renderQuestion, update).
-5. Game logic (switchMode, nextQuestion, handleAnswer, speakCard).
+5. Game logic (switchMode, nextQuestion, handleAnswer; speakCard only with SPEECH).
 6. Event listeners (answers, keyboard, header buttons, How to Play, Escape, timer, clock interval,
-   visibility, sound unlock, audio unlock, voices), each attached once.
+   visibility, sound unlock; with SPEECH also audio unlock and voices), each
+   attached once.
 7. Start-up: load progress, build the deck, deal the first question (or show the finish screen), and
 call
    update().

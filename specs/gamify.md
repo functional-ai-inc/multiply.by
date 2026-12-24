@@ -388,8 +388,9 @@ Use the base file's own names, so the building model ties your changes to its co
   - Sounds are tables of notes: `SOUNDS = { name: [wave, [[freq, start, dur], ...], volume] }`,
     played with `playSound(name)`, which checks `isMutedNow()`. Add a sound as one more
     entry, e.g. `nom: ['triangle', [[523, 0, 0.06], [392, 0.08, 0.1]], 0.25]`.
-  - Speech uses `CONFIG.TARGET_LANGUAGE` / `LANGUAGE_CODE`, with the iOS fixes of section 7 of
-    the base build instructions.
+  - Speech, only when the prompt asks for it, uses `CONFIG.TARGET_LANGUAGE` / `LANGUAGE_CODE`,
+    with the iOS fixes of SPEECH in section 7 of the base build instructions; otherwise write no
+    speech code.
 - Timer: `state.timerStart`, `pauseTimer()`, `resume()`, `currentPlayMs()`.
 - End of a game:
   - The finish screen (the base file's "You Won!" overlay) has NO "You Won!" heading: it opens with
