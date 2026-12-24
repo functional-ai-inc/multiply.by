@@ -168,10 +168,9 @@ THE GRID
      THE BASE GAME has no short prompt: its label is "Prompt", linked to its complete prompt
      (the prompt.txt address below), and its box (the same box, same look, its web address a
      link like the others) holds exactly this text, written into the page (not fetched), as one
-     paragraph: "Base game with no modifications. Your deliverable is a complete,
-     playable, standalone index.html file that I can download and open in my browser. Details at
-     https://multiply.by/base/prompt" It has the same COPY BUTTON as the other boxes, enabled
-     from the start (nothing loads), copying exactly that text.
+     paragraph: "Build the base game. Use https://multiply.by/gamify" It has the same
+     COPY BUTTON as the other boxes, enabled from the start (nothing loads), copying exactly that
+     text.
   5. PLAY: a link "Play NAME →" to the game (bold, dark blue #1e40af, no underline), at the
      bottom of the card.
 - THE ICON NOTE, at the bottom of the grid, under the last row of cards: a <p class="icon-note">
@@ -497,9 +496,8 @@ CHECKS
   "Model: Claude Fable 5.2 (high effort)"), and its prompt.txt text as
   read from the site, flowing as on its SOURCE button's prompt page (a line break inside a
   paragraph becomes a space, except before a "- " or "1)" list item; each blank line of the
-  file a blank line on the page) (the base game: "Base game with no modifications. Your deliverable is a
-  complete, playable, standalone index.html file that I can download and open in my browser.
-  Details at https://multiply.by/base/prompt", the address a link); the name, the picture and "Play …" all open the game.
+  file a blank line on the page) (the base game: "Build the base game. Use
+  https://multiply.by/gamify", the address a link); the name, the picture and "Play …" all open the game.
 - Under the last row of cards, across the grid's full width (both columns at 1280px), "Tip:
   To start a downloaded game from an icon, rename index.html to the game's name (for example
   trains.html), then make a shortcut to it: on Windows, right-click, Show more options, Send to,
