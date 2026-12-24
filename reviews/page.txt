@@ -1,0 +1,133 @@
+Create a web page using a modern minimalist layout.
+Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no libraries, nothing
+loaded from any server except the results file below (one `fetch`). All CSS in one <style> in the
+<head>, all code in one plain <script> at the end of the <body>.
+
+<title>AI Review of Multiply.by: "A Gem of Ethical, Lightweight Edtech"</title>
+In the <head>, directly after the title, include exactly: <meta name="description" content="Gemini 4 Carbon's full reviews of the free times-tables site and of the instructions behind its games, with the prompts to try yourself.">
+In the <head>, after the description, include exactly these LINK PREVIEW tags (what WhatsApp,
+Facebook, LinkedIn and others show when this page's address is shared):
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="multiply.by">
+<meta property="og:title" content="An AI reviewed Multiply.by: &quot;a gem of ethical, lightweight edtech&quot;">
+<meta property="og:description" content="Gemini 4 Carbon's full reviews of the free times-tables site and of the instructions behind its games, with the prompts to try yourself.">
+<meta property="og:url" content="https://multiply.by/reviews/">
+<meta property="og:image" content="https://multiply.by/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The multiply.by game: 7 x 8 with four answers, the right one, 56, in green">
+<meta name="twitter:card" content="summary_large_image">
+In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
+In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
+
+The page has the site's frame, described in SITE LAYOUT below: the title band, the menu bar, this
+page's content in a card, the site info (SITE INFO below) and the footer.
+- MENU: the site's menu (MENU BAR in SITE LAYOUT), with NO current page: this page is not in
+  that menu, so no item of the bar or the panel has `aria-current`. It is in the footer menu (SITE
+  INFO below), whose AI reviews item is the current one (`aria-current="page"`). No MUTE or RULES.
+  The logo, the title band and the GAMES icon are the way back to the games: the page also opens
+  inside the installed app, where iPhone shows no back button.
+- SOURCE on this page: <a href="https://multiply.by/reviews/prompt/">
+- Page background light gray (#f3f4f6).
+- The page column is a flex column at least as tall as the screen (`min-height: 100vh`, and
+  `min-height: 100dvh` after it): title band, menu bar, the card, then the site info and the
+  footer pushed to the bottom of the screen (`margin-top: auto` on the site info). The page
+  scrolls normally.
+- On this page only, the PAGE COLUMN is wider on laptops and wider screens
+  (`@media (min-width: 1024px)`): `width: min(1120px, 94vw)` (overriding the layout's 720px
+  column, for the title band, menu bar, site info and footer too).
+
+<header>AI Reviews of Multiply.by</header>
+<tagline>Reviews by Gemini 4 Carbon. Of the AI models we asked, it agreed most with the site's ethos. For
+a second opinion, try the prompts in your own chatbot.</tagline>
+
+Style:
+- The header and everything below sit in one white card, 12px below the menu bar, the page
+  column's width with a 12px margin at the sides: 1px solid #e5e7eb border, 12px rounded corners,
+  soft shadow (0 1px 3px rgba(0,0,0,0.1)), padding about 20px (12px on phones).
+- Header: bold, about 1.75rem, near-black (#111827). The tagline directly under it (it may wrap
+  on phones): normal weight, slightly smaller than body text, muted gray (#6b7280).
+- Body text near-black (#111827), line-height 1.5.
+
+WHERE THE REVIEWS COME FROM
+A tool on the site asks the model and saves its reviews in one file, which the page reads each
+time it opens: `fetch('/reviews/results.json', { cache: 'no-cache' })`. Nothing is sent anywhere.
+It is JSON, e.g.
+  {"checks": [
+    {"prompt": "Review multiply.by. Include a verdict.",
+     "results": [{"model": "Gemini 4 Carbon", "verdict_html": "<p>A careful build spec ...</p>\n",
+                  "full_html": "<h2>What works</h2>\n<ul>\n<li>...</li>\n</ul>\n<h2>Verdict</h2>\n<p>...</p>\n"}]},
+    {"prompt": "Review multiply.by/gamify. Include a verdict.", "results": [...]}]}
+  (the file has other values too: the page does not use or show them).
+- `checks` has one entry for each prompt, in the order to show them (two now; show as many as there
+  are). Each entry is shown as A BLOCK (below), all in the one card.
+- `results` holds one entry, the model's review: use the first.
+- `verdict_html` is the verdict of the model's review and `full_html` its whole review, both as HTML
+  made by the tool, which lets through only plain text markup (p, ul, ol, li, strong, em, code, pre,
+  h1 to h6, blockquote, hr, br) and no addresses: put them into the page as HTML (`innerHTML`). Every
+  other value is put in as text (`textContent`), never as HTML.
+- While the file is loading, the card shows "Loading…" (muted gray) in place of the blocks. If it
+  cannot be read (no network, a status other than 200, not JSON, no `checks` or an empty list):
+  "The reviews have not been made yet." in their place.
+
+THE CARD'S CONTENT, under the header and tagline: one BLOCK for each entry of `checks`, one under the
+other, all built by the same code and looking the same. Each is a <section> whose accessible name is
+its prompt. Between two blocks: 32px of space, a 1px solid #e5e7eb line across the card, 24px of space.
+In this section `prompt` and `results` are the block's own entry's; every copy button
+copies its own block's prompt. In each block:
+1. THE PROMPT (the first block's 20px under the tagline):
+   - No label or other words above the box.
+   - THE PROMPT BOX, the first thing in the block: `prompt` exactly as it is in the file, in a box
+     (background #f9fafb, 1px solid #e5e7eb border, 8px rounded corners, padding 12px 44px 12px
+     12px: room on the right for the copy button; a monospace font, 0.875rem, #111827;
+     `white-space: pre-wrap; overflow-wrap: anywhere;`). The text can be selected. The box and its
+     button sit in a wrapper <div> (`position: relative;`).
+   - THE COPY BUTTON, the site's copy icon, as on the Catalog and Build It: a small icon button in
+     the top right corner of the box (`position: absolute; top: 4px; right: 4px;` in the wrapper),
+     never over the text and with no word on it: a <button type="button" aria-label="Copy prompt"
+     title="Copy prompt"> holding an inline SVG copy icon (two overlapping rounded squares, 16px,
+     stroke currentColor, no fill), #6b7280, transparent background, no border, 32 x 32px, 6px
+     rounded corners, `cursor: pointer`; #e5e7eb background and #111827 icon on hover and keyboard
+     focus. A tap copies `prompt` exactly as it is in the file, and nothing else, with
+     `navigator.clipboard.writeText`; where that is missing or fails, through a hidden <textarea>
+     and `document.execCommand('copy')`. After copying, the icon turns into a check mark (green
+     #15803d) and the title and aria-label say "Copied" for 1.5 seconds, then turn back. An
+     `aria-live="polite"` element hidden from sight says "Copied".
+2. THE VERDICT, 16px under THE PROMPT. No table, and nothing else is shown: no tokens, time, cost,
+   effort or date.
+   - A line, 0.9375rem, bold, #111827: "Verdict"; it becomes "Full review" while the whole review is open.
+     THE TOP SHOW LESS: while the whole review is open, and only then, a second "Show less" button at
+     the right end of this line (the line is a flex row, `justify-content: space-between; align-items:
+     baseline`), with the same look as the button under the box and doing exactly the same, so a long
+     review can be closed from its top as well as its bottom. It is hidden (`hidden`, really not
+     displayed) while the verdict shows, and the line's height does not change when it comes and goes.
+     When it closes the review, the keyboard focus goes to the "Full review" button under the box,
+     without scrolling (`focus({ preventScroll: true })`).
+   - THE REVIEW BOX, 8px under the line: a <div> with a 1px solid #e5e7eb border, 8px rounded
+     corners, white background and padding 12px 16px (10px 12px on phones), as wide as the prompt box
+     and as tall as its text (no height limit; nothing scrolls up and down inside it). When the page
+     opens it shows `verdict_html`.
+     THE FULL REVIEW LINK, 6px under the box: a <button type="button"> that looks like a link
+     (no border or background, padding 0, 0.8125rem, bold, dark blue #1e40af, not underlined;
+     underlined on hover and keyboard focus; `cursor: pointer`), with the words "Full review"
+     and `aria-expanded="false"`. A tap puts `full_html`, the model's whole review, into the box in
+     place of the verdict (the box grows to hold all of it) and the button's words become
+     "Show less" (`aria-expanded="true"`); a tap on "Show less" puts the verdict back and,
+     if the top of the block is then above the screen, scrolls it into view. Each block on its own.
+     A result whose `full_html` is missing, or the same as its `verdict_html`, has no button.
+     On every screen size, phones too.
+     The box's text is 0.9375rem, line-height 1.55, #111827, `overflow-wrap: anywhere`. Inside it:
+     paragraphs and lists with 8px between them (none before the first or after the last); lists
+     indented 20px with 4px between items; headings (h1 to h6) bold, 16px above (none for the first)
+     and 4px below, h1 and h2 1.0625rem, the others the size of the text; `hr` a 1px solid #e5e7eb
+     line; `blockquote` a 3px solid #e5e7eb line on the left, padding-left 12px; `code` in a
+     monospace font, 0.85em, background #f3f4f6, 4px rounded corners, padding 1px 4px; `pre` scrolls
+     sideways inside its own box if its lines are long.
+   Nothing scrolls the page sideways at 360px wide.
+
+SITE INFO: under the card, at least 32px below it, the site info block (SITE INFO below).
+
+#include footer.txt
+
+#include layout.txt

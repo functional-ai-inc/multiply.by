@@ -1,0 +1,16 @@
+# Reviews
+
+The Reviews page, https://multiply.by/reviews/: what one AI model, Gemini 4 Carbon, answers to
+"Review multiply.by. Include a verdict." and to "Review multiply.by/gamify. Include a verdict."
+The tagline says that several models were asked and that Gemini agreed most with the site's ethos. Each block shows the prompt and the review's verdict, with a "Full
+review" link that shows the whole review.
+
+- `page.txt`: its spec.
+- `Makefile`: `make` here assembles `prompt.txt` and builds the page with an AI model; `make review`
+  asks the model again (about $0.35, through OpenRouter); `make review ONLY=site` or
+  `ONLY=gamify` asks only that prompt and keeps the other's review.
+- `review.py`: sends the model each prompt and the live page it names (/gamify, the front page), the
+  same way as [security/check.py](../security/check.py), whose code it uses, and writes
+  `results.json` (generated; the tokens, time and cost are kept there, not shown), which the page
+  reads each time it opens. The games' own pages are not sent: what a review says of the games comes
+  from that page. A review is a model's opinion on that day.
