@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
         }
         web.webViewClient = Client()
         setUpShare()          // both attach to this WebView, so a new one needs them again
-        setUpHideDivision()
+        setUpHideParts()
         if (BuildConfig.AMAZON) setUpAmazon()
     }
 
@@ -242,13 +242,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Division was removed from the site (2026-11-23), but games built before then still show
-     * "Next: learn division at divide.by" (`#division-line`) and About a "Learn division" item.
-     * Hide them on every page before it is drawn; the generated pages are not edited.
+     * Parts of the website's pages that the app does not show, hidden on every page before it is
+     * drawn; the generated pages are not edited.
+     * - The footer's "Get the app" column, below its one line of text: the Google Play badge with
+     *   its Beta label, the public beta line and the trademark line (footer.txt, LEFT). The
+     *   reader already has the app, so the column's title becomes "About the app".
+     * - Division was removed from the site (2026-11-23), but games built before then still show
+     *   "Next: learn division at divide.by" (`#division-line`) and About a "Learn division" item.
      */
-    private fun setUpHideDivision() {
+    private fun setUpHideParts() {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            WebViewCompat.addDocumentStartJavaScript(web, HIDE_DIVISION_SCRIPT, setOf(ORIGIN))
+            WebViewCompat.addDocumentStartJavaScript(web, HIDE_SCRIPT, setOf(ORIGIN))
         }
     }
 
@@ -270,11 +274,20 @@ class MainActivity : ComponentActivity() {
         const val HOME = "https://multiply.by/"
         /** The promo video: not bundled; opened in the browser after the gate (VIDEO_SCRIPT). */
         const val VIDEO = "https://multiply.by/#video"
-        const val HIDE_DIVISION_SCRIPT = """
+        const val HIDE_SCRIPT = """
             (function () {
+              function title() {
+                var hs = document.querySelectorAll('#site-info h2');
+                for (var i = 0; i < hs.length; i++) {
+                  if (hs[i].textContent.trim() === 'Get the app') hs[i].textContent = 'About the app';
+                }
+              }
+              if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', title);
+              else title();
               function add() {
                 var s = document.createElement('style');
-                s.textContent = '#division-line, li:has(a[href*="multiply.by/divide"]),' +
+                s.textContent = '#site-info .play-row, #site-info .play-badge,' +
+                  ' #site-info .play-note, #site-info .play-tm, #division-line, li:has(a[href*="multiply.by/divide"]),' +
                   ' a[href*="multiply.by/divide"] { display: none !important; }';
                 document.documentElement.appendChild(s);
               }
