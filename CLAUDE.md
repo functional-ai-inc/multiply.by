@@ -64,7 +64,7 @@ shows); the rest at the top is built by make.
   nothing cut off or overlapping, footer) whatever its code. The code
   block stays the recommended way to build the frame; change the frame by editing it.
 - `footer.txt`: the site info block above the copyright line: THE FOOTER MENU (since 2026-12-11:
-  Game board, Catalog, Build it yourself, About, Security (since 2026-12-23), Source code on GitHub, a play icon and Video; the
+  Game board, Catalog, Build it yourself, About, Chatbot security (since 2026-12-23; "Security" until 2026-12-24), Source code on GitHub, a play icon and Video; the
   current page marked; these pages are for parents, mostly on computers), then three columns
   (Get the app: the official Google Play badge; Feedback and the privacy policy link; Functional
   AI Inc.). On the front page, About, Build It and the Catalog, put in by an optional
@@ -157,7 +157,9 @@ shows); the rest at the top is built by make.
   and no length asked for: the answers are long, so the table shows the first
   sentence of each (under its "Verdict" or "Conclusion" heading, where it has one; "Verdict: " is kept), cut by check.py, and a "Full response" link under them shows the whole
   answer in place, `full_html` in results.json):
-  model, response, tokens, runtime, cost. `security/check.py` (no page model; `make
+  model, response, tokens, runtime (no cost since 2026-12-24: most people use chatbots for free;
+  it is still in results.json). The heading and title say "Security When Making Your Own Game in a
+  Chatbot", as "Security" alone read as a problem of the site or app. `security/check.py` (no page model; `make
   check` in `security/`, only by hand: about $1.70, needs an OpenRouter key; `make check
   ONLY='"Gemini 4 Carbon"'` asks one model again and keeps the others' answers; each is asked at
   its default effort, the owner's choice (kept in results.json, read from OpenRouter's model list; not shown) sends each model
