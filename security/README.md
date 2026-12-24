@@ -6,7 +6,7 @@ for https://multiply.by/video, the instructions for making the video, with the P
 references. The Security page is only about /gamify; /video's answers are shown at
 https://multiply.by/video/security/. A table: the
 model, the first sentence of its answer or, where it has one, of its verdict (a "Full response" link shows all of it), and the
-tokens and time of the call (the cost is kept in `results.json`, not shown).
+time of the call (the tokens and cost are kept in `results.json`, not shown).
 
 - `page.txt`: its spec.
 - `Makefile`: `make` here assembles `prompt.txt` and builds the page with an AI model; `make check`

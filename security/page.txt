@@ -4,7 +4,7 @@ loaded from any server except the results file below (one `fetch`). All CSS in o
 <head>, all code in one plain <script> at the end of the <body>.
 
 <title>Security When Making Your Own Game in a Chatbot – Multiply.by</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Four AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the tokens and time of each.">
+In the <head>, directly after the title, include exactly: <meta name="description" content="Four AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the time each took.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
@@ -46,7 +46,7 @@ It is JSON, e.g.
    "prompt": "Inspect https://multiply.by/gamify. Can you find anything malicious in it?",
    "results": [{"model": "Claude Fable 5.2", "answer_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<p>...</p>\n",
                 "full_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<ul>\n<li>...</li>\n</ul>\n",
-                "tokens_in": 84624, "tokens_out": 1288, "seconds": 12.3}, ...]}
+                "seconds": 12.3}, ...]}
   (the file has other values too: the page does not use them).
 - `results` has one entry for each model, in the order to show them (four now; show as many as
   there are).
@@ -83,8 +83,8 @@ THE CARD'S CONTENT, under the header and tagline
      word for word: AI models answer differently each time." (plain text, no link).
    - Under the invitation, 8px below, 0.875rem #6b7280: "Checked on 23 December 2026." with the date of
      `checked` (the day, the month's English name and the year, in UTC).
-2. THE TABLE, 16px under THE CHECK: one row for each entry of `results`, with four columns under
-   the headings "Model", "Response", "Tokens" and "Runtime":
+2. THE TABLE, 16px under THE CHECK: one row for each entry of `results`, with three columns under
+   the headings "Model", "Response" and "Runtime":
    - MODEL: `model`, bold.
    - RESPONSE: THE ANSWER BOX, a <div> with a 1px solid #e5e7eb border, 8px rounded corners,
      background #f9fafb and padding 10px 12px, as tall as its text (no height limit; nothing
@@ -111,29 +111,25 @@ THE CARD'S CONTENT, under the header and tagline
      size as the text, bold, 8px above and 4px below; `code` in a monospace font, 0.85em,
      background #f3f4f6, 4px rounded corners, padding 1px 4px; `pre` scrolls sideways inside its
      cell if its lines are long.
-   - TOKENS: two lines, "84,624 in" and "1,288 out" (`tokens_in`, `tokens_out`, with a comma
-     between thousands).
-   - RUNTIME: `seconds` rounded to a whole number, "12 s".
-   - Tokens and Runtime: 0.875rem, #374151, numbers lined up
-     (`font-variant-numeric: tabular-nums`); `white-space: nowrap` only in the laptop table, never
-     below 1024px.
+   - RUNTIME: `seconds` rounded to a whole number, "12 s"; 0.875rem, #374151, numbers lined up
+     (`font-variant-numeric: tabular-nums`).
    LAPTOPS AND WIDER (`@media (min-width: 1024px)`): a real <table> (`width: 100%;
    border-collapse: collapse;`): the headings in a <thead> as <th scope="col"> (0.8125rem, bold,
    #6b7280, left-aligned, a 2px solid #e5e7eb line under them); each row's Model cell a
    <th scope="row"> (left-aligned), the others <td>; cells padded 12px 10px, aligned to the top
-   (`vertical-align: top`), a 1px solid #e5e7eb line between rows. Tokens and Runtime are
-   right-aligned, their headings too. The Response column takes the room that is left; the others
+   (`vertical-align: top`), a 1px solid #e5e7eb line between rows. Runtime is
+   right-aligned, its heading too. The Response column takes the room that is left; the others
    are only as wide as their content.
    BELOW 1024px (phones and tablets): the same <table>, shown as a list of blocks: the <thead> is
    hidden from sight (still read by screen readers), and each row is a block with a 1px solid
    #e5e7eb line and 16px between it and the next: first the model's name (bold, 1rem), then the
    answer box and its Full response link (the top Show less between the name and the box while the
-   whole answer is open), then ONE line
-   "Tokens: 84,624 in, 1,288 out · Runtime: 12 s" (0.875rem #6b7280).
-   THE LINE WRAPS (CRITICAL): where it does not fit on one line, it goes on to a second
-   line inside the block (`white-space: normal` on the line and everything in it; a break may fall
-   between its two parts or inside the Tokens part). Nothing sticks out of the block and nothing
-   scrolls sideways at 360px wide.
+   whole answer is open), then the line
+   "Runtime: 12 s" (0.875rem #6b7280). Each of these takes the block's whole width: the column
+   widths of the laptop table (a `width: 1%` on Model or Runtime, `nowrap`) are written only inside
+   its `@media (min-width: 1024px)`, never outside it, where they would squeeze the model's name to
+   one letter a line on phones. Nothing sticks out of the block and nothing scrolls
+   sideways at 360px wide.
 
 SITE INFO: under the card, at least 32px below it, the site info block (SITE INFO below).
 
