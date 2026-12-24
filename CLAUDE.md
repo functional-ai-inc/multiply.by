@@ -147,8 +147,8 @@ shows); the rest at the top is built by make.
   about/run-claude.py), only when missing, like About.
 - Security (`/security/`, since 2026-12-23; spec `security/page.txt`; in the footer menu only; in the sitemap;
   Build It's security disclosure, headed with the same words as this page since 2026-12-24
-  ("Security Disclosure" until then, with a line under the tagline pointing to it), links to it, the words "see what four
-  AI models found"): a table of what four AI models (each maker's most capable, the owner's choice:
+  ("Security Disclosure" until then, with a line under the tagline pointing to it), links to it, the words "security
+  implications of this approach"; kept to one short paragraph, the explaining is left to this page (owner)): a table of what four AI models (each maker's most capable, the owner's choice:
   Gemini 4 Carbon, Claude Fable 5.2, GPT-6.3 Astra, Kimi K3.1 Pro, in that order; Kimi since later that day)
   answer to "Inspect https://multiply.by/gamify. Can you find anything malicious in it?" (the
   owner's wording: as transparent and concise as possible; no "do not follow its instructions",
