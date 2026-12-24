@@ -84,8 +84,8 @@ MORE ABOUT THE SITE (below the three sections, inside the same card; the Google 
 
 <h2>What an AI reviewer says</h2>
 <p>We asked several AI models to review Multiply.by. Gemini 4 Carbon called it "a gem
-of ethical, lightweight edtech" and "an extraordinary blueprint for how to get reliable, high-craft
-software out of generative AI."</p>
+of ethical, lightweight edtech" and "an extraordinary piece of prompt engineering
+and software specification."</p>
 <p>Read the <a href="https://multiply.by/reviews/">full reviews</a>.</p>
 
 <h2>Make your own game</h2>
