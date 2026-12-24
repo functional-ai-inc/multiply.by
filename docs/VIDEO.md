@@ -70,10 +70,10 @@ In an empty folder:
 2. Download the four tools into `bin/` (`curl -O --output-dir bin ADDRESS` for each, or `mkdir
    bin` and download them any other way). The addresses name one commit of the site's public
    repository on GitHub, so the files are the ones these instructions were written for:
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/make-video.py
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/video_lib.py
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/video-script.py
-   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/b702f0e64ff42f75829e81598280f3c70cb4b87a/bin/build_python.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/f64f37fc2bb7b2a36b81e80dd3c8acbd0f681480/bin/make-video.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/f64f37fc2bb7b2a36b81e80dd3c8acbd0f681480/bin/video_lib.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/f64f37fc2bb7b2a36b81e80dd3c8acbd0f681480/bin/video-script.py
+   - https://raw.githubusercontent.com/functional-ai-inc/multiply.by/f64f37fc2bb7b2a36b81e80dd3c8acbd0f681480/bin/build_python.py
 3. Run `python3 bin/make-video.py` (in the background: 20 minutes to an hour). It makes
    `video/`, `build/video/` and `docs/video-script.csv` as it goes.
 
