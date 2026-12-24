@@ -7,6 +7,9 @@ Every page of the site is **one self-contained HTML file written by an AI model 
 prompt**. This repository holds the prompts and the build tools, not the code that runs in the browser: the
 pages are generated and never edited by hand. To change a game, change its prompt and build it again.
 
+Gemini 4 Carbon [called the build instructions](https://multiply.by/reviews/) "an extraordinary
+blueprint for how to get reliable, high-craft software out of generative AI."
+
 ## Build a game yourself
 
 You don't need this repository to make your own game. Paste a few lines into any chatbot that can
@@ -72,6 +75,7 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   `/progress/` ([progress/page.txt](progress/page.txt)) every fact's progress from the games played,
   `/security/` ([security/page.txt](security/page.txt)) what four AI models answer when asked
   whether the build prompt holds anything malicious,
+  `/reviews/` ([reviews/page.txt](reviews/page.txt)) an AI model's reviews of that prompt and of the site,
   and `/about/` ([about/about.txt](about/about.txt)) is About.
 - **Android app.** A thin Kotlin app in [android/](android/) that ships the site's files; see
   [ANDROID.md](docs/ANDROID.md). Privacy policies: [PRIVACY.md](docs/PRIVACY.md) (app) and
@@ -81,7 +85,7 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   - [bin/](bin/): the build tools. [docs/](docs/): the notes (apps, privacy policies).
   - One folder per game ([dino/](dino/), [trains/](trains/), ...): its prompt, model and build
     notes. [about/](about/), [build-it/](build-it/), [catalog/](catalog/),
-    [progress/](progress/) and [security/](security/): those pages.
+    [progress/](progress/), [security/](security/) and [reviews/](reviews/): those pages.
   - [android/](android/), [ios/](ios/): the apps. [thumbnails/](thumbnails/): the games' small
     pictures.
   - At the top: the [Makefile](Makefile), the Python packages the build needs

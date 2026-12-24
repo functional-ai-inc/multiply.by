@@ -60,11 +60,11 @@ shows); the rest at the top is built by make.
   a redrawn one fails). Since 2026-12-07 it only NOTES a difference (mk-gamify, mk-custom, the
   Makefiles, chat-gpt-local.md): the owner cares about function, not looks, so the gate is
   `page-check.py`'s frame check, which tests what the frame does (links, phone menu, on pages that are not games a working
-  share of the Build It link: share sheet or Copy link, the eight services only a note; MUTE,
+  share of the front page's link (since 2026-12-24; Build It's before, now a note): share sheet or Copy link, the eight services only a note; MUTE,
   nothing cut off or overlapping, footer) whatever its code. The code
   block stays the recommended way to build the frame; change the frame by editing it.
 - `footer.txt`: the site info block above the copyright line: THE FOOTER MENU (since 2026-12-11:
-  Game board, Catalog, Build it yourself, About, Chatbot security (since 2026-12-23; "Security" until 2026-12-24), Source code on GitHub, a play icon and Video; the
+  Game board, Catalog, Build it yourself, About, Chatbot security (since 2026-12-23; "Security" until 2026-12-24), AI reviews (since 2026-12-24; pages get it when rebuilt), Source code on GitHub, a play icon and Video; the
   current page marked; these pages are for parents, mostly on computers), then three columns
   (Get the app: the official Google Play badge; Feedback and the privacy policy link; Functional
   AI Inc.). On the front page, About, Build It and the Catalog, put in by an optional
@@ -86,7 +86,8 @@ shows); the rest at the top is built by make.
     game in localStorage `multiply_last_game` (nothing reads it now).
   - `grid.md` (tracked; rendered by md-html.py to /grid/prompt/): the games grid and THE SITE'S
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
-    Used by the game board (the front page: all twelve, big icons) and,
+    Used by the game board (the front page: all twelve, big icons; since 2026-12-24 Base Game and
+    Test under their own "For builders" heading, the first four pictures not lazy) and,
     through gamify.md, the end of every gamified game's finish screen (all twelve,
     thumbnails only, no names (aria-label/title carry them), this game with a replay badge,
     labelled "Play again"; 4 columns on phones, 6 from 640px; since 2026-12-07, before that a
@@ -189,6 +190,16 @@ shows); the rest at the top is built by make.
   the pin is out of date).
   The page itself is built by `make` in
   `security/` (Opus via about/run-claude.py), only when missing, like About.
+- Reviews (`/reviews/`, since 2026-12-24; spec `reviews/page.txt`; in the footer menu, "AI
+  reviews", and quoted in About's "What an AI reviewer says" (its two quotes are fixed text, as are the ones in page.txt's title and link preview tags and in README.md: update them after a new `make review`); in the sitemap): two blocks, each a prompt box (the owner's exact words, nothing else in
+  it: "Review multiply.by. Include a verdict." and "Review multiply.by/gamify. Include a verdict.") and the review's verdict, by Gemini 4 Carbon alone (owner; four models for a while that
+  day, their answers kept in build/reviews-four-models.json; the tagline says that several
+  were asked and Gemini agreed most with the site's ethos), with a "Full review" link that shows the whole review in place; no tokens, runtime or date (owner).
+  `reviews/review.py` (`make review` in `reviews/`, only by hand, about $0.35; `ONLY=site` or
+  `gamify` for one) uses security/check.py's code and, like it, sends only the prompt and the live
+  page it names (/gamify; the front page), no game's page, and writes `reviews/results.json`
+  (`checks`, one entry for each block). Its `verdict()` cuts the verdict out of a review. The page is
+  built by `make` in `reviews/`, only when missing.
 - About: `make` in `about/` (Opus via `about/run-claude.py`: Anthropic API here, OpenRouter if that fails).
 - Catalog (`/catalog/`, since 2026-12-11; spec `catalog/page.txt`, menu item CATALOG, current there):
   every game's own block from its finish screen ("Plane Facts", ...; no win line, stage pictures,
