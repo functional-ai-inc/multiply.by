@@ -309,14 +309,15 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
           }
 
           // 4. No Google Play in the App Store app (App Review guideline 2.3.10, IOS.md): the
-          //    footer's "Get the app" column (badge and trademark line) goes, any other paragraph
+          //    footer's "Get the app" column (the smallest box around the badge that holds a
+          //    heading; the footer menu and the other columns stay) goes, any other paragraph
           //    with a Play link goes (Build It's "Skip the build: get the ready-made app on Google
           //    Play."), and the Android card's trademark line names Android only. The footer's
           //    grid closes up to the columns left. The rating card (#rate-app, shown in the apps)
           //    stays, its link turned into "Rate it on the App Store": Apple's rating sheet
           //    (the "review" message).
           function noPlay() {
-            var info = document.getElementById('site-info');
+            var info = document.getElementById('site-info'), cols = null;
             [].slice.call(document.querySelectorAll('a[href*="play.google.com"]')).forEach(function (a) {
               if (!a.isConnected) return;
               if (a.closest('#rate-app')) {
@@ -334,14 +335,15 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
               var box = null;
               if (info && info.contains(a)) {
                 box = a;
-                while (box.parentElement && box.parentElement !== info) box = box.parentElement;
+                while (box.parentElement !== info && !box.querySelector('h2')) box = box.parentElement;
+                cols = box.parentElement;
               }
               box = box || a.closest('p, li') || a;
               box.parentNode.removeChild(box);
             });
-            if (info && getComputedStyle(info).display === 'grid' &&
-                getComputedStyle(info).gridTemplateColumns.split(' ').length > info.children.length) {
-              info.style.gridTemplateColumns = 'repeat(' + info.children.length + ', minmax(0, 1fr))';
+            if (cols && getComputedStyle(cols).display === 'grid' &&
+                getComputedStyle(cols).gridTemplateColumns.split(' ').length > cols.children.length) {
+              cols.style.gridTemplateColumns = 'repeat(' + cols.children.length + ', minmax(0, 1fr))';
             }
             [].slice.call(document.querySelectorAll('p')).forEach(function (p) {
               if (p.children.length === 0 &&
