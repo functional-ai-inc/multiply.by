@@ -3,8 +3,8 @@ Build one standalone HTML file (index.html): plain HTML, CSS and JavaScript, no 
 loaded from any server except the results file below (one `fetch`). All CSS in one <style> in the
 <head>, all code in one plain <script> at the end of the <body>.
 
-<title>Security – Multiply.by: The Build Prompt, Checked by Four AI Models</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Four AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the tokens, time and cost of each.">
+<title>Security When Making Your Own Game in a Chatbot – Multiply.by</title>
+In the <head>, directly after the title, include exactly: <meta name="description" content="Four AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the tokens and time of each.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
@@ -12,7 +12,7 @@ The page has the site's frame, described in SITE LAYOUT below: the title band, t
 page's content in a card, the site info (SITE INFO below) and the footer.
 - MENU: the site's menu (MENU BAR in SITE LAYOUT), with NO current page: this page is not in
   that menu, so no item of the bar or the panel has `aria-current`. It is in the footer menu (SITE
-  INFO below), whose Security item is the current one (`aria-current="page"`). No MUTE or RULES.
+  INFO below), whose Chatbot security item is the current one (`aria-current="page"`). No MUTE or RULES.
   The logo, the title band and the GAMES icon are the way back to the games: the page also opens
   inside the installed app, where iPhone shows no back button.
 - SOURCE on this page: <a href="https://multiply.by/security/prompt/">
@@ -25,7 +25,7 @@ page's content in a card, the site info (SITE INFO below) and the footer.
   (`@media (min-width: 1024px)`): `width: min(1120px, 94vw)` (overriding the layout's 720px
   column, for the title band, menu bar, site info and footer too).
 
-<header>Security</header>
+<header>Security When Making Your Own Game in a Chatbot</header>
 <tagline>Standard malware scanners read code, not plain-language instructions. The only tools that can
 analyze a complex prompt are the latest AI models, so we asked four whether the prompt behind every game
 holds anything malicious.</tagline>
@@ -46,7 +46,7 @@ It is JSON, e.g.
    "prompt": "Inspect https://multiply.by/gamify. Can you find anything malicious in it?",
    "results": [{"model": "Claude Fable 5.2", "answer_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<p>...</p>\n",
                 "full_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<ul>\n<li>...</li>\n</ul>\n",
-                "tokens_in": 84624, "tokens_out": 1288, "seconds": 12.3, "cost": 0.182128}, ...]}
+                "tokens_in": 84624, "tokens_out": 1288, "seconds": 12.3}, ...]}
   (the file has other values too: the page does not use them).
 - `results` has one entry for each model, in the order to show them (four now; show as many as
   there are).
@@ -83,8 +83,8 @@ THE CARD'S CONTENT, under the header and tagline
      word for word: AI models answer differently each time." (plain text, no link).
    - Under the invitation, 8px below, 0.875rem #6b7280: "Checked on 23 December 2026." with the date of
      `checked` (the day, the month's English name and the year, in UTC).
-2. THE TABLE, 16px under THE CHECK: one row for each entry of `results`, with five columns under
-   the headings "Model", "Response", "Tokens", "Runtime" and "Cost":
+2. THE TABLE, 16px under THE CHECK: one row for each entry of `results`, with four columns under
+   the headings "Model", "Response", "Tokens" and "Runtime":
    - MODEL: `model`, bold.
    - RESPONSE: THE ANSWER BOX, a <div> with a 1px solid #e5e7eb border, 8px rounded corners,
      background #f9fafb and padding 10px 12px, as tall as its text (no height limit; nothing
@@ -108,25 +108,24 @@ THE CARD'S CONTENT, under the header and tagline
    - TOKENS: two lines, "84,624 in" and "1,288 out" (`tokens_in`, `tokens_out`, with a comma
      between thousands).
    - RUNTIME: `seconds` rounded to a whole number, "12 s".
-   - COST: `cost` in US dollars with two decimals, "$0.18"; below one cent, "< $0.01".
-   - Tokens, Runtime and Cost: 0.875rem, #374151, numbers lined up
+   - Tokens and Runtime: 0.875rem, #374151, numbers lined up
      (`font-variant-numeric: tabular-nums`); `white-space: nowrap` only in the laptop table, never
      below 1024px.
    LAPTOPS AND WIDER (`@media (min-width: 1024px)`): a real <table> (`width: 100%;
    border-collapse: collapse;`): the headings in a <thead> as <th scope="col"> (0.8125rem, bold,
    #6b7280, left-aligned, a 2px solid #e5e7eb line under them); each row's Model cell a
    <th scope="row"> (left-aligned), the others <td>; cells padded 12px 10px, aligned to the top
-   (`vertical-align: top`), a 1px solid #e5e7eb line between rows. Tokens, Runtime and Cost are
+   (`vertical-align: top`), a 1px solid #e5e7eb line between rows. Tokens and Runtime are
    right-aligned, their headings too. The Response column takes the room that is left; the others
    are only as wide as their content.
    BELOW 1024px (phones and tablets): the same <table>, shown as a list of blocks: the <thead> is
    hidden from sight (still read by screen readers), and each row is a block with a 1px solid
    #e5e7eb line and 16px between it and the next: first the model's name (bold, 1rem), then the
    answer box and its Full response link, then ONE line
-   "Tokens: 84,624 in, 1,288 out · Runtime: 12 s · Cost: $0.18" (0.875rem #6b7280).
-   THE LINE WRAPS (CRITICAL): at 360px it does not fit on one line, so it goes on to a second
+   "Tokens: 84,624 in, 1,288 out · Runtime: 12 s" (0.875rem #6b7280).
+   THE LINE WRAPS (CRITICAL): where it does not fit on one line, it goes on to a second
    line inside the block (`white-space: normal` on the line and everything in it; a break may fall
-   between its three parts or inside the Tokens part). Nothing sticks out of the block and nothing
+   between its two parts or inside the Tokens part). Nothing sticks out of the block and nothing
    scrolls sideways at 360px wide.
 
 SITE INFO: under the card, at least 32px below it, the site info block (SITE INFO below).
