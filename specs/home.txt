@@ -29,7 +29,7 @@ page's content (the games), the site info (SITE INFO below) and the footer.
   site info and footer too).
 
 <header>Play a game, or <a href="https://multiply.by/build-it/">build your own</a></header>
-<tagline>Each game was made by an AI model from a short prompt. Free and open source, no sign-up.</tagline>
+<tagline>Each game was made by an AI model from a short prompt and a detailed open spec. Free and open source, no sign-up.</tagline>
 The header sits above the grid, left-aligned with it, 16px below the menu bar: bold,
 near-black (#111827), ALWAYS ONE LINE (`white-space: nowrap`), its size `min(1.75rem, 4.4vw)` so
 it fits a 360px phone beside the VIDEO BUTTON (about 16px there) and is 1.75rem from 640px up. The header's line ends with the
