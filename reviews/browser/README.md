@@ -16,6 +16,7 @@ And of the build instructions, https://multiply.by/gamify ("Review multiply.by/g
 | Review | Score | Knew whose site it was |
 |--------|-------|------------------------|
 | [Claude Opus 5.6, API](2026-12-25-5-gamify-opus-5.6-api.md) | 9/10 for an AI model, about 5/10 for people | no |
+| [Claude Opus 5.6, API, second run](2026-12-25-6-gamify-opus-5.6-api.md) | 8/10 | no |
 
 The site changed between them, partly because of what they said, and each played different games, so
 the scores don't compare exactly.
