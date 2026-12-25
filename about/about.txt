@@ -118,6 +118,16 @@ and the results come only at the end.</p>
 <a href="https://multiply.by/">front page</a>. The
 <a href="https://multiply.by/progress/">Progress</a> page shows which facts still need work.</p>
 
+<h2>Optimized for learning speed</h2>
+<p>A child who knows the answers can finish a whole game in under a minute: 36 questions, one tap
+each. The next question comes a fifth of a second after a right answer, and no celebration holds it
+up.</p>
+<p>We leave out what needs no memorizing. There is no 1 times table and no 7 × 10, and "up to 12"
+skips 7 × 11, because the answer just repeats the digit. 3 × 7 and 7 × 3 count as one fact, unless
+you choose "both ways" under the games on the <a href="https://multiply.by/">front page</a>.</p>
+<p>The time goes where it's needed: facts missed in earlier games come first, and a wrong answer
+brings the question back at the end.</p>
+
 <h2>A bonus at the end</h2>
 <p>Each themed game ends with a bonus for the child to reach: the whole collection of robots,
 dinosaurs, trains, planes or planets met along the way, each with its picture and facts, or a
