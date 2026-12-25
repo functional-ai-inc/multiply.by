@@ -9,7 +9,9 @@ THE FRAME IS GIVEN AS FINISHED CODE (CRITICAL): SITE FRAME CODE, near the end of
 holds its complete HTML, CSS and JavaScript. Paste those three blocks UNCHANGED (not minified or
 reformatted, no rule left out, even one that does nothing on this page) and fill in only their
 marked slots (the tagline's text, MUTE and RULES on a game page, the SOURCE address, the current
-page). Never write the title band, share menu, menu bar or footer yourself, not even
+page). Each block's first and last comment lines (`/* SITE FRAME SCRIPT ... */`) go INSIDE the
+<style> or <script> with its code: left outside, they become text of the page, which screen
+readers read aloud. Never write the title band, share menu, menu bar or footer yourself, not even
 "the same, but shorter": the descriptions below explain the code.
 
 - PAGE COLUMN: the title band, the menu bar, the page's content and the footer sit in one column:
