@@ -35,7 +35,10 @@ url = f"{site}/{game}/"
 
 EXTRACT = r"""([GAME, ABOVE]) => {
   const visible = e => e && e.getClientRects().length;
-  const grid = [...document.querySelectorAll('.games-grid, #games-grid, #game-grid, .grid-games')].find(visible);
+  const grid = [...document.querySelectorAll('.games-grid, #games-grid, #game-grid, .grid-games')].find(visible)
+    // whatever its class (ChatGPT's Trains, 2026-12-25): the element that holds the games' thumbnails
+    || [...document.querySelectorAll('nav, div, section, ul')].filter(e => visible(e)
+         && e.querySelectorAll('img[src*="/thumbnails/"]').length > 5).pop();
   if (!grid) return {error: 'no games grid on the finish screen'};
   const panel = grid.parentElement;
   const kids = [...panel.children].filter(c => !/^(SCRIPT|TEMPLATE|STYLE)$/.test(c.tagName));
