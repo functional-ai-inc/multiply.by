@@ -83,8 +83,8 @@ shows); the rest at the top is built by make.
     /prompt/), assembled into the root `prompt.txt` (generated, git-ignored; it was tracked while
     the front page was a game, and `selector.md`, its games strip, is in git history). Its grid
     is a "Use https://multiply.by/grid/prompt/" line, with orders.txt. The tiles save the tapped
-    game in localStorage `multiply_last_game` (nothing reads it now). Under the grid (since 2026-12-25): the TABLES CHOICE (2–9, up to 12, up to 20), which adds
-    `?12` or `?20` to the tiles' links and shows that set's scores, kept in localStorage
+    game in localStorage `multiply_last_game` (nothing reads it now). Under the grid (since 2026-12-25): the TABLES CHOICE (2–9, both ways, up to 12, up to 20), which adds
+    `?both`, `?12` or `?20` to the tiles' links and shows that set's scores, kept in localStorage
     `multiply_tables`, and one line with the scoring rules.
   - `grid.md` (tracked; rendered by md-html.py to /grid/prompt/): the games grid and THE SITE'S
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
