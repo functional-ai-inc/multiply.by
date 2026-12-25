@@ -83,7 +83,9 @@ shows); the rest at the top is built by make.
     /prompt/), assembled into the root `prompt.txt` (generated, git-ignored; it was tracked while
     the front page was a game, and `selector.md`, its games strip, is in git history). Its grid
     is a "Use https://multiply.by/grid/prompt/" line, with orders.txt. The tiles save the tapped
-    game in localStorage `multiply_last_game` (nothing reads it now).
+    game in localStorage `multiply_last_game` (nothing reads it now). Under the grid (since 2026-12-25): the TABLES CHOICE (2–9, up to 12, up to 20), which adds
+    `?12` or `?20` to the tiles' links and shows that set's scores, kept in localStorage
+    `multiply_tables`, and one line with the scoring rules.
   - `grid.md` (tracked; rendered by md-html.py to /grid/prompt/): the games grid and THE SITE'S
     ONE LIST OF GAMES (short name, key, address, thumbnail, screenshot): add a new game there.
     Used by the game board (the front page: all twelve, big icons, in one grid with no
@@ -145,7 +147,9 @@ shows); the rest at the top is built by make.
   which every game writes at each answer (game.txt's FACT HISTORY; never cleared by a game's
   reset; since 2026-12-25 a game also deals the facts that need review first, and says "Finished!" and
   "Done", never "You Won!" or "Learned": a guess can finish a game; both when rebuilt; games get it when rebuilt, page-check's `history` notes it missing). The page's "Clear
-  progress" is the only thing that removes it. Built by `make` in `progress/` (Opus via
+  progress" is the only thing that removes it. Its row headers (since 2026-12-25) play ONE TABLE in the base game, `/base/?t7`
+  (game.txt's ONE TABLE: 15 facts, both orders; `?t2` to `?t9`; other games get it when rebuilt).
+  Built by `make` in `progress/` (Opus via
   about/run-claude.py), only when missing, like About.
 - Security (`/security/`, since 2026-12-23; spec `security/page.txt`; in the footer menu only; in the sitemap;
   Build It's security disclosure, headed with the same words as this page since 2026-12-24
