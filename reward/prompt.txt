@@ -10,6 +10,11 @@ divide it into 36 squares and add a square for every right answer.
 
 On the finish page, show a block with the completed certificate.
 
+The certificate is earned with 5 mistakes or fewer. With more, the finish
+page says "Practice your mistakes to earn your certificate" and shows the
+certificate faded, without the award. A practice round with no mistakes
+then earns it. Once earned, it stays earned until a new game starts.
+
 Your deliverable is a playable, standalone index.html file
 that I can download and open in my browser.
 
