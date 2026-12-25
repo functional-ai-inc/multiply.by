@@ -357,6 +357,10 @@ FRAME_JS = r"""top => {
   const abs = a => { try { return new URL(a.getAttribute('href'), here); } catch (e) { return null; } };
   const links = [...document.querySelectorAll('a[href]')].filter(shown);
   const to = test => links.filter(a => { const u = abs(a); return u && test(u); });
+  // a code comment outside its <script> or <style> is page text, read aloud by screen readers (Test, 2026-12-25)
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode());) if (!n.parentElement.closest('script,style,pre,code,textarea,template')
+      && /\/\*|\*\/|SITE FRAME/.test(n.textContent)) out.push('code as page text: ' + n.textContent.trim().slice(0, 60));
   const site = u => /^(www\.)?multiply\.by$/.test(u.hostname);
   if (to(u => site(u) && u.pathname === '/').length < 2) out.push('no logo/title link and GAME BOARD link to https://multiply.by/ (two links to /)');
   if (!to(u => site(u) && u.pathname === '/build-it/').length) out.push('no visible BUILD IT link to https://multiply.by/build-it/');
