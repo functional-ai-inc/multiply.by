@@ -40,7 +40,7 @@ as its finish screen shows them, with the prompt and model that made them.
 |------|--------|------------|
 | [Robot](https://multiply.by/robot/) | [robot/prompt.txt](robot/prompt.txt) | Gemini |
 | [Dinosaurs](https://multiply.by/dino/) | [dino/prompt.txt](dino/prompt.txt) | Claude Fable |
-| [Monster](https://multiply.by/monster/) | [monster/prompt.txt](monster/prompt.txt) | Claude Fable |
+| [Monster](https://multiply.by/monster/) | [monster/prompt.txt](monster/prompt.txt) | Gemini |
 | [Trains](https://multiply.by/trains/) | [trains/prompt.txt](trains/prompt.txt) | ChatGPT |
 | [Planes](https://multiply.by/planes/) | [planes/prompt.txt](planes/prompt.txt) | ChatGPT |
 | [Reward](https://multiply.by/reward/) | [reward/prompt.txt](reward/prompt.txt) | Claude Sonnet |
@@ -48,7 +48,7 @@ as its finish screen shows them, with the prompt and model that made them.
 | [Block Craft](https://multiply.by/blocks/) | [blocks/prompt.txt](blocks/prompt.txt) | Gemini |
 | [Chinese](https://multiply.by/chinese/) | [chinese/prompt.txt](chinese/prompt.txt) | Gemini |
 | [Dot Array](https://multiply.by/dots/) | [dots/prompt.txt](dots/prompt.txt) | Claude Fable |
-| [Test](https://multiply.by/test/) | [test/prompt.txt](test/prompt.txt) | Claude Opus |
+| [Test](https://multiply.by/test/) | [test/prompt.txt](test/prompt.txt) | Gemini |
 | [Base Game](https://multiply.by/base/) | [game.txt](specs/game.txt) | Kimi |
 
 Each game folder has its `prompt.txt`, a `model` file naming the model (and, on an optional line
