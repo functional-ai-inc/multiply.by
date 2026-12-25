@@ -21,7 +21,8 @@ page's content in a card, the site info (SITE INFO below) and the footer.
   scrolls normally.
 
 <header>Progress</header>
-No line of text under the header: the grid speaks for itself.
+<tagline>Tap a number on the left to practise that table.</tagline>
+The tagline is one short line directly under the header: 0.9375rem, gray (#6b7280).
 
 Style:
 - The header and everything below sit in one white card, 12px below the menu bar:
@@ -66,6 +67,12 @@ THE CARD'S CONTENT, under the header
    - the top-left cell "×" (#6b7280); the rest of the first row the column headers 2 to 9, the
      rest of the first column the row headers 2 to 9, as <th> (scope col / row), bold, dark blue
      #1e40af, centered, 0.875rem.
+   - PRACTISE ONE TABLE: each ROW header (the numbers 2 to 9 on the left, not the column headers)
+     holds a link that plays that table in the Base Game:
+     <a class="table-link" href="https://multiply.by/base/?t7" title="Practise the 7 times table" aria-label="Practise the 7 times table">7</a>
+     (its own number in all four places). The link fills its cell and looks like a button: white,
+     1px solid #2563eb border, 8px rounded corners, bold #1e40af number centered; light blue
+     (#eff6ff) on hover; a 2px #2563eb outline on keyboard focus.
    - each other cell, row R and column C, is a <td> for the fact with factors R and C (the same
      fact for R x C and C x R: the grid is symmetric), showing the product R x C, centered, bold,
      square (`aspect-ratio: 1`), 8px rounded corners, about 1rem (0.875rem on phones), coloured by
@@ -78,7 +85,7 @@ THE CARD'S CONTENT, under the header
    - each cell has a `title` and an `aria-label` that say the fact, its status and its last answers,
      e.g. "3 x 7 = 21: practicing, last answers: wrong, right" (its last 4 answers at most,
      oldest first) or "6 x 8 = 48: new, not answered yet"
-     (the smaller factor first). The cells are not links or buttons: nothing happens on a tap.
+     (the smaller factor first). The fact cells are not links or buttons: nothing happens on a tap.
    - The grid fits the card at 360px wide with no sideways scrolling.
 3. SUMMARY, 12px under the grid, 0.9375rem #374151: "Mastered: M of 36 · Practicing: P · Needs
    review: N · New: W" (the numbers bold).
