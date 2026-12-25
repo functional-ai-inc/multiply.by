@@ -202,7 +202,9 @@ shows); the rest at the top is built by make.
   `reviews/review.py` (`make review` in `reviews/`, only by hand, about $0.35; `ONLY=site` or
   `gamify` for one, or a model's name as in security/) uses security/check.py's code and, like it, sends only the prompt and the live
   page it names (/gamify; the front page), no game's page, and writes `reviews/results.json`
-  (`checks`, one entry for each block). Its `verdict()` cuts the verdict out of a review. The page is
+  (`checks`, one entry for each block; since later on 2026-12-25 also `PLAYED`, between the two: the
+  best-sounding Opus review (owner), from `reviews/browser/`, which keeps every review by a model
+  that opened the site's pages, whole; `review.py results.json played` puts it in, no model). Its `verdict()` cuts the verdict out of a review. The page is
   built by `make` in `reviews/`, only when missing.
 - About: `make` in `about/` (Opus via `about/run-claude.py`: Anthropic API here, OpenRouter if that fails).
 - Catalog (`/catalog/`, since 2026-12-11; spec `catalog/page.txt`, menu item CATALOG, current there):
