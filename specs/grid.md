@@ -47,8 +47,9 @@ Build the grid exactly as this file describes. The page that uses it says which 
   script makes the tiles): the page reads nothing from the games (no fetch). The pictures are the
   only files the grid loads.
 - LAST GAME: a tap on a tile (a `click` listener on each tile; the link opens the game as usual)
-  saves the game's KEY in localStorage under `multiply_last_game` (in try/catch: if storage fails,
-  the link still opens the game).
+  saves the game's KEY in the browser's storage under `multiply_last_game`: in a game with
+  `safeStorage.setItem`, on a page without `safeStorage` with `localStorage` in try/catch (if
+  storage fails, the link still opens the game).
 
 ## The games
 

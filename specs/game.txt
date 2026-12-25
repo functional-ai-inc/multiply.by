@@ -188,9 +188,10 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   `window.localStorage` throws a SecurityError (or it is null), which would crash the game. The game
   MUST stay fully playable when storage is unavailable; progress is simply not kept.
 
-  - In the <head>, in a small plain <script> placed IMMEDIATELY BEFORE the first other <script> tag,
-    define a global object `window.safeStorage` with four methods: getItem(key), setItem(key,
-    value), removeItem(key), and keys(). It behaves like localStorage, with these guarantees:
+  - In the <head>, in a small plain <script> placed after the word list's script (see WORD LIST AT
+    THE TOP OF THE PAGE) and before every other <script>, define a global object
+    `window.safeStorage` with four methods: getItem(key), setItem(key, value), removeItem(key), and
+    keys(). It behaves like localStorage, with these guarantees:
       * Every touch of `window.localStorage` (including merely reading the property) is wrapped in
         try/catch. If storage is missing or throws, the method quietly carries on.
 
