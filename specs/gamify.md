@@ -385,6 +385,12 @@ Use the base file's own names, so the building model ties your changes to its co
   - `wrongAnswers(fact)` returns three distractors. The rules: same parity as the answer, "SAME
     LAST DIGIT" when a factor is 10 or more, and the right answer as likely to be
     the smallest as the largest of the four wherever the numbers allow it.
+  - A MISSING FACTOR question ("3 x ? = 12"; CRITICAL): the answers are factors, small numbers, so the
+    base rule's candidates don't fit and this replaces its steps 1 and 2. ans = the missing factor.
+    Candidates: every whole number from 1 to 12 (to 16 in Up to 12, to 24 in Up to 20) except ans,
+    in BELOW and ABOVE, nearest first. When the factor shown is odd, keep only those as odd or even as
+    ans; when it is even, keep them all. Not SAME LAST DIGIT (2, 22 and 32 beside 12 give it away).
+    Then steps 3 and 4 as they are. For "4 x ? = 28": BELOW 6, 5, 4 and ABOVE 8, 9, 10.
 - Screen:
   - The top row holds the question card, the PROGRESS BAR and the INDICATORS: `#ind-score`,
     `#ind-learned`, `#ind-mistakes` and `#ind-time`. KEEP ALL FOUR ELEMENTS
