@@ -64,38 +64,40 @@ server except those pictures (and the promo video, only when its player is opene
 
 THE TABLES CHOICE (for parents: which times tables the games ask)
 - One quiet line UNDER the grid, 16px below it, centered in the page column, on every screen size:
-  <div id="tables-choice" role="radiogroup" aria-label="Tables"><span>Tables:</span><button type="button" role="radio" data-set="">2–9</button><button type="button" role="radio" data-set="12">up to 12</button><button type="button" role="radio" data-set="20">up to 20</button><a href="https://multiply.by/progress/">one table</a></div>
+  <div id="tables-choice" role="radiogroup" aria-label="Tables"><span>Tables:</span><button type="button" role="radio" data-set="">2–9</button><button type="button" role="radio" data-set="both">both ways</button><button type="button" role="radio" data-set="12">up to 12</button><button type="button" role="radio" data-set="20">up to 20</button><a href="https://multiply.by/progress/">one table</a></div>
   `display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px;`,
-  0.9375rem, "Tables:" in gray (#6b7280). "Tables:" and the three buttons always stay on one line at 360px; the link may
-  go to the next line there.
+  0.9375rem, "Tables:" in gray (#6b7280). At 360px it takes two lines at most, centered, and no button's words
+  break; from 640px up, one line.
 - The buttons are plain words: no background, a transparent 1px border, 999px rounded corners,
-  `padding: 6px 12px; min-height: 36px; font: inherit; cursor: pointer;`, dark blue #1e40af,
+  `white-space: nowrap; padding: 6px 12px; min-height: 36px; font: inherit; cursor: pointer;`, dark blue #1e40af,
   underlined on hover, a visible focus outline. The current one (`aria-checked="true"`, the others
   "false"): bold, not underlined; 2–9 (the usual set) with a #d1d5db border and #111827 text;
-  up to 12 or up to 20 with white text on #2563eb, so an unusual set is easy to notice.
+  both ways, up to 12 or up to 20 with white text on #2563eb, so an unusual set is easy to notice.
 - "one table" is an ordinary link to the Progress page, where a child taps a number to practise that
   table; not a choice of this line (no role, never checked): the buttons' size, padding and dark
   blue, underlined on hover.
-- WHAT IT DOES: with 12 or 20 chosen, every tile's link gets `?12` or `?20` after its address
+- WHAT IT DOES: with another set chosen, every tile's link gets `?both`, `?12` or `?20` after its address
   (https://multiply.by/robot/?12), which opens the game with that set; with 2–9 the plain
   address. The tiles' score lines show the chosen set: the storage keys use STORAGE NAME + the set
   (`openlang_Math_robot12_best_score`, `openlang_Math_robot12_progress`; nothing added for 2–9),
   and a tile not played in that set shows its empty line. A tap changes the links, the score lines and
   `aria-checked` at once: no page load, and the tiles don't move.
-- The choice is kept in localStorage under `multiply_tables` ("12" or "20"; removed for 2–9), in
+- The choice is kept in localStorage under `multiply_tables` ("both", "12" or "20"; removed for 2–9), in
   try/catch; read when the page opens, before the tiles are shown, and again on `pageshow`. Any
   other value, or blocked storage: 2–9.
 - SCORING, one line of text 4px under the choice, centered, 0.875rem, gray (#6b7280), 16px of space
   below it: <p id="scoring">Right answer: 10 points. Wrong answer: −5. Perfect score: 360.</p>
-  The number follows the chosen set, changed with it: 360 for 2–9, 480 for up to 12, 1160 for up
-  to 20 (10 points for each question of the set). On a phone it may take two lines. No heading and no box.
-- No other set and no explanation here (the games' own "Tables" choice, in their rules, has them).
+  The number follows the chosen set, changed with it: 360 for 2–9, 640 for both ways, 480 for up
+  to 12, 1160 for up to 20 (10 points for each question of the set). On a phone it may take two lines. No heading and no box.
+  With both ways chosen, and only then, the line starts with what it means: "Both ways: 7 × 3 as
+  well as 3 × 7.", followed by the same sentences.
+- No other set and no other explanation here (the games' own "Tables" choice, in their rules, has them).
 
 CHECKS
-- The Tables choice is under the last tile, its three buttons on one line at 360px; "one table"
+- The Tables choice is under the last tile, in two lines at most at 360px; "one table"
   opens https://multiply.by/progress/; "up to 12" adds `?12` to all
   twelve links and survives a reload; "2–9" takes it away again. The scoring line's perfect score
-  is 360, 480 or 1160 with the set.
+  is 360, 640, 480 or 1160 with the set.
 - The grid's checks for the games page (https://multiply.by/grid/prompt/).
 - The header's "build your own" opens https://multiply.by/build-it/. The header is one line at
   all four sizes, nothing cut off (its scrollWidth is not more than its clientWidth). The tagline shows at

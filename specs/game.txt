@@ -15,7 +15,9 @@ Then these 72 (ids 49 to 120):
 7 x 19, 9 x 15, 8 x 17, 7 x 20, 8 x 18, 9 x 16, 8 x 19, 9 x 17, 8 x 20, 9 x 18, 9 x 19, 9 x 20
 (The first 48 are the 2 to 9 times tables, 11 x 11 and the 12 times table, ordered by product;
 the 72 after them are the 11 and 13 to 20 times tables, times 2 to 9, ordered by product. The 10
-times table and times 1 are left out on purpose: those facts are easy. Keep this order: saved
+times table and times 1 are left out on purpose: those facts are easy. So are 2 x 11 to 9 x 11 in
+the first 48, the "up to 12" set: the answer only repeats the digit (7 x 11 = 77), so there is
+nothing to memorize, and the game spends no time on obvious questions. Keep this order: saved
 progress refers to the ids.)
 
 Dataset Fields: id | text (the multiplication, e.g. "7 x 8") | answer (the product as digits, e.g.
