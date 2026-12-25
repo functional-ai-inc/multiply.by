@@ -55,7 +55,8 @@ PHONE = [
     # Then "Make your own game" and "Learned everywhere", the next two on the page (the card ends
     # after them).
     ("02-about-more", "/about/", 0, ".more",
-     "#a-bonus-at-the-end, #a-bonus-at-the-end ~ * { display: none !important; }", "main"),
+     "#memorization-and-teaching, #memorization-and-teaching ~ *,"
+     " #a-bonus-at-the-end, #a-bonus-at-the-end ~ * { display: none !important; }", "main"),
     # Build It's first game card, drawn smaller so its whole prompt fits. (By the card's own id,
     # which the site's links use: each build names the grid around the cards its own way.)
     ("03-build-it", "/build-it/", 0, "#robot", None, "#robot", 560),
