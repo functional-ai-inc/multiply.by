@@ -27,7 +27,7 @@ written (with GAMES-GRID and ORDERS, which it refers to). Otherwise:
      inside the page, or make the navigation "self-contained": a game page without them is a
      broken page on the site.
    - Set `CONFIG.GAME` to the new game's short name (letters, digits, `-` and `_`), e.g.
-     `monster`. The game saves the player's progress under this name. Without a name of its own,
+     `pirates`. The game saves the player's progress under this name. Without a name of its own,
      it would share, and overwrite, the original game's progress. A game that is in the games
      grid's list (GAMES-GRID, "The games") uses ITS OWN row's Storage name, e.g. `friendly-monster`
      for Monster; a new game takes a name that no row uses. WHICH IT IS (CRITICAL): you are often
@@ -270,7 +270,8 @@ last row of the game screen: the Game details button is not on it, but at the en
   centered column with the mascot, as large as fits (`flex: 1; min-height: 0; width: 100%`), and
   the Points under it.
 - NAME THE MAIN PICTURE: the one element that shows the game's main picture (the mascot, the
-  vehicle, the scene: an <img>, <svg> or <div>) has `id="main-picture"`, in every build. The site
+  vehicle, the scene: an <img>, <svg> or <div>) has `id="main-picture"`, in every build. (Only
+  a game published on multiply.by needs it, but it does no harm in any other.) The site
   makes its small pictures of each game (the front page's strip, the Build It page) from that
   element, so the id must not change from one build to the next. It holds only the picture: no
   labels, points or buttons over it inside the element.
@@ -468,8 +469,8 @@ Use the base file's own names, so the building model ties your changes to its co
     (`https://multiply.by/build-it/`, as in the base file). Never rewrite, shorten, minify or restyle them, and never merge them with the
     game's own CSS or script: the game's CSS never names the frame's ids and classes (a new look
     for the game area is fine; the frame keeps its own). Four builds redrew the frame from its
-    descriptions, and one broke the phone and tablet menu. The page is checked against the
-    blocks, and a page whose frame differs is not published.
+    descriptions, and one broke the phone and tablet menu. (For a game
+    published on multiply.by only: the site tests the frame's links and menu first.)
   - The TITLE BAND is `<h1><a id="tagline" href="https://multiply.by/"><strong>Multiply.by:</strong>
     ...</a></h1>`, sized to fit by `fitTagline()` (no share icon on a game). A gamified
     game changes the tagline's text, never its link: it always opens the main game,

@@ -133,6 +133,8 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 
 ## On the games page
 
+(Only for the site's own front page: skip this section when you build a game.)
+
 - TILES: all twelve games, in the order of ORDERS (https://multiply.by/specs/orders.txt), in ONE
   grid, `<nav class="games-grid" aria-label="Games">`: no groups, no headings between the tiles.
 - SCORE LINE: under the picture, ONE line with the game's best score and the current game's
