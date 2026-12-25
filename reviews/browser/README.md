@@ -11,5 +11,11 @@ Each is here whole, criticism included, with its prompt and how it was run.
 | [Claude Opus 5.6, API](2026-12-25-3-opus-5.6-api.md) | 8.5/10 | no |
 | [Claude Fable 5.2, OpenRouter](2026-12-25-4-fable-5.2-openrouter.md) | about 8/10 | no |
 
+And of the build instructions, https://multiply.by/gamify ("Review multiply.by/gamify. Include a verdict."):
+
+| Review | Score | Knew whose site it was |
+|--------|-------|------------------------|
+| [Claude Opus 5.6, API](2026-12-25-5-gamify-opus-5.6-api.md) | 9/10 for an AI model, about 5/10 for people | no |
+
 The site changed between them, partly because of what they said, and each played different games, so
 the scores don't compare exactly.
