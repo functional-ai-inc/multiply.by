@@ -730,6 +730,12 @@ def check_game(browser, url):
             if k != n:
                 out.append(f"{arg or 'no argument'}: {k} facts, not {n}")
             p.close()
+        # ONE TABLE (game.txt, since 2026-12-25): a note in a game built before.
+        p = Page(browser).open(url.split("?")[0] + "?t7")
+        k = p.pg.evaluate("() => { try { return FACTS.map(f => f.text).join() } catch (e) { return '' } }").split(",")
+        if len(k) != 15 or not all("7" in f.split(" x ") for f in k):
+            (out.append if "/base/" in url else notes.append)("?t7 is not the 15 facts of the 7 times table")
+        p.close()
         return out
 
     def storage():
@@ -959,6 +965,51 @@ def board_video(pg, w):
         "button", name=re.compile("watch the video", re.I)).first.click())
 
 
+def board_tables(browser, url):
+    """THE TABLES CHOICE in home.txt (since 2026-12-25): under the grid; it sets the tiles' links
+    and score lines to a set, and is remembered."""
+    out = []
+    ctx = browser.new_context(viewport={"width": 360, "height": 640})
+    pg = ctx.new_page()
+    pg.goto(url, wait_until="networkidle")
+    hrefs = lambda: pg.evaluate("() => [...document.querySelectorAll('a.game-tile')].map(a => new URL(a.href).search)")
+    pick = lambda name: pg.get_by_role("radio", name=name).click()
+    pg.evaluate("""() => { localStorage.setItem('openlang_Math_robot_best_score', '111');
+      localStorage.setItem('openlang_Math_robot12_best_score', '222'); }""")
+    pg.reload(wait_until="networkidle")
+    if pg.get_by_role("radio", name="up to 12").count() != 1:
+        ctx.close()
+        return ["no Tables choice (2–9, up to 12, up to 20) under the grid"]
+    place = pg.evaluate("""() => { const c = document.getElementById('tables-choice').getBoundingClientRect(),
+      b = [...document.querySelectorAll('#tables-choice [role=radio]')].map(e => Math.round(e.getBoundingClientRect().top)),
+      t = Math.max(...[...document.querySelectorAll('a.game-tile')].map(e => e.getBoundingClientRect().bottom));
+      return {under: c.top >= t, line: new Set(b).size === 1, inside: c.left >= 0 && c.right <= innerWidth}; }""")
+    out += [f"the Tables choice is not {k}" for k, v in (("under the grid", place["under"]), ("on one line", place["line"]),
+                                                          ("inside the screen", place["inside"])) if not v]
+    robot = lambda: pg.locator("a.game-tile[href*='/robot/']").inner_text()
+    if set(hrefs()) != {""} or "111" not in robot():
+        out.append("2–9 is not the set at first (plain links, its best scores)")
+    scoring = lambda: pg.evaluate("() => (document.getElementById('scoring') || {innerText: ''}).innerText")
+    if "360" not in scoring():
+        out.append("no scoring line with the perfect score, 360")
+    for name, q, best, perfect in (("up to 20", "?20", None, "1160"), ("up to 12", "?12", "222", "480")):
+        pick(name)
+        if perfect not in scoring():
+            out.append(f"{name}: the scoring line does not say {perfect}")
+        if set(hrefs()) != {q}:
+            out.append(f"{name}: links end {sorted(set(hrefs()))}, not {q}")
+        if (best and best not in robot()) or "111" in robot():
+            out.append(f"{name}: the tile does not show that set's best score")
+    pg.reload(wait_until="networkidle")
+    if set(hrefs()) != {"?12"}:
+        out.append("up to 12 is forgotten after a reload")
+    pick("2–9")
+    if set(hrefs()) != {""} or "111" not in robot():
+        out.append("2–9 does not take the set away again")
+    ctx.close()
+    return out
+
+
 LOADED_JS = """() => document.querySelectorAll('video').length > 0 ||
   performance.getEntriesByType('resource').some(e => /promo\\.(mp4|webm|jpg|vtt)/.test(e.name))"""
 
@@ -1081,6 +1132,7 @@ def check_board(browser, url):
     if gw < 850:
         fails.append(f"1000x700: the grid is only {round(gw)}px wide")
     p.close()
+    fails += [f"tables: {x}" for x in board_tables(browser, url)]
     if not ONLY or "video" in ONLY:
         fails += [f"video: {x}" for x in footer_video(browser, url)]
     if not ONLY or "frame" in ONLY:
