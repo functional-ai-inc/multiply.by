@@ -989,6 +989,8 @@ def board_tables(browser, url):
     robot = lambda: pg.locator("a.game-tile[href*='/robot/']").inner_text()
     if set(hrefs()) != {""} or "111" not in robot():
         out.append("2–9 is not the set at first (plain links, its best scores)")
+    if not pg.locator("#tables-choice a[href='https://multiply.by/progress/']").count():
+        out.append('no "one table" link to Progress')
     scoring = lambda: pg.evaluate("() => (document.getElementById('scoring') || {innerText: ''}).innerText")
     if "360" not in scoring():
         out.append("no scoring line with the perfect score, 360")
