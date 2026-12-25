@@ -94,7 +94,7 @@ NAMES = {"claude-fable-5-2": "Claude Fable 5.2", "claude-opus-5-5": "Claude Opus
          "gemini-4-carbon": "Gemini 4 Carbon", "gemini-4-neon": "Gemini 4 Neon",
          "gemini-4-hydrogen": "Gemini 4 Hydrogen", "gemini-4-argon": "Gemini 4 Argon",
          "gpt-6.1-terra": "GPT-6.1 Terra", "gpt-6.1-terra-pro": "GPT-6.1 Terra Pro",
-         "gpt-6.2-astra": "GPT-6.2 Astra", "gpt-6.2-sol": "GPT-6.2 Sol",
+         "gpt-6.3-astra": "GPT-6.3 Astra", "gpt-6.2-astra": "GPT-6.2 Astra", "gpt-6.2-sol": "GPT-6.2 Sol",
          "kimi-k3.1-pro": "Kimi K3.1 Pro"}
 model = effort = chat = ""
 try:
