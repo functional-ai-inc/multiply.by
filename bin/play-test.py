@@ -96,7 +96,7 @@ STATE = """() => {
   };
   return {q: QSUM, a: b.map(ans),
           enabled: b.filter(x => !x.disabled).length,
-          won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
+          won: (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))};
 }""".replace("QSUM", QSUM_JS)
 
 
@@ -173,7 +173,7 @@ def right_answer(q):
 # its 2026-12 rebuild). It is not the next question: wait for that.
 SOLVED_GONE = """() => { const q = document.querySelector('#question, #question-text');
   return !/\\d+\\s*[x×÷]\\s*\\d+\\s*=\\s*\\d+/.test(q ? q.innerText : '')
-    || /you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))); }"""
+    || /you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))); }"""
 
 
 def settle(pg):
@@ -330,6 +330,7 @@ def tap_details(pg):
         return "no RULES item to reach the Game details button"
     rules.first.click(timeout=5000)
     pg.wait_for_timeout(400)
+    btn.scroll_into_view_if_needed(timeout=5000)  # How to Play may scroll on a low screen
     if not btn.evaluate(VISIBLE_JS):
         return "no visible Game details button (#pause-btn) at the end of How to Play"
     btn.click(timeout=5000)
@@ -375,7 +376,7 @@ def pause_check(pg):
 
 
 def s_won_check(pg):
-    return pg.evaluate("() => (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))")
+    return pg.evaluate("() => (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))")
 
 
 def play(browser, url, n):
@@ -448,7 +449,7 @@ def play(browser, url, n):
                 """old => { const q = document.querySelector('#question, #question-text');
                   const a = [...document.querySelectorAll('#answers button')].map(x => x.innerText.trim().split(String.fromCharCode(10)).pop().trim()).join('|');
                   return QSUM !== old.q || a !== old.a.join('|')
-                         || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label')))); }""".replace("QSUM", QSUM_JS),
+                         || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label')))); }""".replace("QSUM", QSUM_JS),
                 arg=s, timeout=10000)
         except Exception as e:
             if move == 1:
@@ -462,7 +463,7 @@ def play(browser, url, n):
                 s = pg.evaluate(STATE)
                 answer(right)
                 pg.wait_for_function("old => " + QSUM_JS + " !== old.q"
-                                     " || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('a[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))",
+                                     " || (/you won|play again/i.test(document.body.innerText) || [...document.querySelectorAll('[aria-label]')].some(a => a.offsetParent && /play again/i.test(a.getAttribute('aria-label'))))",
                                      arg=s, timeout=10000)
             except Exception:
                 problem = (f"FROZE at move {move}: {s['q']!r} {s['a']} after a "

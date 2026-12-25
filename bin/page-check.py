@@ -285,8 +285,11 @@ def boxes_inside(pg):
 
 
 GRID_JS = """() => {
-  const out = [], tiles = [...document.querySelectorAll('a.game-tile')];
-  if (!tiles.length) return ['no games grid (no a.game-tile tiles)'];
+  // the tiles by what they are, whatever their class (ChatGPT's Trains, 2026-12-25: a.tile, and this
+  // game's own a <button>): links or buttons with one of the games' thumbnails in them
+  const out = []; let tiles = [...document.querySelectorAll('a.game-tile')];
+  if (tiles.length < 12) tiles = [...document.querySelectorAll('a, button')].filter(e => e.querySelector('img[src*="/thumbnails/"]'));
+  if (!tiles.length) return ['no games grid (no links with the site thumbnails)'];
   if (tiles.length !== 12) out.push(tiles.length + ' tiles, not 12');
   const grid = tiles[0].parentElement, gr = grid.getBoundingClientRect();
   const cols = new Set(tiles.map(t => Math.round(t.getBoundingClientRect().left))).size;
@@ -297,7 +300,8 @@ GRID_JS = """() => {
   if (document.scrollingElement.scrollWidth > innerWidth + 1) out.push('the page scrolls sideways');
   const NAMES = ['Monster', 'Trains', 'Dinosaurs', 'Robot Workshop', 'Planes', 'Planets', 'Chinese',
                  'Block Craft', 'Evolution', 'Test', 'Dot Array', 'Base Game', 'Reward'];
-  const me = tiles.find(t => { try { return new URL(t.href, location.href).pathname === location.pathname; } catch (e) { return false; } });
+  const me = tiles.find(t => t.href ? new URL(t.href, location.href).pathname === location.pathname
+    : (t.querySelector('img') || t).outerHTML.includes('/thumbnails/' + location.pathname.split('/')[1] + '-thumbnail'));
   let noPic = 0, badSrc = [], badBox = [], text = [], badLabel = [];
   tiles.forEach(t => {
     const img = t.querySelector('img');
@@ -901,7 +905,7 @@ OWN_PICS_JS = """name => {
   let box = head.parentElement;
   while (box && box !== document.body && !box.querySelector('img, svg, canvas')) box = box.parentElement;
   // a block with no pictures of its own: the climb reached the games grid's (Test's "Why a Test?")
-  if (!box || box === document.body || box.querySelector('a.game-tile')) return '';
+  if (!box || box === document.body || box.querySelector('a.game-tile, a img[src*="/thumbnails/"]')) return '';
   const bw = box.getBoundingClientRect().width;
   const pics = [...box.querySelectorAll('img, svg, canvas')].filter(e => !e.parentElement.closest('svg'))
     .map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 24);
