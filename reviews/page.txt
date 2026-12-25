@@ -39,14 +39,14 @@ page's content in a card, the site info (SITE INFO below) and the footer.
   column, for the title band, menu bar, site info and footer too).
 
 <header>AI Reviews of Multiply.by</header>
-<tagline>Reviews by Gemini 4 Carbon, the most enthusiastic of the models we asked. It read the front page and /gamify; it didn't play the games. Claude and ChatGPT liked it too, with more reservations. Try the prompts in your own chatbot.</tagline>
+<tagline>The most favorable reviews we got from Gemini 4 Carbon and Claude Opus 5.6. <a href="https://github.com/functional-ai-inc/multiply.by/tree/main/reviews/browser">All reviews by models that opened the site in a browser</a>, less favorable ones included, are on GitHub. Try the prompts in your own chatbot.</tagline>
 
 Style:
 - The header and everything below sit in one white card, 12px below the menu bar, the page
   column's width with a 12px margin at the sides: 1px solid #e5e7eb border, 12px rounded corners,
   soft shadow (0 1px 3px rgba(0,0,0,0.1)), padding about 20px (12px on phones).
 - Header: bold, about 1.75rem, near-black (#111827). The tagline directly under it (it may wrap
-  on phones): normal weight, slightly smaller than body text, muted gray (#6b7280).
+  on phones): normal weight, slightly smaller than body text, muted gray (#6b7280), its link dark blue (#1e40af), underlined on hover and keyboard focus.
 - Body text near-black (#111827), line-height 1.5.
 
 WHERE THE REVIEWS COME FROM
@@ -54,12 +54,12 @@ A tool on the site asks the model and saves its reviews in one file, which the p
 time it opens: `fetch('/reviews/results.json', { cache: 'no-cache' })`. Nothing is sent anywhere.
 It is JSON, e.g.
   {"checks": [
-    {"prompt": "Review multiply.by. Include a verdict.",
+    {"prompt": "Review multiply.by. Include a verdict.", "note": "Read the front page; didn't play the games.",
      "results": [{"model": "Gemini 4 Carbon", "verdict_html": "<p>A careful build spec ...</p>\n",
                   "full_html": "<h2>What works</h2>\n<ul>\n<li>...</li>\n</ul>\n<h2>Verdict</h2>\n<p>...</p>\n"}]},
     {"prompt": "Review multiply.by/gamify. Include a verdict.", "results": [...]}]}
   (the file has other values too: the page does not use or show them).
-- `checks` has one entry for each prompt, in the order to show them (two now; show as many as there
+- `checks` has one entry for each prompt, in the order to show them (three now, the first two with the same prompt; show as many as there
   are). Each entry is shown as A BLOCK (below), all in the one card.
 - `results` holds one entry, the model's review: use the first.
 - `verdict_html` is the verdict of the model's review and `full_html` its whole review, both as HTML
@@ -72,7 +72,7 @@ It is JSON, e.g.
 
 THE CARD'S CONTENT, under the header and tagline: one BLOCK for each entry of `checks`, one under the
 other, all built by the same code and looking the same. Each is a <section> whose accessible name is
-its prompt. Between two blocks: 32px of space, a 1px solid #e5e7eb line across the card, 24px of space.
+its model and prompt. Between two blocks: 32px of space, a 1px solid #e5e7eb line across the card, 24px of space.
 In this section `prompt` and `results` are the block's own entry's; every copy button
 copies its own block's prompt. In each block:
 1. THE PROMPT (the first block's 20px under the tagline):
@@ -95,14 +95,18 @@ copies its own block's prompt. In each block:
      `aria-live="polite"` element hidden from sight says "Copied".
 2. THE VERDICT, 16px under THE PROMPT. No table, and nothing else is shown: no tokens, time, cost,
    effort or date.
-   - No label or heading above the box: no word "Verdict".
+   - WHOSE REVIEW, one line between the prompt box and the review box, 16px under the prompt box: the
+     result's `model` in bold #111827, then, where the entry has a `note`, " · " and the note in
+     #6b7280; 0.875rem, it may wrap. Example: "Claude Opus 5.6 · Played three of the games in a
+     browser." It is always there, whichever text the box shows.
+   - No other label or heading above the box: no word "Verdict".
    - THE TOP SHOW LESS: while the whole review is open, and only then, a second "Show less" button
      above the box, at its right edge, 6px over it, with the same look as the button under the box and
      doing exactly the same, so a long review can be closed from its top as well as its bottom. While
      the verdict shows it is hidden (`hidden`, really not displayed) and takes no room. When it closes
      the review, the keyboard focus goes to the "Full review" button under the box, without scrolling
      (`focus({ preventScroll: true })`).
-   - THE REVIEW BOX, 16px under the prompt box (under the top Show less while that shows): a <div>
+   - THE REVIEW BOX, 6px under the line WHOSE REVIEW (under the top Show less while that shows): a <div>
      with a 1px solid #e5e7eb border, 8px rounded corners, white background and padding 12px 16px (10px 12px on phones), as wide as the prompt box
      and as tall as its text (no height limit; nothing scrolls up and down inside it). When the page
      opens it shows `verdict_html`.
@@ -128,7 +132,7 @@ THE FOOTNOTE, the last thing in the card, under the last block: 32px of space, a
 across the card, 16px of space, then one paragraph (0.875rem, line-height 1.5, #6b7280, its first words
 "Using Gemini 4 Carbon:" bold), at most 46rem wide, aligned left. It is fixed text, there while the
 file is loading and when it cannot be read too. Exactly:
-<p id="carbon-note"><strong>Using Gemini 4 Carbon:</strong> it is Google's most capable model, handy for an occasional big task. Without a subscription, you can pay for what you use in <a href="https://aistudio.google.com/prompts/new_chat?model=gemini-4-carbon" target="_blank" rel="noopener">Google AI Studio</a>: set up billing (usually a $5 minimum), choose Gemini Carbon in a new chat, and turn on URL context so it can read web pages. The two reviews above cost about 32 cents together.</p>
+<p id="carbon-note"><strong>Using Gemini 4 Carbon:</strong> it is Google's most capable model, handy for an occasional big task. Without a subscription, you can pay for what you use in <a href="https://aistudio.google.com/prompts/new_chat?model=gemini-4-carbon" target="_blank" rel="noopener">Google AI Studio</a>: set up billing (usually a $5 minimum), choose Gemini Carbon in a new chat, and turn on URL context so it can read web pages. Its two reviews above cost about 32 cents together.</p>
 The link is dark blue (#1e40af), underlined on hover and keyboard focus.
 
 SITE INFO: under the card, at least 32px below it, the site info block (SITE INFO below).

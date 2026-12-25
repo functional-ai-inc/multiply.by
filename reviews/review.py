@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Ask AI models (MODELS) to review Multiply.by: the prompts and pages in PAGES.
+"""Ask AI models (MODELS) to review Multiply.by: the prompts and pages in PAGES. Between them the page
+also shows PLAYED, a saved review (browser/) by a model that played the games; "review.py OUT played"
+only puts that one in and asks no model.
 
 Usage: review.py [OUT [NAME ...]]   (default results.json, beside this file; written whole or not at all)
 
@@ -25,6 +27,18 @@ MODELS = [m for m in check.MODELS if m[0] == "Gemini 4 Carbon"]
 PAGES = [("site", "Review multiply.by. Include a verdict.", "https://multiply.by", 20000),
          ("gamify", "Review multiply.by/gamify. Include a verdict.", "https://multiply.by/gamify", 50000)]
 
+NOTES = {"site": "Read the front page; didn't play the games.", "gamify": "Read the whole page; didn't build a game."}
+# The saved review shown after the first block (owner, 2026-12-25: the best-sounding Opus review).
+PLAYED = ("browser/2026-12-25-3-opus-5.6-api.md", "Claude Opus 5.6", "Review multiply.by. Include a verdict.",
+          "Played three of the games in a browser; wasn't told whose site it is.")
+
+
+def played():
+    """PLAYED as an entry of `checks`: the review is the file's text after its first rule."""
+    path, model, prompt, note = PLAYED
+    answer = open(os.path.join(HERE, path), encoding="utf-8").read().split("\n---\n", 1)[1].strip()
+    return {"key": "played", "prompt": prompt, "note": note, "results": [
+        {"model": model, "answer": answer, "verdict_html": check.to_html(verdict(answer)), "full_html": check.to_html(answer)}]}
 
 
 def plain_math(answer):
@@ -103,23 +117,26 @@ def review(key, prompt, address, least, old, only, api, defaults):
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "results.json")
     names = sys.argv[2:]
-    known = [p[0] for p in PAGES] + [m[0] for m in MODELS]
+    known = [p[0] for p in PAGES] + [m[0] for m in MODELS] + ["played"]
     for name in names:
         if name not in known:
             sys.exit('review.py: no page or model "%s": %s' % (name, ", ".join(known)))
     keys = [p[0] for p in PAGES if p[0] in names]
     only = [m[0] for m in MODELS if m[0] in names]
     saved = {c["key"]: c for c in json.load(open(out, encoding="utf-8"))["checks"]} if names else {}
-    api = check.api_key()
-    defaults = check.default_efforts()
     asked = [p for p in PAGES if not keys or p[0] in keys or "results" not in saved.get(p[0], {})]
+    if names == ["played"]:
+        asked = []
+    api, defaults = (check.api_key(), check.default_efforts()) if asked else (None, None)
+    new = {}
     try:
-        with concurrent.futures.ThreadPoolExecutor(len(asked)) as ex:
+        with concurrent.futures.ThreadPoolExecutor(max(1, len(asked))) as ex:
             new = {c["key"]: c for c in ex.map(lambda p: review(*p, saved.get(p[0]), only, api, defaults), asked)}
     except RuntimeError as e:  # any failure stops the run
         sys.exit("review.py: %s\nnothing written" % e)
     with open(out + ".tmp", "w", encoding="utf-8") as f:
-        json.dump({"checks": [new.get(p[0]) or saved[p[0]] for p in PAGES]}, f, ensure_ascii=False, indent=1)
+        checks = [dict(new.get(p[0]) or saved[p[0]], note=NOTES[p[0]]) for p in PAGES]
+        json.dump({"checks": checks[:1] + [played()] + checks[1:]}, f, ensure_ascii=False, indent=1)
         f.write("\n")
     os.replace(out + ".tmp", out)
 

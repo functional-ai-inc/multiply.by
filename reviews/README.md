@@ -2,7 +2,7 @@
 
 The Reviews page, https://multiply.by/reviews/: what one AI model, Gemini 4 Carbon, answers to
 "Review multiply.by. Include a verdict." and to "Review multiply.by/gamify. Include a verdict."
-Each block shows the prompt and the review's verdict, with a "Full
+Between the two, a review by Claude Opus 5.6, which played three of the games. Each block shows the prompt and the review's verdict, with a "Full
 review" link that shows the whole review.
 
 - `page.txt`: its spec.
@@ -15,4 +15,5 @@ review" link that shows the whole review.
   reads each time it opens. The games' own pages are not sent: what a review says of the games comes
   from that page. A review is a model's opinion on that day.
 - [`browser/`](browser/): reviews by models that opened the site in a browser and played the
-  games (2026-12-25), whole; not shown on the page.
+  games (2026-12-25), whole. The page shows one of them (`PLAYED` in `review.py`; `review.py
+  results.json played` puts it in without asking a model).
