@@ -2,7 +2,7 @@
 """The animated picture of a game whose own pictures are animated SVG (Dino: the finish screen's
 walking T. rex), saved as a standalone .svg for Build It's card and the front page's tile.
 It opens the game, asks the game's own drawing function for the picture (the last stage: dinoSvg
-in older builds, pictureSvg over STAGES since the 2026-12-08 build, dinoScene since 2026-12-14) and
+over DINOS in older builds, over STAGES since 2026-12-25; pictureSvg on 2026-12-08, dinoScene on 2026-12-14) and
 copies in the game's CSS that moves it (the rules naming a class the picture uses, and their
 keyframes) and the
 colour definitions it fills with (gradients, patterns: kept once elsewhere in the page), so the
@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 game, out = sys.argv[1], sys.argv[2]
 site = os.environ.get("SITE", "https://multiply.by").rstrip("/")
 # The game's function for its picture: each build names it its own way, so try them in turn.
-DRAW = {"dino": ["dinoSvg(DINOS.length - 1)", "pictureSvg(STAGES.length - 1)",
+DRAW = {"dino": ["dinoSvg(DINOS.length - 1)", "dinoSvg(STAGES.length - 1)", "pictureSvg(STAGES.length - 1)",
                  "dinoScene(STAGES.length - 1)"]}
 
 with sync_playwright() as p:

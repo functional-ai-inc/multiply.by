@@ -40,22 +40,26 @@ SEED = int(os.environ.get("THUMB_SEED", "1"))
 KEEP = {"dots": "#split-labels, #block-labels"}  # the 2026-12-15 build: #block-labels
 # Parts of the main picture to hide first (dark marks that "trim" would keep).
 HIDE = {"dots": "#jar-layer, #shelf, #drain-layer, #pipe-layer, #main-picture .pool, #main-picture .jar-slot,"
-                " #jar-wrap, #jar-slot, #pipe, #pipe-flow, .pipe, .pipe-flow, #sparkles"}
+                " #jar-wrap, #jar-slot, #pipe, #pipe-flow, .pipe, .pipe-flow, #sparkles,"
+                " #jar-svg > rect:first-of-type"}  # (the pipe of the 2026-12-25 build)
 # The board's frame (dark, so "trim" would keep it), drawn without its outline.
 NO_STROKE = {"dots": "#main-picture > rect:first-child"}
 # The same frame when it is the CSS border of the box around the picture (the 2026-12-23 build):
 # its colour and rounded corners taken off (the border stays, so nothing moves).
-NO_BORDER = {"dots": "#array-box, .array-box"}
+NO_BORDER = {"dots": "#array-box, .array-box, #main-picture"}
 game, out = sys.argv[1], sys.argv[2]
 W, H = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else (200, 160)
 if W > 200:
     # The big icon of Dot Array has the jar on the right of the dots (JAR: taken on its own).
     # Each build names it its own way (the 2026-12-07 build: #jar-wrap beside the dots; the
     # 2026-12-15 build: #jar in #jar-side; the 2026-12-23 build: an svg #jar in #jar-slot): the first the page has is taken.
-    JAR = {"dots": [".jar-slot .main-jar", "#jar-wrap svg", "#jar .jar-svg", "svg#jar", "svg.jar"]}
+    JAR = {"dots": [".jar-slot .main-jar", "#jar-wrap svg", "#jar .jar-svg", "svg#jar", "svg.jar", "#jar-svg"]}
     # The plane's photo alone, without its card; the base game's question card alone (it has no
     # other picture), without the indicator column.
-    MAIN["planes"] = ("#main-picture img", "contain", 16)
+    MAIN["planes"] = ("#main-picture img", "cover", 16)
+    # The photo alone in these too, filling the picture (without its border and rounded corners).
+    MAIN["trains"] = ("#main-picture img", "cover", 30)
+    MAIN["evolution"] = ("#main-picture img", "cover", 16)
     MAIN["base"] = ("#question", "contain", 16)
 else:
     JAR = {}
@@ -144,6 +148,9 @@ with sync_playwright() as p:
           e.style.borderColor = 'transparent'; e.style.borderRadius = '0'; e.style.overflow = 'visible';
           e.style.background = '#fff'; e.style.boxShadow = 'none'; })""", NO_BORDER[game])
     pg.wait_for_timeout(200)
+    if W > 200 and selector == "#main-picture img":
+        pg.evaluate("""s => { const e = document.querySelector(s);
+          e.style.borderRadius = '0'; e.style.border = '0'; e.style.boxShadow = 'none'; }""", selector)
     shot = Image.open(io.BytesIO(pg.locator(selector).first.screenshot())).convert("RGB")
     jar = None
     jar_sel = next((s for s in JAR.get(game, []) if pg.locator(s).count()), None)
@@ -165,7 +172,8 @@ with sync_playwright() as p:
         jar = jar.crop(box) if box else jar
     browser.close()
 
-if game == "planes" and W > 200:
+# (Off since the 2026-12-25 build, whose photo has clouds and mountains below the plane, not plain sky.)
+if game == "planes" and W > 200 and fit == "contain":
     # The photo's rounded corners and border cut off, so the sky fills the sides above and below.
     i = round(0.05 * shot.height)
     shot = shot.crop((i, i, shot.width - i, shot.height - i))
@@ -220,8 +228,8 @@ if fit == "contain":
     shot, w, h = canvas, cw, ch
 # Crop to 5:4 around the centre (cover), then size to W x H. A game in LEFT is cropped from that
 # fraction of its width instead (Trains: the maglev photo is very wide, and the centre cuts off the
-# train's nose; from 8% it starts with the tower beside the nose).
-LEFT = {"trains": 0.08}
+# train's nose, which in the 2026-12-25 build's photo is at the left edge).
+LEFT = {"trains": 0}
 if w / h > W / H:
     nw = round(h * W / H)
     x = min(round(LEFT[game] * w), w - nw) if game in LEFT else (w - nw) // 2
