@@ -1,6 +1,6 @@
 # Security
 
-The Security page, https://multiply.by/security/: what four AI models answer when asked whether
+The Security page, https://multiply.by/security/: what three AI models answer when asked whether
 https://multiply.by/gamify, the prompt behind every game, holds anything malicious, and the same
 for https://multiply.by/video, the instructions for making the video, with the Python tools it
 references. The Security page is only about /gamify; /video's answers are shown at

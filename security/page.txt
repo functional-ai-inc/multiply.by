@@ -4,7 +4,7 @@ loaded from any server except the results file below (one `fetch`). All CSS in o
 <head>, all code in one plain <script> at the end of the <body>.
 
 <title>Security When Making Your Own Game in a Chatbot – Multiply.by</title>
-In the <head>, directly after the title, include exactly: <meta name="description" content="Four AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the time each took.">
+In the <head>, directly after the title, include exactly: <meta name="description" content="Three AI models were asked whether the prompt behind every Multiply.by game holds anything malicious. Their answers, with the time each took.">
 In the <head>, include exactly: <meta name="viewport" content="width=device-width, initial-scale=1">
 In the <head>, include exactly: <link rel="icon" type="image/svg+xml" href="/icon.svg"> (the app's icon in the browser tab).
 
@@ -48,7 +48,7 @@ It is JSON, e.g.
                 "full_html": "<p><strong>Nothing malicious.</strong> ...</p>\n<ul>\n<li>...</li>\n</ul>\n",
                 "seconds": 12.3}, ...]}
   (the file has other values too: the page does not use them).
-- `results` has one entry for each model, in the order to show them (four now; show as many as
+- `results` has one entry for each model, in the order to show them (three now; show as many as
   there are).
 - `answer_html` is the first sentence of the model's answer or verdict and `full_html` its whole
   answer, both as HTML made by the tool, which lets through only plain text markup (p, ul, ol, li,

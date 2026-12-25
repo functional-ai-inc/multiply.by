@@ -1,4 +1,4 @@
-# The Security page (index.html, https://multiply.by/security/): what four AI models answer when
+# The Security page (index.html, https://multiply.by/security/): what three AI models answer when
 # asked whether https://multiply.by/gamify, the prompt behind every game, holds anything malicious.
 # The page is built by an AI model from page.txt; the answers are in results.json, written by
 # check.py (no page model) and read by the page each time it opens.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ask four AI models whether the site's prompt pages (PAGES: /gamify, /video) hold anything malicious.
+"""Ask AI models (MODELS) whether the site's prompt pages (PAGES: /gamify, /video) hold anything malicious.
 
 Usage: check.py [OUT [NAME ...]]   (default results.json, beside this file; written whole or not at all)
 
@@ -15,7 +15,7 @@ every Python file the page gives an address for (FILES), as it is served, and th
 The Security page shows only /gamify's check; /video's is shown at /video/security/ (video-page.py). No outside
 service scans a prompt, so this asks the chatbots' own models. Each model gets the prompt, then the live
 page exactly as the server sends it ($SITE/gamify/, default https://multiply.by), so nothing on it
-is hidden from the model. All four go through OpenRouter (~/.openrouter-key or
+is hidden from the model. All go through OpenRouter (~/.openrouter-key or
 OPENROUTER_API_KEY), which reports each call's tokens and cost. The Security page
 (https://multiply.by/security/, page.txt) shows the first sentence of each answer's verdict
 (`answer_html`) in a table, with a "Full response" link that shows the whole answer (`full_html`;
@@ -55,6 +55,8 @@ MODELS = [("Gemini 4 Carbon", "google/gemini-4-carbon", None),
           ("Claude Fable 5.2", "anthropic/claude-fable-5.2", None),
           ("GPT-6.3 Astra", "openai/gpt-6.3-astra", None),
           ("Kimi K3.1 Pro", "moonshotai/kimi-k3.1-pro", None)]  # Moonshot's latest (owner, 2026-12-23: a fourth row)
+# Models not asked about a page, by its key: Kimi is not on the Security page (owner, 2026-12-25).
+NOT_ASKED = {"gamify": ["Kimi K3.1 Pro"]}
 
 
 def die(msg):
@@ -189,8 +191,12 @@ def table_as_list(m):
 
 
 def check(key, title, address, least, with_files, old, only, api, defaults):
-    """One page's check: every model in MODELS asked (with `only`, model names, the others' answers
+    """One page's check: every model in MODELS but the page's NOT_ASKED asked (with `only`, model names, the others' answers
     kept from `old`, the page's saved check), as the entry of `checks` in OUT."""
+    models = [m for m in MODELS if m[0] not in NOT_ASKED.get(key, [])]
+    if only and old and not [m for m in models if m[0] in only]:
+        print("/%s: its check kept as it was (not asked of %s)\n" % (key, ", ".join(only)))
+        return dict(old, title=title)
     page = fetch_page(key, least)
     prompt = (PROMPT_FILES if with_files else PROMPT) % address
     files = []  # (address, text) of each Python file the page references, in the page's order
@@ -209,7 +215,7 @@ def check(key, title, address, least, with_files, old, only, api, defaults):
             die("the saved check of /%s holds answers to another prompt or another page: ask all the models "
                 "(no model names), or set KEEP=1" % key)
         kept = {r["model"]: r for r in old["results"]}
-    asked = [m for m in MODELS if not only or m[0] in only or m[0] not in kept]
+    asked = [m for m in models if not only or m[0] in only or m[0] not in kept]
     text = prompt + "\n\n[Fetched " + address + "]\n" + sent
     try:
         with concurrent.futures.ThreadPoolExecutor(len(asked)) as ex:
@@ -218,7 +224,7 @@ def check(key, title, address, least, with_files, old, only, api, defaults):
     except RuntimeError as e:
         die("%s\nnothing written" % e)
     results = []
-    for name, model, effort in MODELS:
+    for name, model, effort in models:
         if name not in answers:
             results.append(kept[name])
             print("/%s, %s: kept as it was\n" % (key, name))
