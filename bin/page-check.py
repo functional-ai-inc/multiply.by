@@ -862,9 +862,9 @@ def check_game(browser, url):
             # visible Keep playing and no "You Won!" (owner, 2026-12-08)
             keep = p.pg.locator("#keep-btn:visible").count() or p.pg.locator(
                 "button:visible, a:visible", has_text=re.compile(r"keep playing", re.I)).count()
-            if not keep or re.search(r"you won", p.pg.inner_text("body"), re.I):
+            if not keep or re.search(r"you won|^\s*(finished|perfect)!\s*$", p.pg.inner_text("body"), re.I | re.M):
                 out.append(f"{w}x{h}: Game details did not open the finish screen with Keep playing "
-                           "and no 'You Won!'")
+                           "and no 'Finished!' or 'You Won!'")
             if w == 360:
                 lines = p.pg.evaluate("""() => { const e = document.getElementById('win-results'); if (!e) return 1;
                   return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || 20)); }""")

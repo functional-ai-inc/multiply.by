@@ -14,7 +14,7 @@ paths: corrections, retries, "Almost!" pictures). TINY TEXT: once the page has l
 on its end screen, every visible piece of text must be at least --min-font px (gamify.md: NO TINY
 TEXT); the page fails with the smallest offenders listed. SIZE (gamify.md: PHOTO SIZE): the page
 file at most --max-page KB, each embedded image at most 80 KB, all of them together at most
-450 KB, and no image embedded twice (the same data URI in two places). MENU PANEL: on a page with the site's
+330 KB, and no image embedded twice (the same data URI in two places). MENU PANEL: on a page with the site's
 menu button (#menu-toggle, shown on phones), the test first opens the panel and taps an answer:
 that tap must ONLY close the panel (the question and the answers stay as they were). The open panel
 must be a dropdown under the bar, and the bar's GAMES, BUILD IT, SOURCE and menu button stay on screen. MENU ITEMS
@@ -25,7 +25,7 @@ https://multiply.by/build-it/#FOLDER, or prompt/ on games built before 2026-12-2
 for that page, not open a popup in it. After every tap the page must move on (the
 question or the answers change) within 10 s; a solved sum shown for a moment after an answer
 ("6 x 9 = 54") is not taken for the next question (the test waits up to 10 s for that). The page passes when it reaches its end screen (the
-page shows "You Won!" or "Play Again") with no console errors and no uncaught exceptions during the
+page shows "You Won!" (games built before 2026-12-25) or "Play again", the tile's label included) with no console errors and no uncaught exceptions during the
 WHOLE game. A layout check after a rebuild is not enough: each build is a fresh page written by the
 model, and a game can break on its second question (a kimi front page did). Exit status 1 if any
 page fails. Prints the move, question and answers where it stopped; a screenshot is saved as
@@ -33,7 +33,7 @@ page fails. Prints the move, question and answers where it stopped; a screenshot
 PAUSE (game.txt PAUSE): after the third answer, the "Game details" button (#pause-btn; it read
 "Pause" before) must be at the end of How to Play (RULES; since 2026-12-14, a page built before
 has it on the game screen, outside #answers); a tap opens the finish screen as
-the finish screen with a visible "Keep playing" button and no "You Won!" (its heading in the
+the finish screen with a visible "Keep playing" button and no "Finished!" or "You Won!" (its heading in the
 game's own words: "Your score so far", "Test in progress", ...; owner, 2026-12-08), and saves no
 best score; "Keep playing" brings back the same question;
 after a second tap on it a reload opens the game on a question, not the finish screen; then the
@@ -148,8 +148,8 @@ def size_check(html):
     big = sorted(round(x) for x in sizes if x > 80)
     if big:
         out.append(f"{len(big)} image(s) over 80 KB: {big} KB")
-    if sum(sizes) > 450:
-        out.append(f"images {sum(sizes):.0f} KB together (limit 450)")
+    if sum(sizes) > 330:
+        out.append(f"images {sum(sizes):.0f} KB together (limit 330)")
     twice = sum(n - 1 for n in collections.Counter(uris).values() if n > 1)
     if twice:
         out.append(f"{twice} image(s) embedded more than once")
@@ -354,8 +354,8 @@ def pause_check(pg):
     except Exception:
         return "after Pause no finish screen with a visible \"Keep playing\" button", None
     pg.wait_for_timeout(600)
-    if re.search(r"you won", pg.evaluate("() => document.body.innerText"), re.I):
-        return "Pause shows \"You Won!\" (it must say how far the player got)", None
+    if re.search(r"you won|^\s*(finished|perfect)!\s*$", pg.evaluate("() => document.body.innerText"), re.I | re.M):
+        return "Pause shows \"Finished!\" or \"You Won!\" (it must say how far the player got)", None
     if best():
         return f"Pause saved a best score ({best()[0]})", None
     keep = pg.evaluate_handle(KEEP_JS)
@@ -369,7 +369,7 @@ def pause_check(pg):
     pg.wait_for_timeout(500)
     pg.reload(wait_until="networkidle")
     pg.wait_for_timeout(500)
-    if pg.evaluate(KEEP_JS) or pg.evaluate("() => /you won/i.test(document.body.innerText)") or not q():
+    if pg.evaluate(KEEP_JS) or pg.evaluate(r"() => /you won|^\s*(finished|perfect)!\s*$/im.test(document.body.innerText)") or not q():
         return "a reload after Pause did not open the game on a question", None
     return None, None
 

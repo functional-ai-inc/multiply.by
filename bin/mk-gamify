@@ -638,6 +638,15 @@ def main():
         if d != name and os.path.isfile(page):
             others[game_name(read(page))] = d
     others[game_name(read(os.path.join(ROOT, "build", "index.html")))] = "the base game"
+    # The games grid's list names the storage key of each listed game: another name would lose the
+    # players' saved progress and the game board's score line (Reward, 2026-12-25).
+    row = re.search(rf"^\|[^|\n]*\| *{re.escape(name)} *\| *([^|\s]+) *\|", read(os.path.join(ROOT, "specs", "grid.md")), re.M)
+    if row and game != row.group(1):
+        bad = f"{model_folder()}/index.html.tmp" if TRY else "index.html.tmp"
+        os.makedirs(os.path.dirname(bad) or ".", exist_ok=True)
+        with open(bad, "w", encoding="utf-8") as f:
+            f.write(html + "\n")
+        die(f'CONFIG.GAME is "{game}", not "{row.group(1)}" (specs/grid.md, Storage name); nothing published (the page is in {bad})')
     if game is None:
         note("Warning: no CONFIG.GAME found in the page")
     elif game in others:
