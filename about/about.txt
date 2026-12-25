@@ -56,7 +56,7 @@ Adaptive layout (the page fits phones, tablets and laptops):
   site info and footer too), and the card fills the column's width (no 480px max-width).
 
 <subheader>Functionality</subheader>
-  o Designed for maximum learning speed.
+  o Designed for fast practice.
   o Gamified versions keep children engaged.
   o The Progress page shows which facts still need practice.
 
@@ -103,6 +103,15 @@ say a pledge of allegiance every morning, or sing the national anthem.
 But there is one memorization task that is the same everywhere: the multiplication table. 
 Children learn it at least up to 9; in Britain they go <a href="https://multiply.by/base/?12">up to 12</a>, and in India often
 <a href="https://multiply.by/base/?20">up to 20</a>.
+
+<h2>Memorization and teaching</h2>
+<p>Knowing the times table by heart takes a lot of practice, and that's what Multiply.by is for. It
+works best for a child who already understands what multiplication means. It doesn't replace the
+first lessons from a parent or teacher.</p>
+<p>One game does more: <a href="https://multiply.by/dots/">Dot Array</a> shows each question as rows
+of dots and splits it into easier parts, so 7 × 8 becomes 5 × 8 and 2 × 8. To check what a child
+really knows, use <a href="https://multiply.by/test/">Test</a>: there are no choices to guess from,
+and the results come only at the end.</p>
 
 <h2>A bonus at the end</h2>
 <p>Each themed game ends with a bonus for the child to reach: the whole collection of robots,
@@ -153,7 +162,7 @@ app works offline.
 long page of instructions, <a href="https://multiply.by/gamify">multiply.by/gamify</a>. That is a
 different risk from an ordinary website: such a page could hide instructions you would not want
 followed. Ours does not, but you need not take our word for it:
-<a href="https://multiply.by/security/">we asked four AI models whether they can find anything
+<a href="https://multiply.by/security/">we asked the most advanced AI models whether they can find anything
 malicious in it</a>.</p>
 
 <h2>A very small app</h2>
