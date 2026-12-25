@@ -85,11 +85,13 @@ MORE ABOUT THE SITE (below the three sections, inside the same card; the Google 
 <h2>What an AI reviewer says</h2>
 <p>We asked several AI models to review Multiply.by. Gemini 4 Carbon called it "a gem
 of ethical, lightweight edtech" and "an extraordinary piece of prompt engineering
-and software specification."</p>
+and software specification." Carbon was the most enthusiastic of the models we asked, and it
+read the pages without playing the games.</p>
 <p>Read the <a href="https://multiply.by/reviews/">full reviews</a>.</p>
 
 <h2>Make your own game</h2>
-<p>Each themed game on this site was built by an AI model from a brief prompt. Write a few lines
+<p>Each themed game on this site was built by an AI model from a brief prompt and a
+detailed open spec. Write a few lines
 about what your child loves, end with a link to
 <a href="https://multiply.by/gamify">multiply.by/gamify</a>, and give it
 to ChatGPT, Claude or Gemini.</p>
