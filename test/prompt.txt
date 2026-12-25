@@ -13,7 +13,7 @@ Keep a record of each mistake, including the question and the
 mistaken answer.
 
 After all questions are answered:
-Title (instead of "You Won"): "Test Results: %correct".
+Title (instead of "Finished!"): "Test Results: %correct".
 
 If 100% correct: show this headline 
 "Congratulations, you know the multiplication table!"
