@@ -30,7 +30,12 @@ written (with GAMES-GRID and ORDERS, which it refers to). Otherwise:
      `monster`. The game saves the player's progress under this name. Without a name of its own,
      it would share, and overwrite, the original game's progress. A game that is in the games
      grid's list (GAMES-GRID, "The games") uses ITS OWN row's Storage name, e.g. `friendly-monster`
-     for Monster; a new game takes a name that no row uses. Never another row's name, even for a
+     for Monster; a new game takes a name that no row uses. WHICH IT IS (CRITICAL): you are often
+     building one of the listed games again, and nobody tells you so: compare the prompt with the
+     rows. When it asks for the same thing as a row, it IS that game: a certificate or award is
+     Reward (`certificate`), the Great Wall or China is Chinese (`wall`), arrays of dots are Dot
+     Array (`dots`), a test with a number pad is Test (`test`), blocks are Block Craft
+     (`blockcraft`), and so on. Take that row's Storage name exactly. Never another row's name, even for a
      game that looks alike (Monster and Evolution both ask "2 x ? = 4"): the two would read and
      overwrite each other's progress.
    - SOURCE opens THIS game's card on Build it yourself (its prompt, model and build time), for
@@ -76,7 +81,7 @@ It is the same game as the rest of this file (<list what is kept>) with the chan
 Then:
 - One section per change, each with an UPPERCASE heading. Say whether it ADDS to a rule or
   REPLACES it, naming the rule as the base file names it. For example, "WRONG ANSWERS (CRITICAL:
-  replaces the whole WRONG ANSWERS rule ...)" or "SETS (replaces the three modes)".
+  replaces the whole WRONG ANSWERS rule ...)" or "SETS (replaces the four modes)".
 - Always cover the NAMES: `<title>`, meta description, the title band's tagline (its text only:
   the tagline always links to the main game, https://multiply.by/), and the menu items.
 - No CHECKS or test section: the site tests every build itself.
@@ -99,8 +104,9 @@ writing, and write all of it down: the model that builds the game sees only the 
   young players don't follow it, and it takes their mind off the facts.
 - What shows progress? A path, map or collection that fills as facts are learned. It can replace
   the progress bar and some indicators.
-- What do mistakes do? For young players, keep them gentle: no lost points, a friendly face, and
-  a picture that teaches (rows of dots for 3 x 6).
+- What do mistakes do? For young players, keep them gentle: a friendly face, and a
+  picture that teaches (rows of dots for 3 x 6). The points stay the base game's (a wrong answer
+  costs 5), as How to Play says.
 - What replaces things that don't fit? For example, stars from the number of mistakes instead of
   a clock for children who shouldn't be timed.
 - What is dropped? Say it: "No mistakes line", "No clock". The menu is never
@@ -190,12 +196,15 @@ photo-realistic pictures are made depends on the builder:
   SVG is NOT allowed for these pictures: no SVG drawings, no SVG "photos", no SVG stand-ins in their
   place. If an image can't be made, make it again; never fall back to SVG.
 - PHOTO SIZE: each photo at most 960px across and 80 KB (WebP, or JPEG), each embedded once (reuse
-  it from JavaScript, never a second copy), all photos together at most 450 KB, the whole page at
-  most 600 KB. Each `<img>` has `alt` text.
+  it from JavaScript, never a second copy), all photos together at most 330 KB, the whole page at
+  most 600 KB. These are the sizes of the photo files: as base64 text in the page they grow by a third,
+  so 330 KB of photos takes 440 KB of the page and leaves 160 KB for the game. Five photos can be about
+  65 KB each, eight about 40 KB. Each `<img>` has `alt` text.
 - THE GAME STARTS BEFORE THE PHOTOS ARRIVE (CRITICAL): on a slow connection a page shows only
   what has arrived, so photos placed before the game's script keep the screen an empty board
-  until every photo has downloaded (11 seconds at 256 kbps). So the photo data comes LAST: after
-  the game's own `<script>`, just before `</body>`, one small `<script>` per photo, in stage
+  until every photo has downloaded (over 10 seconds at 256 kbps). So the photo data comes LAST. THE ORDER at
+  the end of the `<body>`: the game's own `<script>`, the site frame's `<script>`, then the photos,
+  just before `</body>`: one small `<script>` per photo, in stage
   order, each storing its data URI (e.g. `STAGES[2].image = "data:image/webp;base64,..."`) and,
   if that stage is the one on screen, putting it into its `<img>`. Nothing before them holds
   photo data, and the game's script never waits for a photo: it shows the question and the
@@ -233,7 +242,7 @@ Style (the house style of every multiply.by spec):
 ## G3. The screen of a gamified game
 
 The base screen is made for practice: a large question card, a progress bar, and a column of four
-indicators (Score, Learned, Mistakes, Time) on the right of the top row, above the four
+indicators (Score, Done, Mistakes, Time) on the right of the top row, above the four
 answer buttons. A gamified game needs room for its mascot or world, and most of the indicators mean
 little to a young player. Rearrange the screen, and state the new layout exactly (flex sizes,
 heights, gaps), because the building model otherwise keeps the base layout. The answers stay the
@@ -242,9 +251,9 @@ last row of the game screen: the Game details button is not on it, but at the en
 
 - DROP THE INDICATOR COLUMN. Show at most one number, such as the score as "Points", under the
   mascot. Keep the other indicator blocks in the page with `display: none`, so `update()` works
-  unchanged. Replace what they told the player with pictures: a path or map for Learned, stars
-  for Mistakes, nothing for Time (children shouldn't be timed; the clock still runs for the best
-  score).
+  unchanged. Replace what they told the player with pictures: a path or map for Done, stars
+  for Mistakes, nothing for Time (children shouldn't be timed; the clock still runs, for the
+  results line).
 - USE THE SPACE RIGHT OF THE QUESTION for the mascot or the scene. The question card does not need
   the whole width: shrink it to half the row and give the other half to the mascot or the scene
   (both `flex: 1 1 0; min-width: 0`), with a 0.75rem gap. CRITICAL: the question card is EXACTLY
@@ -322,7 +331,8 @@ last row of the game screen: the Game details button is not on it, but at the en
   exactly as GAMES-GRID (right after this guide) describes it "On the finish screen of a
   game": no heading, all twelve of the site's games as their
   thumbnails ONLY, no names or other text on the tiles (this one with a replay badge, labelled
-  "Play again": the only way to start this game over, there is no Play Again button), 4 columns on
+  "Play again": a game that is not in the list has the base file's "Play again"
+  button, #again-btn, instead), 4 columns on
   phones and 6 from 640px (pure CSS, nothing scrolls sideways), in the order of ORDERS
   (after GAMES-GRID), and NO "More games" link after it (the grid already shows every game). The
   panel scrolls inside itself when it is taller than the screen; the page never does.
@@ -347,7 +357,7 @@ Use the base file's own names, so the building model ties your changes to its co
     starting at id 121 (e.g. 2 x 10 … 10 x 10, only when the prompt asks for the 10 times table).
   - `FACTS` is the current mode's set, built only in `applyMode`.
 - Modes:
-  - `MODE` is 9, 12 or 20. `applyMode(mode)` sets MODE, GAME_NAME, FACTS, STORAGE_KEY, BEST_KEY and
+  - `MODE` is 9, `'both'`, 12 or 20. `applyMode(mode)` sets MODE, GAME_NAME, FACTS, STORAGE_KEY, BEST_KEY and
     `document.title`. `switchMode(mode)` changes mode in place, with no page load.
   - The address picks the mode (`?both`, `?12`, `?20`). KEEP THE BASE GAME'S FOUR SETS AND ITS
     "Tables:" CHOICE EXACTLY (CRITICAL): 2–9, Both ways, Up to 12, Up to 20, with the base
@@ -373,8 +383,8 @@ Use the base file's own names, so the building model ties your changes to its co
   - After a right answer, the next question comes 200ms later. Nothing may delay that.
 - Wrong answers:
   - `wrongAnswers(fact)` returns three distractors. The rules: same parity as the answer, "SAME
-    LAST DIGIT" when a factor is 10 or more, within the mode's range, and the right answer spread
-    evenly over the four positions.
+    LAST DIGIT" when a factor is 10 or more, and the right answer as likely to be
+    the smallest as the largest of the four wherever the numbers allow it.
 - Screen:
   - The top row holds the question card, the PROGRESS BAR and the INDICATORS: `#ind-score`,
     `#ind-learned`, `#ind-mistakes` and `#ind-time`. KEEP ALL FOUR ELEMENTS
@@ -387,21 +397,23 @@ Use the base file's own names, so the building model ties your changes to its co
     against `REDUCED_MOTION`. No streak: no bonus points, no streak sound or celebration.
   - Sounds are tables of notes: `SOUNDS = { name: [wave, [[freq, start, dur], ...], volume] }`,
     played with `playSound(name)`, which checks `isMutedNow()`. Add a sound as one more
-    entry, e.g. `nom: ['triangle', [[523, 0, 0.06], [392, 0.08, 0.1]], 0.25]`.
+    entry, e.g. `nom: ['triangle', [[392, 0, 0.06], [523, 0.08, 0.1]], 0.25]`.
   - Speech, only when the prompt asks for it, uses `CONFIG.TARGET_LANGUAGE` / `LANGUAGE_CODE`,
     with the iOS fixes of SPEECH in section 7 of the base build instructions; otherwise write no
     speech code.
 - Timer: `state.timerStart`, `pauseTimer()`, `resume()`, `currentPlayMs()`.
 - End of a game:
-  - The finish screen (the base file's "You Won!" overlay) has NO "You Won!" heading: it opens with
-    ONE short line of the game's own words in the game's theme, which says it is won (e.g. "Mission
-    complete!", "Final station reached!"), as big as the base "You Won!" or smaller, on one line
+  - The finish screen (the base file's "Finished!" overlay) has NO "Finished!" or "Perfect!" heading: it opens with
+    ONE short line of the game's own words in the game's theme, which says it is finished (e.g. "Mission
+    complete!", "Final station reached!"), never that the player won or learned something (a guess
+    finishes too; with 0 mistakes it may say so: "A perfect flight!"), as big as the base heading or smaller, on one line
     on a 360px phone. Nothing above or under it: no kicker with the game's name (the title band
     already shows it) and no subtitle sentence ("All eight planets explored."); the stage pictures
     say that. "Practice done!" stays as it is. This keeps the finish screen short: at 360x640,
     with mistakes, the games grid starts on the first screen.
-    Then ONE results line "Score: X · Time: T · Mistakes: M" (no best score, no
-    Play Again button: this game's "Play again" tile in the grid starts over), then "Practice
+    Then ONE results line "Score: X · Time: T · Mistakes: M" (no best score),
+    then the base file's "Play again" button (`#again-btn`: keep it and its code; it shows only when
+    no tile of the grid is this game's; in a listed game the "Play again" tile starts over), then "Practice
     your mistakes" only after mistakes. It offers no other set: no next-level line and no
     "Next" button (to both ways, up to 12 or anything else); sets are chosen only in How to Play.
   - PAUSE (CRITICAL): keep the base file's "Game details" button (`#pause-btn`, `pauseGame()`,
@@ -421,7 +433,7 @@ Use the base file's own names, so the building model ties your changes to its co
     that says how far the player got, not that the game is won (e.g. "Your journey so far",
     "Stations so far");
     the "Keep playing" button is on that line, right after it (RESULTS SO FAR in the base file:
-    it wraps to directly under the line on a narrow phone); the results line and "Learned: P%"
+    it wraps to directly under the line on a narrow phone); the results line and "Done: P%"
     follow, then the games grid (this game's tile labelled "Keep playing"). THE JOURNEY shows ALL the stages, so the player sees what is ahead: the ones
     reached in full color, the stage the player is at marked as reached, the ones not reached yet
     faded (`opacity: 0.4`) but whole. Every other picture of the finish screen (a finished robot,
@@ -432,9 +444,9 @@ Use the base file's own names, so the building model ties your changes to its co
     In a gamified game its text is "Practice your mistakes" (it replaces the base file's
     "Practice hard ones"; the id stays `practice-btn`).
 - Menu:
-  - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES icon,
-    BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
-    GAME BOARD (icon and words), ABOUT, CATALOG and RULES (a popup, which holds the reset button,
+  - The base game has the site's menu: the logo in the title band; in the bar MUTE, the GAMES and PROGRESS
+    icons, BUILD IT and SOURCE (always visible) and, on phones, the menu button whose panel holds
+    GAME BOARD, PROGRESS and BUILD IT (icon and words), ABOUT, CATALOG and RULES (a popup, which holds the reset button,
     "Start this set again", which resets at ONE tap: never behind `confirm()`, which in the
     Android app always answers "cancel"; see RESET in the base file; RESET is not a menu item).
     CRITICAL: a gamified game keeps EXACTLY this menu, the same items in the same order, with the same ids and classes: it adds no item and

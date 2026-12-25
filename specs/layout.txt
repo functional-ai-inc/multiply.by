@@ -337,7 +337,8 @@ has a narrower column (490px) and keeps the menu button)
       min-width: auto; flex-shrink: 0; }
     #menu-panel .menu-item { height: auto; padding: 0 8px; font-size: 15px; width: auto; }
     #menu-panel .panel-only { display: none; }
-  and, on every page, GAMES becomes a THIRD OUTLINED BUTTON, the icon and the words GAME BOARD,
+  and, on every page, GAMES becomes an OUTLINED BUTTON too (as PROGRESS does, the arrow and its
+  word), the icon and the words GAME BOARD,
   exactly like BUILD IT and SOURCE beside it (same border, corners, height, padding, text; a
   game's row with it needs about 570px, so it fits the 585px column). (CRITICAL) The four squares
   and the words GAME BOARD are ONE outlined button, like BUILD IT: never the icon and the words as
@@ -350,8 +351,8 @@ has a narrower column (490px) and keeps the menu button)
     #games-link:hover, #games-link:focus-visible, #games-link[aria-current="page"] {
       background: #eff6ff; }
   The panel's items sit in the bar (the bar's height), and the panel's GAMES item is hidden: the
-  GAMES icon is already in the row. The row reads: MUTE, ABOUT, RULES, then the GAME BOARD button,
-  BUILD IT and SOURCE at the right end.
+  GAMES icon is already in the row. The row reads: MUTE, ABOUT, CATALOG, RULES, then the GAME BOARD,
+  PROGRESS, BUILD IT and SOURCE buttons at the right end.
 - Sizes: bar height 3.25rem; menu items `padding: 0 8px`, text 15px; the GAMES icon and the speaker
   icon 24px x 24px; the outlined buttons height 2.25rem, `padding: 0 12px`, text 14px; the share
   icon 28px x 28px (the logo as given under THE LOGO). The row never goes past the column's right
@@ -406,7 +407,8 @@ The HTML comments may stay or go. Where the three blocks go:
   `#progress-link`, `.progress-word`, `.build-word`, `.panel-build`,
   `.menu-button`, `#build-it-link`, `#source-link`, `#menu-toggle`, `.menu-tight` or `#footer` (a game's MUTE
   button may be styled by its own id, e.g. `#mute-btn`).
-- JavaScript: its own <script> at the very end of the <body>, after the page's other scripts. It
+- JavaScript: its own <script> at the very end of the <body>, after the page's other scripts (only a game's photo
+  scripts, where it has photos, come after it). It
   keeps its own state inside one function and needs nothing from the page: the page never
   re-implements the share menu, the menu panel, `fitTagline()`, the year or their listeners, and
   never opens or closes the share menu or the panel itself. RULES needs only the page's own

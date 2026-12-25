@@ -104,16 +104,18 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
   readers and the mouse's tooltip only). The tile: no padding, `overflow: hidden`, 8px rounded
   corners, a 1px #e5e7eb border, the soft shadow and the hover lift above; the picture fills it
   (5:4, PICTURE above).
-- THIS GAME'S TILE (the one whose address is this page's address, compared by
-  `location.pathname`): a 2px #2563eb outline (`outline-offset: 1px`) and, on the top right
+- THIS GAME'S TILE (the one whose address is this page's address: CRITICAL: every game has the code that
+  compares them when it runs, `new URL(address).pathname === location.pathname`. You cannot know where the
+  page will be served, so never decide while writing it that no tile is this game's): a 2px #2563eb outline (`outline-offset: 1px`) and, on the top right
   corner of its picture, a small REPLAY BADGE: a 20px #16a34a circle with a white circular arrow,
   inline SVG (never an emoji or a text character). Its `aria-label` and `title` are "Play again",
   and a tap on it starts this game over with the game's own start-over code (START OVER in the
-  base build instructions: the game has no separate Play Again button). On the "Your score so
+  base build instructions: a game in this list has no separate Play again button). On the "Your score so
   far" screen (opened with the "Game details" button at the end of the game's How to Play:
   PAUSE in the base build instructions) they are "Keep playing" instead, with the same badge, and a tap continues the
   game where it stopped (`keepPlaying()`), never starts it over. On a page that is none of them,
-  such as a game built elsewhere, all twelve with no badge and no outline.
+  such as a game built elsewhere, all twelve with no badge and no outline, and the
+  finish screen has a "Play again" button above the grid (#again-btn, START OVER).
 - ORDER: the order of ORDERS (https://multiply.by/specs/orders.txt), never shuffled; this game's
   tile stays where the order puts it.
 - COLUMNS (pure CSS, no script): `<nav class="games-grid" aria-label="Games">` with `display: grid;
@@ -135,10 +137,10 @@ game's `CONFIG.GAME`: it saves its best score (in the 2 to 9 mode) in localStora
 - SCORE LINE: under the picture, ONE line with the game's best score and the current game's
   mistakes, centered, `white-space: nowrap; overflow: hidden; text-overflow: ellipsis`, 0.7rem on
   phones (narrower than 640px), 0.8rem on tablets (640px to 1023px), 0.9rem on laptops and wider:
-  "Best: 990 · Mistakes: 3". It is two spans with " · "
+  "Best: 345 · Mistakes: 3". It is two spans with " · "
   between them (#9ca3af), each set with `textContent`, read when the page opens with the page's
   safe storage, in try/catch:
-  - BEST: "Best: 990" (bold, #15803d), from the game's best score key (see STORAGE NAME above).
+  - BEST: "Best: 345" (bold, #15803d), from the game's best score key (see STORAGE NAME above).
     A game with no best score yet (no game finished: the key is missing or not a number) shows,
     in its place, "Correct: N" (#6b7280, normal weight; never "Best: –"): N is the number of
     questions answered right in the saved progress, the length of its `learnedIds` array (0 if

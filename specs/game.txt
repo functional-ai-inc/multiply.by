@@ -58,7 +58,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   `confirm()` always answers "cancel", so a button behind it does nothing there.
 
 - All CSS in one <style> element in the <head>. All game code in one plain <script> (no
-  type="module", no type="text/babel") at the very end of the <body>, plus the small word-list and
+  type="module", no type="text/babel") at the end of the <body> (only the site frame's script, and a
+  gamified game's photo scripts, come after it), plus the small word-list and
   safe-storage scripts in the <head> described below.
 
 - Write readable code: normal indentation, descriptive names, short comments for each part. People
@@ -97,6 +98,10 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   before the game was won; see PAUSE). Event
   handlers read and change
   `state` directly; there is no other copy of the game data.
+- WORDS (CRITICAL): in these instructions and in the code (learnedIds, isWon, #ind-learned, #win-overlay,
+  ...) a fact is "learned" once it has been answered right, and the game is "won" when every fact is.
+  One right answer may be a guess, so the player never reads those words: on screen it is "Done" and
+  "Finished!", never "Learned", "You Won!" or "win".
 
 - RENDERING: the screen is always drawn FROM `state`:
   - `renderQuestion()` writes the question text and builds the four answer buttons from
@@ -155,7 +160,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   = the original id + 1000, so their saved progress never mixes with the 120 ids), 48 for up to
   12 (ids 1 to 48) and 116 for up to 20 (every fact whose smaller factor is 9 or less: tables 2 to
   20, times 2 to 9). The squares (2 x 2 ... 9 x 9) are asked only once in both ways.
-  Everything in the game (the deck, Learned %, the win check, the "already finished" check at
+  Everything in the game (the deck, Done %, the win check, the "already finished" check at
   start-up, the wrong answers) uses FACTS. RAW_DATA is read only in applyMode. A reversed fact
   is a fact like any other: it is shown, answered, saved and practised by its own id, and
   `wrongAnswers` treats "4 x 3" exactly as "3 x 4" (through `factors`).
@@ -217,7 +222,13 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   `safeStorage.setItem(STORAGE_KEY, JSON.stringify(...))`.
 
 - Deck: `state.deck` is a Fisher-Yates shuffle of the FACTS items (the fact objects themselves,
-  not their ids) whose id is NOT in `state.learnedIds`. Removing or moving a fact in the deck means
+  not their ids) whose id is NOT in `state.learnedIds`, and then WEAK FACTS FIRST: the facts that
+  `isWeak(fact)` names are moved to the front, both parts keeping their shuffled order.
+  `isWeak(fact)` reads the fact's string in `multiply_by_history` (see FACT HISTORY; by `factors(fact)`,
+  in try/catch, false when there is none): true when its last character is "0", or when at least
+  2 of its last 4 are "0" (the Progress page's "Needs review"). So a game starts with what the
+  player got wrong lately, in any game. Nothing on screen says so. Only the deck built at start-up
+  and by `switchMode` is ordered like this, not a practice. Removing or moving a fact in the deck means
   finding it by its `id` (e.g. `state.deck.filter(f => f.id !== fact.id)`).
 
 - If every fact is already learned at start-up (saved progress of a finished game), set
@@ -237,7 +248,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 - WRONG ANSWERS (CRITICAL): `wrongAnswers(fact)` returns exactly three answer strings, all different
   from each other and from `fact.answer`, that are believable mistakes ("near misses"), never random
   numbers. The right answer must be equally likely to be the smallest, second, third or largest of
-  the four numbers, so a player can never rule out the highest and lowest choices. (Taking three of
+  the four numbers, wherever the candidates allow it (step 3: 63 can never be the smallest), so a player can never rule out the highest and lowest choices. (Taking three of
   two answers below and two above would always leave the right answer in the middle: do NOT do
   that.)
   1. Read the two factors a and b from `fact.text` ("6 x 8" gives a = 6, b = 8); ans = the right
@@ -284,10 +295,11 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 
   - `startTimer()`: if the game is not won and `state.timerStart` is null and
     `document.visibilityState === 'visible'`, set `state.timerActive = true` and
-    `state.timerStart = Date.now()`. Call it ONLY from a `pointerdown` listener on #game-area (the
+    `state.timerStart = Date.now()`. Call it ONLY from the keyboard's answers (just before their
+    `handleAnswer`: see KEYBOARD) and from a `pointerdown` listener on #game-area (the
     question and the answers; NOT on the whole page, the app container or the header), with
     `{ passive: true }`, attached once at start-up. So the timer starts with the player's first
-    touch of the game, NOT when the page loads, and tapping RULES, the speaker or anything else in
+    touch of the game (or first answer from the keyboard), NOT when the page loads, and tapping RULES, the speaker or anything else in
     the header never starts it: reading How to Play first is not counted.
 
   - `pauseTimer()`: if `state.timerStart` is not null, add `Date.now() - state.timerStart` to
@@ -318,7 +330,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     the rest of the progress.
 
 - FACT HISTORY (for the site's Progress page, https://multiply.by/progress/, which shows every
-  fact's last answers from all the games played on the device; the page only reads it):
+  fact's last answers from all the games played on the device, and for the order of the deck, WEAK FACTS FIRST):
   - ONE storage key for the whole site, shared by every game and mode: `multiply_by_history`. Its
     value is JSON: an object keyed by the fact's two factors, the smaller first, joined by "x"
     (e.g. "3x7" for 7 x 3, 3 x 7 and a reversed fact alike; "11x12"), each value a string of
@@ -352,7 +364,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     learnedIds to [], timerStart to null, timerActive false, isWon false; then
     `nextQuestion()`. The practice plays exactly like the game (scoring, feedback, a wrong answer
     goes to the end, the clock starts at the first touch) and the indicators show the practice:
-    Learned is the percentage of `state.practiceIds` learned.
+    Done is the percentage of `state.practiceIds` learned.
   - The practice does not change the game's saved progress: `saveProgress()` returns at once
     without writing while `state.practice` is true, the best score is not touched, and answerLog
     does not change. The one thing a practice saves is its answers in `multiply_by_history` (see
@@ -360,8 +372,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     practice opens the game's own finish screen again.
   - When the practice deck is empty: stop the timer (`pauseTimer()`, `state.timerActive = false`),
     set `state.question = null` and `state.isWon = true`, call `update()`, then `playSound('win')`.
-    The finish screen then shows the practice: the heading "Practice done!" instead of "You
-    Won!", the results line "Time: T · Mistakes: M" of the practice (no score), the button
+    The finish screen then shows the practice: the heading "Practice done!" instead of
+    "Finished!", the results line "Time: T · Mistakes: M" of the practice (no score), the button
     "Practice hard ones" only when the practice's M is above 0, then the games grid. This game's
     "Play again" tile in the grid starts a new full game as always (START OVER); "Practice hard
     ones" practises the same set again, in a new order.
@@ -371,9 +383,9 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   `safeStorage.setItem(BEST_KEY, state.score)`. The best score is NOT part of the progress: START
   OVER and RESET keep it, and only a higher finished score replaces it. The finish screen does
   NOT show it (no "Best score" line, no "New best score!"): it is saved for the game board, which
-  shows each game's best. The time is never compared: finishing is winning.
+  shows each game's best. The time is never compared.
 
-- START OVER (CRITICAL): the finish screen has NO "Play Again" button: this game's tile in the
+- START OVER (CRITICAL): the finish screen of a game in the games list has NO "Play again" button: this game's tile in the
   games grid, with its replay badge (labelled "Play again"; see THE GAMES GRID), starts the game
   over. Its tap (the link's
   default prevented) calls `startOver()`, which MUST first set a module-level flag
@@ -383,6 +395,13 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   `window.location.reload()`. Reloading alone would restore the finished progress, reopen on the
   finish screen, and the tile would appear to do nothing. Keep the mute state (MUTE_KEY) as it
   is.
+  A GAME THAT IS NOT IN THE LIST (one made elsewhere, or opened as a file) has no such tile, so it
+  shows a button instead: <button type="button" id="again-btn" hidden>Play again</button>, on the
+  finish screen after the results line and before "Practice hard ones" (padding 0.75rem 1.5rem, a
+  #2563eb background, white bold 1rem text, no border, rounded). Every game has it in the page. When
+  the overlay opens, the script shows it only if no tile of the grid is this game's (compared
+  with `location.pathname` when it runs, never decided while writing the page: see grid) and `state.paused` is false ("Keep playing" is there then).
+  A tap calls `startOver()`.
 
 - PAUSE (the GAME DETAILS button: at any point a parent, reviewer or player sees the finish
   screen, with this game's details and the results so far, and can pick another game from its
@@ -448,16 +467,16 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
     "6 x 8"), font size `clamp(1.8rem, 9vmin, 4.5rem)`, bold. It is not a button and does nothing
     when tapped.
 
-  - PROGRESS BAR (a thermometer of the Learned percentage): a narrow vertical bar between the
+  - PROGRESS BAR (a thermometer of the Done percentage): a narrow vertical bar between the
     question card and the indicators, as tall as the question card, that fills from the bottom up
     a little with every right answer:
-      <div id="progress" role="progressbar" aria-label="Learned" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
+      <div id="progress" role="progressbar" aria-label="Done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress-fill"></div></div>
     - #progress: `flex: 0 0 10px; align-self: stretch; position: relative; overflow: hidden;
       border-radius: 5px; background: #e5e7eb;`.
     - #progress-fill: `position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
       background: #111827; transform-origin: bottom; transform: scaleY(F);
       transition: transform 400ms ease-out;`, where F is the learned fraction, 0 to 1: the same
-      number as the Learned indicator (learned facts of FACTS, or of the practice set during a
+      number as the Done indicator (learned facts of FACTS, or of the practice set during a
       practice), but NOT rounded. `update()` sets the fill's transform and the bar's
       `aria-valuenow` (the rounded percentage) every time, so the bar rises with each right
       answer (by 1/36 of its height in 2 to 9, 1/64 in both ways), stays put on a wrong answer, is
@@ -476,13 +495,13 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 
   - INDICATORS: a <div id="indicators"> to the right of the question card, `flex: 0 0 6.5rem`, a
     flex column with `justify-content: space-between`, holding four <div class="indicator"> blocks,
-    in this order from top to bottom: Score, Learned, Mistakes, Time. Each block has a small
+    in this order from top to bottom: Score, Done, Mistakes, Time. Each block has a small
     label on top and a large number under it:
       <div class="indicator"><div class="indicator-label">Score</div><div class="indicator-value" id="ind-score">26</div></div>
     The four values have exactly these ids: #ind-score, #ind-learned, #ind-mistakes and #ind-time.
     There is no streak (right answers in a row) anywhere in the game: no indicator, no bonus, no
     sound or animation for it.
-    - Labels, exactly: "Score", "Learned", "Mistakes", "Time". Look: 0.7rem, uppercase,
+    - Labels, exactly: "Score", "Done", "Mistakes", "Time". Look: 0.7rem, uppercase,
       `letter-spacing: 0.05em`, color #6b7280, `line-height: 1.1`.
     - Values: X (the score), Y% (the percentage of FACTS learned, or of the
       practice set during a practice, rounded to a whole number, e.g.
@@ -498,7 +517,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
       laptop whose browser shows 1366x654, more so with the front page's strip): the stacked
       column would be taller than the top row, so the four blocks form a grid of two columns
       (`display: grid; grid-template-columns: auto auto; column-gap: 1rem;
-      align-content: space-between;`, the column `flex: 0 0 auto`): Score and Learned, then Mistakes
+      align-content: space-between;`, the column `flex: 0 0 auto`): Score and Done, then Mistakes
       and Time. A container query measures the game area's CONTENT box (without its
       1rem padding): 418px in a 450px column. Phones up to 390px wide (328px to 358px inside)
       keep the stacked column.
@@ -506,7 +525,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
       AFTER the container rule above in the CSS, so it wins where both apply): the four blocks form
       a grid of two columns instead
       (`display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 0.75rem;`): Score and
-      Learned on top, Mistakes and Time below, with the column `flex: 0 0 15rem`, so everything
+      Done on top, Mistakes and Time below, with the column `flex: 0 0 15rem`, so everything
       still fits.
     - Mistakes counts every wrong answer in the whole game (saved with the progress, so they survive
       a reload) and starts again at 0 with START OVER (which clears the saved progress).
@@ -565,12 +584,13 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
 - KEYBOARD: the answers are real <button> elements, so Tab, then Enter or Space, also works. Attach
   ONE `click` listener to #answers that handles ONLY clicks made by the keyboard (`e.detail === 0`)
   and ignores every other click: a tap was already answered on `pointerdown`, and its later click
-  must never answer again (after a long press it would land on the NEXT question's button).
+  must never answer again (after a long press it would land on the NEXT question's button). It calls
+  `startTimer()`, then `handleAnswer`: a player who only uses the keyboard is timed too.
 
 - Do NOT call preventDefault on touches: there is nothing to drag.
 
 - Keyboard shortcut: the keys 1, 2, 3 and 4 also answer (1 is the top-left answer, 2 top-right,
-  3 bottom-left, 4 bottom-right), through the same `handleAnswer`, but only while How to Play is
+  3 bottom-left, 4 bottom-right), through `startTimer()` and the same `handleAnswer`, but only while How to Play is
   closed. Use the same `keydown` listener on window as Escape.
 
 
@@ -803,9 +823,9 @@ page:
 
 - MENU on this page: the site's menu (MENU BAR in SITE LAYOUT) with this game's own items: MUTE
   (the speaker icon) at the left end of the bar, always visible; RULES (INFO) in the MENU PANEL
-  after GAMES, ABOUT and CATALOG; then the GAMES icon and the outlined BUILD IT and SOURCE buttons. On a
-  phone the bar shows MUTE, GAMES, BUILD IT, SOURCE and the menu button; on wider screens one
-  row: MUTE, ABOUT, CATALOG, RULES, the GAME BOARD button, BUILD IT, SOURCE. No HOME, and RESET is NOT in
+  after ABOUT and CATALOG; then GAMES, PROGRESS, BUILD IT and SOURCE. On a
+  phone the bar shows MUTE, GAMES, PROGRESS, BUILD IT, SOURCE and the menu button; on wider screens one
+  row: MUTE, ABOUT, CATALOG, RULES, then the GAME BOARD, PROGRESS, BUILD IT and SOURCE buttons. No HOME, and RESET is NOT in
   the menu: it is inside the How to Play panel (RESET below). No item is the current page. MUTE
   and RULES have the `menu-item` class. There is no DEMO item. The score is NOT in this bar; it is in
   the INDICATORS next to the question.
@@ -876,7 +896,7 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
         2. "<strong>Score:</strong> a right answer earns 10 points, a wrong answer costs 5."
 
         3. "<strong>Sound:</strong> the speaker button turns sound on and off."
-        4. "<strong>Win:</strong> answer every question. A question you get wrong comes back at the
+        4. "<strong>Finish:</strong> answer every question. A question you get wrong comes back at the
            end."
       Do not add icons, examples or any other explanation to these points.
 
@@ -947,26 +967,27 @@ behind it would never happen there. The red button apart from Close is the only 
 clears only the current set's progress (score, learned facts, mistakes, time) and keeps the best
 score (BEST_KEY) and the sound setting (MUTE_KEY).
 
-FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
+FINISH SCREEN (the "Finished!" overlay, `#win-overlay`):
 - Covers the app container (`position: absolute; inset: 0;`, z-index 40, an opaque white
   background: nothing of the game shows through it) EXCEPT the title band and the menu bar: those two stay on top of it,
   sharp and working (`position: relative; z-index: 41`), so a player who has won can still go to
   GAMES, BUILD IT, SOURCE or the menu, mute, or tap the logo or title band for the other games. The overlay's
   content is never hidden under them: it has a top padding as tall as the title band and menu bar
   together (set from their heights when the overlay is shown and on resize), and it scrolls inside
-  itself if it does not fit. Content centered in a column: "You Won!" (2.25rem, bold, #16a34a),
+  itself if it does not fit. Content centered in a column: the heading "Finished!", or "Perfect!" when
+  `state.mistakes` is 0 (2.25rem, bold, #16a34a),
   then ONE results line, `<p id="win-results">` with three items "Score: X", "Time: T" and
-  "Mistakes: M" with a space after each colon, joined by middle dots (e.g. "Score: 662 · Time:
-  1:30 · Mistakes: 1", like the game board's "Best: 990 · Mistakes: 3"; T is
+  "Mistakes: M" with a space after each colon, joined by middle dots (e.g. "Score: 355 · Time:
+  1:30 · Mistakes: 1", like the game board's "Best: 345 · Mistakes: 3"; T is
   `formatTime(state.playMs)`): each item a `<span>` with `white-space: nowrap`, each dot its own
   `<span aria-hidden="true">·</span>` (#9ca3af), the line `display: flex; flex-wrap: nowrap;
   justify-content: center; column-gap: 0.5rem; font-size: min(1.1rem, 4vw);`, #374151. It is
   ALWAYS ONE line: the text shrinks with the screen width instead of wrapping (14.4px on a 360px
-  phone, where "Score: 1260 · Time: 12:05 · Mistakes: 10" fits even in a wide font). There is no
+  phone, where "Score: 1110 · Time: 12:05 · Mistakes: 10" fits even in a wide font). There is no
   other score, time, best-score or mistakes line.
 - RESULTS SO FAR (after PAUSE, `state.paused` true): the same overlay, with the heading "Your
   score so far" (#2563eb instead of green, `font-size: min(2.25rem, 9vw)`, one line on a 360px
-  phone) instead of "You Won!", and the "Keep playing" button ON THE HEADING'S LINE, right after
+  phone) instead of "Finished!", and the "Keep playing" button ON THE HEADING'S LINE, right after
   it: the heading and the button in one row (`display: flex; align-items: center;
   justify-content: center; flex-wrap: wrap; gap: 0.5rem 0.75rem;`). Where both do not fit (a
   narrow phone), the button wraps to directly under the heading, still above everything else;
@@ -977,11 +998,12 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   (`display: inline-flex; align-items: center; gap: 0.4rem; flex: none; white-space: nowrap;`,
   padding 0.5rem 1rem, a #2563eb background, white bold 1rem text, no border, rounded 0.5rem).
   Then the same results line of the game so far, and under it one line `<p id="win-learned">`
-  "Learned: P%" (the Learned indicator's number; same look as the results line; shown only in
+  "Done: P%" (the Done indicator's number; same look as the results line; shown only in
   this form), no "Practice hard ones", then the games grid, this game's tile labelled "Keep
   playing" (a tap calls `keepPlaying()`, not `startOver()`). After a real win and after a
   practice, #win-learned and #keep-btn are hidden and the heading stands alone, centered.
-- BUTTONS: no "Play Again" button (START OVER is this game's tile in the grid). After the results
+- BUTTONS: "Play again" (#again-btn) only in a game that is not in the games list (START OVER; in the
+  others it is this game's tile in the grid). After the results
   line, only when Mistakes is above 0, a <button id="practice-btn"> "Practice hard ones" (padding
   0.75rem 1.5rem, white background, a 2px solid #2563eb border, #2563eb bold 1rem text, rounded,
   no margins; see PRACTICE HARD ONES). There is no share button on the finish screen. The finish
@@ -996,7 +1018,7 @@ FINISH SCREEN (the "You Won!" overlay, `#win-overlay`):
   640px (pure CSS, nothing scrolls sideways), this game's tile with a replay badge and labelled
   "Play again" (a tap calls `startOver()`, see START OVER), in the order of ORDERS, no "More
   games" link. Each tile's picture is
-  `<img src="https://multiply.by/thumbnails/KEY-thumbnail.png">` (KEY from the games list), never
+  an `<img>` whose address is copied whole from the Thumbnail column of the games list, never
   emoji, a drawing or an embedded copy (in a preview or sandbox without internet the pictures stay
   blank: expected, change nothing). Its two files:
 Use https://multiply.by/grid/prompt/
@@ -1033,7 +1055,7 @@ the dataset MUST be easy to find and read.
 
 The page body holds the app's fixed HTML (header, game area with the top row (empty question card
 and the indicators) and the answer grid, footer, the How to Play panel and the finish screen,
-both hidden at first). The main <script> at the very end of the <body> is organized in this order,
+both hidden at first). The main <script> at the end of the <body> is organized in this order,
 each part introduced by a short comment:
 1. Configuration and constants (CONFIG, MODE, GAME_NAME, factors, FACTS, STORAGE_KEY, applyMode,
    MUTE_KEY, isMutedNow; RAW_DATA comes from the word-list script at the top of the page).
@@ -1072,8 +1094,8 @@ generated dataset, the shuffled deck, `wrongAnswers` and `CONFIG`.
   1. `playSound('correct')` plays.
   2. Score = 0 + 10 = 10.
   3. The id of "6 x 8" is added to `state.learnedIds` and removed from `state.deck`. Saved.
-  4. "48" turns green; all four buttons are disabled; the indicators show Score 10, Learned 3%,
-     Mistakes 0 and Time 0:02 (the clock started with the tap).
+  4. "48" turns green; all four buttons are disabled; the indicators show Score 10, Done 3%,
+     Mistakes 0 and Time 0:00 (the clock started with the tap).
   5. After 200ms `nextQuestion()` deals "3 x 4".
 
 [QUESTION 1.5: ALTERNATE AUDIO SCENARIO]
@@ -1082,14 +1104,14 @@ generated dataset, the shuffled deck, `wrongAnswers` and `CONFIG`.
   returns at once: no sound. All other logic identical.
 
 [QUESTION 2: Wrong Answer]
-- Screen: question "3 x 4"; the candidates are 8, 16, 9 and 15 (all different from 12), and three
-  of them are shown with 12, e.g. 9 | 12 / 16 | 8.
+- Screen: question "3 x 4"; BELOW is 8, 6, 4 and ABOVE is 16, 18, 20 (all even, like 12);
+  `wrongAnswers` picks k = 1 and gives 8, 16 and 18, shown with 12, e.g. 18 | 12 / 16 | 8.
 - Action: Player taps "16".
 - Execution:
   1. `playSound('wrong')` plays.
   2. Score = 10 - 5 (penalty) = 5. Mistakes 0 -> 1.
   3. "3 x 4" is NOT learned: it moves to the END of `state.deck`. Saved.
-  4. "16" turns red and "12" turns green; all four buttons are disabled; Learned stays 3%.
+  4. "16" turns red and "12" turns green; all four buttons are disabled; Done stays 3%.
   5. After 2000ms `nextQuestion()` deals "7 x 9", the next fact in the deck.
 
 [QUESTION 3: Taps During Feedback Are Ignored]
