@@ -983,12 +983,12 @@ def board_tables(browser, url):
     pg.reload(wait_until="networkidle")
     if pg.get_by_role("radio", name="up to 12").count() != 1:
         ctx.close()
-        return ["no Tables choice (2–9, up to 12, up to 20) under the grid"]
+        return ["no Tables choice (2–9, both ways, up to 12, up to 20) under the grid"]
     place = pg.evaluate("""() => { const c = document.getElementById('tables-choice').getBoundingClientRect(),
       b = [...document.querySelectorAll('#tables-choice [role=radio]')].map(e => Math.round(e.getBoundingClientRect().top)),
       t = Math.max(...[...document.querySelectorAll('a.game-tile')].map(e => e.getBoundingClientRect().bottom));
-      return {under: c.top >= t, line: new Set(b).size === 1, inside: c.left >= 0 && c.right <= innerWidth}; }""")
-    out += [f"the Tables choice is not {k}" for k, v in (("under the grid", place["under"]), ("on one line", place["line"]),
+      return {under: c.top >= t, line: new Set(b).size <= 2, inside: c.left >= 0 && c.right <= innerWidth}; }""")
+    out += [f"the Tables choice is not {k}" for k, v in (("under the grid", place["under"]), ("in two lines at most", place["line"]),
                                                           ("inside the screen", place["inside"])) if not v]
     robot = lambda: pg.locator("a.game-tile[href*='/robot/']").inner_text()
     if set(hrefs()) != {""} or "111" not in robot():
@@ -998,7 +998,7 @@ def board_tables(browser, url):
     scoring = lambda: pg.evaluate("() => (document.getElementById('scoring') || {innerText: ''}).innerText")
     if "360" not in scoring():
         out.append("no scoring line with the perfect score, 360")
-    for name, q, best, perfect in (("up to 20", "?20", None, "1160"), ("up to 12", "?12", "222", "480")):
+    for name, q, best, perfect in (("both ways", "?both", None, "640"), ("up to 20", "?20", None, "1160"), ("up to 12", "?12", "222", "480")):
         pick(name)
         if perfect not in scoring():
             out.append(f"{name}: the scoring line does not say {perfect}")
