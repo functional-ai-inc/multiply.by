@@ -39,7 +39,7 @@ page's content in a card, the site info (SITE INFO below) and the footer.
   column, for the title band, menu bar, site info and footer too).
 
 <header>AI Reviews of Multiply.by</header>
-<tagline>Reviews by Gemini 4 Carbon. For a second opinion, try the prompts in your own chatbot.</tagline>
+<tagline>Reviews by Gemini 4 Carbon, the most enthusiastic of the models we asked. It read the front page and /gamify; it didn't play the games. Claude and ChatGPT liked it too, with more reservations. Try the prompts in your own chatbot.</tagline>
 
 Style:
 - The header and everything below sit in one white card, 12px below the menu bar, the page
@@ -123,6 +123,13 @@ copies its own block's prompt. In each block:
      monospace font, 0.85em, background #f3f4f6, 4px rounded corners, padding 1px 4px; `pre` scrolls
      sideways inside its own box if its lines are long.
    Nothing scrolls the page sideways at 360px wide.
+
+THE FOOTNOTE, the last thing in the card, under the last block: 32px of space, a 1px solid #e5e7eb line
+across the card, 16px of space, then one paragraph (0.875rem, line-height 1.5, #6b7280, its first words
+"Using Gemini 4 Carbon:" bold), at most 46rem wide, aligned left. It is fixed text, there while the
+file is loading and when it cannot be read too. Exactly:
+<p id="carbon-note"><strong>Using Gemini 4 Carbon:</strong> it is Google's most capable model, handy for an occasional big task. Without a subscription, you can pay for what you use in <a href="https://aistudio.google.com/prompts/new_chat?model=gemini-4-carbon" target="_blank" rel="noopener">Google AI Studio</a>: set up billing (usually a $5 minimum), choose Gemini Carbon in a new chat, and turn on URL context so it can read web pages. The two reviews above cost about 32 cents together.</p>
+The link is dark blue (#1e40af), underlined on hover and keyboard focus.
 
 SITE INFO: under the card, at least 32px below it, the site info block (SITE INFO below).
 

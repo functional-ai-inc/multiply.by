@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Ask an AI model to review Multiply.by: the prompts and pages in PAGES.
+"""Ask AI models (MODELS) to review Multiply.by: the prompts and pages in PAGES.
 
-Usage: review.py [OUT [KEY ...]]   (default results.json, beside this file; written whole or not at all)
+Usage: review.py [OUT [NAME ...]]   (default results.json, beside this file; written whole or not at all)
 
-With KEYs ("gamify", "site"), only those reviews are asked for again and the others are kept from OUT.
+A NAME is a page's key ("gamify", "site") or a model ("Claude Fable 5.2"). With keys, only those prompts
+are asked again; with models, only those models are; every other review is kept from OUT.
 
-Done with security/check.py's code: through OpenRouter, the model at its default effort,
+Done with security/check.py's code: through OpenRouter, each model at its default effort,
 given the prompt and then the live page it names exactly as the server sends it, and nothing else
 (no game's page: what a review says of the games comes from that page). The Reviews page
 (https://multiply.by/reviews/, page.txt) reads OUT each time it opens: it shows each review's
@@ -18,7 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "security"))
 import check  # first: it finds the Python that has the build's packages
 import concurrent.futures, datetime, json, re, urllib.request
 
-# The models asked, from check.py's list: only Gemini (owner, 2026-12-24; all four for a while that day).
+# The models asked, from check.py's list: only Gemini (owner, 2026-12-24; with Fable and GPT for a while on 2026-12-25).
 MODELS = [m for m in check.MODELS if m[0] == "Gemini 4 Carbon"]
 # Key, prompt (the owner's exact words), the page it names, that page's least size in characters.
 PAGES = [("site", "Review multiply.by. Include a verdict.", "https://multiply.by", 20000),
@@ -44,14 +45,15 @@ def plain_math(answer):
 
 
 def verdict(answer):
-    """The review's own verdict, as Markdown, whole (its weaknesses too), by one rule for every model:
-    the paragraph before the first heading that opens with a bold "Verdict"; else what stands under the
-    heading with "verdict" in it (the highest one, the last of equals: GPT and Gemini also judge each
-    game), up to the next heading; else the last paragraph that opens with a bold "Bottom line"; else
-    check.py's one sentence."""
-    m = re.search(r"^\*\*Verdict\b.*$", re.split(r"^#", answer, maxsplit=1, flags=re.M)[0], re.I | re.M)
-    if m:
-        return m.group(0)
+    """The review's own verdict, as Markdown, whole (its weaknesses too), by one rule for every model;
+    of two verdicts, the final one (owner, 2026-12-25). In this order: the last table with a "Verdict"
+    column ("Evaluation | Verdict"; the page shows it as a list); what stands under the heading with
+    "verdict" in it (the highest one, the last of equals: GPT and Gemini also judge each game), up to
+    the next heading; the paragraph before the first heading (the review's title aside) that opens with
+    a bold "Verdict"; the last paragraph that opens with a bold "Bottom line"; check.py's one sentence."""
+    tables = re.findall(r"^\|[^\n]*\bverdict\b[^\n]*\|[ \t]*\n\|[ \t:|-]+\|[ \t]*(?:\n\|[^\n]*)+", answer, re.I | re.M)
+    if tables:
+        return tables[-1]
     heads = list(re.finditer(r"^(#+)[^\n]*\bverdict\b[^\n]*$", answer, re.I | re.M))
     if heads:
         top = min(len(h.group(1)) for h in heads)
@@ -60,45 +62,60 @@ def verdict(answer):
         text = re.sub(r"\n\s*-{3,}\s*$", "", text).strip()  # the rule before the next heading
         if text:
             return text
+    m = re.search(r"^\*\*Verdict\b.*$", re.split(r"^#", re.sub(r"\A\s*#[^\n]*\n", "", answer), maxsplit=1, flags=re.M)[0], re.I | re.M)
+    if m:
+        return m.group(0)
     ends = re.findall(r"^\*\*Bottom line\b.*$", answer, re.I | re.M)
     return ends[-1] if ends else check.table_sentence(answer)
 
 
-def review(key, prompt, address, least, api, defaults):
-    """One prompt put to every model: an entry of `checks`."""
+def review(key, prompt, address, least, old, only, api, defaults):
+    """One prompt put to every model (with `only`, model names, to those and to any with no review in
+    `old`, the prompt's saved entry; the others' reviews are kept): an entry of `checks`."""
+    kept = {}
+    if only and old:
+        if old.get("prompt") != prompt:
+            raise RuntimeError("the saved reviews of %s answer another prompt: ask all the models" % key)
+        kept = {r["model"]: dict({"checked": old["checked"]}, **r) for r in old["results"] if r["model"] not in only}
+    asked = [m for m in MODELS if m[0] not in kept]
+    if not asked:
+        return old
     req = urllib.request.Request(address + "/", headers={"User-Agent": "security-check"})
     page = urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
     if len(page) < least:
         raise RuntimeError("%s is only %d characters: not the page" % (address, len(page)))
     text = prompt + "\n\n[Fetched " + address + "]\n" + page
-    with concurrent.futures.ThreadPoolExecutor(len(MODELS)) as ex:
+    with concurrent.futures.ThreadPoolExecutor(len(asked)) as ex:
         # The default effort is named in the request, only because check.ask then allows a longer
         # answer: Kimi thought past the 16,000 tokens it gives otherwise.
-        answers = list(ex.map(lambda m: check.ask(api, m[1], m[2] or defaults.get(m[1]), text), MODELS))
-    results = []
-    for (name, model, effort), (answer, tin, tout, seconds, cost, _) in zip(MODELS, answers):
+        answers = list(ex.map(lambda m: check.ask(api, m[1], m[2] or defaults.get(m[1]), text), asked))
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for (name, model, effort), (answer, tin, tout, seconds, cost, _) in zip(asked, answers):
         shown = plain_math(answer)
-        results.append({"model": name, "id": model, "effort": effort or defaults.get(model), "answer": answer,
+        kept[name] = {"model": name, "id": model, "checked": now, "effort": effort or defaults.get(model), "answer": answer,
                         "verdict_html": check.to_html(verdict(shown)), "full_html": check.to_html(shown),
-                        "tokens_in": tin, "tokens_out": tout, "seconds": round(seconds, 1), "cost": cost})
+                        "tokens_in": tin, "tokens_out": tout, "seconds": round(seconds, 1), "cost": cost}
         print("%s, %s: %s in, %s out, %.0f s, $%s\n%s\n" % (key, name, tin, tout, seconds, cost, answer))
-    return {"key": key, "checked": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "page": address, "page_characters": len(page), "prompt": prompt, "results": results}
+    return {"key": key, "checked": now, "page": address, "page_characters": len(page), "prompt": prompt,
+            "results": [kept[m[0]] for m in MODELS]}
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "results.json")
-    keys = sys.argv[2:]
-    for key in keys:
-        if key not in [p[0] for p in PAGES]:
-            sys.exit('review.py: no review "%s": %s' % (key, ", ".join(p[0] for p in PAGES)))
-    saved = {c["key"]: c for c in json.load(open(out, encoding="utf-8"))["checks"]} if keys else {}
+    names = sys.argv[2:]
+    known = [p[0] for p in PAGES] + [m[0] for m in MODELS]
+    for name in names:
+        if name not in known:
+            sys.exit('review.py: no page or model "%s": %s' % (name, ", ".join(known)))
+    keys = [p[0] for p in PAGES if p[0] in names]
+    only = [m[0] for m in MODELS if m[0] in names]
+    saved = {c["key"]: c for c in json.load(open(out, encoding="utf-8"))["checks"]} if names else {}
     api = check.api_key()
     defaults = check.default_efforts()
     asked = [p for p in PAGES if not keys or p[0] in keys or "results" not in saved.get(p[0], {})]
     try:
         with concurrent.futures.ThreadPoolExecutor(len(asked)) as ex:
-            new = {c["key"]: c for c in ex.map(lambda p: review(*p, api, defaults), asked)}
+            new = {c["key"]: c for c in ex.map(lambda p: review(*p, saved.get(p[0]), only, api, defaults), asked)}
     except RuntimeError as e:  # any failure stops the run
         sys.exit("review.py: %s\nnothing written" % e)
     with open(out + ".tmp", "w", encoding="utf-8") as f:
