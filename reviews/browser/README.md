@@ -1,0 +1,15 @@
+# Reviews by models that played the games
+
+The [AI reviews](https://multiply.by/reviews/) page quotes a model that only read the site. These
+reviews are by models with a browser, which opened the pages and played some or all of the games.
+Each is here whole, criticism included, with its prompt and how it was run.
+
+| Review | Score | Knew whose site it was |
+|--------|-------|------------------------|
+| [Claude Opus 5.6, Claude app](2026-12-25-1-opus-5.6-claude-app.md) | 7.5/10 | run from the owner's account |
+| [Claude Opus 5.6, Claude app, after changes](2026-12-25-2-opus-5.6-claude-app.md) | 8/10 | yes |
+| [Claude Opus 5.6, API](2026-12-25-3-opus-5.6-api.md) | 8.5/10 | no |
+| [Claude Fable 5.2, OpenRouter](2026-12-25-4-fable-5.2-openrouter.md) | about 8/10 | no |
+
+The site changed between them, partly because of what they said, and each played different games, so
+the scores don't compare exactly.

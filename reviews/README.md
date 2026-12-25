@@ -14,3 +14,5 @@ review" link that shows the whole review.
   `results.json` (generated; the tokens, time and cost are kept there, not shown), which the page
   reads each time it opens. The games' own pages are not sent: what a review says of the games comes
   from that page. A review is a model's opinion on that day.
+- [`browser/`](browser/): four reviews by models that opened the site in a browser and played the
+  games (2026-12-25), whole; not shown on the page.

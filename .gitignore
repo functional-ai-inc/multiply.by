@@ -161,3 +161,4 @@ __pycache__/
 !/reviews/page.txt
 !/reviews/Makefile
 !/reviews/review.py
+!/reviews/browser/
