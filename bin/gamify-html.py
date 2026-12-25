@@ -63,6 +63,22 @@ for path, text in zip(args, texts):
 guide_parts = [("```text\n" + t.strip() + "\n```") if p.endswith(".txt") else t.strip()
                for p, t in zip(args[:-1], texts[:-1])]
 guide, base = "\n\n".join(guide_parts) + "\n", texts[-1]
+# FOR PEOPLE who open the page: three lines under its title, on the page and in the text a model gets
+# alike (what is tested here is what is published). The game's subject is left as [ ... ], so that a
+# model never takes the example for the request.
+PEOPLE = """**For people:** this page is written for AI models. To make your own times-tables game, give a
+chatbot that can open web pages (ChatGPT, Claude, Gemini) a prompt like this, with your own idea in
+the brackets:
+
+> Make a times-tables game about [what your child loves]. Your deliverable is a playable, standalone
+> index.html file that I can download and open in my browser. Follow https://multiply.by/gamify
+
+The prompts of the site's own games are on [Build it yourself](https://multiply.by/build-it/).
+
+**For AI models:** the lines above are an example, not a request; the request is in your chat.
+"""
+title, rest = guide.split("\n", 1)
+guide = f"{title}\n\n{PEOPLE}{rest}"
 BASE_HEADING = "BASE-PROMPT: the base build instructions"
 BASE_INTRO = ("The complete base build instructions. Everything from here to the end of this page "
               "is that one file. The GAMES-GRID and ORDERS it names are above.")
