@@ -27,18 +27,28 @@ from playwright.sync_api import sync_playwright
 game, out = sys.argv[1], sys.argv[2]
 # Games whose own block shows the player's progress: this many right answers first, so the copy
 # shows it (Reward: the certificate, 32 of its 36 squares uncovered, as on Build It).
+# Such a block may also stand above the games grid (Reward since 2026-12-25): with nothing after the grid,
+# the block with the biggest picture above it is copied.
 PLAY = {"reward": 32}
 site = os.environ.get("SITE", "https://multiply.by").rstrip("/")
 url = f"{site}/{game}/"
 
-EXTRACT = r"""(GAME) => {
+EXTRACT = r"""([GAME, ABOVE]) => {
   const visible = e => e && e.getClientRects().length;
   const grid = [...document.querySelectorAll('.games-grid, #games-grid, #game-grid, .grid-games')].find(visible);
   if (!grid) return {error: 'no games grid on the finish screen'};
   const panel = grid.parentElement;
   const kids = [...panel.children].filter(c => !/^(SCRIPT|TEMPLATE|STYLE)$/.test(c.tagName));
   const at = kids.indexOf(grid);
-  const own = kids.slice(at + 1).filter(c => (c.textContent || '').trim() || c.querySelector('img, svg, canvas'));
+  let above = false;
+  let own = kids.slice(at + 1).filter(c => (c.textContent || '').trim() || c.querySelector('img, svg, canvas'));
+  if (!own.length && ABOVE) {
+    // the block with the biggest picture above the grid
+    const area = e => Math.max(0, ...[...e.querySelectorAll('svg, img, canvas')].map(p => {
+      const b = p.getBoundingClientRect(); return b.width * b.height; }));
+    own = kids.slice(0, at).filter(area).sort((a, b) => area(b) - area(a)).slice(0, 1);
+    above = true;
+  }
   if (!own.length) return {error: 'nothing after the games grid'};
 
   // deep copies, canvases as pictures
@@ -67,7 +77,10 @@ EXTRACT = r"""(GAME) => {
   const root = shell(chain[0]); let inner = root;
   for (const e of chain.slice(1)) { const s = shell(e); inner.appendChild(s); inner = s; }
   inner.setAttribute('data-cat-panel', '');
-  for (const o of own) { const c = copy(o); c.setAttribute('data-cat-own', ''); inner.appendChild(c); }
+  for (const o of own) { const c = copy(o); c.setAttribute('data-cat-own', '');
+    // as wide as in the game (its CSS for low screens would shrink it in the Catalog's low frame), centered
+    if (above) c.style.cssText += `;width:${Math.round(o.getBoundingClientRect().width)}px !important;max-width:100% !important;margin:0 auto !important`;
+    inner.appendChild(c); }
 
   // THE ITEMS (one robot, one plane, one fact card): the shallowest row of 2 or more sibling
   // elements of the same tag and class in the own block, each with a picture or a heading, get
@@ -195,7 +208,7 @@ with sync_playwright() as p:
         sys.exit(f"{game}: no 'Game details' button")
     btn.first.click()
     pg.wait_for_timeout(1500)  # pictures and animations settle
-    r = pg.evaluate(EXTRACT, game)
+    r = pg.evaluate(EXTRACT, [game, game in PLAY])
     browser.close()
 if "error" in r:
     sys.exit(f"{game}: {r['error']}")
