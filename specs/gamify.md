@@ -357,9 +357,9 @@ Use the base file's own names, so the building model ties your changes to its co
     starting at id 121 (e.g. 2 x 10 … 10 x 10, only when the prompt asks for the 10 times table).
   - `FACTS` is the current mode's set, built only in `applyMode`.
 - Modes:
-  - `MODE` is 9, `'both'`, 12 or 20. `applyMode(mode)` sets MODE, GAME_NAME, FACTS, STORAGE_KEY, BEST_KEY and
+  - `MODE` is 9, `'both'`, 12, 20 or one table, `'t2'` to `'t9'` (15 facts). `applyMode(mode)` sets MODE, GAME_NAME, FACTS, STORAGE_KEY, BEST_KEY and
     `document.title`. `switchMode(mode)` changes mode in place, with no page load.
-  - The address picks the mode (`?both`, `?12`, `?20`). KEEP THE BASE GAME'S FOUR SETS AND ITS
+  - The address picks the mode (`?both`, `?12`, `?20`, `?t2` to `?t9`). KEEP THE BASE GAME'S FOUR SETS AND ITS
     "Tables:" CHOICE EXACTLY (CRITICAL): 2–9, Both ways, Up to 12, Up to 20, with the base
     labels and note. Never drop, rename or replace them. Only when the prompt asks for another set
     (e.g. "an easy mode with 2, 5 and 10") add it as a fifth button whose label names its tables

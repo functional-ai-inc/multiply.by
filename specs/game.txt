@@ -130,8 +130,8 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   e.g. 3 x 4 and 4 x 3), up to 12 (when the page address has the argument `?12`, as in
   https://multiply.by/base/?12) or up to 20 (`?20`, as in https://multiply.by/base/?20). The choice is not
   remembered: on page load only the address decides. Define, with the global constants:
-  `let MODE, GAME_NAME, FACTS, STORAGE_KEY, BEST_KEY;` (MODE is the number 9, 12 or 20, or the
-  string 'both')
+  `let MODE, GAME_NAME, FACTS, STORAGE_KEY, BEST_KEY;` (MODE is the number 9, 12 or 20, the
+  string 'both', or for one table 't2' to 't9')
   `function factors(f) { return f.text.split(' x ').map(Number).sort((a, b) => a - b); }` (the
   smaller factor first, also for a reversed fact such as "4 x 3")
 
@@ -139,34 +139,47 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
         MODE = mode;
         GAME_NAME = mode === 9 ? CONFIG.GAME : CONFIG.GAME + mode;
         const twoToNine = RAW_DATA.filter(f => factors(f)[1] <= 9);
-        FACTS = mode === 12 ? RAW_DATA.filter(f => f.id <= 48)
+        const table = /^t[2-9]$/.test(mode) ? Number(mode[1]) : 0;
+        const bothWays = twoToNine.concat(twoToNine
+          .filter(f => factors(f)[0] !== factors(f)[1])
+          .map(f => ({
+            id: f.id + 1000,
+            text: f.text.split(' x ').reverse().join(' x '),
+            answer: f.answer
+          })));
+        FACTS = table ? bothWays.filter(f => factors(f).includes(table))
+              : mode === 12 ? RAW_DATA.filter(f => f.id <= 48)
               : mode === 20 ? RAW_DATA.filter(f => factors(f)[0] <= 9)
-              : mode === 'both' ? twoToNine.concat(twoToNine
-                  .filter(f => factors(f)[0] !== factors(f)[1])
-                  .map(f => ({
-                    id: f.id + 1000,
-                    text: f.text.split(' x ').reverse().join(' x '),
-                    answer: f.answer
-                  })))
+              : mode === 'both' ? bothWays
               : twoToNine;
         STORAGE_KEY = 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + GAME_NAME + '_progress';
         BEST_KEY = 'openlang_' + CONFIG.TARGET_LANGUAGE + '_' + GAME_NAME + '_best_score';
       }
       const params = new URLSearchParams(window.location.search);
-      applyMode(params.has('20') ? 20 : params.has('12') ? 12 : params.has('both') ? 'both' : 9);
+      const oneTable = ['t2', 't3', 't4', 't5', 't6', 't7', 't8', 't9'].find(t => params.has(t));
+      applyMode(oneTable ? oneTable : params.has('20') ? 20 : params.has('12') ? 12 : params.has('both') ? 'both' : 9);
 
   FACTS holds 36 facts for 2 to 9 (both factors 9 or less), 64 for both ways (those 36, then the
   28 of them with two different factors written the other way round, "4 x 3" for "3 x 4", with id
   = the original id + 1000, so their saved progress never mixes with the 120 ids), 48 for up to
   12 (ids 1 to 48) and 116 for up to 20 (every fact whose smaller factor is 9 or less: tables 2 to
   20, times 2 to 9). The squares (2 x 2 ... 9 x 9) are asked only once in both ways.
-  Everything in the game (the deck, Done %, the win check, the "already finished" check at
+- ONE TABLE: `?t2` to `?t9` (as in https://multiply.by/base/?t7) plays a single table, the 7s:
+  15 facts, 7 x 2 to 7 x 9 in both orders (3 x 7 and 7 x 3), 7 x 7 once. The site's Progress page
+  links to these addresses; the game itself has no button for them. Each table has its own saved
+  progress and best score (through GAME_NAME, e.g. '...t7'). On page load ONLY, a single table that
+  was already finished starts again: remove its STORAGE_KEY (not BEST_KEY) and begin a new game
+  instead of showing the finish screen, so a child can practise the 7s every day. In a single
+  table no button of the MODE CHOICE is checked, and the .mode-note reads "Now: the 7 times
+  table." (its number); in the four sets it has its usual words.
+
+- In every set, everything in the game (the deck, Done %, the win check, the "already finished" check at
   start-up, the wrong answers) uses FACTS. RAW_DATA is read only in applyMode. A reversed fact
   is a fact like any other: it is shown, answered, saved and practised by its own id, and
   `wrongAnswers` treats "4 x 3" exactly as "3 x 4" (through `factors`).
   applyMode also sets `document.title`: 'Multiply.by – Learn Times Tables Both Ways' for both,
   'Multiply.by – Learn Times Tables to 12' for 12, 'Multiply.by – Learn Times Tables to 20' for
-  20, otherwise the page title given in section 2.
+  20, 'Multiply.by – Practise the 7 Times Table' for a single table (its number), otherwise the page title given in section 2.
   The name of each set, wherever it is shown: "2 to 9", "Both ways", "Up to 12", "Up to 20".
 
 - `switchMode(mode)` changes mode in place, WITHOUT loading a page, because a chatbot's sandboxed
@@ -232,7 +245,7 @@ IMPORTANT: Do not add any notes at the top or bottom of the HTML file.
   and by `switchMode` is ordered like this, not a practice. Removing or moving a fact in the deck means
   finding it by its `id` (e.g. `state.deck.filter(f => f.id !== fact.id)`).
 
-- If every fact is already learned at start-up (saved progress of a finished game), set
+- If every fact is already learned at start-up (saved progress of a finished game; in ONE TABLE on page load, start again instead), set
   `state.isWon = true` and show the finish screen instead of a question.
 
 - `nextQuestion()`: set `state.feedback = null` and `state.picked = null`. If `state.deck` is empty,
@@ -904,7 +917,7 @@ INFO: A <button class="menu-item"> with the exact text "RULES", in the MENU PANE
     - After these four points, one more point, which is the MODE CHOICE, exactly:
       <li class="mode-row"><strong>Tables:</strong> <span class="mode-choice" role="radiogroup" aria-label="Tables"><button type="button" role="radio" data-mode="9">2–9</button><button type="button" role="radio" data-mode="both">Both ways</button><button type="button" role="radio" data-mode="12">Up to 12</button><button type="button" role="radio" data-mode="20">Up to 20</button></span><span class="mode-note">2–9 puts the smaller number first (3 x 4). Both ways adds 4 x 3.</span></li>
       `update()` sets `aria-checked="true"` on the button whose data-mode equals String(MODE) and
-      "false" on the other three. One `click` listener on .mode-choice (event delegation with
+      "false" on the others (all four in ONE TABLE). One `click` listener on .mode-choice (event delegation with
       `e.target.closest('[data-mode]')`) calls
       `switchMode(button.dataset.mode === 'both' ? 'both' : parseInt(button.dataset.mode))`; the
       click then also closes the panel as usual, so the player sees the new set at once. Each set
