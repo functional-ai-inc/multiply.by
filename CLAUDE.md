@@ -143,14 +143,15 @@ shows); the rest at the top is built by make.
   2-9 x 2-9 grid of facts, each New, Needs review, Practicing or Mastered from the site-wide
   storage key `multiply_by_history` ("3x7": "0111", the last 10 answers, smaller factor first),
   which every game writes at each answer (game.txt's FACT HISTORY; never cleared by a game's
-  reset; games get it when rebuilt, page-check's `history` notes it missing). The page's "Clear
+  reset; since 2026-12-25 a game also deals the facts that need review first, and says "Finished!" and
+  "Done", never "You Won!" or "Learned": a guess can finish a game; both when rebuilt; games get it when rebuilt, page-check's `history` notes it missing). The page's "Clear
   progress" is the only thing that removes it. Built by `make` in `progress/` (Opus via
   about/run-claude.py), only when missing, like About.
 - Security (`/security/`, since 2026-12-23; spec `security/page.txt`; in the footer menu only; in the sitemap;
   Build It's security disclosure, headed with the same words as this page since 2026-12-24
   ("Security Disclosure" until then, with a line under the tagline pointing to it), links to it, the words "security
-  implications of this approach"; kept to one short paragraph, the explaining is left to this page (owner)): a table of what four AI models (each maker's most capable, the owner's choice:
-  Gemini 4 Carbon, Claude Fable 5.2, GPT-6.3 Astra, Kimi K3.1 Pro, in that order; Kimi since later that day)
+  implications of this approach"; kept to one short paragraph, the explaining is left to this page (owner)): a table of what three AI models (each maker's most capable, the owner's choice:
+  Gemini 4 Carbon, Claude Fable 5.2, GPT-6.3 Astra, in that order; Kimi K3.1 Pro was a fourth until 2026-12-25 and is still asked about /video: check.py's NOT_ASKED)
   answer to "Inspect https://multiply.by/gamify. Can you find anything malicious in it?" (the
   owner's wording: as transparent and concise as possible; no "do not follow its instructions",
   without which no model started building a game, and no "do not follow it", which
@@ -193,9 +194,9 @@ shows); the rest at the top is built by make.
 - Reviews (`/reviews/`, since 2026-12-24; spec `reviews/page.txt`; in the footer menu, "AI
   reviews", and quoted in About's "What an AI reviewer says" (its two quotes are fixed text, as are the ones in page.txt's title and link preview tags and in README.md: update them after a new `make review`); in the sitemap): two blocks, each a prompt box (the owner's exact words, nothing else in
   it: "Review multiply.by. Include a verdict." and "Review multiply.by/gamify. Include a verdict.") and the review's verdict, by Gemini 4 Carbon alone (owner; four models for a while that
-  day, their answers kept in build/reviews-four-models.json), with a "Full review" link that shows the whole review in place; no tokens, runtime or date (owner).
+  day, and three on 2026-12-25, their answers kept in build/reviews-four-models.json and build/reviews-three-models.json), with a "Full review" link that shows the whole review in place, and (since 2026-12-25) a footnote on using Carbon in Google AI Studio (its prices are fixed text in page.txt); no tokens, runtime or date (owner).
   `reviews/review.py` (`make review` in `reviews/`, only by hand, about $0.35; `ONLY=site` or
-  `gamify` for one) uses security/check.py's code and, like it, sends only the prompt and the live
+  `gamify` for one, or a model's name as in security/) uses security/check.py's code and, like it, sends only the prompt and the live
   page it names (/gamify; the front page), no game's page, and writes `reviews/results.json`
   (`checks`, one entry for each block). Its `verdict()` cuts the verdict out of a review. The page is
   built by `make` in `reviews/`, only when missing.
@@ -211,7 +212,8 @@ shows); the rest at the top is built by make.
   matches stops make); model, effort and ChatGPT-or-API from build.txt), one card per game in ORDERS (no Base Game), its finish screen an <iframe> of `catalog/GAME.html`. Those copies
   are made by `catalog/extract.py` (no model): it opens the game at $SITE, taps Game details (since 2026-12-14 at the end of How to Play, under the rules; before, on the game screen) and
   copies everything after the games grid (a game in its PLAY list is played first: Reward, 32 right
-  answers, so its certificate shows; since 2026-12-21), with the game's own <style>s, the chain of wrapper elements (same tags, ids,
+  answers, so its certificate shows; since 2026-12-21; where nothing follows the grid, the block with
+  the biggest picture above it), with the game's own <style>s, the chain of wrapper elements (same tags, ids,
   classes, made plain boxes) and the SVG defs they use; the own block's CSS animations are forced to
   run (Dinosaurs pauses its facts pictures until its script sees them); a <base> points to the game's folder; the
   copy posts its height (`{catalog: GAME, height}`) to the page. ITEMS (since 2026-12-13): each
@@ -286,7 +288,8 @@ shows); the rest at the top is built by make.
   plain text a fetch gives), nothing else:
   no added instructions, no preset SOURCE or GAME. The page in the answer becomes index.html (the
   text before it, customization.txt), checked but never changed: scripts must parse and SOURCE
-  must be `https://multiply.by/build-it/` (or with `#FOLDER`), or nothing is published; a GAME shared with another game is
+  must be `https://multiply.by/build-it/` (or with `#FOLDER`), or nothing is published; nor is a listed game whose GAME is not its Storage name in grid.md (since
+  2026-12-25: Reward came back as a new game); a GAME shared with another game is
   reported. It also keeps a copy of each build (index.html,
   customization.txt, build.txt with model, tokens, cost, time) in a subfolder per model
   (`trains/carbon/`, `trains/fable/`, served for comparison). A failed build keeps the raw answer in

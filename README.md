@@ -56,8 +56,8 @@ Each game folder has its `prompt.txt`, a `model` file naming the model (and, on 
 the model, tokens, cost and time of the build that is live.
 
 All games share one base game ([game.txt](specs/game.txt)): 120 multiplication facts (the 2 to 9 times
-tables, 11 x 11 and the 12 times table, then the 11 and 13 to 20 times tables), spaced repetition,
-and progress saved in the browser. No sign-up, nothing sent to a server.
+tables, 11 x 11 and the 12 times table, then the 11 and 13 to 20 times tables), missed
+questions that come back at the end, and progress saved in the browser. No sign-up, nothing sent to a server.
 
 ## How the site is put together
 
@@ -73,7 +73,7 @@ and progress saved in the browser. No sign-up, nothing sent to a server.
   `/build-it/` ([build-it/page.txt](build-it/page.txt)) shows how each game was built,
   `/catalog/` ([catalog/page.txt](catalog/page.txt)) every game's facts from its finish screen,
   `/progress/` ([progress/page.txt](progress/page.txt)) every fact's progress from the games played,
-  `/security/` ([security/page.txt](security/page.txt)) what four AI models answer when asked
+  `/security/` ([security/page.txt](security/page.txt)) what three AI models answer when asked
   whether the build prompt holds anything malicious,
   `/reviews/` ([reviews/page.txt](reviews/page.txt)) an AI model's reviews of that prompt and of the site,
   and `/about/` ([about/about.txt](about/about.txt)) is About.
