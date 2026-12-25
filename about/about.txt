@@ -114,6 +114,9 @@ first lessons from a parent or teacher.</p>
 of dots and splits it into easier parts, so 7 × 8 becomes 5 × 8 and 2 × 8. To check what a child
 really knows, use <a href="https://multiply.by/test/">Test</a>: there are no choices to guess from,
 and the results come only at the end.</p>
+<p>Learning one table at a time? On the <a href="https://multiply.by/progress/">Progress</a> page,
+tap a number, such as 7, to practise just that table. The same page shows which facts still need
+work.</p>
 
 <h2>A bonus at the end</h2>
 <p>Each themed game ends with a bonus for the child to reach: the whole collection of robots,
