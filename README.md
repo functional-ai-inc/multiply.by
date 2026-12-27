@@ -57,7 +57,8 @@ the model, tokens, cost and time of the build that is live.
 
 All games share one base game ([game.txt](specs/game.txt)): 120 multiplication facts (the 2 to 9 times
 tables, 11 x 11 and the 12 times table, then the 11 and 13 to 20 times tables), missed
-questions that come back at the end, and progress saved in the browser. No sign-up, nothing sent to a server.
+questions that come back at the end, and progress saved in the browser. No sign-up, and your
+child's progress never leaves the browser.
 
 ## How the site is put together
 
@@ -118,11 +119,12 @@ the key alone on one line (or set the usual environment variable instead):
 | [Moonshot AI](https://platform.moonshot.ai/) (Kimi) | `~/.kimi-key` | `MOONSHOT_API_KEY` | Kimi K3.1 Pro |
 | [OpenAI](https://platform.openai.com/api-keys) | `~/.openai-key` | `OPENAI_API_KEY` | GPT-6.1 Terra |
 
-With all four, each page is built by the model that built it on multiply.by, through its own
-provider. With fewer, your keys' default models stand in for the ones they can't reach, and some
-games may fail to build (a model can fail on a game made for another). The front page, About
-and Build It, where any good model will do, try every other key you have (with its default model
-above) if the first call fails.
+With all four, each page is built by the model its folder names, through its own provider: the
+one that built it on multiply.by, except Trains, Planes and Evolution. Those were built in ChatGPT's
+web app with GPT-6.3 Astra; `make` builds them with GPT-6.1 Terra. With fewer keys, your keys'
+default models stand in for the ones they can't reach, and some games may fail to build (a model
+can fail on a game made for another). The front page, About and Build It, where any good model
+will do, try every other key you have (with its default model above) if the first call fails.
 
 A full build uses about 1.2 million input and 1.1 million output tokens (thinking included): 15
 model builds, the games about 100,000 input and 90,000 output tokens each. Multiply by your model's
@@ -134,15 +136,16 @@ The build takes an hour or two.
 `make` builds every file the site serves: the base game, every game, the front page (the
 game board), About, Build It with its screenshots, the Catalog, the prompt pages, /gamify/, icons, the Play
 store pictures and the sitemap. Each page is built with the model named in its folder's `model`
-file when one of your keys reaches it (with all four, every page gets its own model, as on
-multiply.by); otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
+file when one of your keys reaches it (with all four, every page gets the model named there);
+otherwise with your key's default model above. `make MODEL=claude-opus-5-5` builds every
 page with one model of your choice (a model id, or a short name: fable, opus, carbon, gpt, kimi).
 Each build is new: the pages work the same as on multiply.by but are not identical to them.
 Trains, Planes and Evolution are built for multiply.by in ChatGPT's web app, whose image
 tool makes their pictures as photos; `make` builds them through the API, which has no image tool,
 so their pictures come out as SVG drawings (for the photos, paste the game's prompt into ChatGPT).
-If a build fails a check (scripts that don't parse, a changed site frame), `make` stops; run it
-again to carry on from there.
+If a build fails a check (scripts that don't parse, a wrong SOURCE link or storage name), `make`
+stops; run it again to carry on from there. A site frame that differs from `layout.txt` only prints
+a note. `make` doesn't play the games: do that with `bin/play-test.py` (below).
 
 Needs: GNU make, git, curl and Python 3, which Linux and macOS (with Xcode's command line tools)
 have (a minimal Linux may lack make: `sudo apt install make`). The first `make` installs everything
